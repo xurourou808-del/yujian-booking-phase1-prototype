@@ -1,0 +1,22 @@
+{
+  "name": "隅匠",
+  "short_name": "隅匠应用",
+  "display": "standalone",
+  "start_url": "./",
+  "theme_color": "#002140",
+  "background_color": "#001529",
+  "icons": [
+    {
+      "src": "icons/yujian-icon-192x192.png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icons/yujian-icon-256x256.png",
+      "sizes": "256x256"
+    },
+    {
+      "src": "icons/yujian-icon-512x512.png",
+      "sizes": "512x512"
+    }
+  ]
+}

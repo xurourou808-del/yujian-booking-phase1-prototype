@@ -1,0 +1,1 @@
+import{i as n,L as a}from"./index-31cc6647.js";const{createApp:i}=await n("vue"),s=t=>{let e;return typeof t=="string"&&(t={text:t}),{show:()=>{if(!e){e=i(a,t).mount(document.createElement("div"));const d=document.createElement("div");d.appendChild(e.$el),document.body.appendChild(d)}e.showLoading()},hide:()=>{e&&e.hideLoading()}}};export{s as u};

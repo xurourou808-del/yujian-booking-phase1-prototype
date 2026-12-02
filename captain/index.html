@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"/><link rel="icon" href="./favicon.ico"/><meta name="viewport" content="width=device-width,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/><title>隅间技师长端</title><script>var docEl = document.documentElement,
+        //当设备的方向变化（设备横向持或纵向持）此事件被触发。绑定此事件时，
+        //注意现在当浏览器不支持orientationChange事件的时候我们绑定了resize 事件。
+        //总的来说就是监听当然窗口的变化，一旦有变化就需要重新设置根字体的值
+        resizeEvt = 'onorientationchange' in window ? 'orientationchange' : 'resize',
+        recalc = function () {
+          //设置根字体大小
+          docEl.style.fontSize = 50 * (docEl.clientWidth / 375) + 'px'
+          setTimeout(function () {
+            docEl.style.fontSize = 50 * (docEl.clientWidth / 375) + 'px'
+          }, 200)
+        }
+      //绑定浏览器缩放与加载时间
+      window.addEventListener(resizeEvt, recalc, false)
+      document.addEventListener('DOMContentLoaded', recalc, false)</script><script>;(function (n, e, r, t, a, o, s, i, c, l, f, m, p, u) {
+        o = 'precollect'
+        s = 'getAttribute'
+        i = 'addEventListener'
+        c = 'PerformanceObserver'
+        l = function (e) {
+          f = [].slice.call(arguments)
+          f.push(Date.now(), location.href)
+          ;(e == o ? l.p.a : l.q).push(f)
+        }
+        l.q = []
+        l.p = { a: [] }
+        n[a] = l
+        m = document.createElement('script')
+        m.src = r + '?aid=' + t + '&globalName=' + a
+        m.crossorigin = 'anonymous'
+        e.getElementsByTagName('head')[0].appendChild(m)
+        if (i in n) {
+          l.pcErr = function (e) {
+            e = e || n.event
+            p = e.target || e.srcElement
+            if (p instanceof Element || p instanceof HTMLElement) {
+              n[a](o, 'st', { tagName: p.tagName, url: p[s]('href') || p[s]('src') })
+            } else {
+              n[a](o, 'err', e.error || e.message)
+            }
+          }
+          l.pcRej = function (e) {
+            e = e || n.event
+            n[a](o, 'err', e.reason || (e.detail && e.detail.reason))
+          }
+          n[i]('error', l.pcErr, true)
+          n[i]('unhandledrejection', l.pcRej, true)
+        }
+        if ('PerformanceLongTaskTiming' in n) {
+          u = l.pp = { entries: [] }
+          u.observer = new PerformanceObserver(function (e) {
+            u.entries = u.entries.concat(e.getEntries())
+          })
+          u.observer.observe({ entryTypes: ['longtask', 'largest-contentful-paint', 'layout-shift'] })
+        }
+      })(window, document, 'https://cdn.leoao.com/apm/huoshan-apm.js', 0, 'apmPlus')</script><script>;(function (win, export_obj) {
+        win['LogAnalyticsObject'] = export_obj
+        if (!win[export_obj]) {
+          function _collect() {
+            _collect.q.push(arguments)
+          }
+          _collect.q = _collect.q || []
+          win[export_obj] = _collect
+        }
+        win[export_obj].l = +new Date()
+      })(window, 'collectEvent')</script><script async src="https://lf3-data.volccdn.com/obj/data-static/log-sdk/collect/5.0/collect-rangers-v5.0.0.js"></script><script type="module" crossorigin src="./assets/index-31cc6647.js"></script><link rel="modulepreload" crossorigin href="./assets/runtime-core.esm-bundler-ce2ad9e0.js"><link rel="stylesheet" href="./assets/index-f13940b7.css"></head><body><div id="app"></div></body></html>
