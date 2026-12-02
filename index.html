@@ -230,7 +230,7 @@
           <div class="kv-box"><div class="kv-label">待确认限时预占保留时长</div><div class="kv-val" id="cfgHold">默认 30 分钟（到期前 10 分提醒）</div></div>
           <div class="kv-box"><div class="kv-label">默认排班顺延时间</div><div class="kv-val">每日凌晨 02:00 自动生成第 7 天</div></div>
           <div class="kv-box"><div class="kv-label">钉钉请假冲突提醒</div><div class="kv-val"><span class="tag tag-green">已开启（审批中实时预警）</span></div></div>
-          <div class="kv-box"><div class="kv-label">下钟换休自动入账</div><div class="kv-val"><span class="tag tag-green">已开启（按实际下钟时间折算）</span></div></div>
+          <div class="kv-box"><div class="kv-label">下钟调休自动入账</div><div class="kv-val"><span class="tag tag-green">已开启（按实际下钟时间折算）</span></div></div>
         </div>
       </div>
     </section>
@@ -331,7 +331,7 @@
           <div class="phone-body">
             <div class="alert-warn">
               <b>⚠️ 钉钉请假冲突预警（审批中）</b><br/>
-              秋秋 提交「下钟换休」12-03 10:00-12:00，命中 1 笔已确认预约（11:00 蓝桉），已同步在钉钉审批评论提醒审批人。
+              秋秋 提交「下钟调休」12-03 10:00-12:00，命中 1 笔已确认预约（11:00 蓝桉），已同步在钉钉审批评论提醒审批人。
             </div>
             <div class="date-strip" id="capDateStrip">
               <div class="date-chip active" onclick="selectDateChip(this)">今天<br/>12-02</div>
@@ -343,7 +343,7 @@
               <div class="date-chip" onclick="selectDateChip(this)">周二<br/>12-08</div>
             </div>
             <div class="m-card">
-              <div class="m-row"><b>秋秋</b><span class="tag tag-orange">下钟换休入账 +1.5h</span></div>
+              <div class="m-row"><b>秋秋</b><span class="tag tag-orange">下钟调休入账 +1.5h</span></div>
               <div class="m-row" style="font-size:12px;color:var(--muted);">
                 <span>已确认预约：2 单</span>
                 <select onchange="handleCaptainShiftChange(this, '秋秋', 2)" style="height:26px;border-radius:6px;border:1px solid var(--border);padding:0 6px;">
@@ -383,11 +383,11 @@
               <button class="seg-btn" style="flex:1;" onclick="showToast('演示：切换至今日轮牌视图')">今日轮牌</button>
             </div>
             <div class="m-card" style="background:linear-gradient(135deg,#fff7eb 0%,#fff 100%);border-color:#ffd59e;">
-              <div class="m-row"><span style="font-size:12px;color:#874d00;">钉钉「下钟换休」可用余额</span><b style="font-size:18px;color:var(--primary);">3.5 小时</b></div>
+              <div class="m-row"><span style="font-size:12px;color:#874d00;">钉钉「下钟调休」可用余额</span><b style="font-size:18px;color:var(--primary);">3.5 小时</b></div>
               <div style="font-size:11px;color:var(--muted);">最近入账：12-01 晚下钟至 23:30，自动入账 +1.5h（走钉钉请假抵扣）</div>
             </div>
             <div class="m-card"><div class="m-row"><b>今天 · 12-02（周三）</b><span class="tag tag-green">早班 10:00-19:00</span></div><div style="font-size:12px;color:var(--muted);">已确认预约：2 单</div></div>
-            <div class="m-card"><div class="m-row"><b>明天 · 12-03（周四）</b><span class="tag tag-orange">下钟换休 10:00-12:00</span></div><div style="font-size:12px;color:var(--muted);">班次调整为 12:00-19:00 · 已确认预约：1 单</div></div>
+            <div class="m-card"><div class="m-row"><b>明天 · 12-03（周四）</b><span class="tag tag-orange">下钟调休 10:00-12:00</span></div><div style="font-size:12px;color:var(--muted);">班次调整为 12:00-19:00 · 已确认预约：1 单</div></div>
             <div class="m-card"><div class="m-row"><b>12-04（周五）</b><span class="tag tag-green">临时加班 19:00-21:00</span></div><div style="font-size:12px;color:var(--muted);">已确认预约：3 单</div></div>
             <div class="m-card"><div class="m-row"><b>12-05（周六）</b><span class="tag tag-gray">固定周休</span></div><div style="font-size:12px;color:var(--muted);">已确认预约：0 单</div></div>
           </div>
@@ -514,7 +514,7 @@
       document.querySelectorAll('#padSubTabs .sub-tab').forEach((t) => t.classList.toggle('active', t === tab));
       const body = document.getElementById('padSubBody');
       if (tab.dataset.sub === 'roster7') {
-        body.innerHTML = `<div class="alert-warn" style="margin-bottom:12px;">⚠️ 钉钉审批中冲突提醒：秋秋 12-03 10:00-12:00 下钟换休命中 1 笔预约</div><table><thead><tr><th>芳疗师</th><th>今天 12-02</th><th>周四 12-03</th><th>周五 12-04</th></tr></thead><tbody><tr><td><b>秋秋</b></td><td>早班</td><td><span class="tag tag-orange">下钟换休 2h</span></td><td>早班</td></tr><tr><td><b>小雅</b></td><td>中班</td><td>中班</td><td><span class="tag tag-green">中班+加班</span></td></tr></tbody></table>`;
+        body.innerHTML = `<div class="alert-warn" style="margin-bottom:12px;">⚠️ 钉钉审批中冲突提醒：秋秋 12-03 10:00-12:00 下钟调休命中 1 笔预约</div><table><thead><tr><th>芳疗师</th><th>今天 12-02</th><th>周四 12-03</th><th>周五 12-04</th></tr></thead><tbody><tr><td><b>秋秋</b></td><td>早班</td><td><span class="tag tag-orange">下钟调休 2h</span></td><td>早班</td></tr><tr><td><b>小雅</b></td><td>中班</td><td>中班</td><td><span class="tag tag-green">中班+加班</span></td></tr></tbody></table>`;
       } else if (tab.dataset.sub === 'turn') {
         body.innerHTML = `<div style="font-size:13px;color:var(--ink-2);padding:12px;background:#fafafa;border-radius:8px;">保留原今日轮牌拖拽排序与当日圈牌弹窗（与房态看板实时同步）。</div>`;
       } else {
