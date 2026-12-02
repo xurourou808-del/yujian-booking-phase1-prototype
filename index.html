@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隅间预约系统一期 · 四端可交互原型</title>
+  <style>
+    :root {
+      --primary: #ff8800;
+      --primary-bg: #fff4e6;
+      --green: #11c379;
+      --red: #ff3b30;
+      --blue: #1677ff;
+      --ink: #2a2a2d;
+      --ink-2: #534f63;
+      --muted: #8a8697;
+      --border: #e9e8ec;
+      --bg: #f5f6fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      min-height: 100vh;
+    }
+
+    /* Top Switcher Bar */
+    .hub-bar {
+      position: sticky; top: 0; z-index: 100;
+      background: #1f1f24; color: #fff;
+      padding: 10px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .hub-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .hub-tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--primary); color: #fff; }
+    .hub-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hub-tab {
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: #d7d6de;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .hub-tab:hover { background: rgba(255,255,255,0.14); color: #fff; }
+    .hub-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+
+    /* Shared Stage */
+    .stage { max-width: 1280px; margin: 18px auto; padding: 0 18px 40px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Desktop Card Shell */
+    .panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f0eff4;
+    }
+    .panel-head h2 { font-size: 16px; font-weight: 600; }
+    .panel-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .btn {
+      height: 32px; padding: 0 12px; border-radius: 6px;
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+    .btn-primary:hover { background: #e67a00; color: #fff; }
+    .btn-sm { height: 26px; padding: 0 9px; font-size: 12px; }
+
+    .tag {
+      display: inline-flex; align-items: center; padding: 2px 8px;
+      border-radius: 4px; font-size: 12px; font-weight: 500;
+    }
+    .tag-orange { background: #fff3e0; color: #d46b08; }
+    .tag-green { background: #e6f9f0; color: #0e9f63; }
+    .tag-red { background: #fff1f0; color: #cf1322; }
+    .tag-gray { background: #f2f1f6; color: #6e6a7c; }
+    .tag-blue { background: #e6f4ff; color: #0958d9; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #f0eff4; text-align: left; }
+    th { background: #f7f6fa; color: var(--ink-2); font-weight: 600; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .kv-box {
+      background: #fafafa; border: 1px solid #efeff4; border-radius: 8px; padding: 12px 14px;
+    }
+    .kv-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kv-val { font-size: 15px; font-weight: 600; color: var(--ink); }
+
+    /* Mobile Phone Frame */
+    .phone-wrap { display: flex; justify-content: center; }
+    .phone {
+      width: 390px; min-height: 700px;
+      background: #f5f6fa;
+      border: 10px solid #222228;
+      border-radius: 34px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.14);
+      display: flex; flex-direction: column;
+    }
+    .phone-head {
+      background: #fff; padding: 14px 16px 10px;
+      border-bottom: 1px solid #efeff4;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .phone-head h3 { font-size: 15px; font-weight: 600; }
+    .phone-body { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+
+    .alert-warn {
+      background: #fff7e6; border: 1px solid #ffd591; border-radius: 8px;
+      padding: 10px 12px; font-size: 12px; color: #874d00; line-height: 1.6;
+    }
+    .date-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .date-chip {
+      flex: 0 0 auto; padding: 6px 10px; border-radius: 8px;
+      background: #fff; border: 1px solid var(--border); text-align: center;
+      font-size: 12px; cursor: pointer;
+    }
+    .date-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+
+    .m-card {
+      background: #fff; border: 1px solid #ecebf2; border-radius: 10px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .m-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* Pad 72px Rail Demo */
+    .pad-shell {
+      display: flex; background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; min-height: 540px;
+    }
+    .pad-rail {
+      width: 72px; flex: 0 0 72px; border-right: 1px solid #f0eff4;
+      padding: 10px 6px; display: flex; flex-direction: column; gap: 6px; background: #fff;
+    }
+    .rail-group-sep { height: 1px; background: #f0eff4; margin: 4px 6px; }
+    .rail-item {
+      padding: 8px 4px; border-radius: 8px; text-align: center; cursor: pointer;
+      color: var(--ink-2); font-size: 11px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .rail-item.active { background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+    .pad-content { flex: 1; padding: 16px; min-width: 0; }
+    .sub-tabs { display: flex; gap: 18px; border-bottom: 1px solid #f0eff4; margin-bottom: 14px; }
+    .sub-tab {
+      padding: 8px 2px; font-size: 14px; color: var(--muted); cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .sub-tab.active { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
+
+    /* Segmented & Forms */
+    .segmented {
+      display: inline-flex; background: #f2f1f6; padding: 3px; border-radius: 8px; gap: 3px;
+    }
+    .seg-btn {
+      border: none; background: transparent; padding: 6px 14px; border-radius: 6px;
+      font-size: 13px; color: var(--ink-2); cursor: pointer;
+    }
+    .seg-btn.active { background: #fff; color: var(--primary); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 5px; font-weight: 500; }
+    .field input, .field select {
+      width: 100%; height: 34px; padding: 0 10px;
+      border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: #fff;
+    }
+
+    /* Modal */
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.38); z-index: 200;
+      display: none; align-items: center; justify-content: center;
+    }
+    .modal-mask.open { display: flex; }
+    .modal {
+      width: 480px; max-width: 92vw; background: #fff; border-radius: 10px; padding: 18px 20px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.18);
+    }
+    .modal h3 { font-size: 15px; margin-bottom: 12px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: rgba(34,34,40,0.92); color: #fff; padding: 8px 16px;
+      border-radius: 8px; font-size: 13px; z-index: 300; display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="hub-bar">
+    <div class="hub-title">
+      <span>隅间预约系统一期 · 四端可交互原型</span>
+      <span class="hub-tag">长期有效 · 免登录</span>
+    </div>
+    <nav class="hub-tabs" id="hubTabs">
+      <button class="hub-tab" data-view="cms-store">运营后台 · 门店配置</button>
+      <button class="hub-tab" data-view="cms-room">运营后台 · 房间锁房</button>
+      <button class="hub-tab" data-view="cms-therapist">运营后台 · 班次与技能模板</button>
+      <button class="hub-tab" data-view="captain-personnel">技师长端 · 人员排班</button>
+      <button class="hub-tab" data-view="artisan-workbench">芳疗师端 · 工作台</button>
+      <button class="hub-tab" data-view="pad-personnel">门店看板 · 人员管理</button>
+      <button class="hub-tab" data-view="pad-board">门店看板 · 帮约抽屉</button>
+    </nav>
+  </header>
+
+  <main class="stage">
+    <!-- 1. 运营后台 · 门店配置 -->
+    <section class="view" id="view-cms-store">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>运营后台 · 门店管理 → 门店配置（预约通用参数）</h2>
+            <div class="panel-sub">门店级预约参数后台可配，含两段式整备时长（30/15 分钟）与限时预占默认保留时长</div>
+          </div>
+          <button class="btn btn-primary" onclick="openStoreModal()">编辑预约参数</button>
+        </div>
+        <div class="grid-3">
+          <div class="kv-box"><div class="kv-label">可提前预约天数</div><div class="kv-val" id="cfgDays">未来 7 天（今天～T+6）</div></div>
+          <div class="kv-box"><div class="kv-label">两段式整备时长</div><div class="kv-val" id="cfgPrep">常规 30 分钟 / 高峰 15 分钟</div></div>
+          <div class="kv-box"><div class="kv-label">待确认限时预占保留时长</div><div class="kv-val" id="cfgHold">默认 30 分钟（到期前 10 分提醒）</div></div>
+          <div class="kv-box"><div class="kv-label">默认排班顺延时间</div><div class="kv-val">每日凌晨 02:00 自动生成第 7 天</div></div>
+          <div class="kv-box"><div class="kv-label">钉钉请假冲突提醒</div><div class="kv-val"><span class="tag tag-green">已开启（审批中实时预警）</span></div></div>
+          <div class="kv-box"><div class="kv-label">下钟换休自动入账</div><div class="kv-val"><span class="tag tag-green">已开启（按实际下钟时间折算）</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 运营后台 · 房间管理 -->
+    <section class="view" id="view-cms-room">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>运营后台 · 门店资源 → 房间管理（未来 7 天临时锁房）</h2>
+            <div class="panel-sub">支持对指定房间配置未来 7 天临时锁房时段，保存前自动校验是否与已有预约冲突</div>
+          </div>
+          <button class="btn btn-primary" onclick="openLockModal('蓝桉（单人间）')">+ 新增临时锁房</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>房间名称</th><th>房型</th><th>房间状态</th><th>未来 7 天临时锁房</th><th>操作</th></tr>
+          </thead>
+          <tbody id="roomTableBody">
+            <tr>
+              <td><b>蓝桉</b></td><td>单人间</td><td><span class="tag tag-green">正常营业</span></td>
+              <td id="lock-lanan"><span class="tag tag-orange">12-04 14:00-17:00（设备检修）</span></td>
+              <td><button class="btn btn-sm" onclick="openLockModal('蓝桉（单人间）')">临时锁房</button></td>
+            </tr>
+            <tr>
+              <td><b>豆蔻</b></td><td>单人间</td><td><span class="tag tag-green">正常营业</span></td>
+              <td><span class="tag tag-gray">暂无锁房</span></td>
+              <td><button class="btn btn-sm" onclick="openLockModal('豆蔻（单人间）')">临时锁房</button></td>
+            </tr>
+            <tr>
+              <td><b>丝柏</b></td><td>双人间</td><td><span class="tag tag-green">正常营业</span></td>
+              <td><span class="tag tag-orange">12-05 全天（深度消杀）</span></td>
+              <td><button class="btn btn-sm" onclick="openLockModal('丝柏（双人间）')">临时锁房</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. 运营后台 · 默认班次与技能模板 -->
+    <section class="view" id="view-cms-therapist">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>运营后台 · 员工管理 → 芳疗师管理（默认班次与技能/可做项目模板）</h2>
+            <div class="panel-sub">配置每位在职芳疗师的默认班次、固定周休日与可服务项目；每日凌晨自动顺延生成第 7 天排班，不覆盖已手工调整的日期</div>
+          </div>
+          <button class="btn btn-primary" onclick="showToast('模板已保存，将自动作用于未手工调整的未来排班')">保存模板</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>芳疗师</th><th>默认班次</th><th>固定周休日</th><th>可服务项目绑定（技能资质，至少 1 项）</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>秋秋</b></td>
+              <td><select><option selected>早班 10:00-19:00</option><option>中班 12:00-21:00</option><option>晚班 14:00-23:00</option></select></td>
+              <td><select><option>周一</option><option selected>周二</option><option>周三</option><option>周四</option><option>周五</option><option>周六</option><option>周日</option></select></td>
+              <td>
+                <label style="margin-right:10px;"><input type="checkbox" checked/> 芳香舒缓 SPA</label>
+                <label style="margin-right:10px;"><input type="checkbox" checked/> 深层肌理释放</label>
+                <label><input type="checkbox"/> 孕期定制护理</label>
+              </td>
+            </tr>
+            <tr>
+              <td><b>小雅</b> <span class="tag tag-orange">技师长</span></td>
+              <td><select><option>早班 10:00-19:00</option><option selected>中班 12:00-21:00</option><option>晚班 14:00-23:00</option></select></td>
+              <td><select><option>周一</option><option>周二</option><option selected>周三</option><option>周四</option></select></td>
+              <td>
+                <label style="margin-right:10px;"><input type="checkbox" checked/> 芳香舒缓 SPA</label>
+                <label style="margin-right:10px;"><input type="checkbox" checked/> 深层肌理释放</label>
+                <label><input type="checkbox" checked/> 孕期定制护理</label>
+              </td>
+            </tr>
+            <tr>
+              <td><b>莹莹</b></td>
+              <td><select><option>早班 10:00-19:00</option><option>中班 12:00-21:00</option><option selected>晚班 14:00-23:00</option></select></td>
+              <td><select><option selected>周一</option><option>周二</option><option>周三</option></select></td>
+              <td>
+                <label style="margin-right:10px;"><input type="checkbox" checked/> 芳香舒缓 SPA</label>
+                <label style="margin-right:10px;"><input type="checkbox"/> 深层肌理释放</label>
+                <label><input type="checkbox"/> 孕期定制护理</label>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. 技师长端 · 人员排班页 -->
+    <section class="view" id="view-captain-personnel">
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="phone-head">
+            <h3>人员排班（未来 7 天）</h3>
+            <button class="btn btn-primary btn-sm" onclick="openOvertimeModal()">+ 临时加班</button>
+          </div>
+          <div class="phone-body">
+            <div class="alert-warn">
+              <b>⚠️ 钉钉请假冲突预警（审批中）</b><br/>
+              秋秋 提交「下钟换休」12-03 10:00-12:00，命中 1 笔已确认预约（11:00 蓝桉），已同步在钉钉审批评论提醒审批人。
+            </div>
+            <div class="date-strip" id="capDateStrip">
+              <div class="date-chip active" onclick="selectDateChip(this)">今天<br/>12-02</div>
+              <div class="date-chip" onclick="selectDateChip(this)">周四<br/>12-03</div>
+              <div class="date-chip" onclick="selectDateChip(this)">周五<br/>12-04</div>
+              <div class="date-chip" onclick="selectDateChip(this)">周六<br/>12-05</div>
+              <div class="date-chip" onclick="selectDateChip(this)">周日<br/>12-06</div>
+              <div class="date-chip" onclick="selectDateChip(this)">周一<br/>12-07</div>
+              <div class="date-chip" onclick="selectDateChip(this)">周二<br/>12-08</div>
+            </div>
+            <div class="m-card">
+              <div class="m-row"><b>秋秋</b><span class="tag tag-orange">下钟换休入账 +1.5h</span></div>
+              <div class="m-row" style="font-size:12px;color:var(--muted);">
+                <span>已确认预约：2 单</span>
+                <select onchange="handleCaptainShiftChange(this, '秋秋', 2)" style="height:26px;border-radius:6px;border:1px solid var(--border);padding:0 6px;">
+                  <option selected>早班 10:00-19:00</option><option>中班 12:00-21:00</option><option>晚班 14:00-23:00</option><option value="off">周休</option>
+                </select>
+              </div>
+            </div>
+            <div class="m-card">
+              <div class="m-row"><b>小雅</b><span class="tag tag-green">临时加班 21:00-22:30</span></div>
+              <div class="m-row" style="font-size:12px;color:var(--muted);">
+                <span>已确认预约：3 单</span>
+                <select onchange="handleCaptainShiftChange(this, '小雅', 3)" style="height:26px;border-radius:6px;border:1px solid var(--border);padding:0 6px;">
+                  <option>早班 10:00-19:00</option><option selected>中班 12:00-21:00</option><option>晚班 14:00-23:00</option><option value="off">周休</option>
+                </select>
+              </div>
+            </div>
+            <div class="m-card">
+              <div class="m-row"><b>糖糖</b><span class="tag tag-red">请假（钉钉已批·只读）</span></div>
+              <div class="m-row" style="font-size:12px;color:var(--muted);"><span>全天事假 · 库存已自动扣减</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 芳疗师端 · 工作台 -->
+    <section class="view" id="view-artisan-workbench">
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="phone-head">
+            <h3>芳疗师工作台</h3>
+            <span class="tag tag-gray">只读视图</span>
+          </div>
+          <div class="phone-body">
+            <div class="segmented" style="width:100%;justify-content:center;">
+              <button class="seg-btn active" style="flex:1;" onclick="showToast('当前：未来 7 天排班')">未来 7 天排班</button>
+              <button class="seg-btn" style="flex:1;" onclick="showToast('演示：切换至今日轮牌视图')">今日轮牌</button>
+            </div>
+            <div class="m-card" style="background:linear-gradient(135deg,#fff7eb 0%,#fff 100%);border-color:#ffd59e;">
+              <div class="m-row"><span style="font-size:12px;color:#874d00;">钉钉「下钟换休」可用余额</span><b style="font-size:18px;color:var(--primary);">3.5 小时</b></div>
+              <div style="font-size:11px;color:var(--muted);">最近入账：12-01 晚下钟至 23:30，自动入账 +1.5h（走钉钉请假抵扣）</div>
+            </div>
+            <div class="m-card"><div class="m-row"><b>今天 · 12-02（周三）</b><span class="tag tag-green">早班 10:00-19:00</span></div><div style="font-size:12px;color:var(--muted);">已确认预约：2 单</div></div>
+            <div class="m-card"><div class="m-row"><b>明天 · 12-03（周四）</b><span class="tag tag-orange">下钟换休 10:00-12:00</span></div><div style="font-size:12px;color:var(--muted);">班次调整为 12:00-19:00 · 已确认预约：1 单</div></div>
+            <div class="m-card"><div class="m-row"><b>12-04（周五）</b><span class="tag tag-green">临时加班 19:00-21:00</span></div><div style="font-size:12px;color:var(--muted);">已确认预约：3 单</div></div>
+            <div class="m-card"><div class="m-row"><b>12-05（周六）</b><span class="tag tag-gray">固定周休</span></div><div style="font-size:12px;color:var(--muted);">已确认预约：0 单</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 门店看板 · 左侧导航与人员管理 -->
+    <section class="view" id="view-pad-personnel">
+      <div class="pad-shell">
+        <aside class="pad-rail">
+          <div class="rail-item" onclick="switchView('pad-board')"><span>📅</span><span>房态看板</span></div>
+          <div class="rail-item" onclick="showToast('预约列表')"><span>📋</span><span>预约列表</span></div>
+          <div class="rail-group-sep"></div>
+          <div class="rail-item active"><span>👥</span><span>人员管理</span></div>
+          <div class="rail-group-sep"></div>
+          <div class="rail-item" onclick="showToast('房间管理')"><span>🚪</span><span>房间管理</span></div>
+          <div class="rail-item" onclick="showToast('客户管理')"><span>⭐</span><span>客户管理</span></div>
+          <div class="rail-item" onclick="showToast('营业订单')"><span>💰</span><span>营业订单</span></div>
+        </aside>
+        <div class="pad-content">
+          <div class="sub-tabs" id="padSubTabs">
+            <div class="sub-tab active" data-sub="status">芳疗师状态（上下架 / 支援）</div>
+            <div class="sub-tab" data-sub="roster7">未来 7 天排班与考勤</div>
+            <div class="sub-tab" data-sub="turn">今日轮牌排序</div>
+          </div>
+          <div id="padSubBody">
+            <table>
+              <thead><tr><th>芳疗师</th><th>当前状态</th><th>角色</th><th>快捷操作</th></tr></thead>
+              <tbody>
+                <tr><td><b>秋秋</b></td><td><span class="tag tag-green">上钟中（豆蔻）</span></td><td>芳疗师</td><td><button class="btn btn-sm" onclick="showToast('上钟中禁止下架')">下架</button></td></tr>
+                <tr><td><b>小雅</b></td><td><span class="tag tag-orange">空闲</span></td><td>技师长</td><td><button class="btn btn-sm" onclick="showToast('已发起跨店支援')">跨店支援</button></td></tr>
+                <tr><td><b>晓晓</b></td><td><span class="tag tag-gray">已下班</span></td><td>芳疗师</td><td><button class="btn btn-sm" onclick="showToast('已上架')">上架</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 门店看板 · 房态看板与帮约抽屉 -->
+    <section class="view" id="view-pad-board">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>门店看板 · 新建预约帮约抽屉（限时预占 / 双来源 / 客户身份分离）</h2>
+            <div class="panel-sub">支持「确认预约」与「待确认限时预占」切换，支持双来源拆分、多人同行逐人填写受服务人</div>
+          </div>
+          <div class="segmented" id="bookModeSeg">
+            <button class="seg-btn active" data-mode="confirm">确认预约</button>
+            <button class="seg-btn" data-mode="hold">待确认限时预占</button>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>预约联系人姓名 *</label><input value="林女士" /></div>
+          <div class="field"><label>联系人手机号 *</label><input value="138****8821" /></div>
+          <div class="field"><label>预约发起渠道 *</label><select><option>电话</option><option selected>企业微信</option><option>个人微信</option><option>现场到店</option><option>其他</option></select></div>
+          <div class="field"><label>支付 / 权益来源 *</label><select><option selected>自有次卡</option><option>自有单次券</option><option>美团团购券</option><option>点评团购券</option><option>抖音团购券</option><option>微信直付</option><option>到店现付</option><option>待定</option></select></div>
+          <div class="field" id="projectField"><label>预约项目 *</label><select><option>芳香舒缓 SPA（90分钟）</option><option>深层肌理释放（90分钟）</option></select></div>
+          <div class="field" id="holdField" style="display:none;"><label>预占保留时长（默认门店配置）</label><select><option selected>30 分钟（到期前 10 分钟提醒）</option><option>45 分钟</option><option>60 分钟</option></select></div>
+          <div class="field"><label>预计开始时间 *</label><input value="2026-12-03 15:00" /></div>
+          <div class="field"><label>拟受服务人与预约联系人相同</label><select id="sameGuestSelect"><option value="yes" selected>相同（默认开启）</option><option value="no">不同 / 多人同行（展开逐人填写）</option></select></div>
+        </div>
+        <div id="guestExtra" style="display:none;margin-top:12px;padding:12px;background:#fafafa;border:1px dashed var(--border);border-radius:8px;">
+          <div style="font-size:12px;font-weight:600;margin-bottom:8px;">实际受服务人信息（支持多人单人独立退改）</div>
+          <div class="grid-2">
+            <div class="field"><label>受服务人 1</label><input value="林女士（本人）" /></div>
+            <div class="field"><label>受服务人 2</label><input value="陈女士 · 139****6610" /></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;">
+          <button class="btn" onclick="showToast('已取消')">取消</button>
+          <button class="btn btn-primary" onclick="showToast('提交成功！看板已生成对应预约/虚线预占卡片')">提交预约</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 通用弹窗 -->
+  <div class="modal-mask" id="commonModal">
+    <div class="modal">
+      <h3 id="modalTitle">操作</h3>
+      <div id="modalBody"></div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" id="modalOkBtn">确定保存</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const views = ['cms-store', 'cms-room', 'cms-therapist', 'captain-personnel', 'artisan-workbench', 'pad-personnel', 'pad-board'];
+    function switchView(id) {
+      if (!views.includes(id)) id = 'cms-store';
+      location.hash = id;
+      document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + id));
+      document.querySelectorAll('.hub-tab').forEach((t) => t.classList.toggle('active', t.dataset.view === id));
+    }
+    document.getElementById('hubTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.hub-tab');
+      if (btn) switchView(btn.dataset.view);
+    });
+    window.addEventListener('hashchange', () => switchView(location.hash.replace('#', '')));
+    switchView(location.hash.replace('#', '') || 'cms-store');
+
+    // 帮约模式切换
+    document.getElementById('bookModeSeg').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      document.querySelectorAll('#bookModeSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      const isHold = btn.dataset.mode === 'hold';
+      document.getElementById('projectField').style.display = isHold ? 'none' : 'block';
+      document.getElementById('holdField').style.display = isHold ? 'block' : 'none';
+    });
+    document.getElementById('sameGuestSelect').addEventListener('change', (e) => {
+      document.getElementById('guestExtra').style.display = e.target.value === 'no' ? 'block' : 'none';
+    });
+
+    // 门店看板二级 Tab
+    document.getElementById('padSubTabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.sub-tab');
+      if (!tab) return;
+      document.querySelectorAll('#padSubTabs .sub-tab').forEach((t) => t.classList.toggle('active', t === tab));
+      const body = document.getElementById('padSubBody');
+      if (tab.dataset.sub === 'roster7') {
+        body.innerHTML = `<div class="alert-warn" style="margin-bottom:12px;">⚠️ 钉钉审批中冲突提醒：秋秋 12-03 10:00-12:00 下钟换休命中 1 笔预约</div><table><thead><tr><th>芳疗师</th><th>今天 12-02</th><th>周四 12-03</th><th>周五 12-04</th></tr></thead><tbody><tr><td><b>秋秋</b></td><td>早班</td><td><span class="tag tag-orange">下钟换休 2h</span></td><td>早班</td></tr><tr><td><b>小雅</b></td><td>中班</td><td>中班</td><td><span class="tag tag-green">中班+加班</span></td></tr></tbody></table>`;
+      } else if (tab.dataset.sub === 'turn') {
+        body.innerHTML = `<div style="font-size:13px;color:var(--ink-2);padding:12px;background:#fafafa;border-radius:8px;">保留原今日轮牌拖拽排序与当日圈牌弹窗（与房态看板实时同步）。</div>`;
+      } else {
+        body.innerHTML = `<table><thead><tr><th>芳疗师</th><th>当前状态</th><th>角色</th><th>快捷操作</th></tr></thead><tbody><tr><td><b>秋秋</b></td><td><span class="tag tag-green">上钟中（豆蔻）</span></td><td>芳疗师</td><td><button class="btn btn-sm" onclick="showToast('上钟中禁止下架')">下架</button></td></tr><tr><td><b>小雅</b></td><td><span class="tag tag-orange">空闲</span></td><td>技师长</td><td><button class="btn btn-sm" onclick="showToast('已发起跨店支援')">跨店支援</button></td></tr><tr><td><b>晓晓</b></td><td><span class="tag tag-gray">已下班</span></td><td>芳疗师</td><td><button class="btn btn-sm" onclick="showToast('已上架')">上架</button></td></tr></tbody></table>`;
+      }
+    });
+
+    function selectDateChip(el) {
+      document.querySelectorAll('#capDateStrip .date-chip').forEach((c) => c.classList.toggle('active', c === el));
+    }
+    function handleCaptainShiftChange(sel, name, orderCount) {
+      if (sel.value === 'off' && orderCount > 0) {
+        showToast(`拦截：${name} 当日已有 ${orderCount} 笔预约，请先改派后再设为周休`);
+        sel.selectedIndex = 0;
+      } else {
+        showToast(`已更新 ${name} 班次`);
+      }
+    }
+
+    function openStoreModal() {
+      document.getElementById('modalTitle').textContent = '编辑预约通用参数';
+      document.getElementById('modalBody').innerHTML = `<div class="field" style="margin-bottom:10px;"><label>两段式整备时长</label><input id="inpPrep" value="常规 30 分钟 / 高峰 15 分钟"/></div><div class="field"><label>待确认限时预占保留时长</label><input id="inpHold" value="默认 30 分钟（到期前 10 分提醒）"/></div>`;
+      document.getElementById('modalOkBtn').onclick = () => {
+        document.getElementById('cfgPrep').textContent = document.getElementById('inpPrep').value;
+        document.getElementById('cfgHold').textContent = document.getElementById('inpHold').value;
+        closeModal(); showToast('门店预约参数已更新');
+      };
+      document.getElementById('commonModal').classList.add('open');
+    }
+    function openLockModal(roomName) {
+      document.getElementById('modalTitle').textContent = `临时锁房 · ${roomName}`;
+      document.getElementById('modalBody').innerHTML = `<div class="field" style="margin-bottom:10px;"><label>锁房日期与时段</label><input id="inpLockTime" value="12-04 14:00-17:00"/></div><div class="field"><label>锁房原因</label><input id="inpLockReason" value="设备检修"/></div>`;
+      document.getElementById('modalOkBtn').onclick = () => { closeModal(); showToast(`已完成冲突校验并锁定 ${roomName}`); };
+      document.getElementById('commonModal').classList.add('open');
+    }
+    function openOvertimeModal() {
+      document.getElementById('modalTitle').textContent = '新增临时加班';
+      document.getElementById('modalBody').innerHTML = `<div class="field" style="margin-bottom:10px;"><label>芳疗师</label><select><option>小雅</option><option>秋秋</option><option>莹莹</option></select></div><div class="field"><label>加班时段</label><input value="12-03 21:00-22:30"/></div>`;
+      document.getElementById('modalOkBtn').onclick = () => { closeModal(); showToast('临时加班已保存，对应时段可约库存已实时释放'); };
+      document.getElementById('commonModal').classList.add('open');
+    }
+    function closeModal() { document.getElementById('commonModal').classList.remove('open'); }
+    let tmr = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(tmr); tmr = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+  </script>
+</body>
+</html>
