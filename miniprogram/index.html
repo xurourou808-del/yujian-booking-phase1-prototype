@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>隅间微信小程序 · C 端预约与闲时礼遇/候补（演示原型）</title>
+<style>
+  :root {
+    --wood: #b8815b; --wood-deep: #9c6844; --wood-soft: #f7efe8; --wood-line: #e9d9cc;
+    --ink: #1a1a1a; --ink-2: #5c5650; --ink-3: #968f88;
+    --paper: #f6f4f0; --white: #ffffff; --line: #ede9e3;
+    --green: #0f9d68; --green-bg: #eaf8f2;
+    --shadow-card: 0 2px 12px rgba(45, 36, 28, 0.04);
+    --shadow-phone: 0 24px 60px rgba(28, 22, 18, 0.14), 0 2px 8px rgba(28, 22, 18, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink); background: radial-gradient(circle at 50% 0%, #f5f2ed 0%, #e7e2da 100%); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; font-size: 13px; -webkit-font-smoothing: antialiased; }
+  .toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); background: rgba(26,26,26,.92); color: #fff; padding: 9px 18px; border-radius: 20px; font-size: 13px; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toast.show { opacity: 1; }
+
+  .scheme-switch { display: inline-flex; flex-wrap: wrap; justify-content: center; background: rgba(255,255,255,.92); padding: 4px; border-radius: 12px; border: 1px solid rgba(184,129,91,.22); gap: 4px; }
+  .scheme-pill { border: none; background: transparent; padding: 6px 14px; border-radius: 9px; font-size: 12px; font-weight: 500; color: var(--ink-2); cursor: pointer; }
+  .scheme-pill.active { background: var(--ink); color: #fff; }
+
+  .iphone {
+    width: 390px; height: 780px; max-height: calc(100vh - 80px); background: var(--paper);
+    border-radius: 36px; box-shadow: var(--shadow-phone); border: 6px solid #26221f;
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+  }
+  .mp-header { background: #fff; padding: 13px 16px 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f2eee9; flex-shrink: 0; }
+  .back-btn { border: none; background: transparent; font-size: 14px; color: var(--ink); cursor: pointer; padding: 2px 6px 2px 0; font-weight: 500; }
+  .mp-title-c { font-size: 15px; font-weight: 600; color: var(--ink); }
+
+  .step-bar { background: #fff; padding: 8px 16px 12px; display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; border-bottom: 1px solid #f2eee9; flex-shrink: 0; }
+  .step-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-3); cursor: pointer; }
+  .step-num { width: 18px; height: 18px; border-radius: 50%; background: #efebe6; color: var(--ink-3); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+  .step-item.active { color: var(--ink); font-weight: 600; }
+  .step-item.active .step-num { background: var(--wood); color: #fff; }
+  .step-item.done { color: var(--wood-deep); }
+  .step-item.done .step-num { background: var(--wood-soft); color: var(--wood-deep); }
+
+  .mp-scroll { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .mp-scroll::-webkit-scrollbar { width: 0; }
+
+  .card { background: #fff; border-radius: 16px; padding: 15px 16px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 11px; }
+  .card-hd { display: flex; justify-content: space-between; align-items: center; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 6px 12px; border-radius: 20px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); font-size: 12px; cursor: pointer; transition: .15s; }
+  .chip.active { background: var(--wood-soft); border-color: var(--wood); color: var(--wood-deep); font-weight: 600; }
+
+  .t-list { display: flex; flex-direction: column; gap: 10px; }
+  .dir-card { background: #fff; border-radius: 14px; padding: 12px; box-shadow: var(--shadow-card); display: flex; gap: 12px; align-items: center; border: 1.5px solid #f2eee9; cursor: pointer; transition: .15s; }
+  .dir-card.active { border-color: var(--wood); background: #fcf8f4; }
+  .dir-avatar { width: 60px; height: 72px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+  .dir-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dir-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .dir-quote { font-size: 11px; color: var(--ink-2); background: #f8f5f1; padding: 4px 7px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge-senior { background: #26221f; color: #f1d4a7; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+  .badge-pro { background: var(--wood-soft); color: var(--wood-deep); font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+  .badge-liked { background: #fff4e5; color: #c77400; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+  .badge-perk { background: #eaf8f2; color: #0f9d68; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+  .t-tag { font-size: 10px; color: var(--ink-2); background: #f5f2ee; padding: 2px 6px; border-radius: 4px; }
+
+  .summary-pill { background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow-card); display: flex; justify-content: space-between; align-items: center; }
+  .date-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+  .date-scroll::-webkit-scrollbar { height: 0; }
+  .date-btn { flex-shrink: 0; width: 64px; padding: 9px 4px; border-radius: 12px; border: 1px solid var(--line); background: #fff; text-align: center; cursor: pointer; }
+  .date-btn.active { background: var(--wood); border-color: var(--wood); color: #fff; }
+  .slot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .slot-box { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 3px; position: relative; }
+  .slot-box.active { background: var(--wood-soft); border-color: var(--wood); }
+  .slot-box.active strong { color: var(--wood-deep); }
+  .slot-box.waitlist { background: #fcfaf7; border-style: dashed; border-color: #d7c8b8; }
+
+  .pay-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; border-radius: 12px; border: 1.5px solid #f0ece6; cursor: pointer; }
+  .pay-item.active { border-color: var(--wood); background: #fcf8f4; }
+  .pay-radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #d5cfc8; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  .pay-item.active .pay-radio { border-color: var(--wood); background: var(--wood); color: #fff; }
+
+  .in-sheet { position: absolute; inset: 0; background: var(--paper); z-index: 40; display: none; flex-direction: column; }
+  .in-sheet.open { display: flex; }
+  .profile-hero { height: 210px; position: relative; overflow: hidden; flex-shrink: 0; }
+  .profile-hero img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-hero-grad { position: absolute; inset: 0; background: linear-gradient(to top, rgba(26,22,18,.78) 0%, transparent 60%); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; color: #fff; }
+  .profile-back { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,.42); color: #fff; border: none; padding: 5px 12px; border-radius: 16px; font-size: 12px; cursor: pointer; }
+  .stat-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .stat-cell { background: #fff; border-radius: 12px; padding: 10px; text-align: center; box-shadow: var(--shadow-card); }
+  .review-item { padding: 10px 0; border-bottom: 1px solid #f2eee9; display: flex; flex-direction: column; gap: 4px; }
+  .review-item:last-child { border-bottom: none; }
+
+  .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid #e0dad3; background: #fff; cursor: pointer; font-size: 12px; }
+  .mp-footer { background: #fff; padding: 12px 16px; border-top: 1px solid #f0ece6; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .cta-btn { border: none; background: var(--wood); color: #fff; padding: 11px 22px; border-radius: 24px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(184,129,91,.32); }
+  .mp-tabbar { height: 48px; background: #fff; border-top: 1px solid #f2eee9; display: grid; grid-template-columns: repeat(3, 1fr); flex-shrink: 0; }
+  .mp-tabbar button { border: none; background: transparent; cursor: pointer; font-size: 12px; color: var(--ink-3); }
+  .mp-tabbar button.active { color: var(--wood); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="scheme-switch">
+    <button class="scheme-pill active" id="schBBtn" onclick="setScheme('B')">方案 B · 按等级定价</button>
+    <button class="scheme-pill" id="schABtn" onclick="setScheme('A')">方案 A · 门店推荐 + 指定费</button>
+    <button class="scheme-pill" id="perkBtn" onclick="jumpToWaitlistAndPerks()">体验五期：闲时礼遇 & 满位候补</button>
+  </div>
+
+  <div class="iphone">
+    <div class="mp-header">
+      <button class="back-btn" id="stepBackBtn" style="visibility:hidden;" onclick="prevStep()">‹ 上一步</button>
+      <span class="mp-title-c" id="mpHeaderTitle">星光大道店 · 预约</span>
+      <span style="width:52px;"></span>
+    </div>
+
+    <div class="step-bar" id="stepBar">
+      <div class="step-item active" id="st1" onclick="goStep(1)"><span class="step-num">1</span><span>选芳疗师</span></div>
+      <div class="step-item" id="st2" onclick="goStep(2)"><span class="step-num">2</span><span>选时间</span></div>
+      <div class="step-item" id="st3" onclick="goStep(3)"><span class="step-num">3</span><span>确认结算</span></div>
+    </div>
+
+    <div id="page-step1" class="mp-scroll">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">寻隐 90分钟</span><span style="font-size:11px;color:var(--ink-3);">确认即锁房与芳疗师</span></div>
+        <div class="chip-row">
+          <button class="chip active" id="g1Chip" onclick="setGuests(1)">1 人独享</button>
+          <button class="chip" id="g2Chip" onclick="setGuests(2)">2 人同房</button>
+        </div>
+      </div>
+      <div class="chip-row" id="tierFilterRow"></div>
+      <div class="t-list" id="step1TherapistList"></div>
+    </div>
+
+    <div id="page-step2" class="mp-scroll" style="display:none;">
+      <div class="summary-pill">
+        <div>
+          <div style="font-size:13px;font-weight:600;" id="s2SummaryTitle">寻隐 90分钟 · 1人 · 妮子（资深）</div>
+          <div style="font-size:11px;color:var(--ink-3);margin-top:2px;">星光大道店 · 三期整轮排班推荐引擎驱动</div>
+        </div>
+        <button class="btn" style="padding:4px 10px;font-size:11px;" onclick="goStep(1)">重选</button>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">选择日期（未来 7 天）</span></div>
+        <div class="date-scroll" id="dateScroll"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">选择到店时间</span><span class="badge-perk">工作日 11-16 点赠热石礼遇</span></div>
+        <div class="slot-grid" id="slotGrid"></div>
+        <div id="slotTip" style="font-size:11px;color:var(--ink-3);line-height:1.5;"></div>
+      </div>
+    </div>
+
+    <div id="page-step3" class="mp-scroll" style="display:none;">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">预约信息确认</span><button class="btn" style="padding:3px 9px;font-size:11px;" onclick="goStep(2)">改时间</button></div>
+        <div style="font-size:12px;color:var(--ink-2);line-height:1.8;" id="s3SummaryBody"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">结算方式</span><span style="font-size:11px;color:var(--ink-3);">次卡 / 团购券通兑</span></div>
+        <div class="pay-item active" onclick="setPay('wechat', this)">
+          <div><strong style="font-size:13px;">微信先约后付</strong><div style="font-size:11px;color:var(--ink-3);">锁位 10 分钟，超时自动释放</div></div>
+          <div style="display:flex;align-items:center;gap:8px;"><strong id="payW">¥428</strong><span class="pay-radio">✓</span></div>
+        </div>
+        <div class="pay-item" onclick="setPay('card', this)">
+          <div><strong style="font-size:13px;">自有次卡抵扣（余 3 次）</strong><div style="font-size:11px;color:var(--ink-3);">取消原路返次，不退原购卡</div></div>
+          <div style="display:flex;align-items:center;gap:8px;"><strong id="payC" style="color:var(--wood-deep);">+¥30</strong><span class="pay-radio"></span></div>
+        </div>
+        <div class="pay-item" onclick="setPay('ota', this)">
+          <div><strong style="font-size:13px;">美团 / 抖音团购券</strong><div style="font-size:11px;color:var(--ink-3);">预验券锁位，到店扫码核销</div></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--wood);">已验券</span><span class="pay-radio"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">本次服务偏好</span><span style="font-size:11px;color:var(--ink-3);">上钟前直达芳疗师</span></div>
+        <div class="chip-row" id="prefChips"></div>
+      </div>
+    </div>
+
+    <div id="mp-tab-my" class="mp-scroll" style="display:none;"></div>
+    <div id="mp-tab-msg" class="mp-scroll" style="display:none;"></div>
+
+    <div class="mp-footer" id="mpFooter">
+      <div>
+        <div style="font-size:19px;font-weight:700;color:var(--ink);" id="footPrice">¥428</div>
+        <div style="font-size:11px;color:var(--ink-3);" id="footSub">已选 妮子（资深）</div>
+      </div>
+      <button class="cta-btn" id="footCta" onclick="nextStep()">下一步：选时间</button>
+    </div>
+
+    <div class="mp-tabbar">
+      <button class="active" onclick="switchMpTab('book', this)">预约</button>
+      <button onclick="switchMpTab('my', this)">我的预约</button>
+      <button onclick="switchMpTab('msg', this)">候补与通知</button>
+    </div>
+
+    <div class="in-sheet" id="profileSheet">
+      <div id="profileContent" style="display:flex;flex-direction:column;height:100%;"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+function makePortrait(name, bg1, bg2, accent) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="240" height="280" fill="url(#g)"/><circle cx="120" cy="104" r="44" fill="${accent}" opacity="0.92"/><path d="M46 280 C46 202 82 174 120 174 C158 174 194 202 194 280 Z" fill="${accent}" opacity="0.88"/><circle cx="120" cy="100" r="38" fill="#f7e7da" opacity="0.95"/><path d="M84 96 C88 60 152 60 156 96 C148 76 92 76 84 96 Z" fill="#3b2f2a" opacity="0.85"/><text x="120" y="246" text-anchor="middle" fill="#fff" font-family="PingFang SC,sans-serif" font-size="16" font-weight="600" opacity="0.9">${name}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+const THERAPISTS = [
+  { id:'t1', name:'妮子', isSenior:true, liked:true, years:6, rate:'98.8%', count:'1,420次', repeat:'418位熟客', tags:['肩颈渗透力强','静音放松'], bio:'6 年芳香理疗经验，擅长深层肩颈松解与睡眠舒缓，手法渗透稳重不生硬。', photo: makePortrait('妮子','#3b322c','#1f1a17','#8c6950'), reviews:[{u:'林**', d:'3天前', p:'寻隐 90分', t:'手法太稳了，肩颈按完立刻松了一大截，全程静音不推销！'},{u:'陈**', d:'1周前', p:'寻隐 90分', t:'已经复购第五次了，每次都专门约她的档期。'}] },
+  { id:'t2', name:'小绒', isSenior:true, liked:false, years:5, rate:'98.5%', count:'1,180次', repeat:'352位熟客', tags:['腰背深度理疗','筋膜放松'], bio:'5 年专业推拿与芳疗背景，尤其擅长久坐办公族腰背酸痛调理。', photo: makePortrait('小绒','#463932','#261f1b','#a47c5e'), reviews:[{u:'周**', d:'2天前', p:'寻隐 90分', t:'腰背僵硬了好久，按完当晚睡得特别香。'}] },
+  { id:'t3', name:'瑶瑶', isSenior:true, liked:false, years:5, rate:'98.2%', count:'1,050次', repeat:'310位熟客', tags:['头部减压','节奏舒缓'], bio:'擅长偏头痛、失眠与情绪焦虑人群的头肩颈轻柔渗透芳疗。', photo: makePortrait('瑶瑶','#3e3530','#241e1b','#9a7357'), reviews:[{u:'吴**', d:'4天前', p:'寻隐 90分', t:'节奏特别治愈，按到一半直接睡着了。'}] },
+  { id:'t4', name:'佳佳', isSenior:false, liked:false, years:3, rate:'96.8%', count:'680次', repeat:'164位熟客', tags:['手法柔和稳健','腰背舒缓'], bio:'3 年一线芳疗经验，手法柔和细腻，适合初次体验精油 SPA 的顾客。', photo: makePortrait('佳佳','#d9c4b2','#b8997f','#8d674a'), reviews:[{u:'赵**', d:'昨天', p:'寻隐 90分', t:'很温柔，力度轻重都会提前确认，很舒服。'}] },
+  { id:'t5', name:'孟孟', isSenior:false, liked:false, years:3, rate:'96.5%', count:'590次', repeat:'142位熟客', tags:['腿部放松','运动恢复'], bio:'擅长下肢水肿消解与运动后腿部肌肉拉伸放松。', photo: makePortrait('孟孟','#d3bfb0','#b3947d','#886448'), reviews:[{u:'钱**', d:'5天前', p:'寻隐 90分', t:'跑完步来按腿部，按完走路轻松很多。'}] },
+  { id:'t6', name:'久久', isSenior:false, liked:false, years:2, rate:'96.1%', count:'460次', repeat:'98位熟客', tags:['肩颈舒缓','细致耐心'], bio:'服务细致耐心，流程完整，深受附近上班族好评。', photo: makePortrait('久久','#dcc9b8','#bca088','#926d51'), reviews:[{u:'孙**', d:'1周前', p:'寻隐 90分', t:'全程很安静，细节照顾得很周到。'}] },
+  { id:'t7', name:'木槿', isSenior:false, liked:false, years:2, rate:'95.9%', count:'420次', repeat:'86位熟客', tags:['温和解压','助眠放松'], bio:'擅长轻中力度全身舒缓，帮助释放工作疲惫。', photo: makePortrait('木槿','#d5c3b5','#b59984','#8a684d'), reviews:[{u:'李**', d:'6天前', p:'寻隐 90分', t:'手法很稳，氛围和温度都很舒服。'}] }
+];
+
+const state = {
+  scheme: 'B', step: 1, tab: 'book', guests: 1, selectedId: 't1', tierFilter: 'all',
+  date: '明天 12/04', slot: '13:00', pay: 'wechat', prefs: ['力度偏重','静音放松','重点肩颈'],
+  waitlist: [{ time: '周五 12/05 19:30', art: '妮子（资深）', status: '候补排队中（有空位微信推 15 分钟锁位链接）' }],
+  myAppts: [{ id:'m1', time:'今天 14:30', art:'妮子（资深）', main:'美团团购券 + 升档差价 ¥30', perk:'已赠工作日闲时热石礼遇', pref:'力度偏重 · 静音放松 · 重点肩颈' }]
+};
+
+function toast(m) { const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2400); }
+function setScheme(sc) { state.scheme=sc; document.getElementById('schBBtn').classList.toggle('active',sc==='B'); document.getElementById('schABtn').classList.toggle('active',sc==='A'); renderAll(); }
+function jumpToWaitlistAndPerks() { state.tab='book'; switchMpTab('book', document.querySelectorAll('.mp-tabbar button')[0]); goStep(2); toast('已定位至五期：工作日闲时点约礼遇 & 晚高峰满位一键候补'); }
+function setGuests(n) { state.guests=n; document.getElementById('g1Chip').classList.toggle('active',n===1); document.getElementById('g2Chip').classList.toggle('active',n===2); renderAll(); }
+function setPay(p, el) { state.pay=p; document.querySelectorAll('.pay-item').forEach(x=>{x.classList.remove('active'); x.querySelector('.pay-radio').textContent='';}); el.classList.add('active'); el.querySelector('.pay-radio').textContent='✓'; renderAll(); }
+function togglePref(v) { state.prefs = state.prefs.includes(v) ? state.prefs.filter(x=>x!==v) : [...state.prefs, v]; renderAll(); }
+
+function goStep(s) { state.step = s; renderStepVisibility(); renderMini(); }
+function prevStep() { if (state.step > 1) goStep(state.step - 1); }
+function nextStep() {
+  if (state.step < 3) return goStep(state.step + 1);
+  const picked = THERAPISTS.find(t=>t.id===state.selectedId);
+  const isOffPeak = state.slot === '13:00' || state.slot === '15:00';
+  state.myAppts.unshift({
+    id:'m'+Date.now(),
+    time:`${state.date} ${state.slot}`,
+    art: picked?`${picked.name}（${picked.isSenior?'资深':'专业'}）`:'门店安排',
+    main: state.pay==='wechat'?'微信已付':'次卡/团购券抵扣',
+    perk: isOffPeak ? '已赠工作日闲时热石礼遇' : '晚间整轮锁位',
+    pref: state.prefs.join(' · ')
+  });
+  toast('预约成功！已同步至前台房态看板与芳疗师端');
+  state.step = 1;
+  switchMpTab('my', document.querySelectorAll('.mp-tabbar button')[1]);
+}
+function joinWaitlist(slotTime) {
+  const picked = THERAPISTS.find(t=>t.id===state.selectedId);
+  state.waitlist.unshift({
+    time: `${state.date} ${slotTime}`,
+    art: picked ? `${picked.name}（${picked.isSenior?'资深':'专业'}）` : '不指定芳疗师',
+    status: '已订阅候补（一旦退改空出将推送 15 分钟专属抢订通知）'
+  });
+  toast(`已加入 ${state.date} ${slotTime} 满位候补`);
+  switchMpTab('msg', document.querySelectorAll('.mp-tabbar button')[2]);
+}
+function switchMpTab(t, btn) {
+  state.tab = t;
+  document.querySelectorAll('.mp-tabbar button').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  renderStepVisibility();
+  renderAll();
+}
+function renderStepVisibility() {
+  const isBook = state.tab === 'book';
+  document.getElementById('stepBar').style.display = isBook ? 'grid' : 'none';
+  document.getElementById('mpFooter').style.display = isBook ? 'flex' : 'none';
+  document.getElementById('stepBackBtn').style.visibility = (isBook && state.step > 1) ? 'visible' : 'hidden';
+  document.getElementById('mpHeaderTitle').textContent = isBook
+    ? (state.step===1 ? '星光大道店 · 选芳疗师' : state.step===2 ? '星光大道店 · 选时间' : '确认预约与结算')
+    : (state.tab==='my' ? '我的预约' : '满位候补与服务通知');
+  [1,2,3].forEach(i => {
+    document.getElementById('page-step'+i).style.display = (isBook && state.step===i) ? 'flex' : 'none';
+    const el = document.getElementById('st'+i);
+    el.className = 'step-item' + (state.step===i ? ' active' : state.step>i ? ' done' : '');
+  });
+  document.getElementById('mp-tab-my').style.display = state.tab==='my' ? 'flex' : 'none';
+  document.getElementById('mp-tab-msg').style.display = state.tab==='msg' ? 'flex' : 'none';
+}
+
+function getPrice(t) {
+  if (!t) return { extra: 0, label: state.scheme==='B' ? '¥398' : '免费', sub: '标准价' };
+  if (state.scheme === 'B') {
+    const extra = t.isSenior ? 30 : 0;
+    return { extra, label: '¥' + (398 + extra), sub: t.isSenior ? '资深等级价' : '专业标准价' };
+  }
+  const extra = t.isSenior ? 29.9 : 9.9;
+  return { extra, label: '+¥' + extra, sub: t.isSenior ? '资深指定费' : '专业指定费' };
+}
+
+function renderMini() {
+  const picked = THERAPISTS.find(t=>t.id===state.selectedId);
+  const pInfo = getPrice(picked);
+
+  const flts = [{k:'all',l:'全部 (7)'},{k:'senior',l:'资深芳疗师 (3)'},{k:'pro',l:'专业芳疗师 (4)'}];
+  document.getElementById('tierFilterRow').innerHTML = flts.map(f => `<button class="chip ${state.tierFilter===f.k?'active':''}" onclick="state.tierFilter='${f.k}'; renderMini()">${f.l}</button>`).join('');
+
+  const autoCard = state.tierFilter==='all' ? `
+    <div class="dir-card ${state.selectedId==='auto'?'active':''}" onclick="state.selectedId='auto'; renderMini()">
+      <div class="dir-avatar" style="background:linear-gradient(135deg,#f3ece4,#e5d7c7);display:flex;align-items:center;justify-content:center;color:var(--wood-deep);font-weight:600;font-size:13px;">门店安排</div>
+      <div class="dir-info">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>门店为您安排</strong><strong style="color:var(--green);">${state.scheme==='B'?'¥398':'免费'}</strong></div>
+        <div style="font-size:11px;color:var(--ink-3);">优先安排空闲芳疗师 · 自动避开历史黑名单</div>
+      </div>
+    </div>` : '';
+
+  const list = THERAPISTS.filter(t => state.tierFilter==='all' || (state.tierFilter==='senior' && t.isSenior) || (state.tierFilter==='pro' && !t.isSenior));
+  document.getElementById('step1TherapistList').innerHTML = autoCard + list.map(t => {
+    const tp = getPrice(t);
+    return `<div class="dir-card ${state.selectedId===t.id?'active':''}" onclick="state.selectedId='${t.id}'; renderMini()">
+      <div class="dir-avatar" onclick="event.stopPropagation(); openProfile('${t.id}')"><img src="${t.photo}" alt="${t.name}" /></div>
+      <div class="dir-info">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:5px;">
+            <strong style="font-size:14px;">${t.name}</strong>
+            <span class="${t.isSenior?'badge-senior':'badge-pro'}">${t.isSenior?'资深':'专业'}</span>
+            ${t.liked?'<span class="badge-liked">常约</span>':''}
+          </div>
+          <strong style="color:var(--wood-deep);font-size:14px;">${tp.label}</strong>
+        </div>
+        <div style="font-size:11px;color:var(--ink-3);">${t.years}年经验 · 好评 ${t.rate} · ${t.count}</div>
+        <div class="dir-quote">“${t.reviews[0].t}”</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+          <div style="display:flex;gap:4px;">${t.tags.map(x=>`<span class="t-tag">${x}</span>`).join('')}</div>
+          <span style="font-size:11px;color:var(--wood);font-weight:500;" onclick="event.stopPropagation(); openProfile('${t.id}')">看主页与评价 ›</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('s2SummaryTitle').textContent = `寻隐 90分钟 · ${state.guests}人 · ${picked ? picked.name+'（'+(picked.isSenior?'资深':'专业')+'）' : '门店安排'}`;
+  const dates = [{w:'今天',d:'12/03'},{w:'明天',d:'12/04'},{w:'周五',d:'12/05'},{w:'周六',d:'12/06'},{w:'周日',d:'12/07'},{w:'周一',d:'12/08'},{w:'周二',d:'12/09'}];
+  document.getElementById('dateScroll').innerHTML = dates.map(x => {
+    const k = `${x.w} ${x.d}`;
+    return `<div class="date-btn ${state.date===k?'active':''}" onclick="state.date='${k}'; renderMini()"><div style="font-size:10px;opacity:.8;">${x.w}</div><div style="font-weight:600;margin-top:2px;">${x.d}</div></div>`;
+  }).join('');
+
+  const slots = [
+    { t:'13:00', ok:true, perk:true, tip:'整轮可约 · 赠热石礼遇' },
+    { t:'15:00', ok:true, perk:true, tip:'整轮可约 · 赠草本足浴' },
+    { t:'18:00', ok:true, perk:false, tip:'晚高峰整轮可约' },
+    { t:'19:30', ok:false, waitlist:true, tip:'已约满 · 点击订阅候补' },
+    { t:'20:30', ok: state.selectedId==='auto', waitlist: state.selectedId!=='auto', tip: state.selectedId==='auto'?'门店安排整轮可约':'点钟配额已满 · 点击候补' }
+  ];
+  document.getElementById('slotGrid').innerHTML = slots.map(s => {
+    if (s.ok) {
+      return `<div class="slot-box ${state.slot===s.t?'active':''}" onclick="state.slot='${s.t}'; renderMini()"><strong>${s.t}</strong><span style="font-size:11px;color:${s.perk?'var(--green)':'var(--ink-3)'};">${s.tip}</span></div>`;
+    }
+    return `<div class="slot-box waitlist" onclick="joinWaitlist('${s.t}')"><strong>${s.t}</strong><span style="font-size:11px;color:var(--wood-deep);font-weight:500;">${s.tip} ›</span></div>`;
+  }).join('');
+  document.getElementById('slotTip').textContent = '仅开放贴合整轮排班的到店时间（自动拦截会产生 45-75 分钟死角碎片的散点时间）；约满时段可一键订阅候补。';
+
+  const isOffPeak = state.slot === '13:00' || state.slot === '15:00';
+  document.getElementById('s3SummaryBody').innerHTML = `门店：星光大道店<br>项目：寻隐 90分钟（${state.guests} 人）<br>芳疗师：<strong>${picked ? picked.name+'（'+(picked.isSenior?'资深':'专业')+'）' : '门店为您安排'}</strong><br>时间：<strong>${state.date} ${state.slot}</strong>${isOffPeak?'<br>礼遇：<span style="color:var(--green);font-weight:600;">工作日闲时点约礼遇（免费赠热石体验，不降原价）</span>':''}`;
+  document.getElementById('prefChips').innerHTML = ['力度偏轻','力度适中','力度偏重','静音放松','适度交流','重点肩颈','重点腰背'].map(p => `<button class="chip ${state.prefs.includes(p)?'active':''}" onclick="togglePref('${p}')">${p}</button>`).join('');
+
+  const mainAmt = state.pay==='wechat' ? 398 * state.guests : 0;
+  const extraAmt = pInfo.extra * state.guests;
+  const total = mainAmt + extraAmt;
+  document.getElementById('payW').textContent = '¥' + (398 * state.guests + extraAmt);
+  document.getElementById('payC').textContent = extraAmt > 0 ? '+¥' + extraAmt : '¥0';
+
+  if (state.step === 1) {
+    document.getElementById('footPrice').textContent = '¥' + (398 * state.guests + extraAmt);
+    document.getElementById('footSub').textContent = picked ? `已选 ${picked.name}（${picked.isSenior?'资深':'专业'}）` : '已选 门店安排';
+    document.getElementById('footCta').textContent = '下一步：选时间';
+  } else if (state.step === 2) {
+    document.getElementById('footPrice').textContent = `${state.date.split(' ')[1]} ${state.slot}`;
+    document.getElementById('footSub').textContent = isOffPeak ? '含工作日闲时点约礼遇' : '整轮档期锁定';
+    document.getElementById('footCta').textContent = '下一步：确认结算';
+  } else {
+    document.getElementById('footPrice').textContent = '¥' + (total % 1 ? total.toFixed(1) : total);
+    document.getElementById('footSub').textContent = extraAmt > 0 ? (state.pay==='wechat'?'含资深等级价':`券/卡抵扣 + 差价 ¥${extraAmt}`) : '标准价 / 权益直抵';
+    document.getElementById('footCta').textContent = '确认预约并锁位';
+  }
+}
+
+function openProfile(id) {
+  const t = THERAPISTS.find(x=>x.id===id), p = getPrice(t);
+  document.getElementById('profileContent').innerHTML = `
+    <div class="profile-hero"><img src="${t.photo}" alt="${t.name}" /><button class="profile-back" onclick="document.getElementById('profileSheet').classList.remove('open')">‹ 返回</button>
+      <div class="profile-hero-grad"><div style="display:flex;align-items:center;gap:8px;"><strong style="font-size:20px;">${t.name}</strong><span class="${t.isSenior?'badge-senior':'badge-pro'}">${t.isSenior?'资深芳疗师':'专业芳疗师'}</span></div><div style="font-size:12px;opacity:.9;margin-top:4px;">${t.tags.join(' · ')}</div></div>
+    </div>
+    <div class="mp-scroll">
+      <div class="stat-strip"><div class="stat-cell"><strong style="font-size:16px;">${t.years} 年</strong><div style="font-size:10px;color:var(--ink-3);">从业年限</div></div><div class="stat-cell"><strong style="font-size:16px;color:var(--wood-deep);">${t.rate}</strong><div style="font-size:10px;color:var(--ink-3);">好评率</div></div><div class="stat-cell"><strong style="font-size:16px;">${t.repeat}</strong><div style="font-size:10px;color:var(--ink-3);">复约熟客</div></div></div>
+      <div class="card"><div class="card-title">个人简介</div><div style="font-size:12px;color:var(--ink-2);line-height:1.6;">${t.bio}</div></div>
+      <div class="card"><div class="card-hd"><span class="card-title">精选顾客评价</span><span style="font-size:11px;color:var(--ink-3);">${t.count}</span></div>${t.reviews.map(r=>`<div class="review-item"><div style="display:flex;justify-content:space-between;"><strong style="font-size:12px;">${r.u} · ${r.p}</strong><span style="color:#d9913b;">★★★★★</span></div><div style="font-size:12px;color:var(--ink-2);">${r.t}</div><div style="font-size:10px;color:var(--ink-3);">${r.d}</div></div>`).join('')}</div>
+    </div>
+    <div class="mp-footer"><div><strong style="font-size:18px;">${p.label}</strong><div style="font-size:11px;color:var(--ink-3);">${p.sub}</div></div><button class="cta-btn" onclick="state.selectedId='${t.id}'; document.getElementById('profileSheet').classList.remove('open'); goStep(2);">选她并去选时间</button></div>`;
+  document.getElementById('profileSheet').classList.add('open');
+}
+
+function renderOthers() {
+  document.getElementById('mp-tab-my').innerHTML = state.myAppts.map(a => `<div class="card"><div class="card-hd"><span class="card-title">${a.time} · 寻隐 90分</span><span style="color:var(--wood);font-weight:600;font-size:12px;">已确认</span></div><div style="font-size:12px;color:var(--ink-2);line-height:1.7;">芳疗师：${a.art}<br>结算：${a.main}<br>礼遇：${a.perk}<br>偏好：${a.pref}</div></div>`).join('');
+  document.getElementById('mp-tab-msg').innerHTML = state.waitlist.map(w => `<div class="card"><div class="card-hd"><span class="card-title">${w.time}</span><span class="badge-perk">候补监控中</span></div><div style="font-size:12px;color:var(--ink-2);line-height:1.7;">意向芳疗师：${w.art}<br>${w.status}</div></div>`).join('');
+}
+
+function renderAll() { renderStepVisibility(); renderMini(); renderOthers(); }
+renderAll();
+if (window.location.hash === '#waitlist') jumpToWaitlistAndPerks();
+</script>
+</body>
+</html>

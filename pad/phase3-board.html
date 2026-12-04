@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script>window.__PROTO_PHASE__=3;if(!location.hash||location.hash==="#/")location.hash="#/board";</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+<title>隅间</title>
+<link rel="stylesheet" href="./umi.615f94a3.css">
+<script async src="./scripts/loading.js"></script>
+<script src="./preload_helper.17e9a525.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script src="./umi.12a7591e.js"></script>
+<script>
+    function flexible (win, doc) {
+        if (!win.addEventListener) return;
+        function setFont() {
+          var html = document.documentElement;
+          // html.style.fontSize = 16 * (html.clientWidth * 2 / 2420) + 'px';
+          html.style.fontSize = '16px';
+        }
+        setFont();
+        setTimeout(
+          function () {
+            setFont()
+          }, 300
+        );
+        doc.addEventListener('DOMContentLoaded', setFont, false);
+        win.addEventListener('resize', setFont, false);
+        win.addEventListener('load', setFont, false);
+      }
+      flexible(window, document)
+      document.addEventListener('touchmove', e => {
+        e.preventDefalut && e.preventDefalut();
+      }, {passive: false})
+    </script>
+<script>
+    if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(registration => {
+        console.log('SW registered: ', registration);
+        registration.update()
+        }).catch(registrationError => {
+        console.log('SW registration failed: ', registrationError);
+        });
+    });
+  }</script>
+<script>
+    window.speechSynthesis.getVoices()
+    </script>
+</body>
+</html>

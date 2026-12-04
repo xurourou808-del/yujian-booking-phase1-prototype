@@ -4,10 +4,12 @@
         //总的来说就是监听当然窗口的变化，一旦有变化就需要重新设置根字体的值
         resizeEvt = 'onorientationchange' in window ? 'orientationchange' : 'resize',
         recalc = function () {
-          //设置根字体大小
-          docEl.style.fontSize = 50 * (docEl.clientWidth / 375) + 'px'
+          //设置根字体大小（桌面浏览器打开时按手机宽度上限 430px 计算）
+          var w = Math.min(docEl.clientWidth || 375, 430)
+          docEl.style.fontSize = 50 * (w / 375) + 'px'
           setTimeout(function () {
-            docEl.style.fontSize = 50 * (docEl.clientWidth / 375) + 'px'
+            var w2 = Math.min(docEl.clientWidth || 375, 430)
+            docEl.style.fontSize = 50 * (w2 / 375) + 'px'
           }, 200)
         }
       //绑定浏览器缩放与加载时间
@@ -63,4 +65,4 @@
           win[export_obj] = _collect
         }
         win[export_obj].l = +new Date()
-      })(window, 'collectEvent')</script><script async src="https://lf3-data.volccdn.com/obj/data-static/log-sdk/collect/5.0/collect-rangers-v5.0.0.js"></script><script type="module" crossorigin src="./assets/index-31cc6647.js"></script><link rel="modulepreload" crossorigin href="./assets/runtime-core.esm-bundler-ce2ad9e0.js"><link rel="stylesheet" href="./assets/index-f13940b7.css"></head><body><div id="app"></div></body></html>
+      })(window, 'collectEvent')</script><script async src="https://lf3-data.volccdn.com/obj/data-static/log-sdk/collect/5.0/collect-rangers-v5.0.0.js"></script><style>@media (min-width:520px){html{background:#ebeef3}body{max-width:4.3rem;margin:0 auto!important;min-height:100vh;background:#f5f6fa;-webkit-box-shadow:0 .08rem .36rem rgba(20,22,30,.1);box-shadow:0 .08rem .36rem rgba(20,22,30,.1);position:relative}}</style><script defer src="./assets/index-1057f6ad.js"></script><link rel="stylesheet" href="./assets/style-ec5659e3.css"></head><body><div id="app"></div></body></html>

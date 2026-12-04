@@ -1,1 +1,0 @@
-const a=/^1\d{10}$/,o=/^\d{4}$/,i=s=>s.replace(/\D/g,"").slice(0,11),n=s=>s.replace(/\D/g,"").slice(0,4),t=s=>a.test(s),c=s=>o.test(s),l=(s,e)=>s instanceof Error&&s.message?s.message:e;export{c as a,n as b,l as g,t as i,i as n};

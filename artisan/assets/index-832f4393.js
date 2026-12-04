@@ -1,1 +1,0 @@
-import{bk as n}from"./index-61b6d92a.js";import{L as o}from"./index-3157f665.js";const m=t=>{let e;return typeof t=="string"&&(t={text:t}),{show:()=>{if(!e){e=n(o,t).mount(document.createElement("div"));const d=document.createElement("div");d.appendChild(e.$el),document.body.appendChild(d)}e.showLoading()},hide:()=>{e&&e.hideLoading()}}};export{m as u};
