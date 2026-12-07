@@ -1,408 +1,2409 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>隅间微信小程序 · C 端预约与闲时礼遇/候补（演示原型）</title>
-<style>
-  :root {
-    --wood: #b8815b; --wood-deep: #9c6844; --wood-soft: #f7efe8; --wood-line: #e9d9cc;
-    --ink: #1a1a1a; --ink-2: #5c5650; --ink-3: #968f88;
-    --paper: #f6f4f0; --white: #ffffff; --line: #ede9e3;
-    --green: #0f9d68; --green-bg: #eaf8f2;
-    --shadow-card: 0 2px 12px rgba(45, 36, 28, 0.04);
-    --shadow-phone: 0 24px 60px rgba(28, 22, 18, 0.14), 0 2px 8px rgba(28, 22, 18, 0.06);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink); background: radial-gradient(circle at 50% 0%, #f5f2ed 0%, #e7e2da 100%); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; font-size: 13px; -webkit-font-smoothing: antialiased; }
-  .toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); background: rgba(26,26,26,.92); color: #fff; padding: 9px 18px; border-radius: 20px; font-size: 13px; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity .2s; }
-  .toast.show { opacity: 1; }
+  <script>window.__MP_PHASE__ = 5;</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>隅间 YUJIAN SPA</title>
+  <style>
+    :root {
+      --ink: #24211e;
+      --ink-soft: #6e675f;
+      --ink-muted: #a69e95;
+      --paper: #f7f4ef;
+      --card: #ffffff;
+      --brand: #7b5c43;
+      --brand-deep: #59402c;
+      --brand-soft: #f3ece4;
+      --accent: #b8734b;
+      --sage: #2f6b53;
+      --sage-soft: #e8f4ee;
+      --line: #e8e2d9;
+    }
 
-  .scheme-switch { display: inline-flex; flex-wrap: wrap; justify-content: center; background: rgba(255,255,255,.92); padding: 4px; border-radius: 12px; border: 1px solid rgba(184,129,91,.22); gap: 4px; }
-  .scheme-pill { border: none; background: transparent; padding: 6px 14px; border-radius: 9px; font-size: 12px; font-weight: 500; color: var(--ink-2); cursor: pointer; }
-  .scheme-pill.active { background: var(--ink); color: #fff; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  .iphone {
-    width: 390px; height: 780px; max-height: calc(100vh - 80px); background: var(--paper);
-    border-radius: 36px; box-shadow: var(--shadow-phone); border: 6px solid #26221f;
-    display: flex; flex-direction: column; overflow: hidden; position: relative;
-  }
-  .mp-header { background: #fff; padding: 13px 16px 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f2eee9; flex-shrink: 0; }
-  .back-btn { border: none; background: transparent; font-size: 14px; color: var(--ink); cursor: pointer; padding: 2px 6px 2px 0; font-weight: 500; }
-  .mp-title-c { font-size: 15px; font-weight: 600; color: var(--ink); }
+    html {
+      background: #1a241f;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+    }
 
-  .step-bar { background: #fff; padding: 8px 16px 12px; display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; border-bottom: 1px solid #f2eee9; flex-shrink: 0; }
-  .step-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-3); cursor: pointer; }
-  .step-num { width: 18px; height: 18px; border-radius: 50%; background: #efebe6; color: var(--ink-3); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
-  .step-item.active { color: var(--ink); font-weight: 600; }
-  .step-item.active .step-num { background: var(--wood); color: #fff; }
-  .step-item.done { color: var(--wood-deep); }
-  .step-item.done .step-num { background: var(--wood-soft); color: var(--wood-deep); }
+    body {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--paper);
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 12px 44px rgba(0, 0, 0, 0.28);
+    }
 
-  .mp-scroll { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-  .mp-scroll::-webkit-scrollbar { width: 0; }
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
 
-  .card { background: #fff; border-radius: 16px; padding: 15px 16px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 11px; }
-  .card-hd { display: flex; justify-content: space-between; align-items: center; }
-  .card-title { font-size: 14px; font-weight: 600; color: var(--ink); }
-  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { padding: 6px 12px; border-radius: 20px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); font-size: 12px; cursor: pointer; transition: .15s; }
-  .chip.active { background: var(--wood-soft); border-color: var(--wood); color: var(--wood-deep); font-weight: 600; }
+    /* ================= TAB 1: 参考图 1:1 沉浸式迷雾森林香氛首页 ================= */
+    .home-screen {
+      position: relative;
+      min-height: 100vh;
+      padding: 22px 20px 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      overflow: hidden;
+      background: #1a2820;
+    }
 
-  .t-list { display: flex; flex-direction: column; gap: 10px; }
-  .dir-card { background: #fff; border-radius: 14px; padding: 12px; box-shadow: var(--shadow-card); display: flex; gap: 12px; align-items: center; border: 1.5px solid #f2eee9; cursor: pointer; transition: .15s; }
-  .dir-card.active { border-color: var(--wood); background: #fcf8f4; }
-  .dir-avatar { width: 60px; height: 72px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
-  .dir-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .dir-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .dir-quote { font-size: 11px; color: var(--ink-2); background: #f8f5f1; padding: 4px 7px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .badge-senior { background: #26221f; color: #f1d4a7; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
-  .badge-pro { background: var(--wood-soft); color: var(--wood-deep); font-size: 10px; padding: 2px 6px; border-radius: 4px; }
-  .badge-liked { background: #fff4e5; color: #c77400; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
-  .badge-perk { background: #eaf8f2; color: #0f9d68; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
-  .t-tag { font-size: 10px; color: var(--ink-2); background: #f5f2ee; padding: 2px 6px; border-radius: 4px; }
+    .scene-photo {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center 28%;
+      transition: background-image 450ms ease, transform 700ms ease;
+    }
 
-  .summary-pill { background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow-card); display: flex; justify-content: space-between; align-items: center; }
-  .date-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
-  .date-scroll::-webkit-scrollbar { height: 0; }
-  .date-btn { flex-shrink: 0; width: 64px; padding: 9px 4px; border-radius: 12px; border: 1px solid var(--line); background: #fff; text-align: center; cursor: pointer; }
-  .date-btn.active { background: var(--wood); border-color: var(--wood); color: #fff; }
-  .slot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .slot-box { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 3px; position: relative; }
-  .slot-box.active { background: var(--wood-soft); border-color: var(--wood); }
-  .slot-box.active strong { color: var(--wood-deep); }
-  .slot-box.waitlist { background: #fcfaf7; border-style: dashed; border-color: #d7c8b8; }
+    .scene-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(14, 22, 18, 0.34) 0%,
+        rgba(14, 22, 18, 0.04) 26%,
+        rgba(14, 22, 18, 0.08) 56%,
+        rgba(14, 24, 19, 0.72) 100%
+      );
+      pointer-events: none;
+    }
 
-  .pay-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; border-radius: 12px; border: 1.5px solid #f0ece6; cursor: pointer; }
-  .pay-item.active { border-color: var(--wood); background: #fcf8f4; }
-  .pay-radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #d5cfc8; display: flex; align-items: center; justify-content: center; font-size: 11px; }
-  .pay-item.active .pay-radio { border-color: var(--wood); background: var(--wood); color: #fff; }
+    .home-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-  .in-sheet { position: absolute; inset: 0; background: var(--paper); z-index: 40; display: none; flex-direction: column; }
-  .in-sheet.open { display: flex; }
-  .profile-hero { height: 210px; position: relative; overflow: hidden; flex-shrink: 0; }
-  .profile-hero img { width: 100%; height: 100%; object-fit: cover; }
-  .profile-hero-grad { position: absolute; inset: 0; background: linear-gradient(to top, rgba(26,22,18,.78) 0%, transparent 60%); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; color: #fff; }
-  .profile-back { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,.42); color: #fff; border: none; padding: 5px 12px; border-radius: 16px; font-size: 12px; cursor: pointer; }
-  .stat-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
-  .stat-cell { background: #fff; border-radius: 12px; padding: 10px; text-align: center; box-shadow: var(--shadow-card); }
-  .review-item { padding: 10px 0; border-bottom: 1px solid #f2eee9; display: flex; flex-direction: column; gap: 4px; }
-  .review-item:last-child { border-bottom: none; }
+    .greeting-title {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
+    }
 
-  .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid #e0dad3; background: #fff; cursor: pointer; font-size: 12px; }
-  .mp-footer { background: #fff; padding: 12px 16px; border-top: 1px solid #f0ece6; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
-  .cta-btn { border: none; background: var(--wood); color: #fff; padding: 11px 22px; border-radius: 24px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(184,129,91,.32); }
-  .mp-tabbar { height: 48px; background: #fff; border-top: 1px solid #f2eee9; display: grid; grid-template-columns: repeat(3, 1fr); flex-shrink: 0; }
-  .mp-tabbar button { border: none; background: transparent; cursor: pointer; font-size: 12px; color: var(--ink-3); }
-  .mp-tabbar button.active { color: var(--wood); font-weight: 600; }
-</style>
+    .store-inline-btn {
+      margin-top: 6px;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-icon-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .circle-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.4px solid rgba(255, 255, 255, 0.78);
+      background: rgba(15, 22, 18, 0.14);
+      backdrop-filter: blur(4px);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5px;
+      cursor: pointer;
+    }
+
+    .wave-bar {
+      width: 1.8px;
+      background: #ffffff;
+      border-radius: 2px;
+    }
+    .wave-bar:nth-child(1) { height: 7px; }
+    .wave-bar:nth-child(2) { height: 14px; }
+    .wave-bar:nth-child(3) { height: 10px; }
+    .wave-bar:nth-child(4) { height: 6px; }
+
+    .circle-icon-btn.playing .wave-bar:nth-child(1) { animation: soundWave 1s infinite ease-in-out; }
+    .circle-icon-btn.playing .wave-bar:nth-child(2) { animation: soundWave 0.85s infinite ease-in-out 0.18s; }
+    .circle-icon-btn.playing .wave-bar:nth-child(3) { animation: soundWave 1.1s infinite ease-in-out 0.32s; }
+    .circle-icon-btn.playing .wave-bar:nth-child(4) { animation: soundWave 0.95s infinite ease-in-out 0.12s; }
+
+    @keyframes soundWave {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.3); }
+    }
+
+    /* 中段大面积纯粹森林留白，不放遮挡文字 */
+    .forest-breathing-space {
+      flex: 1;
+      min-height: 330px;
+    }
+
+    .home-bottom-deck {
+      position: relative;
+      z-index: 2;
+    }
+
+    .deck-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .deck-title {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .note-whisper-link {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(16, 24, 20, 0.36);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: rgba(255, 250, 240, 0.94);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .oil-carousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .oil-carousel::-webkit-scrollbar { display: none; }
+
+    .oil-photo-card {
+      position: relative;
+      flex: 0 0 184px;
+      height: 232px;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      scroll-snap-align: start;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      transition: transform 220ms ease, border-color 220ms ease;
+    }
+
+    .oil-photo-card.active {
+      border-color: rgba(255, 255, 255, 0.82);
+    }
+
+    .oil-photo-card__img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      transition: transform 400ms ease;
+    }
+
+    .oil-photo-card:active .oil-photo-card__img {
+      transform: scale(1.04);
+    }
+
+    .oil-photo-card__grad {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 14, 12, 0.36) 0%,
+        rgba(10, 14, 12, 0.08) 45%,
+        rgba(10, 14, 12, 0.78) 100%
+      );
+    }
+
+    .oil-card__head,
+    .oil-card__foot {
+      position: relative;
+      z-index: 2;
+    }
+
+    .oil-card__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .oil-brand-mark {
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .oil-meta-tag {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 500;
+    }
+
+    .oil-card__title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .oil-card__author-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .oil-dot-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(4px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      margin-right: 6px;
+    }
+
+    /* ================= 深林绿极简线稿底部 Tab 栏（参考图同款） ================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 430px;
+      margin: 0 auto;
+      z-index: 25;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px calc(env(safe-area-inset-bottom, 0px) + 8px);
+    }
+
+    .bottom-nav--forest {
+      background: #16261e;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .bottom-nav--light {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
+      color: var(--ink-muted);
+    }
+
+    .nav-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .bottom-nav--forest .nav-btn.active { color: #ffffff; font-weight: 600; }
+    .bottom-nav--light .nav-btn.active { color: var(--brand); font-weight: 600; }
+
+    .nav-badge-dot {
+      position: absolute;
+      top: 0;
+      right: 28%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e67e22;
+    }
+
+    /* ================= 子页面通用样式 ================= */
+    .subpage {
+      min-height: 100vh;
+      padding-bottom: 118px;
+      background: var(--paper);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 52px;
+      padding: 0 16px;
+      background: rgba(247, 244, 239, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .icon-back {
+      border: 0;
+      background: transparent;
+      font-size: 14px;
+      color: var(--ink);
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .custom-hero {
+      position: relative;
+      height: 182px;
+      padding: 18px 20px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+
+    .custom-hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .custom-hero__mask {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(14, 18, 16, 0.25) 0%, rgba(14, 18, 16, 0.78) 100%);
+    }
+
+    .oil-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+    }
+
+    .project-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 14px 16px 4px;
+    }
+
+    .project-tab {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .project-tab.active {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .project-tab strong { display: block; font-size: 15px; }
+    .project-tab span { display: block; margin-top: 3px; font-size: 11px; color: var(--ink-soft); }
+
+    .section-card {
+      margin: 12px 16px 0;
+      padding: 16px;
+      border-radius: 16px;
+      background: #ffffff;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .sec-head h3 { font-size: 14px; font-weight: 600; }
+    .sec-head span { font-size: 11px; color: var(--ink-muted); }
+
+    .opt-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .opt-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .spec-pill {
+      position: relative;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #ece7df;
+      background: #faf8f5;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .spec-pill.selected {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .spec-pill__title {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .spec-pill__price { margin-top: 4px; font-size: 12px; color: var(--brand); font-weight: 600; }
+    .spec-pill__sub { margin-top: 2px; font-size: 11px; color: var(--ink-soft); }
+
+    .mini-tag {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+    }
+
+    .heytea-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 430px;
+      margin: 0 auto;
+      z-index: 28;
+      background: #ffffff;
+      border-top: 1px solid var(--line);
+      padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+      box-shadow: 0 -6px 20px rgba(36, 33, 30, 0.06);
+    }
+
+    .heytea-bar__summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .bag-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-deep);
+      border: 0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bag-count {
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .heytea-bar__btns {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      height: 44px;
+      border-radius: 999px;
+      border: 1.5px solid var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-deep);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      height: 44px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      background: #ccc5bc;
+      cursor: not-allowed;
+    }
+
+    .guest-bag-card {
+      margin: 12px 16px 0;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #ffffff;
+    }
+
+    .guest-item {
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .guest-item:last-child { border-bottom: 0; padding-bottom: 2px; }
+
+    .guest-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand-deep);
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+
+    .guest-formula { margin-top: 4px; font-size: 12px; color: var(--ink-soft); line-height: 1.45; }
+
+    .room-pref-row {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #faf7f2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .therapist-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .therapist-scroll::-webkit-scrollbar { display: none; }
+
+    .therapist-chip {
+      flex: 0 0 134px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1.5px solid #ece7df;
+      background: #faf8f5;
+      text-align: left;
+      cursor: pointer;
+    }
+    .therapist-chip.selected { border-color: var(--brand); background: var(--brand-soft); }
+
+    .therapist-head { display: flex; align-items: center; gap: 8px; }
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e5dcd1;
+      color: var(--brand-deep);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .history-pin {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .praise-tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+    .praise-tag { padding: 2px 6px; border-radius: 4px; background: #ffffff; color: var(--ink-soft); font-size: 10px; }
+
+    .changle-date-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f0ebe3;
+      text-align: center;
+    }
+
+    .changle-date-btn {
+      border: 0;
+      background: transparent;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .changle-date-btn .d-num { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .changle-date-btn .d-sub { font-size: 12px; color: var(--ink-soft); }
+    .changle-date-btn.rest .d-num, .changle-date-btn.rest .d-sub { color: #c8c2ba; font-weight: 400; }
+    .changle-date-btn.active .d-num, .changle-date-btn.active .d-sub { color: #8c2d46; font-weight: 700; }
+
+    .time-grid-4col {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      row-gap: 10px;
+    }
+
+    .time-cell {
+      position: relative;
+      height: 40px;
+      border: 0;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .time-cell.unavailable { color: #cbc6be; cursor: not-allowed; }
+    .time-cell.waitlistable { color: #9c8f82; cursor: pointer; }
+    .time-cell.in-span { background: #f5e5ea; color: #8c2d46; font-weight: 600; }
+    .time-cell.span-start { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
+    .time-cell.span-end { border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
+
+    .slot-micro-badge {
+      font-size: 9px;
+      line-height: 1;
+      margin-top: 2px;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    .slot-micro-badge.perk { background: #e8f5ee; color: #1e7e55; font-weight: 600; }
+    .slot-micro-badge.wait { background: #f3eee8; color: #8a7968; }
+
+    .pay-option {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid #ece7df;
+      background: #faf8f5;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .pay-option.selected { border-color: var(--brand); background: var(--brand-soft); }
+
+    .voucher-card {
+      margin: 14px 16px;
+      padding: 18px;
+      border-radius: 18px;
+      background: #ffffff;
+      box-shadow: 0 4px 18px rgba(36, 33, 30, 0.04);
+    }
+
+    .qr-box {
+      margin: 16px auto 12px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #faf8f4;
+      border: 1px dashed #dcd4c8;
+      text-align: center;
+    }
+
+    .voucher-code-num {
+      margin-top: 8px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: var(--brand-deep);
+    }
+
+    .note-stage { padding: 16px 18px 32px; }
+    .paper-note {
+      position: relative;
+      background: linear-gradient(165deg, #fdfaf2 0%, #f7f0e2 65%, #f1e7d3 100%);
+      border-radius: 18px 18px 34px 18px;
+      padding: 22px 20px 20px;
+      box-shadow: 0 12px 28px rgba(74, 58, 40, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      border: 1px solid #eadfcd;
+    }
+    .paper-note::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, #fffdf8 0%, #e5d6be 56%, rgba(0, 0, 0, 0.08) 100%);
+      border-top-left-radius: 12px;
+      border-bottom-right-radius: 32px;
+      box-shadow: -3px -3px 8px rgba(74, 58, 40, 0.08);
+    }
+
+    .note-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(123, 92, 67, 0.14);
+    }
+    .note-date-big { font-size: 24px; font-weight: 700; font-family: Georgia, "Songti SC", serif; color: #3d3126; }
+    .note-stamp { padding: 3px 10px; border-radius: 999px; border: 1px solid #c9ad93; color: #7b5c43; font-size: 11px; background: rgba(255, 255, 255, 0.55); }
+    .note-body { margin-top: 16px; font-size: 14px; line-height: 1.85; color: #3b332b; }
+    .note-focus-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .note-focus-pill { padding: 4px 10px; border-radius: 8px; background: rgba(123, 92, 67, 0.09); color: #6b4e37; font-size: 12px; }
+    .note-sign { margin-top: 14px; text-align: right; font-size: 13px; color: #6e5a49; font-weight: 600; }
+    .perforation-divider { margin: 18px -20px 16px; border-top: 2px dashed #dccbb4; }
+    .echo-title { font-size: 13px; font-weight: 600; color: #4a3c30; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .mood-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mood-btn { padding: 10px 6px; border-radius: 12px; border: 1.5px solid #e4d7c3; background: rgba(255, 255, 255, 0.66); font-size: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .mood-btn.active { border-color: var(--brand); background: #fff7eb; color: var(--brand-deep); font-weight: 600; }
+    .echo-tags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .echo-tag { padding: 6px 11px; border-radius: 999px; border: 1px solid #dfd2be; background: rgba(255, 255, 255, 0.72); font-size: 12px; color: #5b4d40; cursor: pointer; }
+    .echo-tag.active { border-color: var(--brand); background: var(--brand); color: #ffffff; }
+    .private-feedback-input { width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid #dfd2be; background: rgba(255, 255, 255, 0.85); font-size: 12px; }
+    .rebook-banner { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: #3d3025; color: #fdf8f0; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(16, 14, 12, 0.48);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 430px;
+      max-height: 80vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px calc(env(safe-area-inset-bottom, 0px) + 22px);
+    }
+    .toast-tip {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(22, 38, 30, 0.92);
+      color: #fff;
+      font-size: 13px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  </style>
 </head>
 <body>
-  <div class="scheme-switch">
-    <button class="scheme-pill active" id="schBBtn" onclick="setScheme('B')">方案 B · 按等级定价</button>
-    <button class="scheme-pill" id="schABtn" onclick="setScheme('A')">方案 A · 门店推荐 + 指定费</button>
-    <button class="scheme-pill" id="perkBtn" onclick="jumpToWaitlistAndPerks()">体验五期：闲时礼遇 & 满位候补</button>
-  </div>
+  <div id="app"></div>
 
-  <div class="iphone">
-    <div class="mp-header">
-      <button class="back-btn" id="stepBackBtn" style="visibility:hidden;" onclick="prevStep()">‹ 上一步</button>
-      <span class="mp-title-c" id="mpHeaderTitle">星光大道店 · 预约</span>
-      <span style="width:52px;"></span>
-    </div>
+  <script>
+    const IS_PHASE5 = Number(window.__MP_PHASE__ || 2) >= 5;
 
-    <div class="step-bar" id="stepBar">
-      <div class="step-item active" id="st1" onclick="goStep(1)"><span class="step-num">1</span><span>选芳疗师</span></div>
-      <div class="step-item" id="st2" onclick="goStep(2)"><span class="step-num">2</span><span>选时间</span></div>
-      <div class="step-item" id="st3" onclick="goStep(3)"><span class="step-num">3</span><span>确认结算</span></div>
-    </div>
+    const STORES = [
+      { id: 's1', name: '隅间星光大道店', distance: '距您 620m', maxCapacity: 5 },
+      { id: 's2', name: '隅间西溪天街店', distance: '距您 4.2km', maxCapacity: 6 },
+      { id: 's3', name: '隅间滨江宝龙店', distance: '距您 2.8km', maxCapacity: 5 }
+    ];
 
-    <div id="page-step1" class="mp-scroll">
-      <div class="card">
-        <div class="card-hd"><span class="card-title">寻隐 90分钟</span><span style="font-size:11px;color:var(--ink-3);">确认即锁房与芳疗师</span></div>
-        <div class="chip-row">
-          <button class="chip active" id="g1Chip" onclick="setGuests(1)">1 人独享</button>
-          <button class="chip" id="g2Chip" onclick="setGuests(2)">2 人同房</button>
-        </div>
-      </div>
-      <div class="chip-row" id="tierFilterRow"></div>
-      <div class="t-list" id="step1TherapistList"></div>
-    </div>
+    const OILS = [
+      {
+        id: 'chunxu',
+        greeting: 'Hi, 是春天呀',
+        shortName: '春序',
+        cardTitle: '春序 · 山林雾雨',
+        seasonal: true,
+        price: 9.9,
+        badge: '当季限定',
+        effect: '舒缓肩颈 · 清醒呼吸',
+        img: './assets/bg-chunxu.jpg',
+        freq: 293.66
+      },
+      {
+        id: 'guiyu',
+        greeting: 'Hi, 桂影微凉',
+        shortName: '桂雨山茶',
+        cardTitle: '桂雨山茶 · 暖香',
+        seasonal: true,
+        price: 9.9,
+        badge: '人气升级',
+        effect: '温润滋养 · 放松定心',
+        img: './assets/bg-guiyu.jpg',
+        freq: 329.63
+      },
+      {
+        id: 'xuesong',
+        greeting: 'Hi, 归于沉静',
+        shortName: '雪松檀香',
+        cardTitle: '雪松檀香 · 木质',
+        seasonal: false,
+        price: 0,
+        badge: '经典基础',
+        effect: '深层沉静 · 释放压力',
+        img: './assets/bg-xuesong.jpg',
+        freq: 261.63
+      },
+      {
+        id: 'xunyicao',
+        greeting: 'Hi, 晚风轻柔',
+        shortName: '高地薰衣草',
+        cardTitle: '高地薰衣草 · 安神',
+        seasonal: false,
+        price: 0,
+        badge: '经典基础',
+        effect: '柔和助眠 · 夜间放松',
+        img: './assets/bg-xunyicao.jpg',
+        freq: 246.94
+      }
+    ];
 
-    <div id="page-step2" class="mp-scroll" style="display:none;">
-      <div class="summary-pill">
-        <div>
-          <div style="font-size:13px;font-weight:600;" id="s2SummaryTitle">寻隐 90分钟 · 1人 · 妮子（资深）</div>
-          <div style="font-size:11px;color:var(--ink-3);margin-top:2px;">星光大道店 · 三期整轮排班推荐引擎驱动</div>
-        </div>
-        <button class="btn" style="padding:4px 10px;font-size:11px;" onclick="goStep(1)">重选</button>
-      </div>
+    const PROJECTS = [
+      {
+        id: 'xiaoyin',
+        name: '小隐 · 全身精油SPA',
+        desc: '全身经络芳疗抚触 · 含欢迎茶礼与热敷松筋',
+        durations: [
+          { min: 60, price: 268, desc: '背面肩颈腰背核心松解' },
+          { min: 90, price: 368, desc: '正背面全身沉浸式深度舒缓' }
+        ]
+      },
+      {
+        id: 'xiaohuang',
+        name: '小恍 · 头肩颈深层舒缓',
+        desc: '针对久坐办公头昏眼胀、斜方肌僵硬专项调理',
+        durations: [
+          { min: 45, price: 188, desc: '头皮经络 + 肩颈快速释压' },
+          { min: 60, price: 238, desc: '头肩颈 + 上背肩胛缝精细松解' }
+        ]
+      }
+    ];
 
-      <div class="card">
-        <div class="card-hd"><span class="card-title">选择日期（未来 7 天）</span></div>
-        <div class="date-scroll" id="dateScroll"></div>
-      </div>
+    const ADDON_CLOCKS = [
+      { id: 'add_neck', name: '30分钟 肩颈斜方肌加强', min: 30, price: 118 },
+      { id: 'add_back', name: '30分钟 腰背疏通加强', min: 30, price: 118 }
+    ];
 
-      <div class="card">
-        <div class="card-hd"><span class="card-title">选择到店时间</span><span class="badge-perk">工作日 11-16 点赠热石礼遇</span></div>
-        <div class="slot-grid" id="slotGrid"></div>
-        <div id="slotTip" style="font-size:11px;color:var(--ink-3);line-height:1.5;"></div>
-      </div>
-    </div>
+    const FREE_TOPPINGS = [
+      { id: 'free_mask', name: '草本蒸汽眼罩' },
+      { id: 'free_foot', name: '艾草暖脚套' },
+      { id: 'free_salt', name: '基础海盐热敷包' }
+    ];
 
-    <div id="page-step3" class="mp-scroll" style="display:none;">
-      <div class="card">
-        <div class="card-hd"><span class="card-title">预约信息确认</span><button class="btn" style="padding:3px 9px;font-size:11px;" onclick="goStep(2)">改时间</button></div>
-        <div style="font-size:12px;color:var(--ink-2);line-height:1.8;" id="s3SummaryBody"></div>
-      </div>
+    const PAID_TOPPINGS = [
+      { id: 'paid_crystal', name: '喜马拉雅粉晶盐石热敷', price: 29.9, tag: '温热驱寒' },
+      { id: 'paid_roller', name: '头部滚珠精油走头', price: 9.9, tag: '清爽醒神' }
+    ];
 
-      <div class="card">
-        <div class="card-hd"><span class="card-title">结算方式</span><span style="font-size:11px;color:var(--ink-3);">次卡 / 团购券通兑</span></div>
-        <div class="pay-item active" onclick="setPay('wechat', this)">
-          <div><strong style="font-size:13px;">微信先约后付</strong><div style="font-size:11px;color:var(--ink-3);">锁位 10 分钟，超时自动释放</div></div>
-          <div style="display:flex;align-items:center;gap:8px;"><strong id="payW">¥428</strong><span class="pay-radio">✓</span></div>
-        </div>
-        <div class="pay-item" onclick="setPay('card', this)">
-          <div><strong style="font-size:13px;">自有次卡抵扣（余 3 次）</strong><div style="font-size:11px;color:var(--ink-3);">取消原路返次，不退原购卡</div></div>
-          <div style="display:flex;align-items:center;gap:8px;"><strong id="payC" style="color:var(--wood-deep);">+¥30</strong><span class="pay-radio"></span></div>
-        </div>
-        <div class="pay-item" onclick="setPay('ota', this)">
-          <div><strong style="font-size:13px;">美团 / 抖音团购券</strong><div style="font-size:11px;color:var(--ink-3);">预验券锁位，到店扫码核销</div></div>
-          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--wood);">已验券</span><span class="pay-radio"></span></div>
-        </div>
-      </div>
+    const OFFPEAK_GIFTS = [
+      '免费赠 · 15分钟草本肩颈热敷',
+      '免费赠 · 助眠芳香头疗体验',
+      '免费赠 · 隅间随身香氛伴手礼'
+    ];
 
-      <div class="card">
-        <div class="card-hd"><span class="card-title">本次服务偏好</span><span style="font-size:11px;color:var(--ink-3);">上钟前直达芳疗师</span></div>
-        <div class="chip-row" id="prefChips"></div>
-      </div>
-    </div>
+    const THERAPISTS = [
+      { id: 'auto', name: '顺位安排', history: false, restDays: [], tags: ['按到店时段智能匹配在岗芳疗师'] },
+      { id: 'yingzi', name: '颖子', history: true, repeatRate: '回头率 38%', restDays: [1], busySlots: ['11:00', '11:30', '12:00', '13:00', '13:30', '14:00', '19:30', '20:00', '20:30'], tags: ['力道恰到好处 128', '安静不推销 96'] },
+      { id: 'yingying', name: '莹莹', history: false, repeatRate: '回头率 35%', restDays: [6], busySlots: ['13:00', '13:30', '14:00', '15:30', '16:00', '16:30'], tags: ['肩颈松解透彻 142', '房间整洁好闻 88'] },
+      { id: 'haohao', name: '浩浩', history: false, repeatRate: '回头率 31%', restDays: [2], busySlots: ['15:00', '15:30', '16:00', '20:00', '20:30', '21:00'], tags: ['受力客首选 91', '酸痛缓解明显 74'] },
+      { id: 'xiaoxue', name: '小雪', history: false, repeatRate: '回头率 29%', restDays: [5], busySlots: ['14:00', '14:30', '15:00', '19:00', '19:30'], tags: ['手法细腻柔和 83', '助眠放松 67'] }
+    ];
 
-    <div id="mp-tab-my" class="mp-scroll" style="display:none;"></div>
-    <div id="mp-tab-msg" class="mp-scroll" style="display:none;"></div>
+    const ALL_30M_SLOTS = [
+      '10:00', '10:30', '11:00', '11:30',
+      '12:00', '12:30', '13:00', '13:30',
+      '14:00', '14:30', '15:00', '15:30',
+      '16:00', '16:30', '17:00', '17:30',
+      '18:00', '18:30', '19:00', '19:30',
+      '20:00', '20:30', '21:00', '21:30',
+      '22:00', '22:30'
+    ];
 
-    <div class="mp-footer" id="mpFooter">
-      <div>
-        <div style="font-size:19px;font-weight:700;color:var(--ink);" id="footPrice">¥428</div>
-        <div style="font-size:11px;color:var(--ink-3);" id="footSub">已选 妮子（资深）</div>
-      </div>
-      <button class="cta-btn" id="footCta" onclick="nextStep()">下一步：选时间</button>
-    </div>
+    const state = {
+      tab: 'home', // 'home' | 'customize' | 'schedule' | 'orders' | 'notes' | 'mine'
+      storeId: 's1',
+      showStoreSheet: false,
+      showBagSheet: false,
+      waitlistModalSlot: '',
+      waitlistList: [],
+      selectedPerkGift: OFFPEAK_GIFTS[0],
+      activeOilId: 'chunxu',
+      audioPlaying: false,
+      unreadNote: true,
+      toast: '',
 
-    <div class="mp-tabbar">
-      <button class="active" onclick="switchMpTab('book', this)">预约</button>
-      <button onclick="switchMpTab('my', this)">我的预约</button>
-      <button onclick="switchMpTab('msg', this)">候补与通知</button>
-    </div>
+      draft: {
+        projectId: 'xiaoyin',
+        durationMin: 90,
+        oilId: 'chunxu',
+        addonClockIds: [],
+        freeIds: ['free_mask'],
+        paidIds: ['paid_crystal'],
+        force: '适中',
+        vibe: '安静少聊'
+      },
 
-    <div class="in-sheet" id="profileSheet">
-      <div id="profileContent" style="display:flex;flex-direction:column;height:100%;"></div>
-    </div>
-  </div>
+      bag: [],
+      dayIdx: IS_PHASE5 ? 2 : 0, // 五期默认展示周三工作日闲时礼遇+候补
+      selectedStartSlot: IS_PHASE5 ? '13:00' : '17:00',
+      acceptSplitSingleRoom: true,
+      payMode: 'card_mix',
+      cardRemaining: 3,
 
-  <div class="toast" id="toast"></div>
+      orders: [
+        {
+          id: 'ORD2026120801',
+          storeName: '隅间星光大道店',
+          dateLabel: '12月08日（明天）',
+          startTime: '17:00',
+          endTime: '18:30',
+          voucherCode: '8926 4105',
+          phoneMasked: '138****8088',
+          withinOneHour: false,
+          status: '待到店履约',
+          paySummary: '小隐次卡抵扣 1 次 + 微信补小料差价 ¥39.8',
+          guests: [
+            {
+              title: '第 1 位',
+              therapistName: '莹莹',
+              projectText: '小隐 · 全身精油SPA（90分钟）',
+              toppingsText: '春序 (+¥9.9) · 喜马拉雅粉晶盐石 (+¥29.9) · 草本蒸汽眼罩 · 安静少聊'
+            }
+          ]
+        }
+      ],
 
-<script>
-function makePortrait(name, bg1, bg2, accent) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="240" height="280" fill="url(#g)"/><circle cx="120" cy="104" r="44" fill="${accent}" opacity="0.92"/><path d="M46 280 C46 202 82 174 120 174 C158 174 194 202 194 280 Z" fill="${accent}" opacity="0.88"/><circle cx="120" cy="100" r="38" fill="#f7e7da" opacity="0.95"/><path d="M84 96 C88 60 152 60 156 96 C148 76 92 76 84 96 Z" fill="#3b2f2a" opacity="0.85"/><text x="120" y="246" text-anchor="middle" fill="#fff" font-family="PingFang SC,sans-serif" font-size="16" font-weight="600" opacity="0.9">${name}</text></svg>`;
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-}
+      noteEcho: {
+        mood: 'good',
+        selectedTags: ['力道恰到好处', '房间整洁好闻'],
+        privateText: '',
+        submitted: false
+      }
+    };
 
-const THERAPISTS = [
-  { id:'t1', name:'妮子', isSenior:true, liked:true, years:6, rate:'98.8%', count:'1,420次', repeat:'418位熟客', tags:['肩颈渗透力强','静音放松'], bio:'6 年芳香理疗经验，擅长深层肩颈松解与睡眠舒缓，手法渗透稳重不生硬。', photo: makePortrait('妮子','#3b322c','#1f1a17','#8c6950'), reviews:[{u:'林**', d:'3天前', p:'寻隐 90分', t:'手法太稳了，肩颈按完立刻松了一大截，全程静音不推销！'},{u:'陈**', d:'1周前', p:'寻隐 90分', t:'已经复购第五次了，每次都专门约她的档期。'}] },
-  { id:'t2', name:'小绒', isSenior:true, liked:false, years:5, rate:'98.5%', count:'1,180次', repeat:'352位熟客', tags:['腰背深度理疗','筋膜放松'], bio:'5 年专业推拿与芳疗背景，尤其擅长久坐办公族腰背酸痛调理。', photo: makePortrait('小绒','#463932','#261f1b','#a47c5e'), reviews:[{u:'周**', d:'2天前', p:'寻隐 90分', t:'腰背僵硬了好久，按完当晚睡得特别香。'}] },
-  { id:'t3', name:'瑶瑶', isSenior:true, liked:false, years:5, rate:'98.2%', count:'1,050次', repeat:'310位熟客', tags:['头部减压','节奏舒缓'], bio:'擅长偏头痛、失眠与情绪焦虑人群的头肩颈轻柔渗透芳疗。', photo: makePortrait('瑶瑶','#3e3530','#241e1b','#9a7357'), reviews:[{u:'吴**', d:'4天前', p:'寻隐 90分', t:'节奏特别治愈，按到一半直接睡着了。'}] },
-  { id:'t4', name:'佳佳', isSenior:false, liked:false, years:3, rate:'96.8%', count:'680次', repeat:'164位熟客', tags:['手法柔和稳健','腰背舒缓'], bio:'3 年一线芳疗经验，手法柔和细腻，适合初次体验精油 SPA 的顾客。', photo: makePortrait('佳佳','#d9c4b2','#b8997f','#8d674a'), reviews:[{u:'赵**', d:'昨天', p:'寻隐 90分', t:'很温柔，力度轻重都会提前确认，很舒服。'}] },
-  { id:'t5', name:'孟孟', isSenior:false, liked:false, years:3, rate:'96.5%', count:'590次', repeat:'142位熟客', tags:['腿部放松','运动恢复'], bio:'擅长下肢水肿消解与运动后腿部肌肉拉伸放松。', photo: makePortrait('孟孟','#d3bfb0','#b3947d','#886448'), reviews:[{u:'钱**', d:'5天前', p:'寻隐 90分', t:'跑完步来按腿部，按完走路轻松很多。'}] },
-  { id:'t6', name:'久久', isSenior:false, liked:false, years:2, rate:'96.1%', count:'460次', repeat:'98位熟客', tags:['肩颈舒缓','细致耐心'], bio:'服务细致耐心，流程完整，深受附近上班族好评。', photo: makePortrait('久久','#dcc9b8','#bca088','#926d51'), reviews:[{u:'孙**', d:'1周前', p:'寻隐 90分', t:'全程很安静，细节照顾得很周到。'}] },
-  { id:'t7', name:'木槿', isSenior:false, liked:false, years:2, rate:'95.9%', count:'420次', repeat:'86位熟客', tags:['温和解压','助眠放松'], bio:'擅长轻中力度全身舒缓，帮助释放工作疲惫。', photo: makePortrait('木槿','#d5c3b5','#b59984','#8a684d'), reviews:[{u:'李**', d:'6天前', p:'寻隐 90分', t:'手法很稳，氛围和温度都很舒服。'}] }
-];
+    let audioCtx = null;
+    let audioNodes = [];
 
-const state = {
-  scheme: 'B', step: 1, tab: 'book', guests: 1, selectedId: 't1', tierFilter: 'all',
-  date: '明天 12/04', slot: '13:00', pay: 'wechat', prefs: ['力度偏重','静音放松','重点肩颈'],
-  waitlist: [{ time: '周五 12/05 19:30', art: '妮子（资深）', status: '候补排队中（有空位微信推 15 分钟锁位链接）' }],
-  myAppts: [{ id:'m1', time:'今天 14:30', art:'妮子（资深）', main:'美团团购券 + 升档差价 ¥30', perk:'已赠工作日闲时热石礼遇', pref:'力度偏重 · 静音放松 · 重点肩颈' }]
-};
-
-function toast(m) { const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2400); }
-function setScheme(sc) { state.scheme=sc; document.getElementById('schBBtn').classList.toggle('active',sc==='B'); document.getElementById('schABtn').classList.toggle('active',sc==='A'); renderAll(); }
-function jumpToWaitlistAndPerks() { state.tab='book'; switchMpTab('book', document.querySelectorAll('.mp-tabbar button')[0]); goStep(2); toast('已定位至五期：工作日闲时点约礼遇 & 晚高峰满位一键候补'); }
-function setGuests(n) { state.guests=n; document.getElementById('g1Chip').classList.toggle('active',n===1); document.getElementById('g2Chip').classList.toggle('active',n===2); renderAll(); }
-function setPay(p, el) { state.pay=p; document.querySelectorAll('.pay-item').forEach(x=>{x.classList.remove('active'); x.querySelector('.pay-radio').textContent='';}); el.classList.add('active'); el.querySelector('.pay-radio').textContent='✓'; renderAll(); }
-function togglePref(v) { state.prefs = state.prefs.includes(v) ? state.prefs.filter(x=>x!==v) : [...state.prefs, v]; renderAll(); }
-
-function goStep(s) { state.step = s; renderStepVisibility(); renderMini(); }
-function prevStep() { if (state.step > 1) goStep(state.step - 1); }
-function nextStep() {
-  if (state.step < 3) return goStep(state.step + 1);
-  const picked = THERAPISTS.find(t=>t.id===state.selectedId);
-  const isOffPeak = state.slot === '13:00' || state.slot === '15:00';
-  state.myAppts.unshift({
-    id:'m'+Date.now(),
-    time:`${state.date} ${state.slot}`,
-    art: picked?`${picked.name}（${picked.isSenior?'资深':'专业'}）`:'门店安排',
-    main: state.pay==='wechat'?'微信已付':'次卡/团购券抵扣',
-    perk: isOffPeak ? '已赠工作日闲时热石礼遇' : '晚间整轮锁位',
-    pref: state.prefs.join(' · ')
-  });
-  toast('预约成功！已同步至前台房态看板与芳疗师端');
-  state.step = 1;
-  switchMpTab('my', document.querySelectorAll('.mp-tabbar button')[1]);
-}
-function joinWaitlist(slotTime) {
-  const picked = THERAPISTS.find(t=>t.id===state.selectedId);
-  state.waitlist.unshift({
-    time: `${state.date} ${slotTime}`,
-    art: picked ? `${picked.name}（${picked.isSenior?'资深':'专业'}）` : '不指定芳疗师',
-    status: '已订阅候补（一旦退改空出将推送 15 分钟专属抢订通知）'
-  });
-  toast(`已加入 ${state.date} ${slotTime} 满位候补`);
-  switchMpTab('msg', document.querySelectorAll('.mp-tabbar button')[2]);
-}
-function switchMpTab(t, btn) {
-  state.tab = t;
-  document.querySelectorAll('.mp-tabbar button').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
-  renderStepVisibility();
-  renderAll();
-}
-function renderStepVisibility() {
-  const isBook = state.tab === 'book';
-  document.getElementById('stepBar').style.display = isBook ? 'grid' : 'none';
-  document.getElementById('mpFooter').style.display = isBook ? 'flex' : 'none';
-  document.getElementById('stepBackBtn').style.visibility = (isBook && state.step > 1) ? 'visible' : 'hidden';
-  document.getElementById('mpHeaderTitle').textContent = isBook
-    ? (state.step===1 ? '星光大道店 · 选芳疗师' : state.step===2 ? '星光大道店 · 选时间' : '确认预约与结算')
-    : (state.tab==='my' ? '我的预约' : '满位候补与服务通知');
-  [1,2,3].forEach(i => {
-    document.getElementById('page-step'+i).style.display = (isBook && state.step===i) ? 'flex' : 'none';
-    const el = document.getElementById('st'+i);
-    el.className = 'step-item' + (state.step===i ? ' active' : state.step>i ? ' done' : '');
-  });
-  document.getElementById('mp-tab-my').style.display = state.tab==='my' ? 'flex' : 'none';
-  document.getElementById('mp-tab-msg').style.display = state.tab==='msg' ? 'flex' : 'none';
-}
-
-function getPrice(t) {
-  if (!t) return { extra: 0, label: state.scheme==='B' ? '¥398' : '免费', sub: '标准价' };
-  if (state.scheme === 'B') {
-    const extra = t.isSenior ? 30 : 0;
-    return { extra, label: '¥' + (398 + extra), sub: t.isSenior ? '资深等级价' : '专业标准价' };
-  }
-  const extra = t.isSenior ? 29.9 : 9.9;
-  return { extra, label: '+¥' + extra, sub: t.isSenior ? '资深指定费' : '专业指定费' };
-}
-
-function renderMini() {
-  const picked = THERAPISTS.find(t=>t.id===state.selectedId);
-  const pInfo = getPrice(picked);
-
-  const flts = [{k:'all',l:'全部 (7)'},{k:'senior',l:'资深芳疗师 (3)'},{k:'pro',l:'专业芳疗师 (4)'}];
-  document.getElementById('tierFilterRow').innerHTML = flts.map(f => `<button class="chip ${state.tierFilter===f.k?'active':''}" onclick="state.tierFilter='${f.k}'; renderMini()">${f.l}</button>`).join('');
-
-  const autoCard = state.tierFilter==='all' ? `
-    <div class="dir-card ${state.selectedId==='auto'?'active':''}" onclick="state.selectedId='auto'; renderMini()">
-      <div class="dir-avatar" style="background:linear-gradient(135deg,#f3ece4,#e5d7c7);display:flex;align-items:center;justify-content:center;color:var(--wood-deep);font-weight:600;font-size:13px;">门店安排</div>
-      <div class="dir-info">
-        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>门店为您安排</strong><strong style="color:var(--green);">${state.scheme==='B'?'¥398':'免费'}</strong></div>
-        <div style="font-size:11px;color:var(--ink-3);">优先安排空闲芳疗师 · 自动避开历史黑名单</div>
-      </div>
-    </div>` : '';
-
-  const list = THERAPISTS.filter(t => state.tierFilter==='all' || (state.tierFilter==='senior' && t.isSenior) || (state.tierFilter==='pro' && !t.isSenior));
-  document.getElementById('step1TherapistList').innerHTML = autoCard + list.map(t => {
-    const tp = getPrice(t);
-    return `<div class="dir-card ${state.selectedId===t.id?'active':''}" onclick="state.selectedId='${t.id}'; renderMini()">
-      <div class="dir-avatar" onclick="event.stopPropagation(); openProfile('${t.id}')"><img src="${t.photo}" alt="${t.name}" /></div>
-      <div class="dir-info">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div style="display:flex;align-items:center;gap:5px;">
-            <strong style="font-size:14px;">${t.name}</strong>
-            <span class="${t.isSenior?'badge-senior':'badge-pro'}">${t.isSenior?'资深':'专业'}</span>
-            ${t.liked?'<span class="badge-liked">常约</span>':''}
-          </div>
-          <strong style="color:var(--wood-deep);font-size:14px;">${tp.label}</strong>
-        </div>
-        <div style="font-size:11px;color:var(--ink-3);">${t.years}年经验 · 好评 ${t.rate} · ${t.count}</div>
-        <div class="dir-quote">“${t.reviews[0].t}”</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
-          <div style="display:flex;gap:4px;">${t.tags.map(x=>`<span class="t-tag">${x}</span>`).join('')}</div>
-          <span style="font-size:11px;color:var(--wood);font-weight:500;" onclick="event.stopPropagation(); openProfile('${t.id}')">看主页与评价 ›</span>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-
-  document.getElementById('s2SummaryTitle').textContent = `寻隐 90分钟 · ${state.guests}人 · ${picked ? picked.name+'（'+(picked.isSenior?'资深':'专业')+'）' : '门店安排'}`;
-  const dates = [{w:'今天',d:'12/03'},{w:'明天',d:'12/04'},{w:'周五',d:'12/05'},{w:'周六',d:'12/06'},{w:'周日',d:'12/07'},{w:'周一',d:'12/08'},{w:'周二',d:'12/09'}];
-  document.getElementById('dateScroll').innerHTML = dates.map(x => {
-    const k = `${x.w} ${x.d}`;
-    return `<div class="date-btn ${state.date===k?'active':''}" onclick="state.date='${k}'; renderMini()"><div style="font-size:10px;opacity:.8;">${x.w}</div><div style="font-weight:600;margin-top:2px;">${x.d}</div></div>`;
-  }).join('');
-
-  const slots = [
-    { t:'13:00', ok:true, perk:true, tip:'整轮可约 · 赠热石礼遇' },
-    { t:'15:00', ok:true, perk:true, tip:'整轮可约 · 赠草本足浴' },
-    { t:'18:00', ok:true, perk:false, tip:'晚高峰整轮可约' },
-    { t:'19:30', ok:false, waitlist:true, tip:'已约满 · 点击订阅候补' },
-    { t:'20:30', ok: state.selectedId==='auto', waitlist: state.selectedId!=='auto', tip: state.selectedId==='auto'?'门店安排整轮可约':'点钟配额已满 · 点击候补' }
-  ];
-  document.getElementById('slotGrid').innerHTML = slots.map(s => {
-    if (s.ok) {
-      return `<div class="slot-box ${state.slot===s.t?'active':''}" onclick="state.slot='${s.t}'; renderMini()"><strong>${s.t}</strong><span style="font-size:11px;color:${s.perk?'var(--green)':'var(--ink-3)'};">${s.tip}</span></div>`;
+    function toggleHealingAudio() {
+      state.audioPlaying = !state.audioPlaying;
+      if (state.audioPlaying) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          playAmbientChord();
+          showToast('已开启 SPA 森林疗愈白噪音');
+        } catch (e) {
+          state.audioPlaying = false;
+        }
+      } else {
+        stopAmbientChord();
+      }
+      render();
     }
-    return `<div class="slot-box waitlist" onclick="joinWaitlist('${s.t}')"><strong>${s.t}</strong><span style="font-size:11px;color:var(--wood-deep);font-weight:500;">${s.tip} ›</span></div>`;
-  }).join('');
-  document.getElementById('slotTip').textContent = '仅开放贴合整轮排班的到店时间（自动拦截会产生 45-75 分钟死角碎片的散点时间）；约满时段可一键订阅候补。';
 
-  const isOffPeak = state.slot === '13:00' || state.slot === '15:00';
-  document.getElementById('s3SummaryBody').innerHTML = `门店：星光大道店<br>项目：寻隐 90分钟（${state.guests} 人）<br>芳疗师：<strong>${picked ? picked.name+'（'+(picked.isSenior?'资深':'专业')+'）' : '门店为您安排'}</strong><br>时间：<strong>${state.date} ${state.slot}</strong>${isOffPeak?'<br>礼遇：<span style="color:var(--green);font-weight:600;">工作日闲时点约礼遇（免费赠热石体验，不降原价）</span>':''}`;
-  document.getElementById('prefChips').innerHTML = ['力度偏轻','力度适中','力度偏重','静音放松','适度交流','重点肩颈','重点腰背'].map(p => `<button class="chip ${state.prefs.includes(p)?'active':''}" onclick="togglePref('${p}')">${p}</button>`).join('');
+    function playAmbientChord() {
+      stopAmbientChord();
+      if (!audioCtx || !state.audioPlaying) return;
+      const oil = OILS.find((o) => o.id === state.activeOilId) || OILS[0];
+      [oil.freq, oil.freq * 1.25, oil.freq * 1.5].forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        gain.gain.value = 0.018 / (idx + 1);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        audioNodes.push(osc);
+      });
+    }
 
-  const mainAmt = state.pay==='wechat' ? 398 * state.guests : 0;
-  const extraAmt = pInfo.extra * state.guests;
-  const total = mainAmt + extraAmt;
-  document.getElementById('payW').textContent = '¥' + (398 * state.guests + extraAmt);
-  document.getElementById('payC').textContent = extraAmt > 0 ? '+¥' + extraAmt : '¥0';
+    function stopAmbientChord() {
+      audioNodes.forEach((n) => {
+        try { n.stop(); } catch (e) {}
+      });
+      audioNodes = [];
+    }
 
-  if (state.step === 1) {
-    document.getElementById('footPrice').textContent = '¥' + (398 * state.guests + extraAmt);
-    document.getElementById('footSub').textContent = picked ? `已选 ${picked.name}（${picked.isSenior?'资深':'专业'}）` : '已选 门店安排';
-    document.getElementById('footCta').textContent = '下一步：选时间';
-  } else if (state.step === 2) {
-    document.getElementById('footPrice').textContent = `${state.date.split(' ')[1]} ${state.slot}`;
-    document.getElementById('footSub').textContent = isOffPeak ? '含工作日闲时点约礼遇' : '整轮档期锁定';
-    document.getElementById('footCta').textContent = '下一步：确认结算';
-  } else {
-    document.getElementById('footPrice').textContent = '¥' + (total % 1 ? total.toFixed(1) : total);
-    document.getElementById('footSub').textContent = extraAmt > 0 ? (state.pay==='wechat'?'含资深等级价':`券/卡抵扣 + 差价 ¥${extraAmt}`) : '标准价 / 权益直抵';
-    document.getElementById('footCta').textContent = '确认预约并锁位';
-  }
-}
+    function showToast(msg) {
+      state.toast = msg;
+      render();
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        state.toast = '';
+        render();
+      }, 2200);
+    }
 
-function openProfile(id) {
-  const t = THERAPISTS.find(x=>x.id===id), p = getPrice(t);
-  document.getElementById('profileContent').innerHTML = `
-    <div class="profile-hero"><img src="${t.photo}" alt="${t.name}" /><button class="profile-back" onclick="document.getElementById('profileSheet').classList.remove('open')">‹ 返回</button>
-      <div class="profile-hero-grad"><div style="display:flex;align-items:center;gap:8px;"><strong style="font-size:20px;">${t.name}</strong><span class="${t.isSenior?'badge-senior':'badge-pro'}">${t.isSenior?'资深芳疗师':'专业芳疗师'}</span></div><div style="font-size:12px;opacity:.9;margin-top:4px;">${t.tags.join(' · ')}</div></div>
-    </div>
-    <div class="mp-scroll">
-      <div class="stat-strip"><div class="stat-cell"><strong style="font-size:16px;">${t.years} 年</strong><div style="font-size:10px;color:var(--ink-3);">从业年限</div></div><div class="stat-cell"><strong style="font-size:16px;color:var(--wood-deep);">${t.rate}</strong><div style="font-size:10px;color:var(--ink-3);">好评率</div></div><div class="stat-cell"><strong style="font-size:16px;">${t.repeat}</strong><div style="font-size:10px;color:var(--ink-3);">复约熟客</div></div></div>
-      <div class="card"><div class="card-title">个人简介</div><div style="font-size:12px;color:var(--ink-2);line-height:1.6;">${t.bio}</div></div>
-      <div class="card"><div class="card-hd"><span class="card-title">精选顾客评价</span><span style="font-size:11px;color:var(--ink-3);">${t.count}</span></div>${t.reviews.map(r=>`<div class="review-item"><div style="display:flex;justify-content:space-between;"><strong style="font-size:12px;">${r.u} · ${r.p}</strong><span style="color:#d9913b;">★★★★★</span></div><div style="font-size:12px;color:var(--ink-2);">${r.t}</div><div style="font-size:10px;color:var(--ink-3);">${r.d}</div></div>`).join('')}</div>
-    </div>
-    <div class="mp-footer"><div><strong style="font-size:18px;">${p.label}</strong><div style="font-size:11px;color:var(--ink-3);">${p.sub}</div></div><button class="cta-btn" onclick="state.selectedId='${t.id}'; document.getElementById('profileSheet').classList.remove('open'); goStep(2);">选她并去选时间</button></div>`;
-  document.getElementById('profileSheet').classList.add('open');
-}
+    function calcItemDetail(item) {
+      const proj = PROJECTS.find((p) => p.id === item.projectId) || PROJECTS[0];
+      const durObj = proj.durations.find((d) => d.min === item.durationMin) || proj.durations[0];
+      const oil = OILS.find((o) => o.id === item.oilId) || OILS[0];
+      const addonClocks = ADDON_CLOCKS.filter((a) => item.addonClockIds.includes(a.id));
+      const freeTops = FREE_TOPPINGS.filter((f) => item.freeIds.includes(f.id));
+      const paidTops = PAID_TOPPINGS.filter((p) => item.paidIds.includes(p.id));
 
-function renderOthers() {
-  document.getElementById('mp-tab-my').innerHTML = state.myAppts.map(a => `<div class="card"><div class="card-hd"><span class="card-title">${a.time} · 寻隐 90分</span><span style="color:var(--wood);font-weight:600;font-size:12px;">已确认</span></div><div style="font-size:12px;color:var(--ink-2);line-height:1.7;">芳疗师：${a.art}<br>结算：${a.main}<br>礼遇：${a.perk}<br>偏好：${a.pref}</div></div>`).join('');
-  document.getElementById('mp-tab-msg').innerHTML = state.waitlist.map(w => `<div class="card"><div class="card-hd"><span class="card-title">${w.time}</span><span class="badge-perk">候补监控中</span></div><div style="font-size:12px;color:var(--ink-2);line-height:1.7;">意向芳疗师：${w.art}<br>${w.status}</div></div>`).join('');
-}
+      const basePrice = durObj.price;
+      const extraPrice =
+        oil.price +
+        addonClocks.reduce((s, a) => s + a.price, 0) +
+        paidTops.reduce((s, p) => s + p.price, 0);
+      const totalMin = durObj.min + addonClocks.reduce((s, a) => s + a.min, 0);
+      const totalPrice = Number((basePrice + extraPrice).toFixed(1));
 
-function renderAll() { renderStepVisibility(); renderMini(); renderOthers(); }
-renderAll();
-jumpToWaitlistAndPerks();
-</script>
+      return {
+        proj,
+        durObj,
+        oil,
+        addonClocks,
+        freeTops,
+        paidTops,
+        basePrice,
+        extraPrice: Number(extraPrice.toFixed(1)),
+        totalPrice,
+        totalMin
+      };
+    }
+
+    function getSevenDays() {
+      const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const base = new Date(2026, 11, 7);
+      return Array.from({ length: 7 }).map((_, idx) => {
+        const d = new Date(base);
+        d.setDate(base.getDate() + idx);
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const dow = d.getDay();
+        return {
+          idx,
+          isWeekday: dow >= 1 && dow <= 5,
+          fullLabel: `${mm}月${dd}日`,
+          dayNum: idx === 0 ? `${mm}月${dd}日` : String(d.getDate()),
+          subLabel: idx === 0 ? '今天' : idx === 1 ? '明天' : weekNames[dow]
+        };
+      });
+    }
+
+    function isOffPeakPerkSlot(dayIdx, slotStr) {
+      if (!IS_PHASE5) return false;
+      const day = getSevenDays()[dayIdx];
+      if (!day || !day.isWeekday) return false;
+      return slotStr >= '11:00' && slotStr <= '15:30';
+    }
+
+    function isSlotSelectableForBag(slotStr) {
+      const activeGuests = state.bag.length ? state.bag : [{ ...state.draft, therapistId: 'yingzi' }];
+      const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
+      if (activeGuests.length > store.maxCapacity) return false;
+
+      const slotIdx = ALL_30M_SLOTS.indexOf(slotStr);
+      if (slotIdx < 0) return false;
+      if (state.dayIdx === 0 && slotIdx < 11) return false;
+
+      for (const g of activeGuests) {
+        const info = calcItemDetail(g);
+        const neededBlocks = Math.ceil(info.totalMin / 30);
+        if (slotIdx + neededBlocks > ALL_30M_SLOTS.length) return false;
+
+        const th = THERAPISTS.find((t) => t.id === (g.therapistId || 'auto')) || THERAPISTS[0];
+        if (th.restDays && th.restDays.includes(state.dayIdx)) return false;
+
+        for (let step = 0; step < neededBlocks; step += 1) {
+          const checkSlot = ALL_30M_SLOTS[slotIdx + step];
+          if (th.busySlots && th.busySlots.includes(checkSlot)) return false;
+        }
+      }
+      return true;
+    }
+
+    function openCustomizeWithOil(oilId) {
+      state.activeOilId = oilId;
+      state.draft.oilId = oilId;
+      state.tab = 'customize';
+      if (state.audioPlaying) playAmbientChord();
+      render();
+    }
+
+    function previewOilBackground(oilId) {
+      if (state.activeOilId !== oilId) {
+        state.activeOilId = oilId;
+        if (state.audioPlaying) playAmbientChord();
+        render();
+      }
+    }
+
+    function addDraftToBag() {
+      const defaultTherapist = state.bag.length === 0 ? 'yingzi' : 'auto';
+      state.bag.push({
+        uid: 'g_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+        ...JSON.parse(JSON.stringify(state.draft)),
+        therapistId: defaultTherapist
+      });
+      showToast(`已加入预约袋（当前共 ${state.bag.length} 位客人）`);
+    }
+
+    function proceedToSchedule() {
+      if (state.bag.length === 0) {
+        state.bag.push({
+          uid: 'g_' + Date.now(),
+          ...JSON.parse(JSON.stringify(state.draft)),
+          therapistId: 'yingzi'
+        });
+      }
+      if (!isSlotSelectableForBag(state.selectedStartSlot)) {
+        const firstOk = ALL_30M_SLOTS.find((s) => isSlotSelectableForBag(s));
+        state.selectedStartSlot = firstOk || '';
+      }
+      state.tab = 'schedule';
+      render();
+    }
+
+    /* ================= 参考图 1:1 沉浸式香氛首页渲染 ================= */
+    function renderHome() {
+      const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
+      const activeOil = OILS.find((o) => o.id === state.activeOilId) || OILS[0];
+
+      return `
+        <main class="home-screen">
+          <div class="scene-photo" style="background-image: url('${activeOil.img}')"></div>
+          <div class="scene-vignette"></div>
+
+          <header class="home-top">
+            <div>
+              <h1 class="greeting-title">${activeOil.greeting}</h1>
+              <button type="button" class="store-inline-btn" onclick="state.showStoreSheet=true;render()">
+                <span>${store.name} · ${store.distance}</span>
+                <span>▾</span>
+              </button>
+            </div>
+
+            <div class="top-icon-group">
+              <button
+                type="button"
+                class="circle-icon-btn"
+                aria-label="切换门店"
+                onclick="state.showStoreSheet=true;render()"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                class="circle-icon-btn ${state.audioPlaying ? 'playing' : ''}"
+                aria-label="疗愈音乐开关"
+                onclick="toggleHealingAudio()"
+              >
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+              </button>
+            </div>
+          </header>
+
+          <!-- 中央纯粹迷雾森林视觉呼吸区 -->
+          <div class="forest-breathing-space"></div>
+
+          <section class="home-bottom-deck">
+            <div class="deck-header">
+              <h2 class="deck-title">今日香氛</h2>
+              ${
+                state.unreadNote
+                  ? `<button type="button" class="note-whisper-link" onclick="state.unreadNote=false;state.tab='notes';render()">✉ 颖子留了今日便签 &gt;</button>`
+                  : `<span style="font-size:12px;color:rgba(255,255,255,0.75)">点选精油进入预约</span>`
+              }
+            </div>
+
+            <div class="oil-carousel" id="oilCarousel">
+              ${OILS.map(
+                (oil) => `
+                <article
+                  class="oil-photo-card ${oil.id === state.activeOilId ? 'active' : ''}"
+                  data-oil-id="${oil.id}"
+                  onmouseenter="previewOilBackground('${oil.id}')"
+                  onclick="openCustomizeWithOil('${oil.id}')"
+                >
+                  <img class="oil-photo-card__img" src="${oil.img}" alt="${oil.shortName}" />
+                  <div class="oil-photo-card__grad"></div>
+
+                  <div class="oil-card__head">
+                    <div class="oil-brand-mark">YUJIAN<br/>AROMA</div>
+                    <span class="oil-meta-tag">${oil.price > 0 ? `${oil.badge} +¥${oil.price}` : '经典 ¥0'}</span>
+                  </div>
+
+                  <div class="oil-card__foot">
+                    <div class="oil-card__title">${oil.cardTitle}</div>
+                    <div class="oil-card__author-row">
+                      <span style="display:inline-flex;align-items:center">
+                        <span class="oil-dot-avatar">✿</span>
+                        <span>${oil.effect.split(' · ')[0]}</span>
+                      </span>
+                      <span>预约 →</span>
+                    </div>
+                  </div>
+                </article>
+              `
+              ).join('')}
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    function renderCustomize() {
+      const detail = calcItemDetail(state.draft);
+      const bagTotal = state.bag.reduce((sum, g) => sum + calcItemDetail(g).totalPrice, 0);
+
+      return `
+        <div class="subpage">
+          <header class="topbar">
+            <button type="button" class="icon-back" onclick="state.tab='home';render()">← 返回首页</button>
+            <span class="topbar-title">项目详情与小料定制</span>
+            <span style="width:58px"></span>
+          </header>
+
+          <div class="custom-hero">
+            <img src="${detail.oil.img}" alt="${detail.oil.shortName}" />
+            <div class="custom-hero__mask"></div>
+            <div style="position:relative;z-index:2">
+              <span class="oil-tag-pill">已选香氛 · ${detail.oil.shortName}</span>
+              <h2 style="font-size:21px;margin-top:8px">${detail.proj.name}</h2>
+              <p style="font-size:12px;opacity:0.88;margin-top:4px">${detail.proj.desc}</p>
+            </div>
+          </div>
+
+          <div class="project-tabs">
+            ${PROJECTS.map((p) => {
+              const active = p.id === state.draft.projectId;
+              return `
+                <button
+                  type="button"
+                  class="project-tab ${active ? 'active' : ''}"
+                  onclick="state.draft.projectId='${p.id}';state.draft.durationMin=${p.durations[0].min};render()"
+                >
+                  <strong>${p.name.split(' · ')[0]}</strong>
+                  <span>${p.name.split(' · ')[1]}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <section class="section-card">
+            <div class="sec-head"><h3>选择时长规格</h3><span>必选 1 项</span></div>
+            <div class="opt-grid-2">
+              ${detail.proj.durations
+                .map(
+                  (d) => `
+                <button
+                  type="button"
+                  class="spec-pill ${state.draft.durationMin === d.min ? 'selected' : ''}"
+                  onclick="state.draft.durationMin=${d.min};render()"
+                >
+                  <div class="spec-pill__title"><span>${d.min} 分钟</span><span>¥${d.price}</span></div>
+                  <div class="spec-pill__sub">${d.desc}</div>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="section-card">
+            <div class="sec-head"><h3>精油基底</h3><span>限定款 +¥9.9 / 基础款 ¥0</span></div>
+            <div class="opt-grid-2">
+              ${OILS.map(
+                (o) => `
+                <button
+                  type="button"
+                  class="spec-pill ${state.draft.oilId === o.id ? 'selected' : ''}"
+                  onclick="state.draft.oilId='${o.id}';state.activeOilId='${o.id}';render()"
+                >
+                  <div class="spec-pill__title">
+                    <span>${o.shortName}</span>
+                    ${o.seasonal ? '<span class="mini-tag">限定</span>' : ''}
+                  </div>
+                  <div class="spec-pill__price">${o.price > 0 ? `+¥${o.price}` : '¥0 含在项目内'}</div>
+                </button>
+              `
+              ).join('')}
+            </div>
+          </section>
+
+          <section class="section-card">
+            <div class="sec-head"><h3>加钟 · 30分钟局部加强</h3><span>仅作用于当前这位客人</span></div>
+            <div class="opt-grid-2">
+              ${ADDON_CLOCKS.map((a) => {
+                const sel = state.draft.addonClockIds.includes(a.id);
+                return `
+                  <button
+                    type="button"
+                    class="spec-pill ${sel ? 'selected' : ''}"
+                    onclick="toggleArrItem(state.draft.addonClockIds,'${a.id}');render()"
+                  >
+                    <div class="spec-pill__title"><span>${a.name}</span></div>
+                    <div class="spec-pill__price">+¥${a.price}（+30min）</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <section class="section-card">
+            <div class="sec-head"><h3>免费贴心小料</h3><span>可多选 · ¥0</span></div>
+            <div class="opt-grid-3">
+              ${FREE_TOPPINGS.map((f) => {
+                const sel = state.draft.freeIds.includes(f.id);
+                return `
+                  <button
+                    type="button"
+                    class="spec-pill ${sel ? 'selected' : ''}"
+                    onclick="toggleArrItem(state.draft.freeIds,'${f.id}');render()"
+                  >
+                    <div class="spec-pill__title" style="font-size:12px">${f.name}</div>
+                    <div class="spec-pill__sub">免费 ¥0</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <section class="section-card">
+            <div class="sec-head"><h3>能量升级加项（小料）</h3><span>按个人喜好叠加</span></div>
+            <div class="opt-grid-2">
+              ${PAID_TOPPINGS.map((p) => {
+                const sel = state.draft.paidIds.includes(p.id);
+                return `
+                  <button
+                    type="button"
+                    class="spec-pill ${sel ? 'selected' : ''}"
+                    onclick="toggleArrItem(state.draft.paidIds,'${p.id}');render()"
+                  >
+                    <div class="spec-pill__title"><span>${p.name}</span></div>
+                    <div class="spec-pill__price">+¥${p.price} <span style="font-weight:400;color:#8c837a">· ${p.tag}</span></div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <section class="section-card">
+            <div class="sec-head"><h3>本次体感偏好</h3><span>直达芳疗师端</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              ${['轻柔', '适中', '受力']
+                .map(
+                  (lv) => `
+                <button
+                  type="button"
+                  class="echo-tag ${state.draft.force === lv ? 'active' : ''}"
+                  onclick="state.draft.force='${lv}';render()"
+                >力度：${lv}</button>
+              `
+                )
+                .join('')}
+              ${['安静少聊', '正常沟通']
+                .map(
+                  (vb) => `
+                <button
+                  type="button"
+                  class="echo-tag ${state.draft.vibe === vb ? 'active' : ''}"
+                  onclick="state.draft.vibe='${vb}';render()"
+                >${vb}</button>
+              `
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <footer class="heytea-bar">
+            <div class="heytea-bar__summary">
+              <button type="button" class="bag-trigger" onclick="state.showBagSheet=true;render()">
+                <span>🛍️ 预约袋</span>
+                <span class="bag-count">${state.bag.length}位</span>
+                ${state.bag.length > 0 ? `<span>¥${bagTotal.toFixed(1)}</span>` : ''}
+              </button>
+              <span>当前单份：<strong>${detail.totalMin}分钟 · ¥${detail.totalPrice}</strong></span>
+            </div>
+            <div class="heytea-bar__btns">
+              <button type="button" class="btn-secondary" onclick="addDraftToBag()">
+                + 加入预约袋（添同行人）
+              </button>
+              <button type="button" class="btn-primary" onclick="proceedToSchedule()">
+                ${state.bag.length > 0 ? `选时间与芳疗师 (${state.bag.length}位)` : '立即选时间与芳疗师'}
+              </button>
+            </div>
+          </footer>
+        </div>
+      `;
+    }
+
+    function renderSchedule() {
+      const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
+      const days = getSevenDays();
+      const overCapacity = state.bag.length > store.maxCapacity;
+
+      const details = state.bag.map((g) => calcItemDetail(g));
+      const fullCashTotal = Number(details.reduce((s, d) => s + d.totalPrice, 0).toFixed(1));
+      const usableCards = Math.min(state.cardRemaining, details.length);
+      const cardDeductAmount = Number(
+        details.slice(0, usableCards).reduce((s, d) => s + d.basePrice, 0).toFixed(1)
+      );
+      const mixWechatDiff = Number((fullCashTotal - cardDeductAmount).toFixed(1));
+
+      const maxDurationMin = details.length ? Math.max(...details.map((d) => d.totalMin)) : 60;
+      const spanBlocks = Math.ceil(maxDurationMin / 30);
+      const startIdx = ALL_30M_SLOTS.indexOf(state.selectedStartSlot);
+      const hitOffPeakPerk = state.selectedStartSlot && isOffPeakPerkSlot(state.dayIdx, state.selectedStartSlot);
+
+      const selectedTherapists = state.bag
+        .map((g) => THERAPISTS.find((t) => t.id === g.therapistId))
+        .filter((t) => t && t.id !== 'auto');
+
+      return `
+        <div class="subpage">
+          <header class="topbar">
+            <button type="button" class="icon-back" onclick="state.tab='customize';render()">← 继续加人/改小料</button>
+            <span class="topbar-title">选芳疗师与时间</span>
+            <span style="width:64px"></span>
+          </header>
+
+          <section class="guest-bag-card">
+            <div class="sec-head" style="margin-bottom:6px">
+              <h3>到店客人与定制清单（共 ${state.bag.length} 位）</h3>
+              <button
+                type="button"
+                style="border:0;background:transparent;color:var(--brand);font-size:12px;font-weight:600;cursor:pointer"
+                onclick="state.tab='customize';render()"
+              >+ 再添加同行客人</button>
+            </div>
+
+            ${
+              overCapacity
+                ? `<div style="padding:10px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c;font-size:12px;margin-bottom:8px">
+                    当前预约袋已添加 ${state.bag.length} 位，超出 ${store.name} 单时段最大在岗接待上限（${store.maxCapacity} 位），请删减或分批预约。
+                  </div>`
+                : ''
+            }
+
+            ${state.bag
+              .map((g, idx) => {
+                const d = calcItemDetail(g);
+                const addonNames = [
+                  d.oil.shortName + (d.oil.price ? `(+¥${d.oil.price})` : ''),
+                  ...d.addonClocks.map((a) => a.name),
+                  ...d.paidTops.map((p) => p.name),
+                  ...d.freeTops.map((f) => f.name)
+                ].join(' · ');
+                return `
+                  <div class="guest-item">
+                    <div>
+                      <div>
+                        <span class="guest-badge">第 ${idx + 1} 位</span>
+                        <strong style="font-size:13px">${d.proj.name.split(' · ')[0]} ${d.totalMin}分钟</strong>
+                        <span style="font-size:12px;color:var(--brand);margin-left:6px">¥${d.totalPrice}</span>
+                      </div>
+                      <p class="guest-formula">${addonNames} · ${g.force}/${g.vibe}</p>
+                    </div>
+                    ${
+                      state.bag.length > 1
+                        ? `<button type="button" style="border:0;background:transparent;color:#9ca3af;font-size:12px;cursor:pointer" onclick="state.bag.splice(${idx},1);render()">移除</button>`
+                        : ''
+                    }
+                  </div>
+                `;
+              })
+              .join('')}
+
+            ${
+              state.bag.length >= 2
+                ? `
+              <div class="room-pref-row">
+                <span>房型分配：优先安排双人同房</span>
+                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+                  <input type="checkbox" ${state.acceptSplitSingleRoom ? 'checked' : ''} onchange="state.acceptSplitSingleRoom=this.checked;render()" />
+                  <span>满房可接受单人房组合</span>
+                </label>
+              </div>
+            `
+                : ''
+            }
+          </section>
+
+          <section class="section-card">
+            <div class="sec-head">
+              <h3>选择芳疗师</h3>
+              <span>约过的芳疗师置顶 · 好评与回头率排序</span>
+            </div>
+
+            ${state.bag
+              .map(
+                (g, gIdx) => `
+              <div style="${gIdx > 0 ? 'margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)' : ''}">
+                ${state.bag.length > 1 ? `<div style="font-size:12px;font-weight:600;color:var(--brand-deep);margin-bottom:8px">为「第 ${gIdx + 1} 位」指定芳疗师：</div>` : ''}
+                <div class="therapist-scroll">
+                  ${THERAPISTS.map((th) => {
+                    const takenByOther =
+                      th.id !== 'auto' &&
+                      state.bag.some((other, oIdx) => oIdx !== gIdx && other.therapistId === th.id);
+                    const sel = g.therapistId === th.id;
+                    return `
+                      <button
+                        type="button"
+                        class="therapist-chip ${sel ? 'selected' : ''}"
+                        ${takenByOther ? 'disabled style="opacity:0.45;cursor:not-allowed"' : ''}
+                        onclick="selectTherapistForGuest(${gIdx}, '${th.id}')"
+                      >
+                        <div class="therapist-head">
+                          <span class="avatar-circle">${th.id === 'auto' ? '顺' : th.name.slice(0, 1)}</span>
+                          <div>
+                            <strong style="font-size:13px;display:block">${th.name}</strong>
+                            <span style="font-size:10px;color:var(--ink-soft)">${th.repeatRate || '智能匹配'}</span>
+                          </div>
+                        </div>
+                        ${th.history ? '<span class="history-pin">★ 我上次约过</span>' : ''}
+                        <div class="praise-tags">
+                          ${th.tags.map((tg) => `<span class="praise-tag">${tg}</span>`).join('')}
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </section>
+
+          <section class="section-card">
+            <div class="sec-head">
+              <h3>选择到店时间（近 7 天）</h3>
+              <span>${IS_PHASE5 ? '含工作日闲时礼遇 & 约满候补' : '30 分钟一格 · 彩色连片为服务占用'}</span>
+            </div>
+
+            <div class="changle-date-strip">
+              ${days
+                .map((d) => {
+                  const isRest = selectedTherapists.some((t) => t.restDays.includes(d.idx));
+                  return `
+                  <button
+                    type="button"
+                    class="changle-date-btn ${state.dayIdx === d.idx ? 'active' : ''} ${isRest ? 'rest' : ''}"
+                    onclick="selectDayIdx(${d.idx})"
+                  >
+                    <span class="d-num">${d.dayNum}</span>
+                    <span class="d-sub">${isRest ? '休息' : d.subLabel}</span>
+                  </button>
+                `;
+                })
+                .join('')}
+            </div>
+
+            <div class="time-grid-4col">
+              ${ALL_30M_SLOTS.map((slot, idx) => {
+                const selectable = isSlotSelectableForBag(slot);
+                const inSpan =
+                  startIdx >= 0 && state.selectedStartSlot && idx >= startIdx && idx < startIdx + spanBlocks;
+                const isStart = (inSpan && idx === startIdx) || (inSpan && idx % 4 === 0);
+                const isEnd = (inSpan && idx === startIdx + spanBlocks - 1) || (inSpan && idx % 4 === 3);
+                const isPerk = selectable && isOffPeakPerkSlot(state.dayIdx, slot);
+                const canWaitlist = IS_PHASE5 && !selectable && !(state.dayIdx === 0 && idx < 11);
+
+                return `
+                  <button
+                    type="button"
+                    class="time-cell ${!selectable && !inSpan ? (canWaitlist ? 'waitlistable' : 'unavailable') : ''} ${inSpan ? 'in-span' : ''} ${isStart ? 'span-start' : ''} ${isEnd ? 'span-end' : ''}"
+                    ${!selectable && !canWaitlist ? 'disabled' : ''}
+                    onclick="${
+                      selectable
+                        ? `state.selectedStartSlot='${slot}';render()`
+                        : canWaitlist
+                        ? `state.waitlistModalSlot='${slot}';render()`
+                        : ''
+                    }"
+                  >
+                    <span>${slot}</span>
+                    ${isPerk ? '<span class="slot-micro-badge perk">礼遇</span>' : ''}
+                    ${canWaitlist ? '<span class="slot-micro-badge wait">满·候补</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          ${
+            hitOffPeakPerk
+              ? `
+            <section class="section-card" style="border:1.5px solid #b7dfc8;background:#f4fbf7">
+              <div class="sec-head" style="margin-bottom:8px">
+                <h3 style="color:#1e6b4b">✦ 已命中工作日闲时点约礼遇</h3>
+                <span style="color:#2f6b53">主项目原价 · 任选 1 项免费赠礼</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                ${OFFPEAK_GIFTS.map(
+                  (gf) => `
+                  <button
+                    type="button"
+                    class="spec-pill ${state.selectedPerkGift === gf ? 'selected' : ''}"
+                    style="padding:9px 12px;background:#fff"
+                    onclick="state.selectedPerkGift='${gf}';render()"
+                  >
+                    <div class="spec-pill__title" style="font-size:12px"><span>${gf}</span><span style="color:#1e7e55">¥0 赠送</span></div>
+                  </button>
+                `
+                ).join('')}
+              </div>
+            </section>
+          `
+              : ''
+          }
+
+          <section class="section-card">
+            <div class="sec-head">
+              <h3>结算方式</h3>
+              <span>开钟前 ≥1 小时可免费自助取消/改期</span>
+            </div>
+
+            <div
+              class="pay-option ${state.payMode === 'card_mix' ? 'selected' : ''}"
+              onclick="state.payMode='card_mix';render()"
+            >
+              <div>
+                <strong style="font-size:13px">隅间次卡/单次券抵扣 + 微信补小料差价</strong>
+                <p style="font-size:11px;color:var(--ink-soft);margin-top:4px">
+                  账户可用次卡余 ${state.cardRemaining} 次：自动抵扣主项目 -¥${cardDeductAmount}，升级精油与小料加项微信补差价 ¥${mixWechatDiff}
+                </p>
+              </div>
+              <span style="font-weight:700;color:var(--brand);font-size:14px">¥${mixWechatDiff}</span>
+            </div>
+
+            <div
+              class="pay-option ${state.payMode === 'wechat' ? 'selected' : ''}"
+              onclick="state.payMode='wechat';render()"
+            >
+              <div>
+                <strong style="font-size:13px">微信直接支付</strong>
+                <p style="font-size:11px;color:var(--ink-soft);margin-top:4px">不使用账户次卡，全额通过微信支付锁位</p>
+              </div>
+              <span style="font-weight:700;color:var(--ink);font-size:14px">¥${fullCashTotal}</span>
+            </div>
+          </section>
+
+          <footer class="heytea-bar">
+            <div class="heytea-bar__summary">
+              <span>${days[state.dayIdx].fullLabel} ${state.selectedStartSlot || '请选择时间'} · 共 ${state.bag.length} 位</span>
+              <strong style="color:var(--brand);font-size:16px">
+                需微信付 ¥${state.payMode === 'card_mix' ? mixWechatDiff : fullCashTotal}
+              </strong>
+            </div>
+            <button
+              type="button"
+              class="btn-primary"
+              style="width:100%"
+              ${!state.selectedStartSlot || overCapacity ? 'disabled' : ''}
+              onclick="confirmBookingOrder(${mixWechatDiff}, ${fullCashTotal}, ${usableCards})"
+            >
+              ${
+                state.payMode === 'card_mix'
+                  ? mixWechatDiff > 0
+                    ? `确认扣卡并微信支付差价 ¥${mixWechatDiff}`
+                    : '确认次卡 0 元抵扣预约'
+                  : `微信支付 ¥${fullCashTotal} 并锁位`
+              }
+            </button>
+          </footer>
+        </div>
+      `;
+    }
+
+    function renderOrders() {
+      return `
+        <div class="subpage">
+          <header class="topbar">
+            <span style="width:48px"></span>
+            <span class="topbar-title">我的预约</span>
+            <button
+              type="button"
+              style="border:0;background:transparent;color:var(--brand);font-size:12px;cursor:pointer"
+              onclick="openCustomizeWithOil(state.activeOilId)"
+            >+ 新预约</button>
+          </header>
+
+          ${
+            state.waitlistList.length
+              ? state.waitlistList
+                  .map(
+                    (w, wIdx) => `
+                  <article class="voucher-card" style="border:1.5px dashed #c8b6a2;background:#fdfbf8">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                      <div>
+                        <strong style="font-size:15px">${w.storeName} · 约满候补中</strong>
+                        <p style="font-size:12px;color:var(--brand);margin-top:3px">${w.dateLabel} 期望 ${w.slot} 前后 · 顺位第 1 位</p>
+                      </div>
+                      <button type="button" style="border:0;background:transparent;color:#9ca3af;font-size:12px" onclick="state.waitlistList.splice(${wIdx},1);render()">取消候补</button>
+                    </div>
+                    <p style="font-size:11px;color:var(--ink-soft);margin-top:8px">一旦有空位释放，系统将为您临时锁定 15 分钟并发送微信服务通知提醒一键转正。</p>
+                  </article>
+                `
+                  )
+                  .join('')
+              : ''
+          }
+
+          ${state.orders
+            .map(
+              (ord, idx) => `
+            <article class="voucher-card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <strong style="font-size:16px">${ord.storeName}</strong>
+                  <p style="font-size:13px;color:var(--brand);font-weight:600;margin-top:3px">
+                    ${ord.dateLabel} ${ord.startTime}–${ord.endTime}
+                  </p>
+                </div>
+                <span style="padding:4px 10px;border-radius:999px;background:var(--sage-soft);color:var(--sage);font-size:12px;font-weight:600">
+                  ${ord.status}
+                </span>
+              </div>
+
+              <div class="qr-box">
+                <div style="font-size:12px;color:var(--ink-soft)">到店报预约手机号 <strong>${ord.phoneMasked}</strong> 或出示预约核销码均可开单</div>
+                <svg width="108" height="108" viewBox="0 0 108 108" style="margin-top:10px;border-radius:8px;background:#fff;padding:8px">
+                  <rect x="8" y="8" width="28" height="28" fill="none" stroke="#24211e" stroke-width="5"/>
+                  <rect x="16" y="16" width="12" height="12" fill="#24211e"/>
+                  <rect x="72" y="8" width="28" height="28" fill="none" stroke="#24211e" stroke-width="5"/>
+                  <rect x="80" y="16" width="12" height="12" fill="#24211e"/>
+                  <rect x="8" y="72" width="28" height="28" fill="none" stroke="#24211e" stroke-width="5"/>
+                  <rect x="16" y="80" width="12" height="12" fill="#24211e"/>
+                  <rect x="46" y="14" width="14" height="8" fill="#24211e"/>
+                  <rect x="46" y="32" width="10" height="18" fill="#24211e"/>
+                  <rect x="14" y="46" width="22" height="10" fill="#24211e"/>
+                  <rect x="48" y="56" width="22" height="12" fill="#7b5c43"/>
+                  <rect x="76" y="48" width="18" height="16" fill="#24211e"/>
+                  <rect x="46" y="78" width="16" height="18" fill="#24211e"/>
+                  <rect x="72" y="74" width="24" height="10" fill="#24211e"/>
+                  <rect x="82" y="90" width="14" height="10" fill="#24211e"/>
+                </svg>
+                <div class="voucher-code-num">${ord.voucherCode}</div>
+              </div>
+
+              <div style="border-top:1px solid var(--line);padding-top:12px">
+                ${ord.guests
+                  .map(
+                    (g) => `
+                  <div style="margin-bottom:10px">
+                    <div style="font-size:13px">
+                      <span class="guest-badge">${g.title}</span>
+                      <strong>${g.projectText}</strong>
+                      <span style="color:var(--brand);margin-left:6px">芳疗师：${g.therapistName}</span>
+                    </div>
+                    <p style="font-size:12px;color:var(--ink-soft);margin-top:4px">${g.toppingsText}</p>
+                  </div>
+                `
+                  )
+                  .join('')}
+                <div style="font-size:12px;color:var(--ink-soft)">结算明细：${ord.paySummary}</div>
+              </div>
+
+              <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <span style="color:var(--ink-muted);font-size:11px">开钟前 ≥1 小时免费自助退改</span>
+                <div style="display:flex;gap:8px">
+                  <button type="button" class="btn-secondary" style="height:34px;padding:0 14px;font-size:12px" onclick="rescheduleOrder(${idx})">自助改期</button>
+                  <button type="button" class="btn-secondary" style="height:34px;padding:0 14px;font-size:12px;border-color:#d6cfc7;background:#fff;color:#6e675f" onclick="cancelOrder(${idx})">取消预约</button>
+                </div>
+              </div>
+            </article>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function renderNotes() {
+      const echo = state.noteEcho;
+      const positiveTags = ['力道恰到好处', '酸痛缓解明显', '安静不推销', '房间整洁好闻'];
+      const issueTags = ['手法力度不合预期', '床品/房间不够整洁', '温度/灯光/隔音不佳', '服务沟通不适'];
+      const activePool = echo.mood === 'good' ? positiveTags : issueTags;
+
+      return `
+        <div class="subpage">
+          <header class="topbar">
+            <span style="width:48px"></span>
+            <span class="topbar-title">芳疗手账</span>
+            <span style="font-size:12px;color:var(--brand)">共 2 篇</span>
+          </header>
+
+          <div class="note-stage">
+            <article class="paper-note">
+              <div class="note-header">
+                <div>
+                  <span class="note-date-big">12.07</span>
+                  <span style="font-size:12px;color:#7c6d5c;margin-left:6px">周日 · 隅间星光大道店</span>
+                </div>
+                <span class="note-stamp">✿ 桂雨山茶</span>
+              </div>
+
+              <div class="note-focus-pills">
+                <span class="note-focus-pill">小隐 90分钟</span>
+                <span class="note-focus-pill">右侧斜方肌偏紧</span>
+                <span class="note-focus-pill">粉晶盐石温敷</span>
+              </div>
+
+              <div class="note-body">
+                Hi 林女士，今天帮你重点松解了右侧斜方肌和肩胛缝的劳损结节，配合桂雨山茶精油和粉晶盐石热敷后肌肉松软了不少。<br/>
+                回去 <strong>4 小时内先别冲凉水澡</strong>，今晚多喝温水，早点休息睡个好觉～
+              </div>
+
+              <div class="note-sign">—— 芳疗师 · 颖子 手记</div>
+
+              <div class="perforation-divider"></div>
+
+              ${
+                echo.submitted
+                  ? `
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0">
+                  <div style="font-size:12px;color:#5f4d3d">
+                    <strong>已留下今日回音：</strong>${echo.mood === 'good' ? '✨ 松快治愈' : echo.mood === 'normal' ? '🍵 还算放松' : '🌧️ 有些遗憾'}
+                    ${echo.selectedTags.length ? `（${echo.selectedTags.join(' · ')}）` : ''}
+                  </div>
+                  <span style="font-size:11px;color:#8a7662">已收入手账</span>
+                </div>
+              `
+                  : `
+                <div>
+                  <div class="echo-title">
+                    <span>给今日体验留个回音</span>
+                    <span style="font-size:11px;font-weight:400;color:#8c7b69">守护房间整洁与手法品质</span>
+                  </div>
+
+                  <div class="mood-row">
+                    <button type="button" class="mood-btn ${echo.mood === 'good' ? 'active' : ''}" onclick="switchMood('good')">
+                      <span style="font-size:18px">✨</span><span>松快治愈</span>
+                    </button>
+                    <button type="button" class="mood-btn ${echo.mood === 'normal' ? 'active' : ''}" onclick="switchMood('normal')">
+                      <span style="font-size:18px">🍵</span><span>还算放松</span>
+                    </button>
+                    <button type="button" class="mood-btn ${echo.mood === 'bad' ? 'active' : ''}" onclick="switchMood('bad')">
+                      <span style="font-size:18px">🌧️</span><span>有些遗憾</span>
+                    </button>
+                  </div>
+
+                  <div class="echo-tags">
+                    ${activePool
+                      .map(
+                        (tg) => `
+                      <button
+                        type="button"
+                        class="echo-tag ${echo.selectedTags.includes(tg) ? 'active' : ''}"
+                        onclick="toggleArrItem(state.noteEcho.selectedTags,'${tg}');render()"
+                      >${tg}</button>
+                    `
+                      )
+                      .join('')}
+                  </div>
+
+                  ${
+                    echo.mood !== 'good'
+                      ? `<input
+                          type="text"
+                          class="private-feedback-input"
+                          placeholder="悄悄告诉我们哪里不够好（仅总部客服可见，第一时间跟进）"
+                          value="${echo.privateText}"
+                          oninput="state.noteEcho.privateText=this.value"
+                        />`
+                      : ''
+                  }
+
+                  <button
+                    type="button"
+                    class="btn-primary"
+                    style="width:100%;height:40px;margin-top:14px;font-size:13px"
+                    onclick="state.noteEcho.submitted=true;showToast('已收入你的芳疗手账，感谢回音');render()"
+                  >
+                    留下回音并收入手账
+                  </button>
+                </div>
+              `
+              }
+
+              <div class="rebook-banner" onclick="rebookFromNote()">
+                <div>
+                  <strong style="font-size:13px;display:block">记下颖子的手法与桂雨山茶配方了</strong>
+                  <span style="font-size:11px;opacity:0.8">一键带入同款项目与小料，看看她近 7 天空档</span>
+                </div>
+                <span style="font-size:13px;font-weight:600">下次还约她 →</span>
+              </div>
+            </article>
+
+            <div style="margin-top:20px">
+              <h4 style="font-size:13px;color:var(--ink-soft);margin-bottom:10px">历史芳疗时光轴</h4>
+              <div style="padding:14px 16px;border-radius:14px;background:#fff;border:1px solid var(--line)">
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft)">
+                  <span><strong>11.23 周日</strong> · 隅间星光大道店</span>
+                  <span>✿ 雪松檀香 · ✨ 松快治愈</span>
+                </div>
+                <p style="font-size:12px;color:var(--ink);margin-top:6px;line-height:1.6">
+                  今日香氛养护卡：雪松木质调有助安神定心，护理后建议饮用温热草本茶，避免受风着凉。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMine() {
+      return `
+        <div class="subpage">
+          <header class="topbar">
+            <span style="width:48px"></span>
+            <span class="topbar-title">我的</span>
+            <span style="width:48px"></span>
+          </header>
+          <div style="padding:16px">
+            <div style="padding:18px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <strong style="font-size:17px">林女士</strong>
+                <p style="font-size:12px;color:var(--ink-soft);margin-top:4px">138****8088 · 常去隅间星光大道店</p>
+              </div>
+              <span style="padding:5px 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand-deep);font-size:12px;font-weight:600">隅间会员</span>
+            </div>
+
+            <div style="margin-top:12px;padding:18px;border-radius:18px;background:#3d3025;color:#fdf8f0">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:13px;opacity:0.85">隅间自有次卡 · 小隐精油SPA卡</span>
+                <strong style="font-size:18px">余 ${state.cardRemaining} 次</strong>
+              </div>
+              <p style="font-size:11px;opacity:0.75;margin-top:8px">预约时可直接 0 元抵扣主项目，并支持自由叠加限定精油与能量小料补差价</p>
+            </div>
+
+            <div style="margin-top:12px;padding:16px;border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:14px;font-size:14px">
+              <div style="display:flex;justify-content:space-between;cursor:pointer" onclick="state.tab='orders';render()">
+                <span>我的预约与核销码</span><span style="color:var(--ink-muted)">${state.orders.length} 笔 &gt;</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;cursor:pointer" onclick="state.tab='notes';render()">
+                <span>我的芳疗便签手账</span><span style="color:var(--ink-muted)">2 篇 &gt;</span>
+              </div>
+              <div style="display:flex;justify-content:space-between">
+                <span>默认体感偏好</span><span style="color:var(--ink-soft);font-size:12px">适中力度 · 安静少聊</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBottomNav() {
+      if (state.tab === 'customize' || state.tab === 'schedule') return '';
+      const isForest = state.tab === 'home';
+      return `
+        <nav class="bottom-nav ${isForest ? 'bottom-nav--forest' : 'bottom-nav--light'}" aria-label="主导航">
+          <button type="button" class="nav-btn ${state.tab === 'home' ? 'active' : ''}" onclick="state.tab='home';render()">
+            <svg viewBox="0 0 24 24"><path d="M12 3L4 20h16L12 3z"/><path d="M9 14h6"/></svg>
+            <span>首页</span>
+          </button>
+          <button type="button" class="nav-btn ${state.tab === 'orders' ? 'active' : ''}" onclick="state.tab='orders';render()">
+            <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+            <span>预约</span>
+          </button>
+          <button type="button" class="nav-btn ${state.tab === 'notes' ? 'active' : ''}" onclick="state.unreadNote=false;state.tab='notes';render()">
+            ${state.unreadNote ? '<span class="nav-badge-dot"></span>' : ''}
+            <svg viewBox="0 0 24 24"><path d="M4 6h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z"/><path d="M4 7l8 6 8-6"/></svg>
+            <span>芳疗手账</span>
+          </button>
+          <button type="button" class="nav-btn ${state.tab === 'mine' ? 'active' : ''}" onclick="state.tab='mine';render()">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>我的</span>
+          </button>
+        </nav>
+      `;
+    }
+
+    function renderModals() {
+      let html = '';
+      if (state.showStoreSheet) {
+        html += `
+          <div class="modal-mask" onclick="if(event.target===this){state.showStoreSheet=false;render();}">
+            <div class="modal-sheet">
+              <h3 style="font-size:16px;margin-bottom:12px">选择预约门店</h3>
+              ${STORES.map(
+                (s) => `
+                <div
+                  class="pay-option ${s.id === state.storeId ? 'selected' : ''}"
+                  onclick="state.storeId='${s.id}';state.showStoreSheet=false;render()"
+                >
+                  <strong>${s.name}</strong>
+                  <span style="font-size:12px;color:var(--ink-soft)">${s.distance}</span>
+                </div>
+              `
+              ).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.showBagSheet) {
+        html += `
+          <div class="modal-mask" onclick="if(event.target===this){state.showBagSheet=false;render();}">
+            <div class="modal-sheet">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <h3 style="font-size:16px">预约袋（1份 = 1位到店客人）</h3>
+                <button type="button" style="border:0;background:transparent;color:var(--ink-muted);font-size:12px" onclick="state.bag=[];state.showBagSheet=false;render()">清空</button>
+              </div>
+              ${
+                state.bag.length === 0
+                  ? '<p style="font-size:13px;color:var(--ink-muted);padding:18px 0;text-align:center">预约袋暂空，点击左下角「+ 加入预约袋」可为多位同行亲友分别定制小料</p>'
+                  : state.bag
+                      .map((g, idx) => {
+                        const d = calcItemDetail(g);
+                        return `
+                        <div class="guest-item">
+                          <div>
+                            <span class="guest-badge">第 ${idx + 1} 位</span>
+                            <strong style="font-size:13px">${d.proj.name.split(' · ')[0]} ${d.totalMin}分钟</strong>
+                            <p class="guest-formula">${d.oil.shortName} · ${[...d.paidTops, ...d.freeTops].map((x) => x.name).join(' · ') || '标准配置'}</p>
+                          </div>
+                          <div style="text-align:right">
+                            <strong style="font-size:13px;color:var(--brand)">¥${d.totalPrice}</strong>
+                            <button type="button" style="display:block;border:0;background:transparent;color:#9ca3af;font-size:11px;margin-top:4px;cursor:pointer" onclick="state.bag.splice(${idx},1);render()">删除</button>
+                          </div>
+                        </div>
+                      `;
+                      })
+                      .join('')
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.waitlistModalSlot) {
+        const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
+        const day = getSevenDays()[state.dayIdx];
+        html += `
+          <div class="modal-mask" onclick="if(event.target===this){state.waitlistModalSlot='';render();}">
+            <div class="modal-sheet">
+              <h3 style="font-size:16px;margin-bottom:6px">免预付登记「约满候补」</h3>
+              <p style="font-size:12px;color:var(--ink-soft);line-height:1.5;margin-bottom:14px">
+                ${store.name} · ${day.fullLabel} ${state.waitlistModalSlot} 当前已约满。登记候补无需预先付款，若有退改空位释放，系统将为您保护空位 15 分钟并第一时间微信通知您。
+              </p>
+              <button
+                type="button"
+                class="btn-primary"
+                style="width:100%"
+                onclick="submitWaitlist()"
+              >确认登记候补提醒</button>
+            </div>
+          </div>
+        `;
+      }
+      return html;
+    }
+
+    function submitWaitlist() {
+      const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
+      const day = getSevenDays()[state.dayIdx];
+      state.waitlistList.unshift({
+        storeName: store.name,
+        dateLabel: `${day.fullLabel}（${day.subLabel}）`,
+        slot: state.waitlistModalSlot
+      });
+      state.waitlistModalSlot = '';
+      state.tab = 'orders';
+      showToast('已登记约满候补，有空位释放将第一时间微信通知您');
+      render();
+    }
+
+    function toggleArrItem(arr, id) {
+      const i = arr.indexOf(id);
+      if (i >= 0) arr.splice(i, 1);
+      else arr.push(id);
+    }
+
+    function selectTherapistForGuest(guestIdx, therapistId) {
+      state.bag[guestIdx].therapistId = therapistId;
+      if (!isSlotSelectableForBag(state.selectedStartSlot)) {
+        state.selectedStartSlot = ALL_30M_SLOTS.find((s) => isSlotSelectableForBag(s)) || '';
+      }
+      render();
+    }
+
+    function selectDayIdx(idx) {
+      state.dayIdx = idx;
+      if (!isSlotSelectableForBag(state.selectedStartSlot)) {
+        state.selectedStartSlot = ALL_30M_SLOTS.find((s) => isSlotSelectableForBag(s)) || '';
+      }
+      render();
+    }
+
+    function switchMood(mood) {
+      state.noteEcho.mood = mood;
+      state.noteEcho.selectedTags = mood === 'good' ? ['力道恰到好处'] : ['床品/房间不够整洁'];
+      render();
+    }
+
+    function rebookFromNote() {
+      state.activeOilId = 'guiyu';
+      state.draft = {
+        projectId: 'xiaoyin',
+        durationMin: 90,
+        oilId: 'guiyu',
+        addonClockIds: [],
+        freeIds: ['free_mask'],
+        paidIds: ['paid_crystal'],
+        force: '适中',
+        vibe: '安静少聊'
+      };
+      state.bag = [
+        {
+          uid: 'g_rebook',
+          ...JSON.parse(JSON.stringify(state.draft)),
+          therapistId: 'yingzi'
+        }
+      ];
+      state.dayIdx = 2;
+      state.selectedStartSlot = '17:00';
+      state.tab = 'schedule';
+      showToast('已为您带入芳疗师颖子与桂雨山茶同款配方');
+      render();
+    }
+
+    function confirmBookingOrder(mixDiff, fullTotal, usedCards) {
+      const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
+      const day = getSevenDays()[state.dayIdx];
+      const details = state.bag.map((g) => calcItemDetail(g));
+      const maxMin = Math.max(...details.map((d) => d.totalMin));
+      const [sh, sm] = state.selectedStartSlot.split(':').map(Number);
+      const endTotal = sh * 60 + sm + maxMin;
+      const endStr = `${String(Math.floor(endTotal / 60)).padStart(2, '0')}:${String(endTotal % 60).padStart(2, '0')}`;
+      const hitPerk = isOffPeakPerkSlot(state.dayIdx, state.selectedStartSlot);
+
+      if (state.payMode === 'card_mix' && usedCards > 0) {
+        state.cardRemaining = Math.max(0, state.cardRemaining - usedCards);
+      }
+
+      state.orders.unshift({
+        id: 'ORD' + Date.now(),
+        storeName: store.name,
+        dateLabel: `${day.fullLabel}（${day.subLabel}）`,
+        startTime: state.selectedStartSlot,
+        endTime: endStr,
+        voucherCode:
+          String(Math.floor(1000 + Math.random() * 9000)) + ' ' + String(Math.floor(1000 + Math.random() * 9000)),
+        phoneMasked: '138****8088',
+        withinOneHour: false,
+        status: '待到店履约',
+        paySummary:
+          (state.payMode === 'card_mix' && usedCards > 0
+            ? `自有次卡抵扣 ${usedCards} 次 + 微信补小料差价 ¥${mixDiff}`
+            : `微信直接支付 ¥${fullTotal}`) + (hitPerk ? `（含${state.selectedPerkGift}）` : ''),
+        guests: state.bag.map((g, idx) => {
+          const d = calcItemDetail(g);
+          const th = THERAPISTS.find((t) => t.id === g.therapistId) || THERAPISTS[0];
+          return {
+            title: `第 ${idx + 1} 位`,
+            therapistName: th.name,
+            projectText: `${d.proj.name.split(' · ')[0]}（${d.totalMin}分钟）`,
+            toppingsText: [
+              d.oil.shortName,
+              ...d.addonClocks.map((a) => a.name),
+              ...d.paidTops.map((p) => p.name),
+              ...d.freeTops.map((f) => f.name),
+              ...(hitPerk && idx === 0 ? [state.selectedPerkGift] : []),
+              g.vibe
+            ].join(' · ')
+          };
+        })
+      });
+
+      state.bag = [];
+      state.tab = 'orders';
+      showToast('预约成功！到店报手机号或出示核销码均可开单');
+      render();
+    }
+
+    function rescheduleOrder(idx) {
+      const ord = state.orders[idx];
+      state.bag = [
+        {
+          uid: 'g_resched',
+          ...JSON.parse(JSON.stringify(state.draft)),
+          therapistId: 'yingying'
+        }
+      ];
+      state.orders.splice(idx, 1);
+      state.tab = 'schedule';
+      showToast(`请为 ${ord.storeName} 预约单重新选择时间`);
+      render();
+    }
+
+    function cancelOrder(idx) {
+      state.orders.splice(idx, 1);
+      showToast('已免费取消预约，次卡与微信补差款项已原路退回');
+      render();
+    }
+
+    function bindCarouselScrollSync() {
+      const el = document.getElementById('oilCarousel');
+      if (!el) return;
+      let timer = null;
+      el.addEventListener(
+        'scroll',
+        () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const idx = Math.min(OILS.length - 1, Math.max(0, Math.round(el.scrollLeft / 196)));
+            const targetOil = OILS[idx];
+            if (targetOil && targetOil.id !== state.activeOilId) {
+              state.activeOilId = targetOil.id;
+              const bg = document.querySelector('.scene-photo');
+              const gt = document.querySelector('.greeting-title');
+              if (bg) bg.style.backgroundImage = `url('${targetOil.img}')`;
+              if (gt) gt.textContent = targetOil.greeting;
+              document.querySelectorAll('.oil-photo-card').forEach((c) => {
+                c.classList.toggle('active', c.getAttribute('data-oil-id') === targetOil.id);
+              });
+              if (state.audioPlaying) playAmbientChord();
+            }
+          }, 80);
+        },
+        { passive: true }
+      );
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      let screen = '';
+      if (state.tab === 'home') screen = renderHome();
+      else if (state.tab === 'customize') screen = renderCustomize();
+      else if (state.tab === 'schedule') screen = renderSchedule();
+      else if (state.tab === 'orders') screen = renderOrders();
+      else if (state.tab === 'notes') screen = renderNotes();
+      else if (state.tab === 'mine') screen = renderMine();
+
+      root.innerHTML =
+        screen +
+        renderBottomNav() +
+        renderModals() +
+        (state.toast ? `<div class="toast-tip">${state.toast}</div>` : '');
+
+      if (state.tab === 'home') bindCarouselScrollSync();
+    }
+
+    function applyHashRoute() {
+      const h = location.hash;
+      if (h === '#/customize') state.tab = 'customize';
+      else if (h === '#/schedule') {
+        if (!state.bag.length) {
+          state.bag = [
+            { uid: 'g1', ...JSON.parse(JSON.stringify(state.draft)), therapistId: 'yingzi' },
+            {
+              uid: 'g2',
+              projectId: 'xiaoyin',
+              durationMin: 60,
+              oilId: 'xuesong',
+              addonClockIds: [],
+              freeIds: ['free_foot'],
+              paidIds: ['paid_roller'],
+              force: '轻柔',
+              vibe: '安静少聊',
+              therapistId: 'yingying'
+            }
+          ];
+        }
+        state.tab = 'schedule';
+      } else if (h === '#/orders') state.tab = 'orders';
+      else if (h === '#/notes') {
+        state.unreadNote = false;
+        state.tab = 'notes';
+      } else if (h === '#/mine') {
+        state.tab = 'mine';
+      }
+      render();
+    }
+
+    window.addEventListener('hashchange', applyHashRoute);
+    applyHashRoute();
+  </script>
 </body>
 </html>

@@ -15,13 +15,9 @@
       --brand-deep: #59402c;
       --brand-soft: #f3ece4;
       --accent: #b8734b;
-      --accent-soft: #fbf1ea;
-      --sage: #3f6a58;
-      --sage-soft: #eaf3ee;
+      --sage: #2f6b53;
+      --sage-soft: #e8f4ee;
       --line: #e8e2d9;
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
     }
 
     * {
@@ -32,7 +28,7 @@
     }
 
     html {
-      background: #e7e3dc;
+      background: #1a241f;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       color: var(--ink);
     }
@@ -44,7 +40,7 @@
       background: var(--paper);
       position: relative;
       overflow-x: hidden;
-      box-shadow: 0 10px 40px rgba(24, 20, 16, 0.14);
+      box-shadow: 0 12px 44px rgba(0, 0, 0, 0.28);
     }
 
     button, input, textarea, select {
@@ -52,37 +48,40 @@
       color: inherit;
     }
 
-    /* ================= TAB 1: 沉浸式香氛首页 ================= */
+    /* ================= TAB 1: 参考图 1:1 沉浸式迷雾森林香氛首页 ================= */
     .home-screen {
       position: relative;
       min-height: 100vh;
-      padding: 18px 20px 104px;
+      padding: 22px 20px 88px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      color: #fdfbf7;
+      color: #ffffff;
       overflow: hidden;
+      background: #1a2820;
     }
 
-    .scene-bg {
+    .scene-photo {
       position: absolute;
       inset: 0;
       z-index: 0;
-      transition: background 600ms ease;
+      background-size: cover;
+      background-position: center 28%;
+      transition: background-image 450ms ease, transform 700ms ease;
     }
 
-    .scene-svg {
+    .scene-vignette {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .scene-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(16, 24, 20, 0.38) 0%, rgba(18, 25, 21, 0.12) 42%, rgba(14, 18, 16, 0.76) 100%);
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(14, 22, 18, 0.34) 0%,
+        rgba(14, 22, 18, 0.04) 26%,
+        rgba(14, 22, 18, 0.08) 56%,
+        rgba(14, 24, 19, 0.72) 100%
+      );
+      pointer-events: none;
     }
 
     .home-top {
@@ -92,125 +91,73 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      padding-top: 6px;
     }
 
     .greeting-title {
-      font-size: 24px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
     }
 
-    .store-pill {
-      margin-top: 10px;
+    .store-inline-btn {
+      margin-top: 6px;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 12px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(20, 26, 23, 0.34);
-      backdrop-filter: blur(10px);
-      color: #f6f3ed;
-      font-size: 12px;
+      gap: 4px;
       cursor: pointer;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
     }
 
-    .audio-btn {
-      width: 40px;
-      height: 40px;
+    .top-icon-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .circle-icon-btn {
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      background: rgba(20, 26, 23, 0.32);
-      backdrop-filter: blur(10px);
+      border: 1.4px solid rgba(255, 255, 255, 0.78);
+      background: rgba(15, 22, 18, 0.14);
+      backdrop-filter: blur(4px);
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2.5px;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .audio-bar {
-      width: 2px;
+    .wave-bar {
+      width: 1.8px;
       background: #ffffff;
       border-radius: 2px;
-      transition: height 200ms ease;
+    }
+    .wave-bar:nth-child(1) { height: 7px; }
+    .wave-bar:nth-child(2) { height: 14px; }
+    .wave-bar:nth-child(3) { height: 10px; }
+    .wave-bar:nth-child(4) { height: 6px; }
+
+    .circle-icon-btn.playing .wave-bar:nth-child(1) { animation: soundWave 1s infinite ease-in-out; }
+    .circle-icon-btn.playing .wave-bar:nth-child(2) { animation: soundWave 0.85s infinite ease-in-out 0.18s; }
+    .circle-icon-btn.playing .wave-bar:nth-child(3) { animation: soundWave 1.1s infinite ease-in-out 0.32s; }
+    .circle-icon-btn.playing .wave-bar:nth-child(4) { animation: soundWave 0.95s infinite ease-in-out 0.12s; }
+
+    @keyframes soundWave {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.3); }
     }
 
-    .audio-btn.playing .audio-bar:nth-child(1) { animation: wave 1.1s infinite ease-in-out; height: 10px; }
-    .audio-btn.playing .audio-bar:nth-child(2) { animation: wave 0.9s infinite ease-in-out 0.2s; height: 16px; }
-    .audio-btn.playing .audio-bar:nth-child(3) { animation: wave 1.2s infinite ease-in-out 0.35s; height: 12px; }
-    .audio-btn.playing .audio-bar:nth-child(4) { animation: wave 1s infinite ease-in-out 0.15s; height: 8px; }
-    .audio-btn:not(.playing) .audio-bar { height: 4px; opacity: 0.55; }
-
-    @keyframes wave {
-      0%, 100% { transform: scaleY(0.55); }
-      50% { transform: scaleY(1.25); }
-    }
-
-    .home-hero-poem {
-      position: relative;
-      z-index: 2;
-      margin: auto 0 28px;
-      padding-top: 56px;
-    }
-
-    .oil-tag-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(8px);
-      font-size: 11px;
-      letter-spacing: 1px;
-    }
-
-    .hero-scent-name {
-      margin-top: 12px;
-      font-size: 30px;
-      font-weight: 600;
-      letter-spacing: 1.5px;
-      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.28);
-    }
-
-    .hero-scent-notes {
-      margin-top: 8px;
-      font-size: 13px;
-      line-height: 1.6;
-      color: rgba(255, 252, 246, 0.86);
-      max-width: 310px;
-    }
-
-    .unread-note-pill {
-      position: relative;
-      z-index: 2;
-      margin-bottom: 18px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 244, 224, 0.32);
-      background: rgba(34, 29, 24, 0.52);
-      backdrop-filter: blur(12px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
-      color: #fff6e8;
-      cursor: pointer;
-    }
-
-    .unread-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #f59e0b;
-      display: inline-block;
-      margin-right: 6px;
+    /* 中段大面积纯粹森林留白，不放遮挡文字 */
+    .forest-breathing-space {
+      flex: 1;
+      min-height: 330px;
     }
 
     .home-bottom-deck {
@@ -220,119 +167,142 @@
 
     .deck-header {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .deck-title {
-      font-size: 16px;
+      font-size: 19px;
       font-weight: 600;
       letter-spacing: 0.5px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
     }
 
-    .deck-sub {
+    .note-whisper-link {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(16, 24, 20, 0.36);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: rgba(255, 250, 240, 0.94);
       font-size: 11px;
-      color: rgba(255, 255, 255, 0.72);
+      cursor: pointer;
     }
 
     .oil-carousel {
       display: flex;
       gap: 12px;
       overflow-x: auto;
-      padding-bottom: 6px;
+      padding-bottom: 4px;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
     }
     .oil-carousel::-webkit-scrollbar { display: none; }
 
-    .oil-card {
+    .oil-photo-card {
       position: relative;
       flex: 0 0 184px;
-      height: 214px;
-      border-radius: 18px;
+      height: 232px;
+      border-radius: 12px;
       padding: 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
       scroll-snap-align: start;
-      border: 1.5px solid rgba(255, 255, 255, 0.2);
       cursor: pointer;
-      transition: transform 200ms ease, border-color 200ms ease;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      transition: transform 220ms ease, border-color 220ms ease;
     }
 
-    .oil-card.active {
-      border-color: rgba(255, 245, 226, 0.92);
-      transform: translateY(-3px);
+    .oil-photo-card.active {
+      border-color: rgba(255, 255, 255, 0.82);
     }
 
-    .oil-card__bg {
+    .oil-photo-card__img {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       z-index: 0;
+      transition: transform 400ms ease;
     }
 
-    .oil-card__shade {
+    .oil-photo-card:active .oil-photo-card__img {
+      transform: scale(1.04);
+    }
+
+    .oil-photo-card__grad {
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: linear-gradient(180deg, rgba(12, 16, 14, 0.22) 0%, rgba(12, 16, 14, 0.78) 100%);
+      background: linear-gradient(
+        180deg,
+        rgba(10, 14, 12, 0.36) 0%,
+        rgba(10, 14, 12, 0.08) 45%,
+        rgba(10, 14, 12, 0.78) 100%
+      );
     }
 
-    .oil-card__top, .oil-card__bottom {
+    .oil-card__head,
+    .oil-card__foot {
       position: relative;
       z-index: 2;
     }
 
-    .oil-card__top {
+    .oil-card__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .oil-brand-mark {
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .oil-meta-tag {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 500;
+    }
+
+    .oil-card__title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .oil-card__author-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 10px;
-      letter-spacing: 0.8px;
-      color: rgba(255, 255, 255, 0.86);
-    }
-
-    .oil-price-badge {
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(4px);
-      font-weight: 600;
-    }
-
-    .oil-price-badge.seasonal {
-      background: rgba(217, 130, 75, 0.88);
-      color: #fff;
-    }
-
-    .oil-card__name {
-      font-size: 17px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .oil-card__desc {
       font-size: 11px;
-      color: rgba(255, 255, 255, 0.8);
-      line-height: 1.4;
-      margin-bottom: 10px;
+      color: rgba(255, 255, 255, 0.88);
     }
 
-    .oil-card__cta {
+    .oil-dot-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(4px);
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92);
-      color: #24211e;
-      font-size: 11px;
-      font-weight: 600;
+      justify-content: center;
+      font-size: 10px;
+      margin-right: 6px;
     }
 
-    /* ================= 底部导航栏 ================= */
+    /* ================= 深林绿极简线稿底部 Tab 栏（参考图同款） ================= */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -342,16 +312,14 @@
       margin: 0 auto;
       z-index: 25;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 9px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
-      transition: background 250ms ease;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px calc(env(safe-area-inset-bottom, 0px) + 8px);
     }
 
-    .bottom-nav--dark {
-      background: rgba(16, 24, 20, 0.84);
-      backdrop-filter: blur(16px);
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      color: rgba(255, 255, 255, 0.62);
+    .bottom-nav--forest {
+      background: #16261e;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.56);
     }
 
     .bottom-nav--light {
@@ -373,20 +341,30 @@
       cursor: pointer;
     }
 
-    .bottom-nav--dark .nav-btn.active { color: #ffffff; font-weight: 600; }
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .bottom-nav--forest .nav-btn.active { color: #ffffff; font-weight: 600; }
     .bottom-nav--light .nav-btn.active { color: var(--brand); font-weight: 600; }
 
     .nav-badge-dot {
       position: absolute;
       top: 0;
-      right: 34%;
+      right: 28%;
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: #e67e22;
     }
 
-    /* ================= 子页面通用顶栏 ================= */
+    /* ================= 子页面通用样式 ================= */
     .subpage {
       min-height: 100vh;
       padding-bottom: 118px;
@@ -414,9 +392,6 @@
       color: var(--ink);
       padding: 6px 4px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
     }
 
     .topbar-title {
@@ -424,16 +399,42 @@
       font-weight: 600;
     }
 
-    /* ================= 喜茶式项目详情定制页 ================= */
     .custom-hero {
       position: relative;
-      height: 176px;
+      height: 182px;
       padding: 18px 20px;
       color: #fff;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       overflow: hidden;
+    }
+
+    .custom-hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .custom-hero__mask {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(14, 18, 16, 0.25) 0%, rgba(14, 18, 16, 0.78) 100%);
+    }
+
+    .oil-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
     }
 
     .project-tabs {
@@ -457,18 +458,8 @@
       background: var(--brand-soft);
     }
 
-    .project-tab strong {
-      display: block;
-      font-size: 15px;
-      color: var(--ink);
-    }
-
-    .project-tab span {
-      display: block;
-      margin-top: 3px;
-      font-size: 11px;
-      color: var(--ink-soft);
-    }
+    .project-tab strong { display: block; font-size: 15px; }
+    .project-tab span { display: block; margin-top: 3px; font-size: 11px; color: var(--ink-soft); }
 
     .section-card {
       margin: 12px 16px 0;
@@ -484,27 +475,11 @@
       margin-bottom: 12px;
     }
 
-    .sec-head h3 {
-      font-size: 14px;
-      font-weight: 600;
-    }
+    .sec-head h3 { font-size: 14px; font-weight: 600; }
+    .sec-head span { font-size: 11px; color: var(--ink-muted); }
 
-    .sec-head span {
-      font-size: 11px;
-      color: var(--ink-muted);
-    }
-
-    .opt-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .opt-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
+    .opt-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .opt-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
     .spec-pill {
       position: relative;
@@ -514,7 +489,6 @@
       background: #faf8f5;
       text-align: left;
       cursor: pointer;
-      transition: all 150ms ease;
     }
 
     .spec-pill.selected {
@@ -525,25 +499,14 @@
     .spec-pill__title {
       font-size: 13px;
       font-weight: 600;
-      color: var(--ink);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 4px;
     }
 
-    .spec-pill__price {
-      margin-top: 4px;
-      font-size: 12px;
-      color: var(--brand);
-      font-weight: 600;
-    }
-
-    .spec-pill__sub {
-      margin-top: 2px;
-      font-size: 11px;
-      color: var(--ink-soft);
-    }
+    .spec-pill__price { margin-top: 4px; font-size: 12px; color: var(--brand); font-weight: 600; }
+    .spec-pill__sub { margin-top: 2px; font-size: 11px; color: var(--ink-soft); }
 
     .mini-tag {
       padding: 1px 6px;
@@ -551,10 +514,8 @@
       background: var(--accent);
       color: #fff;
       font-size: 10px;
-      font-weight: 500;
     }
 
-    /* 底部喜茶式预约袋动作栏 */
     .heytea-bar {
       position: fixed;
       bottom: 0;
@@ -638,7 +599,6 @@
       cursor: not-allowed;
     }
 
-    /* ================= 选芳疗师 + 常乐同款近 7 天 30 分钟时间格 ================= */
     .guest-bag-card {
       margin: 12px 16px 0;
       padding: 14px 16px;
@@ -667,12 +627,7 @@
       margin-right: 6px;
     }
 
-    .guest-formula {
-      margin-top: 4px;
-      font-size: 12px;
-      color: var(--ink-soft);
-      line-height: 1.45;
-    }
+    .guest-formula { margin-top: 4px; font-size: 12px; color: var(--ink-soft); line-height: 1.45; }
 
     .room-pref-row {
       margin-top: 10px;
@@ -705,18 +660,9 @@
       text-align: left;
       cursor: pointer;
     }
+    .therapist-chip.selected { border-color: var(--brand); background: var(--brand-soft); }
 
-    .therapist-chip.selected {
-      border-color: var(--brand);
-      background: var(--brand-soft);
-    }
-
-    .therapist-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .therapist-head { display: flex; align-items: center; gap: 8px; }
     .avatar-circle {
       width: 34px;
       height: 34px;
@@ -742,22 +688,9 @@
       font-weight: 600;
     }
 
-    .praise-tags {
-      margin-top: 6px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
+    .praise-tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+    .praise-tag { padding: 2px 6px; border-radius: 4px; background: #ffffff; color: var(--ink-soft); font-size: 10px; }
 
-    .praise-tag {
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: #ffffff;
-      color: var(--ink-soft);
-      font-size: 10px;
-    }
-
-    /* 常乐式近 7 天日期横栏 + 一行 4 列 30 分钟时间格 */
     .changle-date-strip {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -776,29 +709,10 @@
       gap: 4px;
       cursor: pointer;
     }
-
-    .changle-date-btn .d-num {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .changle-date-btn .d-sub {
-      font-size: 12px;
-      color: var(--ink-soft);
-    }
-
-    .changle-date-btn.rest .d-num,
-    .changle-date-btn.rest .d-sub {
-      color: #c8c2ba;
-      font-weight: 400;
-    }
-
-    .changle-date-btn.active .d-num,
-    .changle-date-btn.active .d-sub {
-      color: #8c2d46;
-      font-weight: 700;
-    }
+    .changle-date-btn .d-num { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .changle-date-btn .d-sub { font-size: 12px; color: var(--ink-soft); }
+    .changle-date-btn.rest .d-num, .changle-date-btn.rest .d-sub { color: #c8c2ba; font-weight: 400; }
+    .changle-date-btn.active .d-num, .changle-date-btn.active .d-sub { color: #8c2d46; font-weight: 700; }
 
     .time-grid-4col {
       margin-top: 14px;
@@ -808,39 +722,35 @@
     }
 
     .time-cell {
-      height: 38px;
+      position: relative;
+      height: 40px;
       border: 0;
       background: transparent;
       font-size: 14px;
       font-weight: 500;
       color: var(--ink);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 120ms ease;
     }
 
-    .time-cell.unavailable {
-      color: #cbc6be;
-      cursor: not-allowed;
-    }
+    .time-cell.unavailable { color: #cbc6be; cursor: not-allowed; }
+    .time-cell.waitlistable { color: #9c8f82; cursor: pointer; }
+    .time-cell.in-span { background: #f5e5ea; color: #8c2d46; font-weight: 600; }
+    .time-cell.span-start { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
+    .time-cell.span-end { border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
 
-    .time-cell.in-span {
-      background: #f5e5ea;
-      color: #8c2d46;
-      font-weight: 600;
+    .slot-micro-badge {
+      font-size: 9px;
+      line-height: 1;
+      margin-top: 2px;
+      padding: 1px 4px;
+      border-radius: 3px;
     }
-
-    .time-cell.span-start {
-      border-top-left-radius: 999px;
-      border-bottom-left-radius: 999px;
-    }
-
-    .time-cell.span-end {
-      border-top-right-radius: 999px;
-      border-bottom-right-radius: 999px;
-    }
+    .slot-micro-badge.perk { background: #e8f5ee; color: #1e7e55; font-weight: 600; }
+    .slot-micro-badge.wait { background: #f3eee8; color: #8a7968; }
 
     .pay-option {
       display: flex;
@@ -854,13 +764,8 @@
       margin-bottom: 10px;
       cursor: pointer;
     }
+    .pay-option.selected { border-color: var(--brand); background: var(--brand-soft); }
 
-    .pay-option.selected {
-      border-color: var(--brand);
-      background: var(--brand-soft);
-    }
-
-    /* ================= TAB 2: 我的预约（核销码 + 1小时退改） ================= */
     .voucher-card {
       margin: 14px 16px;
       padding: 18px;
@@ -886,24 +791,15 @@
       color: var(--brand-deep);
     }
 
-    /* ================= TAB 3: 芳疗便签 × 回音评价二合一（暖色肌理纸） ================= */
-    .note-stage {
-      padding: 16px 18px 32px;
-    }
-
+    .note-stage { padding: 16px 18px 32px; }
     .paper-note {
       position: relative;
       background: linear-gradient(165deg, #fdfaf2 0%, #f7f0e2 65%, #f1e7d3 100%);
       border-radius: 18px 18px 34px 18px;
       padding: 22px 20px 20px;
-      box-shadow:
-        0 12px 28px rgba(74, 58, 40, 0.10),
-        0 2px 6px rgba(74, 58, 40, 0.05),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      box-shadow: 0 12px 28px rgba(74, 58, 40, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.8);
       border: 1px solid #eadfcd;
     }
-
-    /* 右下微卷纸角 */
     .paper-note::after {
       content: "";
       position: absolute;
@@ -924,143 +820,23 @@
       padding-bottom: 12px;
       border-bottom: 1px solid rgba(123, 92, 67, 0.14);
     }
+    .note-date-big { font-size: 24px; font-weight: 700; font-family: Georgia, "Songti SC", serif; color: #3d3126; }
+    .note-stamp { padding: 3px 10px; border-radius: 999px; border: 1px solid #c9ad93; color: #7b5c43; font-size: 11px; background: rgba(255, 255, 255, 0.55); }
+    .note-body { margin-top: 16px; font-size: 14px; line-height: 1.85; color: #3b332b; }
+    .note-focus-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .note-focus-pill { padding: 4px 10px; border-radius: 8px; background: rgba(123, 92, 67, 0.09); color: #6b4e37; font-size: 12px; }
+    .note-sign { margin-top: 14px; text-align: right; font-size: 13px; color: #6e5a49; font-weight: 600; }
+    .perforation-divider { margin: 18px -20px 16px; border-top: 2px dashed #dccbb4; }
+    .echo-title { font-size: 13px; font-weight: 600; color: #4a3c30; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .mood-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mood-btn { padding: 10px 6px; border-radius: 12px; border: 1.5px solid #e4d7c3; background: rgba(255, 255, 255, 0.66); font-size: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .mood-btn.active { border-color: var(--brand); background: #fff7eb; color: var(--brand-deep); font-weight: 600; }
+    .echo-tags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .echo-tag { padding: 6px 11px; border-radius: 999px; border: 1px solid #dfd2be; background: rgba(255, 255, 255, 0.72); font-size: 12px; color: #5b4d40; cursor: pointer; }
+    .echo-tag.active { border-color: var(--brand); background: var(--brand); color: #ffffff; }
+    .private-feedback-input { width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid #dfd2be; background: rgba(255, 255, 255, 0.85); font-size: 12px; }
+    .rebook-banner { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: #3d3025; color: #fdf8f0; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
 
-    .note-date-big {
-      font-size: 24px;
-      font-weight: 700;
-      font-family: Georgia, "Songti SC", serif;
-      color: #3d3126;
-    }
-
-    .note-stamp {
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid #c9ad93;
-      color: #7b5c43;
-      font-size: 11px;
-      background: rgba(255, 255, 255, 0.55);
-    }
-
-    .note-body {
-      margin-top: 16px;
-      font-size: 14px;
-      line-height: 1.85;
-      color: #3b332b;
-    }
-
-    .note-focus-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 12px 0;
-    }
-
-    .note-focus-pill {
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: rgba(123, 92, 67, 0.09);
-      color: #6b4e37;
-      font-size: 12px;
-    }
-
-    .note-sign {
-      margin-top: 14px;
-      text-align: right;
-      font-size: 13px;
-      color: #6e5a49;
-      font-weight: 600;
-    }
-
-    /* 邮票虚线撕口：回音评价区 */
-    .perforation-divider {
-      margin: 18px -20px 16px;
-      border-top: 2px dashed #dccbb4;
-      position: relative;
-    }
-
-    .echo-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #4a3c30;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .mood-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .mood-btn {
-      padding: 10px 6px;
-      border-radius: 12px;
-      border: 1.5px solid #e4d7c3;
-      background: rgba(255, 255, 255, 0.66);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .mood-btn.active {
-      border-color: var(--brand);
-      background: #fff7eb;
-      color: var(--brand-deep);
-      font-weight: 600;
-    }
-
-    .echo-tags {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .echo-tag {
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1px solid #dfd2be;
-      background: rgba(255, 255, 255, 0.72);
-      font-size: 12px;
-      color: #5b4d40;
-      cursor: pointer;
-    }
-
-    .echo-tag.active {
-      border-color: var(--brand);
-      background: var(--brand);
-      color: #ffffff;
-    }
-
-    .private-feedback-input {
-      width: 100%;
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #dfd2be;
-      background: rgba(255, 255, 255, 0.85);
-      font-size: 12px;
-    }
-
-    .rebook-banner {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: #3d3025;
-      color: #fdf8f0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-
-    /* 模态抽屉 */
     .modal-mask {
       position: fixed;
       inset: 0;
@@ -1070,7 +846,6 @@
       align-items: flex-end;
       justify-content: center;
     }
-
     .modal-sheet {
       width: 100%;
       max-width: 430px;
@@ -1080,7 +855,6 @@
       border-radius: 22px 22px 0 0;
       padding: 20px 18px calc(env(safe-area-inset-bottom, 0px) + 22px);
     }
-
     .toast-tip {
       position: fixed;
       top: 68px;
@@ -1089,7 +863,7 @@
       z-index: 60;
       padding: 10px 18px;
       border-radius: 999px;
-      background: rgba(28, 25, 23, 0.9);
+      background: rgba(22, 38, 30, 0.92);
       color: #fff;
       font-size: 13px;
       white-space: nowrap;
@@ -1101,6 +875,8 @@
   <div id="app"></div>
 
   <script>
+    const IS_PHASE5 = Number(window.__MP_PHASE__ || 2) >= 5;
+
     const STORES = [
       { id: 's1', name: '隅间星光大道店', distance: '距您 620m', maxCapacity: 5 },
       { id: 's2', name: '隅间西溪天街店', distance: '距您 4.2km', maxCapacity: 6 },
@@ -1110,62 +886,50 @@
     const OILS = [
       {
         id: 'chunxu',
-        name: '春序 · 山林雾雨',
+        greeting: 'Hi, 是春天呀',
         shortName: '春序',
+        cardTitle: '春序 · 山林雾雨',
         seasonal: true,
         price: 9.9,
         badge: '当季限定',
-        notes: '佛手柑冷杉与雨后青苔，疏解春困与肩颈紧绷',
         effect: '舒缓肩颈 · 清醒呼吸',
-        palette: ['#233b30', '#3d5a4b', '#17261f'],
+        img: './assets/bg-chunxu.jpg',
         freq: 293.66
       },
       {
         id: 'guiyu',
-        name: '桂雨山茶 · 秋林暖香',
+        greeting: 'Hi, 桂影微凉',
         shortName: '桂雨山茶',
+        cardTitle: '桂雨山茶 · 暖香',
         seasonal: true,
         price: 9.9,
         badge: '人气升级',
-        notes: '金桂浸润高山白茶籽油，温润包裹久坐疲惫',
         effect: '温润滋养 · 放松定心',
-        palette: ['#4a3828', '#75583d', '#2b2017'],
+        img: './assets/bg-guiyu.jpg',
         freq: 329.63
       },
       {
         id: 'xuesong',
-        name: '雪松檀香 · 沉静木质',
+        greeting: 'Hi, 归于沉静',
         shortName: '雪松檀香',
+        cardTitle: '雪松檀香 · 木质',
         seasonal: false,
         price: 0,
         badge: '经典基础',
-        notes: '大西洋雪松与印度迈索尔檀木，沉稳安神',
         effect: '深层沉静 · 释放压力',
-        palette: ['#2f3538', '#4d585c', '#1c2022'],
+        img: './assets/bg-xuesong.jpg',
         freq: 261.63
       },
       {
-        id: 'foshou',
-        name: '佛手柑甜橙 · 晨光果木',
-        shortName: '佛手柑甜橙',
-        seasonal: false,
-        price: 0,
-        badge: '经典基础',
-        notes: '意大利阳光柑橘果皮冷压，提振轻盈情绪',
-        effect: '愉悦舒展 · 轻盈元气',
-        palette: ['#4c3f28', '#7a653e', '#2a2316'],
-        freq: 349.23
-      },
-      {
         id: 'xunyicao',
-        name: '高地薰衣草 · 晚风安神',
+        greeting: 'Hi, 晚风轻柔',
         shortName: '高地薰衣草',
+        cardTitle: '高地薰衣草 · 安神',
         seasonal: false,
         price: 0,
         badge: '经典基础',
-        notes: '普罗旺斯高地真正薰衣草，柔和抚平思绪',
         effect: '柔和助眠 · 夜间放松',
-        palette: ['#353248', '#565072', '#201e2d'],
+        img: './assets/bg-xunyicao.jpg',
         freq: 246.94
       }
     ];
@@ -1207,6 +971,12 @@
       { id: 'paid_roller', name: '头部滚珠精油走头', price: 9.9, tag: '清爽醒神' }
     ];
 
+    const OFFPEAK_GIFTS = [
+      '免费赠 · 15分钟草本肩颈热敷',
+      '免费赠 · 助眠芳香头疗体验',
+      '免费赠 · 隅间随身香氛伴手礼'
+    ];
+
     const THERAPISTS = [
       { id: 'auto', name: '顺位安排', history: false, restDays: [], tags: ['按到店时段智能匹配在岗芳疗师'] },
       { id: 'yingzi', name: '颖子', history: true, repeatRate: '回头率 38%', restDays: [1], busySlots: ['11:00', '11:30', '12:00', '13:00', '13:30', '14:00', '19:30', '20:00', '20:30'], tags: ['力道恰到好处 128', '安静不推销 96'] },
@@ -1226,16 +996,18 @@
     ];
 
     const state = {
-      tab: 'home', // 'home' | 'customize' | 'schedule' | 'orders' | 'notes'
+      tab: 'home', // 'home' | 'customize' | 'schedule' | 'orders' | 'notes' | 'mine'
       storeId: 's1',
       showStoreSheet: false,
       showBagSheet: false,
+      waitlistModalSlot: '',
+      waitlistList: [],
+      selectedPerkGift: OFFPEAK_GIFTS[0],
       activeOilId: 'chunxu',
       audioPlaying: false,
       unreadNote: true,
       toast: '',
 
-      // 当前正在定制的 1 位客人配方
       draft: {
         projectId: 'xiaoyin',
         durationMin: 90,
@@ -1247,18 +1019,13 @@
         vibe: '安静少聊'
       },
 
-      // 喜茶式预约袋（1 份 = 1 位到店客人，人数不设人为上限）
       bag: [],
-
-      // 选时间与结算状态
-      dayIdx: 0,
-      selectedStartSlot: '17:00',
-      preferDoubleRoom: true,
+      dayIdx: IS_PHASE5 ? 2 : 0, // 五期默认展示周三工作日闲时礼遇+候补
+      selectedStartSlot: IS_PHASE5 ? '13:00' : '17:00',
       acceptSplitSingleRoom: true,
-      payMode: 'card_mix', // 'card_mix' | 'wechat'
+      payMode: 'card_mix',
       cardRemaining: 3,
 
-      // 我的预约单状态
       orders: [
         {
           id: 'ORD2026120801',
@@ -1282,16 +1049,14 @@
         }
       ],
 
-      // 芳疗便签 × 回音评价状态
       noteEcho: {
-        mood: 'good', // 'good' | 'normal' | 'bad'
+        mood: 'good',
         selectedTags: ['力道恰到好处', '房间整洁好闻'],
         privateText: '',
         submitted: false
       }
     };
 
-    // Web Audio 合成轻柔颂钵环境音（零外部音频依赖）
     let audioCtx = null;
     let audioNodes = [];
 
@@ -1303,7 +1068,7 @@
           if (!audioCtx) audioCtx = new AudioContextClass();
           if (audioCtx.state === 'suspended') audioCtx.resume();
           playAmbientChord();
-          showToast('已开启 SPA 疗愈环境音');
+          showToast('已开启 SPA 森林疗愈白噪音');
         } catch (e) {
           state.audioPlaying = false;
         }
@@ -1347,38 +1112,6 @@
       }, 2200);
     }
 
-    function buildBotanicalSceneSvg(oil) {
-      const [c1, c2, c3] = oil.palette;
-      return `
-        <svg class="scene-svg" viewBox="0 0 430 860" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="bg_${oil.id}" x1="0" y1="0" x2="0.4" y2="1">
-              <stop offset="0%" stop-color="${c2}"/>
-              <stop offset="52%" stop-color="${c1}"/>
-              <stop offset="100%" stop-color="${c3}"/>
-            </linearGradient>
-            <radialGradient id="mist_${oil.id}" cx="50%" cy="26%" r="62%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="430" height="860" fill="url(#bg_${oil.id})"/>
-          <ellipse cx="215" cy="210" rx="280" ry="180" fill="url(#mist_${oil.id})"/>
-          <path d="M-20 430 Q110 360 240 410 T460 390 L460 860 L-20 860 Z" fill="${c1}" opacity="0.55"/>
-          <path d="M-20 520 Q150 455 290 505 T460 485 L460 860 L-20 860 Z" fill="${c3}" opacity="0.62"/>
-          <g fill="${c3}" opacity="0.48">
-            <polygon points="55,340 20,460 90,460"/>
-            <polygon points="115,305 72,465 158,465"/>
-            <polygon points="190,330 148,475 232,475"/>
-            <polygon points="285,295 235,468 335,468"/>
-            <polygon points="365,325 320,475 410,475"/>
-          </g>
-          <ellipse cx="195" cy="395" rx="290" ry="68" fill="#ffffff" opacity="0.12"/>
-          <ellipse cx="255" cy="470" rx="260" ry="52" fill="#ffffff" opacity="0.08"/>
-        </svg>
-      `;
-    }
-
     function calcItemDetail(item) {
       const proj = PROJECTS.find((p) => p.id === item.projectId) || PROJECTS[0];
       const durObj = proj.durations.find((d) => d.min === item.durationMin) || proj.durations[0];
@@ -1411,19 +1144,28 @@
 
     function getSevenDays() {
       const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-      const base = new Date(2026, 11, 7); // 12月07日
+      const base = new Date(2026, 11, 7);
       return Array.from({ length: 7 }).map((_, idx) => {
         const d = new Date(base);
         d.setDate(base.getDate() + idx);
         const mm = String(d.getMonth() + 1).padStart(2, '0');
         const dd = String(d.getDate()).padStart(2, '0');
+        const dow = d.getDay();
         return {
           idx,
+          isWeekday: dow >= 1 && dow <= 5,
           fullLabel: `${mm}月${dd}日`,
           dayNum: idx === 0 ? `${mm}月${dd}日` : String(d.getDate()),
-          subLabel: idx === 0 ? '今天' : idx === 1 ? '明天' : weekNames[d.getDay()]
+          subLabel: idx === 0 ? '今天' : idx === 1 ? '明天' : weekNames[dow]
         };
       });
+    }
+
+    function isOffPeakPerkSlot(dayIdx, slotStr) {
+      if (!IS_PHASE5) return false;
+      const day = getSevenDays()[dayIdx];
+      if (!day || !day.isWeekday) return false;
+      return slotStr >= '11:00' && slotStr <= '15:30';
     }
 
     function isSlotSelectableForBag(slotStr) {
@@ -1433,8 +1175,6 @@
 
       const slotIdx = ALL_30M_SLOTS.indexOf(slotStr);
       if (slotIdx < 0) return false;
-
-      // 今天已过时段置灰（假设当前 15:10，15:30 前不可约）
       if (state.dayIdx === 0 && slotIdx < 11) return false;
 
       for (const g of activeGuests) {
@@ -1461,6 +1201,14 @@
       render();
     }
 
+    function previewOilBackground(oilId) {
+      if (state.activeOilId !== oilId) {
+        state.activeOilId = oilId;
+        if (state.audioPlaying) playAmbientChord();
+        render();
+      }
+    }
+
     function addDraftToBag() {
       const defaultTherapist = state.bag.length === 0 ? 'yingzi' : 'auto';
       state.bag.push({
@@ -1479,7 +1227,6 @@
           therapistId: 'yingzi'
         });
       }
-      // 自动定位第一个可约时段
       if (!isSlotSelectableForBag(state.selectedStartSlot)) {
         const firstOk = ALL_30M_SLOTS.find((s) => isSlotSelectableForBag(s));
         state.selectedStartSlot = firstOk || '';
@@ -1488,88 +1235,97 @@
       render();
     }
 
+    /* ================= 参考图 1:1 沉浸式香氛首页渲染 ================= */
     function renderHome() {
       const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
       const activeOil = OILS.find((o) => o.id === state.activeOilId) || OILS[0];
 
       return `
         <main class="home-screen">
-          <div class="scene-bg">${buildBotanicalSceneSvg(activeOil)}<div class="scene-overlay"></div></div>
+          <div class="scene-photo" style="background-image: url('${activeOil.img}')"></div>
+          <div class="scene-vignette"></div>
 
           <header class="home-top">
             <div>
-              <h1 class="greeting-title">Hi, 宜放松的一天</h1>
-              <button type="button" class="store-pill" onclick="state.showStoreSheet=true;render()">
-                <span>📍 ${store.name}</span>
-                <span style="opacity:0.75">${store.distance} ▾</span>
+              <h1 class="greeting-title">${activeOil.greeting}</h1>
+              <button type="button" class="store-inline-btn" onclick="state.showStoreSheet=true;render()">
+                <span>${store.name} · ${store.distance}</span>
+                <span>▾</span>
               </button>
             </div>
 
-            <button
-              type="button"
-              class="audio-btn ${state.audioPlaying ? 'playing' : ''}"
-              aria-label="疗愈环境音开关"
-              onclick="toggleHealingAudio()"
-            >
-              <span class="audio-bar"></span>
-              <span class="audio-bar"></span>
-              <span class="audio-bar"></span>
-              <span class="audio-bar"></span>
-            </button>
+            <div class="top-icon-group">
+              <button
+                type="button"
+                class="circle-icon-btn"
+                aria-label="切换门店"
+                onclick="state.showStoreSheet=true;render()"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                class="circle-icon-btn ${state.audioPlaying ? 'playing' : ''}"
+                aria-label="疗愈音乐开关"
+                onclick="toggleHealingAudio()"
+              >
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+              </button>
+            </div>
           </header>
 
-          <section class="home-hero-poem">
-            <span class="oil-tag-pill">✦ ${activeOil.badge} · ${activeOil.effect}</span>
-            <h2 class="hero-scent-name">${activeOil.shortName}</h2>
-            <p class="hero-scent-notes">${activeOil.notes}</p>
+          <!-- 中央纯粹迷雾森林视觉呼吸区 -->
+          <div class="forest-breathing-space"></div>
+
+          <section class="home-bottom-deck">
+            <div class="deck-header">
+              <h2 class="deck-title">今日香氛</h2>
+              ${
+                state.unreadNote
+                  ? `<button type="button" class="note-whisper-link" onclick="state.unreadNote=false;state.tab='notes';render()">✉ 颖子留了今日便签 &gt;</button>`
+                  : `<span style="font-size:12px;color:rgba(255,255,255,0.75)">点选精油进入预约</span>`
+              }
+            </div>
+
+            <div class="oil-carousel" id="oilCarousel">
+              ${OILS.map(
+                (oil) => `
+                <article
+                  class="oil-photo-card ${oil.id === state.activeOilId ? 'active' : ''}"
+                  data-oil-id="${oil.id}"
+                  onmouseenter="previewOilBackground('${oil.id}')"
+                  onclick="openCustomizeWithOil('${oil.id}')"
+                >
+                  <img class="oil-photo-card__img" src="${oil.img}" alt="${oil.shortName}" />
+                  <div class="oil-photo-card__grad"></div>
+
+                  <div class="oil-card__head">
+                    <div class="oil-brand-mark">YUJIAN<br/>AROMA</div>
+                    <span class="oil-meta-tag">${oil.price > 0 ? `${oil.badge} +¥${oil.price}` : '经典 ¥0'}</span>
+                  </div>
+
+                  <div class="oil-card__foot">
+                    <div class="oil-card__title">${oil.cardTitle}</div>
+                    <div class="oil-card__author-row">
+                      <span style="display:inline-flex;align-items:center">
+                        <span class="oil-dot-avatar">✿</span>
+                        <span>${oil.effect.split(' · ')[0]}</span>
+                      </span>
+                      <span>预约 →</span>
+                    </div>
+                  </div>
+                </article>
+              `
+              ).join('')}
+            </div>
           </section>
-
-          <div>
-            ${
-              state.unreadNote
-                ? `
-              <div class="unread-note-pill" onclick="state.unreadNote=false;state.tab='notes';render()">
-                <div><span class="unread-dot"></span>芳疗师 <strong>颖子</strong> 为你留了一张今日芳疗便签</div>
-                <span style="opacity:0.85">去拆信 &gt;</span>
-              </div>
-            `
-                : ''
-            }
-
-            <section class="home-bottom-deck">
-              <div class="deck-header">
-                <span class="deck-title">今日香氛选油</span>
-                <span class="deck-sub">点选精油卡进入项目定制</span>
-              </div>
-
-              <div class="oil-carousel">
-                ${OILS.map(
-                  (oil) => `
-                  <article
-                    class="oil-card ${oil.id === state.activeOilId ? 'active' : ''}"
-                    onclick="if(state.activeOilId!=='${oil.id}'){state.activeOilId='${oil.id}';if(state.audioPlaying)playAmbientChord();render();}else{openCustomizeWithOil('${oil.id}')}"
-                  >
-                    <div class="oil-card__bg">${buildBotanicalSceneSvg(oil)}</div>
-                    <div class="oil-card__shade"></div>
-                    <div class="oil-card__top">
-                      <span>${oil.badge}</span>
-                      <span class="oil-price-badge ${oil.seasonal ? 'seasonal' : ''}">
-                        ${oil.price > 0 ? `+¥${oil.price}` : '基础 ¥0'}
-                      </span>
-                    </div>
-                    <div class="oil-card__bottom">
-                      <div class="oil-card__name">${oil.shortName}</div>
-                      <div class="oil-card__desc">${oil.effect}</div>
-                      <span class="oil-card__cta" onclick="event.stopPropagation();openCustomizeWithOil('${oil.id}')">
-                        以此香氛预约 →
-                      </span>
-                    </div>
-                  </article>
-                `
-                ).join('')}
-              </div>
-            </section>
-          </div>
         </main>
       `;
     }
@@ -1581,17 +1337,18 @@
       return `
         <div class="subpage">
           <header class="topbar">
-            <button type="button" class="icon-back" onclick="state.tab='home';render()">← 返回香氛</button>
+            <button type="button" class="icon-back" onclick="state.tab='home';render()">← 返回首页</button>
             <span class="topbar-title">项目详情与小料定制</span>
-            <span style="width:64px"></span>
+            <span style="width:58px"></span>
           </header>
 
           <div class="custom-hero">
-            <div class="scene-bg">${buildBotanicalSceneSvg(detail.oil)}<div class="scene-overlay"></div></div>
+            <img src="${detail.oil.img}" alt="${detail.oil.shortName}" />
+            <div class="custom-hero__mask"></div>
             <div style="position:relative;z-index:2">
               <span class="oil-tag-pill">已选香氛 · ${detail.oil.shortName}</span>
               <h2 style="font-size:21px;margin-top:8px">${detail.proj.name}</h2>
-              <p style="font-size:12px;opacity:0.86;margin-top:4px">${detail.proj.desc}</p>
+              <p style="font-size:12px;opacity:0.88;margin-top:4px">${detail.proj.desc}</p>
             </div>
           </div>
 
@@ -1611,7 +1368,6 @@
             }).join('')}
           </div>
 
-          <!-- 1. 时长规格 -->
           <section class="section-card">
             <div class="sec-head"><h3>选择时长规格</h3><span>必选 1 项</span></div>
             <div class="opt-grid-2">
@@ -1632,7 +1388,6 @@
             </div>
           </section>
 
-          <!-- 2. 精油基底 -->
           <section class="section-card">
             <div class="sec-head"><h3>精油基底</h3><span>限定款 +¥9.9 / 基础款 ¥0</span></div>
             <div class="opt-grid-2">
@@ -1654,7 +1409,6 @@
             </div>
           </section>
 
-          <!-- 3. 加钟 / 30分钟局部加强升级项（归属单人单份） -->
           <section class="section-card">
             <div class="sec-head"><h3>加钟 · 30分钟局部加强</h3><span>仅作用于当前这位客人</span></div>
             <div class="opt-grid-2">
@@ -1674,7 +1428,6 @@
             </div>
           </section>
 
-          <!-- 4. 免费贴心小料 -->
           <section class="section-card">
             <div class="sec-head"><h3>免费贴心小料</h3><span>可多选 · ¥0</span></div>
             <div class="opt-grid-3">
@@ -1694,7 +1447,6 @@
             </div>
           </section>
 
-          <!-- 5. 付费能量升级小料 -->
           <section class="section-card">
             <div class="sec-head"><h3>能量升级加项（小料）</h3><span>按个人喜好叠加</span></div>
             <div class="opt-grid-2">
@@ -1714,7 +1466,6 @@
             </div>
           </section>
 
-          <!-- 6. 体感偏好 -->
           <section class="section-card">
             <div class="sec-head"><h3>本次体感偏好</h3><span>直达芳疗师端</span></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1743,7 +1494,6 @@
             </div>
           </section>
 
-          <!-- 底部喜茶式预约袋栏 -->
           <footer class="heytea-bar">
             <div class="heytea-bar__summary">
               <button type="button" class="bag-trigger" onclick="state.showBagSheet=true;render()">
@@ -1771,7 +1521,6 @@
       const days = getSevenDays();
       const overCapacity = state.bag.length > store.maxCapacity;
 
-      // 计算混合支付明细
       const details = state.bag.map((g) => calcItemDetail(g));
       const fullCashTotal = Number(details.reduce((s, d) => s + d.totalPrice, 0).toFixed(1));
       const usableCards = Math.min(state.cardRemaining, details.length);
@@ -1780,12 +1529,11 @@
       );
       const mixWechatDiff = Number((fullCashTotal - cardDeductAmount).toFixed(1));
 
-      // 计算当前选中时段覆盖的连续格子用于渲染常乐式连片胶囊
       const maxDurationMin = details.length ? Math.max(...details.map((d) => d.totalMin)) : 60;
       const spanBlocks = Math.ceil(maxDurationMin / 30);
       const startIdx = ALL_30M_SLOTS.indexOf(state.selectedStartSlot);
+      const hitOffPeakPerk = state.selectedStartSlot && isOffPeakPerkSlot(state.dayIdx, state.selectedStartSlot);
 
-      // 判断某天被选芳疗师是否休息
       const selectedTherapists = state.bag
         .map((g) => THERAPISTS.find((t) => t.id === g.therapistId))
         .filter((t) => t && t.id !== 'auto');
@@ -1798,7 +1546,6 @@
             <span style="width:64px"></span>
           </header>
 
-          <!-- 1. 预约袋同行客人清单（1份 = 1位客人，人数无固定死上限） -->
           <section class="guest-bag-card">
             <div class="sec-head" style="margin-bottom:6px">
               <h3>到店客人与定制清单（共 ${state.bag.length} 位）</h3>
@@ -1861,7 +1608,6 @@
             }
           </section>
 
-          <!-- 2. 选择芳疗师（我约过的置顶 + 好评回头率排序，100%开放店内在岗人力） -->
           <section class="section-card">
             <div class="sec-head">
               <h3>选择芳疗师</h3>
@@ -1907,11 +1653,10 @@
               .join('')}
           </section>
 
-          <!-- 3. 常乐同款：近 7 天日期栏 + 一行 4 列 30 分钟时间格 -->
           <section class="section-card">
             <div class="sec-head">
               <h3>选择到店时间（近 7 天）</h3>
-              <span>30 分钟一格 · 彩色连片为本次服务占用</span>
+              <span>${IS_PHASE5 ? '含工作日闲时礼遇 & 约满候补' : '30 分钟一格 · 彩色连片为服务占用'}</span>
             </div>
 
             <div class="changle-date-strip">
@@ -1937,24 +1682,60 @@
                 const selectable = isSlotSelectableForBag(slot);
                 const inSpan =
                   startIdx >= 0 && state.selectedStartSlot && idx >= startIdx && idx < startIdx + spanBlocks;
-                const isStart = inSpan && idx === startIdx || (inSpan && idx % 4 === 0);
-                const isEnd = inSpan && idx === startIdx + spanBlocks - 1 || (inSpan && idx % 4 === 3);
+                const isStart = (inSpan && idx === startIdx) || (inSpan && idx % 4 === 0);
+                const isEnd = (inSpan && idx === startIdx + spanBlocks - 1) || (inSpan && idx % 4 === 3);
+                const isPerk = selectable && isOffPeakPerkSlot(state.dayIdx, slot);
+                const canWaitlist = IS_PHASE5 && !selectable && !(state.dayIdx === 0 && idx < 11);
 
                 return `
                   <button
                     type="button"
-                    class="time-cell ${!selectable && !inSpan ? 'unavailable' : ''} ${inSpan ? 'in-span' : ''} ${isStart ? 'span-start' : ''} ${isEnd ? 'span-end' : ''}"
-                    ${!selectable ? 'disabled' : ''}
-                    onclick="state.selectedStartSlot='${slot}';render()"
+                    class="time-cell ${!selectable && !inSpan ? (canWaitlist ? 'waitlistable' : 'unavailable') : ''} ${inSpan ? 'in-span' : ''} ${isStart ? 'span-start' : ''} ${isEnd ? 'span-end' : ''}"
+                    ${!selectable && !canWaitlist ? 'disabled' : ''}
+                    onclick="${
+                      selectable
+                        ? `state.selectedStartSlot='${slot}';render()`
+                        : canWaitlist
+                        ? `state.waitlistModalSlot='${slot}';render()`
+                        : ''
+                    }"
                   >
-                    ${slot}
+                    <span>${slot}</span>
+                    ${isPerk ? '<span class="slot-micro-badge perk">礼遇</span>' : ''}
+                    ${canWaitlist ? '<span class="slot-micro-badge wait">满·候补</span>' : ''}
                   </button>
                 `;
               }).join('')}
             </div>
           </section>
 
-          <!-- 4. 支付方式（只开放：自有次卡抵扣+微信补小料差价 / 微信直接支付） -->
+          ${
+            hitOffPeakPerk
+              ? `
+            <section class="section-card" style="border:1.5px solid #b7dfc8;background:#f4fbf7">
+              <div class="sec-head" style="margin-bottom:8px">
+                <h3 style="color:#1e6b4b">✦ 已命中工作日闲时点约礼遇</h3>
+                <span style="color:#2f6b53">主项目原价 · 任选 1 项免费赠礼</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                ${OFFPEAK_GIFTS.map(
+                  (gf) => `
+                  <button
+                    type="button"
+                    class="spec-pill ${state.selectedPerkGift === gf ? 'selected' : ''}"
+                    style="padding:9px 12px;background:#fff"
+                    onclick="state.selectedPerkGift='${gf}';render()"
+                  >
+                    <div class="spec-pill__title" style="font-size:12px"><span>${gf}</span><span style="color:#1e7e55">¥0 赠送</span></div>
+                  </button>
+                `
+                ).join('')}
+              </div>
+            </section>
+          `
+              : ''
+          }
+
           <section class="section-card">
             <div class="sec-head">
               <h3>结算方式</h3>
@@ -2026,6 +1807,27 @@
             >+ 新预约</button>
           </header>
 
+          ${
+            state.waitlistList.length
+              ? state.waitlistList
+                  .map(
+                    (w, wIdx) => `
+                  <article class="voucher-card" style="border:1.5px dashed #c8b6a2;background:#fdfbf8">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                      <div>
+                        <strong style="font-size:15px">${w.storeName} · 约满候补中</strong>
+                        <p style="font-size:12px;color:var(--brand);margin-top:3px">${w.dateLabel} 期望 ${w.slot} 前后 · 顺位第 1 位</p>
+                      </div>
+                      <button type="button" style="border:0;background:transparent;color:#9ca3af;font-size:12px" onclick="state.waitlistList.splice(${wIdx},1);render()">取消候补</button>
+                    </div>
+                    <p style="font-size:11px;color:var(--ink-soft);margin-top:8px">一旦有空位释放，系统将为您临时锁定 15 分钟并发送微信服务通知提醒一键转正。</p>
+                  </article>
+                `
+                  )
+                  .join('')
+              : ''
+          }
+
           ${state.orders
             .map(
               (ord, idx) => `
@@ -2042,7 +1844,6 @@
                 </span>
               </div>
 
-              <!-- 到店双模核销：报手机号 或 出示核销码 -->
               <div class="qr-box">
                 <div style="font-size:12px;color:var(--ink-soft)">到店报预约手机号 <strong>${ord.phoneMasked}</strong> 或出示预约核销码均可开单</div>
                 <svg width="108" height="108" viewBox="0 0 108 108" style="margin-top:10px;border-radius:8px;background:#fff;padding:8px">
@@ -2082,26 +1883,12 @@
                 <div style="font-size:12px;color:var(--ink-soft)">结算明细：${ord.paySummary}</div>
               </div>
 
-              <!-- 开钟前 1 小时自助退改控制 -->
               <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                <button
-                  type="button"
-                  style="border:0;background:transparent;color:var(--ink-muted);font-size:11px;text-decoration:underline;cursor:pointer"
-                  onclick="state.orders[${idx}].withinOneHour=!state.orders[${idx}].withinOneHour;render()"
-                >
-                  ${ord.withinOneHour ? '切换状态：当前距开钟 <1小时' : '距开钟 ≥1小时（免费退改期）'}
-                </button>
-
-                ${
-                  ord.withinOneHour
-                    ? `<button type="button" class="btn-secondary" style="height:34px;padding:0 14px;font-size:12px" onclick="showToast('距开钟不足1小时，正在为您拨打门店前台电话')">联系门店前台改退</button>`
-                    : `
-                      <div style="display:flex;gap:8px">
-                        <button type="button" class="btn-secondary" style="height:34px;padding:0 14px;font-size:12px" onclick="rescheduleOrder(${idx})">自助改期</button>
-                        <button type="button" class="btn-secondary" style="height:34px;padding:0 14px;font-size:12px;border-color:#d6cfc7;background:#fff;color:#6e675f" onclick="cancelOrder(${idx})">取消预约</button>
-                      </div>
-                    `
-                }
+                <span style="color:var(--ink-muted);font-size:11px">开钟前 ≥1 小时免费自助退改</span>
+                <div style="display:flex;gap:8px">
+                  <button type="button" class="btn-secondary" style="height:34px;padding:0 14px;font-size:12px" onclick="rescheduleOrder(${idx})">自助改期</button>
+                  <button type="button" class="btn-secondary" style="height:34px;padding:0 14px;font-size:12px;border-color:#d6cfc7;background:#fff;color:#6e675f" onclick="cancelOrder(${idx})">取消预约</button>
+                </div>
               </div>
             </article>
           `
@@ -2121,8 +1908,8 @@
         <div class="subpage">
           <header class="topbar">
             <span style="width:48px"></span>
-            <span class="topbar-title">我的芳疗手账</span>
-            <span style="font-size:12px;color:var(--brand)">次卡余 ${state.cardRemaining} 次</span>
+            <span class="topbar-title">芳疗手账</span>
+            <span style="font-size:12px;color:var(--brand)">共 2 篇</span>
           </header>
 
           <div class="note-stage">
@@ -2148,7 +1935,6 @@
 
               <div class="note-sign">—— 芳疗师 · 颖子 手记</div>
 
-              <!-- 邮票虚线：回音评价二合一区 -->
               <div class="perforation-divider"></div>
 
               ${
@@ -2166,7 +1952,7 @@
                 <div>
                   <div class="echo-title">
                     <span>给今日体验留个回音</span>
-                    <span style="font-size:11px;font-weight:400;color:#8c7b69">你的评价将帮助我们守护房间整洁与手法</span>
+                    <span style="font-size:11px;font-weight:400;color:#8c7b69">守护房间整洁与手法品质</span>
                   </div>
 
                   <div class="mood-row">
@@ -2228,9 +2014,8 @@
               </div>
             </article>
 
-            <!-- 历史手账时光轴（含 20 分钟超时系统兜底卡片示例） -->
             <div style="margin-top:20px">
-              <h4 style="font-size:13px;color:var(--ink-soft);margin-bottom:10px">历史芳疗时光轴（共 2 篇）</h4>
+              <h4 style="font-size:13px;color:var(--ink-soft);margin-bottom:10px">历史芳疗时光轴</h4>
               <div style="padding:14px 16px;border-radius:14px;background:#fff;border:1px solid var(--line)">
                 <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft)">
                   <span><strong>11.23 周日</strong> · 隅间星光大道店</span>
@@ -2246,23 +2031,68 @@
       `;
     }
 
+    function renderMine() {
+      return `
+        <div class="subpage">
+          <header class="topbar">
+            <span style="width:48px"></span>
+            <span class="topbar-title">我的</span>
+            <span style="width:48px"></span>
+          </header>
+          <div style="padding:16px">
+            <div style="padding:18px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <strong style="font-size:17px">林女士</strong>
+                <p style="font-size:12px;color:var(--ink-soft);margin-top:4px">138****8088 · 常去隅间星光大道店</p>
+              </div>
+              <span style="padding:5px 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand-deep);font-size:12px;font-weight:600">隅间会员</span>
+            </div>
+
+            <div style="margin-top:12px;padding:18px;border-radius:18px;background:#3d3025;color:#fdf8f0">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:13px;opacity:0.85">隅间自有次卡 · 小隐精油SPA卡</span>
+                <strong style="font-size:18px">余 ${state.cardRemaining} 次</strong>
+              </div>
+              <p style="font-size:11px;opacity:0.75;margin-top:8px">预约时可直接 0 元抵扣主项目，并支持自由叠加限定精油与能量小料补差价</p>
+            </div>
+
+            <div style="margin-top:12px;padding:16px;border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:14px;font-size:14px">
+              <div style="display:flex;justify-content:space-between;cursor:pointer" onclick="state.tab='orders';render()">
+                <span>我的预约与核销码</span><span style="color:var(--ink-muted)">${state.orders.length} 笔 &gt;</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;cursor:pointer" onclick="state.tab='notes';render()">
+                <span>我的芳疗便签手账</span><span style="color:var(--ink-muted)">2 篇 &gt;</span>
+              </div>
+              <div style="display:flex;justify-content:space-between">
+                <span>默认体感偏好</span><span style="color:var(--ink-soft);font-size:12px">适中力度 · 安静少聊</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderBottomNav() {
       if (state.tab === 'customize' || state.tab === 'schedule') return '';
-      const isDark = state.tab === 'home';
+      const isForest = state.tab === 'home';
       return `
-        <nav class="bottom-nav ${isDark ? 'bottom-nav--dark' : 'bottom-nav--light'}" aria-label="底部导航">
+        <nav class="bottom-nav ${isForest ? 'bottom-nav--forest' : 'bottom-nav--light'}" aria-label="主导航">
           <button type="button" class="nav-btn ${state.tab === 'home' ? 'active' : ''}" onclick="state.tab='home';render()">
-            <span style="font-size:17px">✦</span>
-            <span>香氛</span>
+            <svg viewBox="0 0 24 24"><path d="M12 3L4 20h16L12 3z"/><path d="M9 14h6"/></svg>
+            <span>首页</span>
           </button>
           <button type="button" class="nav-btn ${state.tab === 'orders' ? 'active' : ''}" onclick="state.tab='orders';render()">
-            <span style="font-size:17px">◷</span>
-            <span>预约 (${state.orders.length})</span>
+            <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+            <span>预约</span>
           </button>
           <button type="button" class="nav-btn ${state.tab === 'notes' ? 'active' : ''}" onclick="state.unreadNote=false;state.tab='notes';render()">
             ${state.unreadNote ? '<span class="nav-badge-dot"></span>' : ''}
-            <span style="font-size:17px">✉</span>
+            <svg viewBox="0 0 24 24"><path d="M4 6h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z"/><path d="M4 7l8 6 8-6"/></svg>
             <span>芳疗手账</span>
+          </button>
+          <button type="button" class="nav-btn ${state.tab === 'mine' ? 'active' : ''}" onclick="state.tab='mine';render()">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>我的</span>
           </button>
         </nav>
       `;
@@ -2325,7 +2155,42 @@
           </div>
         `;
       }
+
+      if (state.waitlistModalSlot) {
+        const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
+        const day = getSevenDays()[state.dayIdx];
+        html += `
+          <div class="modal-mask" onclick="if(event.target===this){state.waitlistModalSlot='';render();}">
+            <div class="modal-sheet">
+              <h3 style="font-size:16px;margin-bottom:6px">免预付登记「约满候补」</h3>
+              <p style="font-size:12px;color:var(--ink-soft);line-height:1.5;margin-bottom:14px">
+                ${store.name} · ${day.fullLabel} ${state.waitlistModalSlot} 当前已约满。登记候补无需预先付款，若有退改空位释放，系统将为您保护空位 15 分钟并第一时间微信通知您。
+              </p>
+              <button
+                type="button"
+                class="btn-primary"
+                style="width:100%"
+                onclick="submitWaitlist()"
+              >确认登记候补提醒</button>
+            </div>
+          </div>
+        `;
+      }
       return html;
+    }
+
+    function submitWaitlist() {
+      const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
+      const day = getSevenDays()[state.dayIdx];
+      state.waitlistList.unshift({
+        storeName: store.name,
+        dateLabel: `${day.fullLabel}（${day.subLabel}）`,
+        slot: state.waitlistModalSlot
+      });
+      state.waitlistModalSlot = '';
+      state.tab = 'orders';
+      showToast('已登记约满候补，有空位释放将第一时间微信通知您');
+      render();
     }
 
     function toggleArrItem(arr, id) {
@@ -2390,6 +2255,7 @@
       const [sh, sm] = state.selectedStartSlot.split(':').map(Number);
       const endTotal = sh * 60 + sm + maxMin;
       const endStr = `${String(Math.floor(endTotal / 60)).padStart(2, '0')}:${String(endTotal % 60).padStart(2, '0')}`;
+      const hitPerk = isOffPeakPerkSlot(state.dayIdx, state.selectedStartSlot);
 
       if (state.payMode === 'card_mix' && usedCards > 0) {
         state.cardRemaining = Math.max(0, state.cardRemaining - usedCards);
@@ -2407,9 +2273,9 @@
         withinOneHour: false,
         status: '待到店履约',
         paySummary:
-          state.payMode === 'card_mix' && usedCards > 0
+          (state.payMode === 'card_mix' && usedCards > 0
             ? `自有次卡抵扣 ${usedCards} 次 + 微信补小料差价 ¥${mixDiff}`
-            : `微信直接支付 ¥${fullTotal}`,
+            : `微信直接支付 ¥${fullTotal}`) + (hitPerk ? `（含${state.selectedPerkGift}）` : ''),
         guests: state.bag.map((g, idx) => {
           const d = calcItemDetail(g);
           const th = THERAPISTS.find((t) => t.id === g.therapistId) || THERAPISTS[0];
@@ -2422,6 +2288,7 @@
               ...d.addonClocks.map((a) => a.name),
               ...d.paidTops.map((p) => p.name),
               ...d.freeTops.map((f) => f.name),
+              ...(hitPerk && idx === 0 ? [state.selectedPerkGift] : []),
               g.vibe
             ].join(' · ')
           };
@@ -2455,6 +2322,34 @@
       render();
     }
 
+    function bindCarouselScrollSync() {
+      const el = document.getElementById('oilCarousel');
+      if (!el) return;
+      let timer = null;
+      el.addEventListener(
+        'scroll',
+        () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const idx = Math.min(OILS.length - 1, Math.max(0, Math.round(el.scrollLeft / 196)));
+            const targetOil = OILS[idx];
+            if (targetOil && targetOil.id !== state.activeOilId) {
+              state.activeOilId = targetOil.id;
+              const bg = document.querySelector('.scene-photo');
+              const gt = document.querySelector('.greeting-title');
+              if (bg) bg.style.backgroundImage = `url('${targetOil.img}')`;
+              if (gt) gt.textContent = targetOil.greeting;
+              document.querySelectorAll('.oil-photo-card').forEach((c) => {
+                c.classList.toggle('active', c.getAttribute('data-oil-id') === targetOil.id);
+              });
+              if (state.audioPlaying) playAmbientChord();
+            }
+          }, 80);
+        },
+        { passive: true }
+      );
+    }
+
     function render() {
       const root = document.getElementById('app');
       let screen = '';
@@ -2463,15 +2358,17 @@
       else if (state.tab === 'schedule') screen = renderSchedule();
       else if (state.tab === 'orders') screen = renderOrders();
       else if (state.tab === 'notes') screen = renderNotes();
+      else if (state.tab === 'mine') screen = renderMine();
 
       root.innerHTML =
         screen +
         renderBottomNav() +
         renderModals() +
         (state.toast ? `<div class="toast-tip">${state.toast}</div>` : '');
+
+      if (state.tab === 'home') bindCarouselScrollSync();
     }
 
-    // 支持通过 URL Hash 直达具体视图用于验收与截图
     function applyHashRoute() {
       const h = location.hash;
       if (h === '#/customize') state.tab = 'customize';
@@ -2498,6 +2395,8 @@
       else if (h === '#/notes') {
         state.unreadNote = false;
         state.tab = 'notes';
+      } else if (h === '#/mine') {
+        state.tab = 'mine';
       }
       render();
     }
