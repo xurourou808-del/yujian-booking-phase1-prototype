@@ -1207,6 +1207,463 @@
       color: #8c837a;
     }
 
+
+    /* ================= 存量 3 个 Tab（商品 / 轻松卡 / 我的）1:1 线上原状样式 ================= */
+    .orig-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 430px;
+      margin: 0 auto;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: calc(56px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 14px calc(4px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid #f0eff2;
+      background: rgba(255, 255, 255, 0.99);
+    }
+    .orig-tabbar button {
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #aba7b6;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .orig-tabbar button.is-active {
+      color: #1a1a1a;
+    }
+    .orig-tabbar img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      opacity: 0.72;
+    }
+    .orig-tabbar button.is-active img {
+      opacity: 1;
+    }
+
+    /* 1. 商品 Tab 原状（pages/goods/list.vue + GoodsPick.vue） */
+    .orig-goods-page {
+      min-height: 100vh;
+      background: #ffffff;
+      padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+      color: #1a1a1a;
+    }
+    .orig-goods-top-store {
+      width: 100%;
+      height: 144px;
+      background-image: url('./assets/goods-header.jpg');
+      background-size: cover;
+      background-position: top center;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .orig-goods-store-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 12px 17px;
+      cursor: pointer;
+    }
+    .orig-goods-store-name {
+      display: flex;
+      align-items: center;
+      color: #1a1a1a;
+      font-size: 16px;
+    }
+    .orig-goods-store-name img.ico-store {
+      width: 20px;
+      height: 20px;
+      margin-right: 6px;
+    }
+    .orig-goods-cat-tabs {
+      display: flex;
+      width: 100%;
+      height: 44px;
+      padding-top: 6px;
+      background: #ffffff;
+      border-radius: 8px 8px 0 0;
+      margin-top: -6px;
+    }
+    .orig-goods-cat-tab {
+      position: relative;
+      flex: 1 1 0;
+      border: 0;
+      background: transparent;
+      color: #8f8a9b;
+      font-size: 16px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .orig-goods-cat-tab.active {
+      color: #2a2a2d;
+      font-weight: 600;
+    }
+    .orig-goods-cat-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+      background: #b57950;
+      transform: translateX(-50%);
+    }
+    .orig-goods-list {
+      padding: 0 16px;
+    }
+    .orig-goods-cat-group.bordered {
+      border-bottom: 1px solid #e9e8ec;
+    }
+    .orig-goods-cat-heading {
+      padding: 24px 0 16px;
+      font-size: 16px;
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+    .orig-goods-banner {
+      width: 100%;
+      height: 120px;
+      padding: 16px;
+      background-image: linear-gradient(90deg, rgba(246,243,238,0.96) 0%, rgba(246,243,238,0.82) 58%, rgba(242,237,229,0.55) 100%), url('./assets/goods-header.jpg');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #1a1a1a;
+      border-radius: 2px;
+    }
+    .orig-goods-pick-row {
+      padding: 12px 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .orig-pick-btn {
+      width: 54px;
+      height: 28px;
+      border: 0;
+      border-radius: 2px;
+      background: #b57950;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .orig-bottom-confirm {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+      max-width: 430px;
+      margin: 0 auto;
+      z-index: 25;
+      height: 72px;
+      padding: 0 12px 0 16px;
+      background: #ffffff;
+      border-top: 1px solid #eeeef1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .orig-confirm-btn {
+      width: 170px;
+      height: 48px;
+      border: 0;
+      border-radius: 2px;
+      background: #b57950;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* 2. 轻松卡 Tab 原状（Prototype.tsx StoreScreen + StoreFooter） */
+    .orig-gift-page {
+      min-height: 100vh;
+      background: #ffffff;
+      padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+      color: #2a2a2d;
+    }
+    .orig-face-section {
+      padding: 14px 0 14px;
+    }
+    .orig-face-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px 18px;
+    }
+    .orig-face-heading h1 {
+      margin: 0;
+      color: #1a1a1a;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .orig-face-heading button {
+      border: 0;
+      background: transparent;
+      color: #8a8697;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .orig-face-rail {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 0 32px;
+      scrollbar-width: none;
+    }
+    .orig-face-rail::-webkit-scrollbar { display: none; }
+    .orig-face-card {
+      position: relative;
+      flex: 0 0 304px;
+      width: 304px;
+      height: 178px;
+      border: 0;
+      padding: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #d8d8d8;
+      box-shadow: 0 5px 13px rgba(59, 48, 42, 0.10);
+      cursor: pointer;
+    }
+    .orig-face-card::after {
+      position: absolute;
+      inset: 0;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      content: "";
+      pointer-events: none;
+    }
+    .orig-face-card.is-selected::after {
+      border-color: rgba(181, 121, 80, 0.92);
+    }
+    .orig-face-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .orig-face-dots {
+      display: flex;
+      height: 18px;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+    }
+    .orig-face-dots i {
+      display: block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #d8d5dc;
+    }
+    .orig-face-dots i.is-active {
+      width: 13px;
+      border-radius: 3px;
+      background: #b57950;
+    }
+    .orig-product-tabs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 88px;
+      height: 46px;
+      border-bottom: 1px solid #f1f0f3;
+    }
+    .orig-product-cats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .orig-product-cats button {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: #aba7b6;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .orig-product-cats button.is-active {
+      color: #1a1a1a;
+      font-weight: 500;
+    }
+    .orig-product-cats button.is-active::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      width: 12px;
+      height: 3px;
+      transform: translateX(-50%);
+      border-radius: 2px;
+      background: #b57950;
+    }
+    .orig-city-trigger {
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: #1a1a1a;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .orig-store-products {
+      padding: 2px 16px;
+    }
+    .orig-store-product {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr) 57px;
+      min-height: 108px;
+      align-items: center;
+      gap: 11px;
+      border-bottom: 1px solid #f3f2f5;
+    }
+    .orig-store-product img {
+      width: 84px;
+      height: 84px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+    .orig-store-product h2 {
+      margin: 0 0 22px;
+      color: #1a1a1a;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 21px;
+    }
+    .orig-store-product strong {
+      color: #1a1a1a;
+      font-size: 18px;
+      font-weight: 400;
+    }
+    .orig-store-product del {
+      margin-left: 6px;
+      color: #aba7b6;
+      font-size: 12px;
+    }
+    .orig-gift-pick-btn {
+      width: 56px;
+      min-height: 30px;
+      border: 0;
+      border-radius: 2px;
+      background: #b57950;
+      color: #ffffff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .orig-gift-pick-btn.is-selected {
+      background: #ffffff;
+      color: #b57950;
+      box-shadow: inset 0 0 0 1px #b57950;
+    }
+
+    /* 3. 我的 Tab 原状（1:1 对齐 pages/my/index.vue） */
+    .orig-my-page {
+      min-height: 100vh;
+      position: relative;
+      background-color: #f9f9fb;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+    .orig-my-header-img {
+      width: 100%;
+      height: 330px;
+      object-fit: cover;
+      display: block;
+    }
+    .orig-my-main {
+      position: relative;
+      margin-top: -48px;
+      padding: 0 16px;
+      z-index: 2;
+    }
+    .orig-my-user-box {
+      height: 93px;
+      padding: 0 16px;
+      background-color: #ffffff;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+    }
+    .orig-my-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      margin-right: 12px;
+      background: #e6dfd7;
+      color: #6b533e;
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .orig-my-leading1 {
+      font-size: 14px;
+      color: #2a2a2d;
+      line-height: 20px;
+    }
+    .orig-my-leading2 {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #aba7b6;
+      line-height: 17px;
+    }
+    .orig-my-menu-list {
+      padding: 0 11px;
+      margin: 12px 1px 0;
+      background-color: #ffffff;
+      border-radius: 4px;
+    }
+    .orig-my-menu-item {
+      width: 100%;
+      height: 76px;
+      border: 0;
+      border-bottom: 1px solid #e9e8ec;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 0;
+    }
+    .orig-my-menu-item:last-child {
+      border-bottom: 0;
+    }
+    .orig-my-menu-main {
+      display: flex;
+      align-items: center;
+    }
+    .orig-my-menu-title {
+      margin-right: 8px;
+      font-size: 13px;
+      color: #2a2a2d;
+      line-height: 20px;
+    }
+    .orig-my-menu-en {
+      font-size: 12px;
+      color: #aba7b6;
+      line-height: 20px;
+    }
+    .orig-my-arrow {
+      width: 13.5px;
+      height: 13px;
+      object-fit: contain;
+    }
+
   </style>
 </head>
 <body>
@@ -1246,98 +1703,42 @@
       }
     ];
 
-    /* 现有小程序「商品」Tab 商品数据（对齐 pages/tabGoods/index.vue） */
+    /* 现有小程序「商品」Tab 原状数据（按 SPA 小隐 -> SPA_XH 小恍 -> OIL 精油 排序） */
     const GOODS_CATEGORIES = [
-      { code: 'card', name: '次卡囤券' },
-      { code: 'body', name: '全身SPA' },
-      { code: 'head', name: '头肩颈舒缓' },
-      { code: 'oil', name: '院线精油' }
+      { code: 'SPA', name: '小隐' },
+      { code: 'SPA_XH', name: '小恍' },
+      { code: 'OIL', name: '精油' }
     ];
 
     const STORE_GOODS = [
-      { id: 'gd_c3', cat: 'card', title: '小隐 · 全身精油SPA 3次卡', sub: '90分钟/次 · 全城通用 · 可直接抵扣预约主项目', price: 899, origin: 1104, addCardUses: 3, img: './assets/goods-thumb-2.jpg' },
-      { id: 'gd_c10', cat: 'card', title: '小隐 · 全身精油SPA 10次卡', sub: '90分钟/次 · 长期有效 · 支持叠加当季限定精油与小料', price: 2880, origin: 3680, addCardUses: 10, img: './assets/goods-thumb-2.jpg' },
-      { id: 'gd_s90', cat: 'body', title: '小隐 · 全身精油SPA 90分钟单次券', sub: '躺式 · 全身经络松解 · 含茶礼热敷', price: 338, origin: 368, addCardUses: 1, img: './assets/goods-thumb-1.jpg' },
-      { id: 'gd_s60', cat: 'body', title: '小隐 · 全身精油SPA 60分钟单次券', sub: '躺式 · 肩颈腰背核心释压', price: 248, origin: 268, addCardUses: 1, img: './assets/goods-thumb-1.jpg' },
-      { id: 'gd_h60', cat: 'head', title: '小恍 · 头肩颈深层舒缓 60分钟', sub: '躺式 · 头皮经络 + 斜方肌精细松解', price: 218, origin: 238, addCardUses: 1, img: './assets/goods-thumb-1.jpg' },
-      { id: 'gd_oil1', cat: 'oil', title: '春序 · 山林雾雨院线复方精油 30ml', sub: '天然植物萃取 · 居家扩香与肩颈涂抹皆宜', price: 198, origin: 238, addCardUses: 0, img: './assets/bg-chunxu.jpg' }
+      { id: 'gd_xy90', cat: 'SPA', title: '全身精油SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '正背面全身经络芳疗抚触，含欢迎茶礼与热敷松筋', price: 368, origin: 398, addCardUses: 1 },
+      { id: 'gd_xy60', cat: 'SPA', title: '全身精油SPA', minutes: 60, regionMode: '全身 / 躺式', memo: '背面肩颈腰背核心释压松解', price: 268, origin: 298, addCardUses: 1 },
+      { id: 'gd_xy3c', cat: 'SPA', title: '小隐 · 全身SPA三次卡', minutes: 90, regionMode: '躺式', memo: '90分钟 × 3次 · 全城门店通用', price: 899, origin: 1104, addCardUses: 3 },
+      { id: 'gd_xh60', cat: 'SPA_XH', title: '头肩颈深层舒缓', minutes: 60, regionMode: '头肩颈 / 躺式', memo: '头皮经络 + 肩颈斜方肌精细松解', price: 238, origin: 268, addCardUses: 1 },
+      { id: 'gd_xh45', cat: 'SPA_XH', title: '头部芳香舒压', minutes: 45, regionMode: '头部 / 躺式', memo: '缓解久坐办公头昏眼胀与紧绷感', price: 188, origin: 218, addCardUses: 1 },
+      { id: 'gd_oil1', cat: 'OIL', title: '天然植物复方精油 · 30ml', minutes: 0, regionMode: '', memo: '院线同款调配植物精油，居家扩香与护理皆宜', price: 198, origin: 238, addCardUses: 0 }
     ];
 
-    /* 现有小程序「轻松卡 1.1」数据（对齐 SpaGiftCardProvider） */
-    const GIFT_FACE_CATS = ['限定系列', '感谢', '犒劳', '生日', '爱意', '赞美'];
+    /* 现有小程序「轻松卡」Tab 原状数据（对齐 Prototype.tsx & 轻松卡 1.1） */
     const GIFT_FACES = [
-      { id: 'gf_aroma', cat: '限定系列', name: '春序 · 山林限定', img: './assets/card-face-aroma.jpg' },
-      { id: 'gf_classic', cat: '感谢', name: '隅间经典 · 自然之息', img: './assets/card-face-classic.jpg' },
-      { id: 'gf_breeze', cat: '犒劳', name: '晚风 · 犒劳自己', img: './assets/card-face-breeze.jpg' },
-      { id: 'gf_birth', cat: '生日', name: '桂雨 · 岁岁喜悦', img: './assets/bg-guiyu.jpg' },
-      { id: 'gf_love', cat: '爱意', name: '薰衣草 · 温柔相伴', img: './assets/bg-xunyicao.jpg' },
-      { id: 'gf_praise', cat: '赞美', name: '雪松 · 沉静力量', img: './assets/bg-xuesong.jpg' }
+      { id: 'breeze', name: '晚风', img: './assets/card-face-breeze.jpg' },
+      { id: 'classic', name: '隅间经典', img: './assets/card-face-classic.jpg' },
+      { id: 'aroma', name: '精油疗愈', img: './assets/card-face-aroma.jpg' }
     ];
     const GIFT_GOODS_CATS = ['次卡', '当季新品', '经典香气', '精油'];
     const GIFT_PRODUCTS = [
-      { id: 'gp_3', cat: '次卡', title: '3次卡 · 全身SPA精油任选', sub: '90分钟 × 3次 · 自用或转赠好友皆宜', price: 899, origin: 1104, addCardUses: 3, img: './assets/goods-thumb-2.jpg' },
-      { id: 'gp_10', cat: '次卡', title: '10次卡 · 全身SPA精油任选', sub: '90分钟 × 10次 · 深度疗愈礼赠甄选', price: 2880, origin: 3680, addCardUses: 10, img: './assets/goods-thumb-2.jpg' },
-      { id: 'gp_new', cat: '当季新品', title: '春序山林 · 90分钟全身芳疗礼卡', sub: '含春序限定精油 + 粉晶盐石温敷', price: 368, origin: 407, addCardUses: 1, img: './assets/bg-chunxu.jpg' },
-      { id: 'gp_classic', cat: '经典香气', title: '雪松檀香 · 90分钟沉静放松礼卡', sub: '90分钟全身SPA · 不推销安心承诺', price: 338, origin: 368, addCardUses: 1, img: './assets/bg-xuesong.jpg' },
-      { id: 'gp_oil', cat: '精油', title: '隅间四季植物复方精油礼盒', sub: '春序 + 桂雨山茶 双支礼盒装', price: 328, origin: 396, addCardUses: 0, img: './assets/bg-guiyu.jpg' }
+      { id: 'gp_3', cat: '次卡', title: '3次卡·精油任选', price: 520, origin: 699, addCardUses: 3, img: './assets/goods-thumb-1.jpg' },
+      { id: 'gp_10', cat: '次卡', title: '10次卡·精油任选', price: 1688, origin: 2380, addCardUses: 10, img: './assets/goods-thumb-1.jpg' },
+      { id: 'gp_new', cat: '当季新品', title: '春序山林·全身SPA 90分钟', price: 368, origin: 408, addCardUses: 1, img: './assets/goods-thumb-2.jpg' },
+      { id: 'gp_classic', cat: '经典香气', title: '小隐·全身精油SPA 90分钟', price: 338, origin: 368, addCardUses: 1, img: './assets/goods-thumb-2.jpg' },
+      { id: 'gp_oil', cat: '精油', title: '隅间植物复方精油礼盒', price: 328, origin: 396, addCardUses: 0, img: './assets/goods-banner-2.jpg' }
     ];
     const GIFT_CITIES = ['杭州市', '上海市', '宁波市', '苏州市'];
     const BLESSING_PRESETS = [
-      '送你一场山林深呼吸，愿近日疲惫皆被温柔抚平✨',
-      '愿所求皆所愿，所行皆坦途',
-      '忙里偷闲去放松一下吧，祝你每天睡个好觉',
-      '谢谢你一直以来的关照，送你一份自在宁静'
-    ];
-
-    const OILS = [
-      {
-        id: 'chunxu',
-        greeting: 'Hi, 是春天呀',
-        shortName: '春序',
-        cardTitle: '春序 · 山林雾雨',
-        seasonal: true,
-        price: 9.9,
-        badge: '当季限定',
-        effect: '舒缓肩颈 · 清醒呼吸',
-        img: './assets/bg-chunxu.jpg',
-        freq: 293.66
-      },
-      {
-        id: 'guiyu',
-        greeting: 'Hi, 桂影微凉',
-        shortName: '桂雨山茶',
-        cardTitle: '桂雨山茶 · 暖香',
-        seasonal: true,
-        price: 9.9,
-        badge: '人气升级',
-        effect: '温润滋养 · 放松定心',
-        img: './assets/bg-guiyu.jpg',
-        freq: 329.63
-      },
-      {
-        id: 'xuesong',
-        greeting: 'Hi, 归于沉静',
-        shortName: '雪松檀香',
-        cardTitle: '雪松檀香 · 木质',
-        seasonal: false,
-        price: 0,
-        badge: '经典基础',
-        effect: '深层沉静 · 释放压力',
-        img: './assets/bg-xuesong.jpg',
-        freq: 261.63
-      },
-      {
-        id: 'xunyicao',
-        greeting: 'Hi, 晚风轻柔',
-        shortName: '高地薰衣草',
-        cardTitle: '高地薰衣草 · 安神',
-        seasonal: false,
-        price: 0,
-        badge: '经典基础',
-        effect: '柔和助眠 · 夜间放松',
-        img: './assets/bg-xunyicao.jpg',
-        freq: 246.94
-      }
+      '祝你健健康康',
+      '愿所求皆所愿 所行皆坦途✨',
+      '愿所求皆所愿 所行皆坦途',
+      '祝你健健康康 开开心心！'
     ];
 
     const PROJECTS = [
@@ -1410,15 +1811,15 @@
       showBagSheet: false,
       showCitySheet: false,
       giftUseChoiceProductId: '',
-      goodsCat: 'card',
+      goodsCat: 'SPA',
       goodsCart: {},
       giftView: 'shop', // 'shop' | 'wallet'
       giftWalletTab: 'received', // 'received' | 'purchased'
       giftFaceCat: '限定系列',
-      selectedFaceId: 'gf_aroma',
+      selectedFaceId: 'classic',
       giftGoodsCat: '次卡',
       giftCity: '杭州市',
-      selectedGiftProdId: 'gp_3',
+      selectedGiftProdId: '',
       giftBlessing: BLESSING_PRESETS[0],
       pendingShareCardId: '',
       orderFilter: 'all', // 'all' | 'goods' | 'gift' | 'appoint'
@@ -2499,12 +2900,12 @@
       render();
     }
 
-    /* ================= 线上第 2 栏：商品 Tab（对齐 pages/tabGoods/index.vue） ================= */
+    /* ================= 线上第 2 栏：商品 Tab（1:1 保持线上原状） ================= */
     function changeGoodsQty(goodsId, delta) {
       const cur = state.goodsCart[goodsId] || 0;
       const totalCnt = Object.values(state.goodsCart).reduce((s, n) => s + n, 0);
       if (delta > 0 && totalCnt >= 6) {
-        showToast('单笔最多选购 6 件商品');
+        showToast('超过单次最大购买数量，请分多次下单');
         return;
       }
       const next = Math.max(0, cur + delta);
@@ -2515,7 +2916,10 @@
 
     function checkoutGoodsCart() {
       const entries = Object.entries(state.goodsCart);
-      if (!entries.length) return;
+      if (!entries.length) {
+        showToast('请先选购商品');
+        return;
+      }
       const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
       let totalAmt = 0;
       let addedUses = 0;
@@ -2532,21 +2936,27 @@
       state.merchOrders.unshift({
         id: 'M' + String(Date.now()).slice(-8),
         type: 'goods',
-        typeLabel: '商品次卡订单',
+        typeLabel: '商品订单',
         title: names.join('、'),
         storeName: store.name,
         time: '刚刚',
         amount: `¥${totalAmt.toFixed(1)}`,
-        status: addedUses > 0 ? `已入账（+${addedUses}次）` : '待门店自提'
+        status: '已支付'
       });
       state.goodsCart = {};
-      showToast(addedUses > 0 ? `购买成功！已充入 ${addedUses} 次权益，预约可直接抵扣` : '下单成功！已生成商品订单');
+      showToast('下单成功');
       render();
+    }
+
+    function scrollToGoodsCat(catCode) {
+      state.goodsCat = catCode;
+      render();
+      const el = document.getElementById('orig-cat-' + catCode);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function renderGoodsTab() {
       const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
-      const filtered = STORE_GOODS.filter((g) => g.cat === state.goodsCat);
       let cartTotal = 0;
       let cartOrigin = 0;
       let cartCount = 0;
@@ -2560,79 +2970,87 @@
       });
 
       return `
-        <div class="tabpage">
-          <div class="goods-header-sticky">
-            <div class="goods-store-bar" onclick="state.showStoreSheet=true;render()">
-              <div style="display:flex;align-items:center;gap:6px">
-                <span style="font-size:15px">📍</span>
-                <strong style="font-size:15px;color:#24211e">${store.name}</strong>
-                <span style="font-size:12px;color:#8c837a">▾</span>
+        <div class="orig-goods-page">
+          <div class="orig-goods-top-store">
+            <div class="orig-goods-store-bar" onclick="state.showStoreSheet=true;render()">
+              <div class="orig-goods-store-name">
+                <img class="ico-store" src="./assets/icon-store.png" alt="" />
+                <span>${store.name}</span>
+                <span style="font-size:11px;margin-left:5px;color:#5b5968">▾</span>
               </div>
-              <span style="font-size:12px;color:#8c837a">${store.distance}</span>
-            </div>
-            <div class="goods-cat-strip">
-              ${GOODS_CATEGORIES.map(
-                (c) => `
-                <button
-                  type="button"
-                  class="goods-cat-tab ${state.goodsCat === c.code ? 'active' : ''}"
-                  onclick="state.goodsCat='${c.code}';render()"
-                >${c.name}</button>
-              `
-              ).join('')}
+              <div style="color:#aba7b6;font-size:14px">${store.distance.replace('距您 ', '')}</div>
             </div>
           </div>
 
-          <div style="padding:10px 14px 0">
-            <div style="padding:10px 12px;border-radius:10px;background:#faf3eb;color:#7b5c43;font-size:12px;display:flex;justify-content:space-between;align-items:center">
-              <span>囤次卡/项目券后，在首页点香氛预约可直接抵扣主项目</span>
-              <button type="button" style="border:0;background:transparent;color:#7b5c43;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap" onclick="state.tab='home';render()">去预约 &gt;</button>
-            </div>
+          <div class="orig-goods-cat-tabs">
+            ${GOODS_CATEGORIES.map(
+              (c) => `
+              <button
+                type="button"
+                class="orig-goods-cat-tab ${state.goodsCat === c.code ? 'active' : ''}"
+                onclick="scrollToGoodsCat('${c.code}')"
+              >${c.name}</button>
+            `
+            ).join('')}
           </div>
 
-          ${filtered
-            .map((item) => {
-              const qty = state.goodsCart[item.id] || 0;
+          <div class="orig-goods-list">
+            ${GOODS_CATEGORIES.map((c, cIdx) => {
+              const items = STORE_GOODS.filter((g) => g.cat === c.code);
               return `
-                <article class="goods-card-item">
-                  <img class="goods-thumb" src="${item.img}" alt="${item.title}" />
-                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between">
-                    <div>
-                      <h3 style="font-size:14px;font-weight:600;color:#24211e">${item.title}</h3>
-                      <p style="font-size:11px;color:#8c837a;margin-top:4px;line-height:1.4">${item.sub}</p>
-                    </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
-                      <div>
-                        <strong style="font-size:16px;color:#b8815b">¥${item.price}</strong>
-                        <del style="font-size:11px;color:#aba7b6;margin-left:5px">¥${item.origin}</del>
-                      </div>
-                      <div class="stepper-row">
-                        ${qty > 0 ? `<button type="button" class="step-btn" onclick="changeGoodsQty('${item.id}', -1)">−</button><span style="font-size:13px;font-weight:600;min-width:14px;text-align:center">${qty}</span>` : ''}
-                        <button type="button" class="step-btn plus" onclick="changeGoodsQty('${item.id}', 1)">+</button>
-                      </div>
-                    </div>
-                  </div>
-                </article>
+                <section id="orig-cat-${c.code}" class="orig-goods-cat-group ${cIdx < GOODS_CATEGORIES.length - 1 ? 'bordered' : ''}">
+                  <div class="orig-goods-cat-heading">${c.name}</div>
+                  ${items
+                    .map((item) => {
+                      const qty = state.goodsCart[item.id] || 0;
+                      return `
+                        <div>
+                          <div class="orig-goods-banner">
+                            <div style="font-size:16px;line-height:21px;font-weight:500">
+                              ${item.title}${item.minutes ? ` <span>· ${item.minutes}min</span>` : ''}
+                            </div>
+                            ${item.regionMode ? `<div style="font-size:12px;margin-top:5px">${item.regionMode}</div>` : ''}
+                            <div style="font-size:12px;margin-top:5px;color:rgba(26,26,26,0.45)">${item.memo}</div>
+                          </div>
+                          <div class="orig-goods-pick-row">
+                            <div style="font-size:20px;color:#1a1a1a">
+                              ¥${item.price}<span style="color:#aba7b6;font-size:12px;margin-left:4px;text-decoration:line-through">¥${item.origin}</span>
+                            </div>
+                            ${
+                              qty > 0
+                                ? `<div class="stepper-row" style="width:95px;justify-content:space-between">
+                                    <button type="button" class="step-btn" style="border-color:#b57950;color:#b57950" onclick="changeGoodsQty('${item.id}', -1)">−</button>
+                                    <span style="font-size:13px;color:#1a1a1a">${qty}</span>
+                                    <button type="button" class="step-btn plus" style="background:#b57950;border-color:#b57950" onclick="changeGoodsQty('${item.id}', 1)">+</button>
+                                  </div>`
+                                : `<button type="button" class="orig-pick-btn" onclick="changeGoodsQty('${item.id}', 1)">选购</button>`
+                            }
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </section>
               `;
-            })
-            .join('')}
+            }).join('')}
+          </div>
 
-          <div class="floating-cart-bar">
-            <div>
-              <strong style="font-size:17px">¥${cartTotal}</strong>
+          <div class="orig-bottom-confirm">
+            <div style="font-size:24px;color:#1a1a1a">
+              ¥${cartTotal}
               ${
-                cartCount > 0
-                  ? `<span style="font-size:11px;color:rgba(255,255,255,0.72);margin-left:6px">已选 ${cartCount} 件 · 省 ¥${cartOrigin - cartTotal}</span>`
-                  : `<span style="font-size:12px;color:rgba(255,255,255,0.65);margin-left:6px">暂未选购</span>`
+                cartOrigin > 0
+                  ? `<span style="color:#aba7b6;font-size:12px;margin-left:4px;text-decoration:line-through">¥${cartOrigin}</span>`
+                  : `<span style="color:#aba7b6;font-size:12px;margin-left:4px">暂未选购</span>`
               }
             </div>
-            <button type="button" class="floating-cart-btn" ${cartCount === 0 ? 'disabled' : ''} onclick="checkoutGoodsCart()">立即下单</button>
+            <button type="button" class="orig-confirm-btn" onclick="checkoutGoodsCart()">立即下单</button>
           </div>
         </div>
       `;
     }
 
-    /* ================= 线上第 3 栏：轻松卡 1.1 Tab（对齐 SpaGiftCardProvider） ================= */
+    /* ================= 线上第 3 栏：轻松卡 Tab（1:1 保持线上原状） ================= */
     function handleBuyGiftCard() {
       const prod = GIFT_PRODUCTS.find((p) => p.id === state.selectedGiftProdId);
       if (!prod) {
@@ -2661,14 +3079,15 @@
       state.merchOrders.unshift({
         id: 'G' + String(Date.now()).slice(-8),
         type: 'gift',
-        typeLabel: '轻松卡订单',
-        title: `${prod.title}（${face.name}）`,
-        storeName: `${state.giftCity}通用`,
+        typeLabel: '轻松卡',
+        title: `${prod.title}`,
+        storeName: `${state.giftCity}`,
         time: '刚刚',
         amount: `¥${prod.price}.0`,
         status: '已激活自用'
       });
-      showToast(`已激活自用！账户次卡余量 +${prod.addCardUses || 1}`);
+      state.selectedGiftProdId = '';
+      showToast('已激活至本人账户');
       render();
     }
 
@@ -2690,13 +3109,14 @@
       state.merchOrders.unshift({
         id: 'G' + String(Date.now()).slice(-8),
         type: 'gift',
-        typeLabel: '轻松卡订单',
-        title: `${prod.title}（${face.name}）`,
-        storeName: `${state.giftCity}通用`,
+        typeLabel: '轻松卡',
+        title: `${prod.title}`,
+        storeName: `${state.giftCity}`,
         time: '刚刚',
         amount: `¥${prod.price}.0`,
-        status: '待赠送分享'
+        status: '待分享'
       });
+      state.selectedGiftProdId = '';
       state.pendingShareCardId = newId;
       openSubpage('giftShare', 'gift');
     }
@@ -2707,193 +3127,175 @@
         card.status = '待领取';
         card.remainHours = '48小时';
       }
-      state.giftView = 'wallet';
-      state.giftWalletTab = 'purchased';
-      state.tab = 'gift';
-      showToast('已生成 48 小时微信赠送卡片并发送给好友');
-      render();
+      openSubpage('myGiftWallet', 'mine');
+      showToast('已生成微信分享卡片');
     }
 
     function revokeGiftShare(cardId) {
       const card = state.myGiftCards.purchased.find((c) => c.id === cardId);
       if (card) {
-        card.status = '待分享（已撤回）';
+        card.status = '分享人已撤销分享';
         card.remainHours = '';
       }
-      showToast('已撤回赠送链接，轻松卡恢复待赠送状态');
+      showToast('分享已撤销，原领取链接失效');
       render();
     }
 
     function renderGiftTab() {
-      const totalMyCards = state.myGiftCards.received.length + state.myGiftCards.purchased.length;
-      const facesInCat = GIFT_FACES.filter((f) => f.cat === state.giftFaceCat);
-      const displayFaces = facesInCat.length ? facesInCat : GIFT_FACES;
       const prodsInCat = GIFT_PRODUCTS.filter((p) => p.cat === state.giftGoodsCat);
       const selectedProd = GIFT_PRODUCTS.find((p) => p.id === state.selectedGiftProdId);
 
       return `
-        <div class="tabpage">
-          <div class="gift-top-switch">
-            <div class="seg-pills">
-              <button type="button" class="seg-pill ${state.giftView === 'shop' ? 'active' : ''}" onclick="state.giftView='shop';render()">选购轻松卡</button>
-              <button type="button" class="seg-pill ${state.giftView === 'wallet' ? 'active' : ''}" onclick="state.giftView='wallet';render()">我的卡包 (${totalMyCards})</button>
+        <div class="orig-gift-page">
+          <section class="orig-face-section">
+            <div class="orig-face-heading">
+              <h1>选择卡面</h1>
+              <button type="button" onclick="showToast('左右滑动查看，点击即可选择卡面')">查看全部</button>
             </div>
-            <button type="button" style="border:0;background:transparent;font-size:12px;color:#5b5968;cursor:pointer" onclick="state.showCitySheet=true;render()">
-              ${state.giftCity} ▾
+            <div class="orig-face-rail" id="origFaceRail">
+              ${GIFT_FACES.map(
+                (face) => `
+                <button
+                  type="button"
+                  class="orig-face-card ${state.selectedFaceId === face.id ? 'is-selected' : ''}"
+                  onclick="state.selectedFaceId='${face.id}';showToast('已选择${face.name}卡面');render()"
+                >
+                  <img src="${face.img}" alt="${face.name}" />
+                </button>
+              `
+              ).join('')}
+            </div>
+            <div class="orig-face-dots">
+              ${GIFT_FACES.map((face) => `<i class="${state.selectedFaceId === face.id ? 'is-active' : ''}"></i>`).join('')}
+            </div>
+          </section>
+
+          <div class="orig-product-tabs">
+            <div class="orig-product-cats">
+              ${GIFT_GOODS_CATS.map(
+                (gc) => `
+                <button
+                  type="button"
+                  class="${state.giftGoodsCat === gc ? 'is-active' : ''}"
+                  onclick="state.giftGoodsCat='${gc}';render()"
+                >${gc}</button>
+              `
+              ).join('')}
+            </div>
+            <button type="button" class="orig-city-trigger" onclick="state.showCitySheet=true;render()">
+              <span>${state.giftCity}</span>
+              <span style="font-size:11px;opacity:0.65">▾</span>
             </button>
           </div>
 
-          ${
-            state.giftView === 'shop'
-              ? `
-            <div style="background:#fff;padding-bottom:8px">
-              <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px 2px">
-                <strong style="font-size:15px;color:#24211e">选择卡面主题</strong>
-                <span style="font-size:11px;color:#8c837a">支持购后自用或 48h 微信转赠好友</span>
-              </div>
-              <div class="face-cat-pills">
-                ${GIFT_FACE_CATS.map(
-                  (fc) => `
-                  <button
-                    type="button"
-                    class="echo-tag ${state.giftFaceCat === fc ? 'active' : ''}"
-                    onclick="state.giftFaceCat='${fc}';const first=GIFT_FACES.find(x=>x.cat==='${fc}');if(first)state.selectedFaceId=first.id;render()"
-                  >${fc}</button>
-                `
-                ).join('')}
-              </div>
-              <div class="face-carousel">
-                ${displayFaces
-                  .map(
-                    (face) => `
-                  <div
-                    class="gift-face-card ${state.selectedFaceId === face.id ? 'selected' : ''}"
-                    onclick="state.selectedFaceId='${face.id}';render()"
-                  >
-                    <img src="${face.img}" alt="${face.name}" />
-                    <span class="gift-face-badge">${face.name}${state.selectedFaceId === face.id ? ' · 已选' : ''}</span>
-                  </div>
-                `
-                  )
-                  .join('')}
-              </div>
-            </div>
-
-            <div style="margin-top:8px;background:#fff;border-bottom:1px solid #eeebe5">
-              <div class="goods-cat-strip">
-                ${GIFT_GOODS_CATS.map(
-                  (gc) => `
-                  <button
-                    type="button"
-                    class="goods-cat-tab ${state.giftGoodsCat === gc ? 'active' : ''}"
-                    onclick="state.giftGoodsCat='${gc}';render()"
-                  >${gc}</button>
-                `
-                ).join('')}
-              </div>
-            </div>
-
+          <section class="orig-store-products">
             ${prodsInCat
               .map((item) => {
                 const isSel = state.selectedGiftProdId === item.id;
                 return `
-                  <article class="goods-card-item" onclick="state.selectedGiftProdId='${item.id}';render()" style="cursor:pointer;border:1.5px solid ${isSel ? '#b8815b' : 'transparent'}">
-                    <img class="goods-thumb" src="${item.img}" alt="${item.title}" />
-                    <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
-                      <div>
-                        <h3 style="font-size:14px;font-weight:600;color:#24211e">${item.title}</h3>
-                        <p style="font-size:11px;color:#8c837a;margin-top:4px">${item.sub}</p>
-                      </div>
-                      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
-                        <div>
-                          <strong style="font-size:16px;color:#b8815b">¥${item.price}</strong>
-                          <del style="font-size:11px;color:#aba7b6;margin-left:5px">¥${item.origin}</del>
-                        </div>
-                        <span style="padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;background:${isSel ? '#b8815b' : '#f4ece3'};color:${isSel ? '#fff' : '#7b5c43'}">
-                          ${isSel ? '已选' : '选购'}
-                        </span>
-                      </div>
+                  <article class="orig-store-product">
+                    <img src="${item.img}" alt="" />
+                    <div>
+                      <h2>${item.title}</h2>
+                      <p style="margin:0">
+                        <strong>¥${item.price.toFixed(2)}</strong>
+                        <del>¥${item.origin.toFixed(2)}</del>
+                      </p>
                     </div>
+                    <button
+                      type="button"
+                      class="orig-gift-pick-btn ${isSel ? 'is-selected' : ''}"
+                      onclick="state.selectedGiftProdId=(state.selectedGiftProdId==='${item.id}'?'':'${item.id}');render()"
+                    >${isSel ? '已选' : '选购'}</button>
                   </article>
                 `;
               })
               .join('')}
+          </section>
 
-            <div class="floating-cart-bar">
-              <div>
-                <strong style="font-size:17px">¥${selectedProd ? selectedProd.price : 0}</strong>
-                <span style="font-size:11px;color:rgba(255,255,255,0.72);margin-left:6px">${selectedProd ? '支付后可选自用或转赠' : '请选择轻松卡'}</span>
-              </div>
-              <button type="button" class="floating-cart-btn" onclick="handleBuyGiftCard()">立即购卡</button>
+          <div class="orig-bottom-confirm" style="height:76px">
+            <div style="display:flex;align-items:center;gap:7px">
+              <strong style="font-size:23px;font-weight:400;color:#1a1a1a">¥${selectedProd ? selectedProd.price : 0}</strong>
+              <span style="color:#aba7b6;font-size:11px">${selectedProd ? '已选购 1 件' : '暂未选购'}</span>
             </div>
-          `
-              : `
-            <div style="padding:12px 16px 0">
-              <div class="goods-cat-strip" style="background:#fff;border-radius:12px;padding:0 16px">
-                <button type="button" class="goods-cat-tab ${state.giftWalletTab === 'received' ? 'active' : ''}" onclick="state.giftWalletTab='received';render()">我获得的 (${state.myGiftCards.received.length})</button>
-                <button type="button" class="goods-cat-tab ${state.giftWalletTab === 'purchased' ? 'active' : ''}" onclick="state.giftWalletTab='purchased';render()">我购买的 (${state.myGiftCards.purchased.length})</button>
-              </div>
+            <button type="button" class="orig-confirm-btn" style="width:178px;height:50px" onclick="handleBuyGiftCard()">立即下单</button>
+          </div>
+        </div>
+      `;
+    }
 
-              ${
-                state.giftWalletTab === 'received'
-                  ? state.myGiftCards.received
-                      .map(
-                        (rc) => `
-                      <article style="margin-top:12px;padding:14px;border-radius:14px;background:#fff">
-                        <div style="display:flex;gap:12px;align-items:center">
-                          <img src="${rc.img}" alt="" style="width:92px;height:58px;border-radius:8px;object-fit:cover" />
-                          <div style="flex:1">
-                            <div style="display:flex;justify-content:space-between">
-                              <strong style="font-size:14px">${rc.prodTitle}</strong>
-                              <span style="font-size:11px;color:#2f6b53;font-weight:600">${rc.status}</span>
-                            </div>
-                            <p style="font-size:11px;color:#8c837a;margin-top:4px">${rc.from} · 领取于 ${rc.time}</p>
-                          </div>
+    function renderMyGiftWalletPage() {
+      return `
+        <div class="subpage" style="background:#f5f6fa">
+          <header class="topbar" style="background:#fff">
+            <button type="button" class="icon-back" onclick="goBackFromSubpage()">← 返回</button>
+            <span class="topbar-title">轻松卡</span>
+            <span style="width:48px"></span>
+          </header>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;height:50px;background:#fff;border-bottom:1px solid #ededf1">
+            <button type="button" style="border:0;background:transparent;font-size:15px;font-weight:${state.giftWalletTab === 'received' ? '600' : '400'};color:${state.giftWalletTab === 'received' ? '#2a2a2d' : '#aba7b6'};cursor:pointer" onclick="state.giftWalletTab='received';render()">我获得的</button>
+            <button type="button" style="border:0;background:transparent;font-size:15px;font-weight:${state.giftWalletTab === 'purchased' ? '600' : '400'};color:${state.giftWalletTab === 'purchased' ? '#2a2a2d' : '#aba7b6'};cursor:pointer" onclick="state.giftWalletTab='purchased';render()">我购买的</button>
+          </div>
+
+          <div style="padding:12px">
+            ${
+              state.giftWalletTab === 'received'
+                ? state.myGiftCards.received
+                    .map(
+                      (rc) => `
+                    <article style="padding:13px;border-radius:4px;background:#fff;margin-bottom:10px">
+                      <div style="display:flex;justify-content:space-between;font-size:13px;padding-bottom:10px">
+                        <strong>轻松卡</strong>
+                        <span style="color:#dea37c;font-size:12px">${rc.status}</span>
+                      </div>
+                      <div style="display:flex;gap:12px;align-items:center;padding:8px 0">
+                        <img src="${rc.img}" alt="" style="width:70px;height:70px;border-radius:4px;object-fit:cover" />
+                        <div style="flex:1">
+                          <div style="font-size:14px;color:#2a2a2d">${rc.prodTitle}</div>
+                          <div style="font-size:11px;color:#aba7b6;margin-top:6px">90分钟 · 全身</div>
                         </div>
-                        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #ece7df;display:flex;justify-content:flex-end">
-                          <button type="button" class="btn-primary" style="height:32px;padding:0 14px;font-size:12px" onclick="openCustomizeWithOil('chunxu')">去预约使用</button>
+                      </div>
+                      <div style="padding-top:10px;border-top:1px solid #f2f1f4;display:flex;justify-content:space-between;font-size:11px;color:#aba7b6">
+                        <span>领取时间 ${rc.time}</span>
+                        <strong style="color:#1a1a1a">实付款 ¥0</strong>
+                      </div>
+                    </article>
+                  `
+                    )
+                    .join('')
+                : state.myGiftCards.purchased
+                    .map(
+                      (pc) => `
+                    <article style="padding:13px;border-radius:4px;background:#fff;margin-bottom:10px">
+                      <div style="display:flex;justify-content:space-between;font-size:13px;padding-bottom:10px">
+                        <strong>轻松卡</strong>
+                        <span style="color:#aba7b6;font-size:12px">${pc.status}</span>
+                      </div>
+                      <div style="display:flex;gap:12px;align-items:center;padding:8px 0">
+                        <img src="${pc.img}" alt="" style="width:70px;height:70px;border-radius:4px;object-fit:cover" />
+                        <div style="flex:1">
+                          <div style="font-size:14px;color:#2a2a2d">${pc.prodTitle}</div>
+                          <div style="font-size:11px;color:#aba7b6;margin-top:6px">卡面：${pc.faceName}</div>
                         </div>
-                      </article>
-                    `
-                      )
-                      .join('')
-                  : state.myGiftCards.purchased
-                      .map(
-                        (pc) => `
-                      <article style="margin-top:12px;padding:14px;border-radius:14px;background:#fff">
-                        <div style="display:flex;gap:12px;align-items:center">
-                          <img src="${pc.img}" alt="" style="width:92px;height:58px;border-radius:8px;object-fit:cover" />
-                          <div style="flex:1">
-                            <div style="display:flex;justify-content:space-between">
-                              <strong style="font-size:14px">${pc.prodTitle}</strong>
-                              <span style="font-size:11px;color:#b8815b;font-weight:600">${pc.status}</span>
-                            </div>
-                            <p style="font-size:11px;color:#8c837a;margin-top:4px">卡面：${pc.faceName} · 实付 ¥${pc.price}</p>
-                          </div>
-                        </div>
-                        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #ece7df;display:flex;justify-content:space-between;align-items:center">
-                          <span style="font-size:11px;color:#8c837a">${pc.remainHours ? `剩余领取有效期 ${pc.remainHours}` : pc.time}</span>
-                          <div style="display:flex;gap:8px">
-                            ${
-                              pc.status === '待领取'
-                                ? `<button type="button" class="btn-secondary" style="height:30px;padding:0 12px;font-size:11px" onclick="revokeGiftShare('${pc.id}')">撤回赠送</button>`
-                                : ''
-                            }
-                            ${
-                              pc.status.startsWith('待分享')
-                                ? `<button type="button" class="btn-primary" style="height:30px;padding:0 12px;font-size:11px" onclick="state.pendingShareCardId='${pc.id}';openSubpage('giftShare','gift')">写祝福分享好友</button>`
-                                : ''
-                            }
-                          </div>
-                        </div>
-                      </article>
-                    `
-                      )
-                      .join('')
-              }
-            </div>
-          `
-          }
+                      </div>
+                      <div style="padding-top:10px;border-top:1px solid #f2f1f4;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#aba7b6">
+                        <span>下单时间 ${pc.time}</span>
+                        <strong style="color:#1a1a1a">实付款 ¥${pc.price}</strong>
+                      </div>
+                      ${
+                        pc.status === '待领取'
+                          ? `<div style="margin-top:8px;text-align:right"><button type="button" style="border:1px solid #b57950;background:#fff;color:#b57950;padding:4px 12px;border-radius:2px;font-size:11px;cursor:pointer" onclick="revokeGiftShare('${pc.id}')">撤销分享</button></div>`
+                          : pc.status === '待分享'
+                          ? `<div style="margin-top:8px;text-align:right"><button type="button" style="border:0;background:#b57950;color:#fff;padding:5px 14px;border-radius:2px;font-size:11px;cursor:pointer" onclick="state.pendingShareCardId='${pc.id}';openSubpage('giftShare','myGiftWallet')">去分享</button></div>`
+                          : ''
+                      }
+                    </article>
+                  `
+                    )
+                    .join('')
+            }
+          </div>
         </div>
       `;
     }
@@ -2901,20 +3303,20 @@
     function renderGiftSharePage() {
       const card = state.myGiftCards.purchased.find((c) => c.id === state.pendingShareCardId) || state.myGiftCards.purchased[0];
       return `
-        <div class="subpage">
-          <header class="topbar">
+        <div class="subpage" style="background:#fff">
+          <header class="topbar" style="background:#fff">
             <button type="button" class="icon-back" onclick="goBackFromSubpage()">← 返回</button>
-            <span class="topbar-title">好礼分享 · 48小时领取</span>
+            <span class="topbar-title">好礼分享</span>
             <span style="width:48px"></span>
           </header>
 
           <div class="blessing-paper-card">
-            <img src="${card ? card.img : './assets/card-face-aroma.jpg'}" alt="" style="width:100%;height:152px;object-fit:cover;border-radius:12px" />
+            <img src="${card ? card.img : './assets/card-face-aroma.jpg'}" alt="" style="width:100%;height:164px;object-fit:cover;border-radius:12px" />
             <div style="margin-top:14px">
-              <label style="font-size:12px;color:#7b5c43;font-weight:600;display:block;margin-bottom:6px">写下送给 TA 的芳疗祝福语</label>
               <textarea
                 rows="3"
-                style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #dfd2be;background:#fff;font-size:13px;line-height:1.5"
+                placeholder="写下你的祝福"
+                style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #ecebf0;background:#fff;font-size:14px;line-height:1.5"
                 oninput="state.giftBlessing=this.value"
               >${state.giftBlessing}</textarea>
             </div>
@@ -2923,207 +3325,101 @@
                 (bp) => `
                 <button
                   type="button"
-                  class="echo-tag ${state.giftBlessing === bp ? 'active' : ''}"
+                  style="border:0;padding:6px 12px;border-radius:16px;background:#f7f7f9;color:${state.giftBlessing === bp ? '#b57950' : '#aba7b6'};font-size:12px;cursor:pointer"
                   onclick="state.giftBlessing='${bp}';render()"
-                >${bp.slice(0, 14)}…</button>
+                >${bp}</button>
               `
               ).join('')}
-            </div>
-            <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #dfd2be;display:flex;justify-content:space-between;font-size:12px;color:#6e5a49">
-              <span>赠送商品：<strong>${card ? card.prodTitle : '3次卡 · 全身SPA精油任选'}</strong></span>
-              <span>48h 未领自动退回待赠送</span>
             </div>
           </div>
 
           <div style="padding:0 16px">
-            <button type="button" class="btn-primary" style="width:100%" onclick="confirmSendWechatGift()">发送微信好友礼物卡</button>
+            <button type="button" class="orig-confirm-btn" style="width:100%;height:50px;border-radius:4px" onclick="confirmSendWechatGift()">分享好友</button>
           </div>
         </div>
       `;
     }
 
-    /* ================= 线上第 4 栏：我的 Tab（1:1 对齐 pages/my/index.vue） ================= */
+    /* ================= 线上第 4 栏：我的 Tab（1:1 保持线上 pages/my/index.vue 原状） ================= */
     function renderMine() {
-      const totalMyGift = state.myGiftCards.received.length + state.myGiftCards.purchased.length;
-      const menus = [
-        {
-          title: '我的预约',
-          en: 'MY APPOINTMENT',
-          badge: state.orders.length ? `${state.orders.length} 笔待到店` : '去预约',
-          dot: false,
-          action: "openSubpage('orders','mine')"
-        },
-        {
-          title: '芳疗便签',
-          en: 'AROMA NOTE',
-          badge: state.unreadNote ? '1 封新便签' : '共 2 篇',
-          dot: state.unreadNote,
-          action: "state.unreadNote=false;openSubpage('notes','mine')"
-        },
-        {
-          title: '我的订单',
-          en: 'MY ORDER',
-          badge: `${state.merchOrders.length + state.orders.length} 笔`,
-          dot: false,
-          action: "openSubpage('myOrders','mine')"
-        },
-        {
-          title: '我的轻松卡',
-          en: 'EASY CARD',
-          badge: `${totalMyGift} 张`,
-          dot: false,
-          action: "state.giftView='wallet';state.tab='gift';render()"
-        },
-        {
-          title: '优惠券与次卡',
-          en: 'COUPON',
-          badge: `次卡余 ${state.cardRemaining} 次 · 券 ${state.coupons.length} 张`,
-          dot: false,
-          action: "openSubpage('coupons','mine')"
-        },
-        {
-          title: '团购兑换',
-          en: 'EXCHANGE',
-          badge: '美团/点评/抖音验券',
-          dot: false,
-          action: "openSubpage('exchange','mine')"
-        },
-        {
-          title: '关于隅间',
-          en: 'ABOUT US',
-          badge: '',
-          dot: false,
-          action: "openSubpage('about','mine')"
-        },
-        {
-          title: '系统设置',
-          en: 'SETTING',
-          badge: '',
-          dot: false,
-          action: "openSubpage('settings','mine')"
-        }
+      const origMenus = [
+        { title: '我的订单', content: 'MY ORDER', action: "openSubpage('myOrders','mine')" },
+        { title: '轻松卡', content: 'GIFT CARD', action: "openSubpage('myGiftWallet','mine')" },
+        { title: '优惠券', content: 'COUPON', action: "openSubpage('coupons','mine')" },
+        { title: '关于隅间', content: 'ABOUT US', action: "openSubpage('about','mine')" },
+        { title: '系统设置', content: 'SETTING', action: "openSubpage('settings','mine')" }
       ];
 
       return `
-        <div class="tabpage" style="background:#f9f9fb">
-          <div class="my-hero-wrap">
-            <img class="my-hero-img" src="./assets/my-header.jpg" alt="隅间 YUJIAN" />
-          </div>
+        <div class="orig-my-page">
+          <img class="orig-my-header-img" src="./assets/my-header.jpg" alt="隅间 YUJIAN" />
 
-          <div class="my-main-body">
-            <section class="my-member-card">
-              <div style="display:flex;align-items:center;justify-content:space-between">
-                <div style="display:flex;align-items:center;gap:12px">
-                  <div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#d8c0a6,#9e7856);color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center">
-                    林
-                  </div>
-                  <div>
-                    <strong style="font-size:15px;color:#2a2a2d">138****8088</strong>
-                    <p style="font-size:12px;color:#8c8894;margin-top:3px">与隅间相遇的第 186 天 · 已完成 8 次疗愈</p>
-                  </div>
-                </div>
-                <span style="padding:4px 10px;border-radius:999px;background:#faf2eb;color:#8c6244;font-size:11px;font-weight:600">隅间会员</span>
+          <div class="orig-my-main">
+            <div class="orig-my-user-box">
+              <div class="orig-my-avatar">林</div>
+              <div>
+                <div class="orig-my-leading1">138****8088</div>
+                <div class="orig-my-leading2">与隅间相伴 186 天，共赴 8 次小隐/90min</div>
               </div>
+            </div>
 
-              <div class="my-asset-grid">
-                <button type="button" class="my-asset-cell" onclick="openSubpage('coupons','mine')">
-                  <span class="my-asset-num">${state.cardRemaining}</span>
-                  <span class="my-asset-lbl">次卡余量</span>
-                </button>
-                <button type="button" class="my-asset-cell" onclick="state.giftView='wallet';state.tab='gift';render()">
-                  <span class="my-asset-num">${totalMyGift}</span>
-                  <span class="my-asset-lbl">轻松卡</span>
-                </button>
-                <button type="button" class="my-asset-cell" onclick="openSubpage('coupons','mine')">
-                  <span class="my-asset-num">${state.coupons.length}</span>
-                  <span class="my-asset-lbl">优惠券</span>
-                </button>
-                <button type="button" class="my-asset-cell" onclick="openSubpage('orders','mine')">
-                  <span class="my-asset-num">${state.orders.length}</span>
-                  <span class="my-asset-lbl">待到店预约</span>
-                </button>
-              </div>
-            </section>
-
-            <section class="my-menu-panel">
-              ${menus
+            <div class="orig-my-menu-list">
+              ${origMenus
                 .map(
-                  (m) => `
-                <button type="button" class="my-menu-row" onclick="${m.action}">
-                  <div>
-                    <span class="my-menu-title">${m.title}</span>
-                    <span class="my-menu-en">${m.en}</span>
+                  (item) => `
+                <button type="button" class="orig-my-menu-item" onclick="${item.action}">
+                  <div class="orig-my-menu-main">
+                    <span class="orig-my-menu-title">${item.title}</span>
+                    <span class="orig-my-menu-en">${item.content}</span>
                   </div>
-                  <div class="my-menu-right">
-                    ${m.dot ? '<span style="width:7px;height:7px;border-radius:50%;background:#e67e22"></span>' : ''}
-                    ${m.badge ? `<span>${m.badge}</span>` : ''}
-                    <span style="color:#c0bcc8;font-size:14px">›</span>
-                  </div>
+                  <img class="orig-my-arrow" src="./assets/right-arrow.png" alt="" />
                 </button>
               `
                 )
                 .join('')}
-            </section>
+            </div>
           </div>
         </div>
       `;
     }
 
-    /* ================= 我的二级页：我的订单 / 优惠券与次卡 / 团购兑换 / 关于隅间 / 系统设置 ================= */
+    /* ================= 我的原状二级页 ================= */
     function renderMyOrdersPage() {
       const appointMapped = state.orders.map((o) => ({
         id: o.id,
         type: 'appoint',
-        typeLabel: '预约服务单',
+        typeLabel: '预约订单',
         title: o.guests.map((g) => g.projectText).join(' + '),
         storeName: `${o.storeName} · ${o.dateLabel} ${o.startTime}`,
-        time: o.paySummary,
         amount: o.status,
-        status: '查看核销码'
+        status: '查看预约详情'
       }));
-      const combined = [...appointMapped, ...state.merchOrders].filter(
-        (x) => state.orderFilter === 'all' || x.type === state.orderFilter
-      );
+      const combined = [...appointMapped, ...state.merchOrders];
 
       return `
-        <div class="subpage">
-          <header class="topbar">
+        <div class="subpage" style="background:#f5f6fa">
+          <header class="topbar" style="background:#fff">
             <button type="button" class="icon-back" onclick="goBackFromSubpage()">← 返回</button>
             <span class="topbar-title">我的订单</span>
             <span style="width:48px"></span>
           </header>
 
-          <div class="goods-cat-strip" style="background:#fff;border-bottom:1px solid #eeebe5">
-            ${[
-              { k: 'all', n: '全部订单' },
-              { k: 'appoint', n: '预约单' },
-              { k: 'goods', n: '商品与次卡' },
-              { k: 'gift', n: '轻松卡' }
-            ]
-              .map(
-                (t) => `
-              <button type="button" class="goods-cat-tab ${state.orderFilter === t.k ? 'active' : ''}" onclick="state.orderFilter='${t.k}';render()">${t.n}</button>
-            `
-              )
-              .join('')}
-          </div>
-
-          <div style="padding:12px 14px">
+          <div style="padding:12px">
             ${combined
               .map(
                 (item) => `
               <article
-                style="padding:14px;border-radius:14px;background:#fff;margin-bottom:10px;cursor:pointer"
-                onclick="${item.type === 'appoint' ? "openSubpage('orders','myOrders')" : item.type === 'gift' ? "state.giftView='wallet';state.tab='gift';render()" : ''}"
+                style="padding:14px;border-radius:4px;background:#fff;margin-bottom:10px;cursor:pointer"
+                onclick="${item.type === 'appoint' ? "openSubpage('orders','myOrders')" : item.type === 'gift' ? "openSubpage('myGiftWallet','myOrders')" : ''}"
               >
-                <div style="display:flex;justify-content:space-between;font-size:12px;color:#8c837a">
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:#aba7b6">
                   <span>${item.typeLabel} · ${item.id}</span>
-                  <strong style="color:#b8815b">${item.status}</strong>
+                  <span style="color:#b57950">${item.status}</span>
                 </div>
-                <h4 style="font-size:14px;margin-top:8px;color:#24211e">${item.title}</h4>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:#6e675f">
+                <h4 style="font-size:14px;font-weight:500;margin-top:8px;color:#2a2a2d">${item.title}</h4>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:#8a8697">
                   <span>${item.storeName}</span>
-                  <strong>${item.amount}</strong>
+                  <strong style="color:#1a1a1a">${item.amount}</strong>
                 </div>
               </article>
             `
@@ -3136,39 +3432,23 @@
 
     function renderCouponsPage() {
       return `
-        <div class="subpage">
-          <header class="topbar">
+        <div class="subpage" style="background:#f5f6fa">
+          <header class="topbar" style="background:#fff">
             <button type="button" class="icon-back" onclick="goBackFromSubpage()">← 返回</button>
-            <span class="topbar-title">优惠券与次卡权益</span>
+            <span class="topbar-title">优惠券</span>
             <span style="width:48px"></span>
           </header>
 
-          <div style="padding:14px 16px">
-            <div style="padding:18px;border-radius:16px;background:linear-gradient(135deg,#3d3025,#5b4635);color:#fdf8f0">
-              <div style="display:flex;justify-content:space-between;align-items:center">
-                <span style="font-size:13px;opacity:0.9">隅间自有次卡 · 小隐全身精油SPA</span>
-                <strong style="font-size:20px">剩余 ${state.cardRemaining} 次</strong>
-              </div>
-              <p style="font-size:11px;opacity:0.8;margin-top:8px;line-height:1.5">
-                预约时可直接 0 元抵扣主项目，同时支持按个人喜好自由叠加当季限定精油与能量小料补差价。
-              </p>
-              <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px">
-                <button type="button" style="height:32px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:transparent;color:#fff;font-size:12px;cursor:pointer" onclick="state.tab='goods';render()">继续囤卡</button>
-                <button type="button" style="height:32px;padding:0 14px;border-radius:999px;border:0;background:#e5c39f;color:#2b2118;font-weight:600;font-size:12px;cursor:pointer" onclick="openCustomizeWithOil('chunxu')">去预约抵扣</button>
-              </div>
-            </div>
-
-            <h4 style="font-size:13px;color:#6e675f;margin:16px 0 10px">可用优惠券 (${state.coupons.length})</h4>
+          <div style="padding:12px">
             ${state.coupons
               .map(
                 (cp) => `
-              <div style="padding:14px 16px;border-radius:14px;background:#fff;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;border-left:4px solid #b8815b">
+              <div style="padding:14px 16px;border-radius:4px;background:#fff;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
                 <div>
-                  <span style="font-size:10px;padding:2px 6px;border-radius:4px;background:#faf2eb;color:#8c6244">${cp.tag}</span>
-                  <strong style="font-size:14px;display:block;margin-top:5px">${cp.title}</strong>
-                  <span style="font-size:11px;color:#8c837a">有效期至 ${cp.validUntil}</span>
+                  <strong style="font-size:14px;color:#2a2a2d;display:block">${cp.title}</strong>
+                  <span style="font-size:11px;color:#aba7b6;margin-top:4px;display:block">有效期至 ${cp.validUntil}</span>
                 </div>
-                <button type="button" class="btn-secondary" style="height:32px;padding:0 12px;font-size:12px" onclick="openCustomizeWithOil('chunxu')">去使用</button>
+                <span style="font-size:12px;color:#b57950">${cp.tag}</span>
               </div>
             `
               )
@@ -3178,77 +3458,18 @@
       `;
     }
 
-    function submitGroupExchange() {
-      const code = (state.exchangeInput || '').trim();
-      if (code.length < 6) {
-        showToast('请输入 6 位以上美团/大众点评/抖音团购券码');
-        return;
-      }
-      state.exchangeInput = '';
-      state.cardRemaining += 1;
-      state.coupons.unshift({
-        id: 'cp_' + Date.now(),
-        title: `团购兑换 · 小隐 90分钟项目抵扣券（尾号 ${code.slice(-4)}）`,
-        validUntil: '2027-06-30',
-        tag: '兑换项目券'
-      });
-      showToast('验券兑换成功！已转为隅间自有项目抵扣权益（+1次）');
-      render();
-    }
-
-    function renderExchangePage() {
-      return `
-        <div class="subpage">
-          <header class="topbar">
-            <button type="button" class="icon-back" onclick="goBackFromSubpage()">← 返回</button>
-            <span class="topbar-title">团购兑换</span>
-            <span style="width:48px"></span>
-          </header>
-
-          <div style="padding:16px">
-            <section style="padding:18px;border-radius:16px;background:#fff">
-              <strong style="font-size:15px;display:block">美团 / 大众点评 / 抖音团购券自助兑换</strong>
-              <p style="font-size:12px;color:#8c837a;margin-top:6px;line-height:1.5">
-                输入三方平台团购券码，一键兑换为隅间小程序自有项目抵扣券；兑换后即可在小程序内自由选时间、选芳疗师与加小料预约。
-              </p>
-              <div style="display:flex;gap:8px;margin-top:14px">
-                <input
-                  type="text"
-                  placeholder="请输入或粘贴团购券码（示例：1029 3847 56）"
-                  value="${state.exchangeInput}"
-                  oninput="state.exchangeInput=this.value"
-                  style="flex:1;height:42px;padding:0 12px;border-radius:10px;border:1px solid #dfd6cb;font-size:13px"
-                />
-                <button
-                  type="button"
-                  class="btn-secondary"
-                  style="height:42px;padding:0 12px;font-size:12px;white-space:nowrap"
-                  onclick="state.exchangeInput='102938475612';render()"
-                >填入示例码</button>
-              </div>
-              <button type="button" class="btn-primary" style="width:100%;margin-top:14px" onclick="submitGroupExchange()">立即验券兑换</button>
-            </section>
-          </div>
-        </div>
-      `;
-    }
-
     function renderAboutPage() {
       return `
-        <div class="subpage">
-          <header class="topbar">
+        <div class="subpage" style="background:#f5f6fa">
+          <header class="topbar" style="background:#fff">
             <button type="button" class="icon-back" onclick="goBackFromSubpage()">← 返回</button>
             <span class="topbar-title">关于隅间</span>
             <span style="width:48px"></span>
           </header>
-          <div style="padding:16px">
-            <div style="padding:20px;border-radius:16px;background:#fff;line-height:1.8;font-size:13px;color:#3d352e">
-              <h3 style="font-size:16px;margin-bottom:8px;color:#24211e">隅间 YUJIAN SPA · 城市里的自然栖息地</h3>
-              <p>拥抱自然之息，遇见自在喜悦的自己。隅间坚持以天然植物精油与专业经络抚触，为繁忙都市人提供纯粹、透明、零负担的身心放松体验。</p>
-              <div style="margin-top:14px;padding:12px;border-radius:12px;background:#faf6f0">
-                <strong>三大安心服务承诺：</strong>
-                <p style="margin-top:4px;font-size:12px;color:#6e5a49">1. 全程安静零推销、不设大额储值逼单<br/>2. 一客一换独立净房，严守床品与空气标准<br/>3. 透明计价，开钟前 ≥1 小时支持免费自助退改</p>
-              </div>
+          <div style="padding:14px">
+            <div style="padding:18px;border-radius:4px;background:#fff;line-height:1.8;font-size:13px;color:#2a2a2d">
+              <h3 style="font-size:16px;margin-bottom:8px">隅间 YUJIAN SPA</h3>
+              <p>拥抱自然之息，遇见自在喜悦的自己。以天然植物精油与专业芳疗抚触，提供安静、纯粹、无推销负担的城市身心栖息体验。</p>
             </div>
           </div>
         </div>
@@ -3257,25 +3478,21 @@
 
     function renderSettingsPage() {
       return `
-        <div class="subpage">
-          <header class="topbar">
+        <div class="subpage" style="background:#f5f6fa">
+          <header class="topbar" style="background:#fff">
             <button type="button" class="icon-back" onclick="goBackFromSubpage()">← 返回</button>
-            <span class="topbar-title">系统设置</span>
+            <span class="topbar-title">设置</span>
             <span style="width:48px"></span>
           </header>
-          <div style="padding:14px 16px">
-            <div class="my-menu-panel">
-              <div class="my-menu-row">
-                <span class="my-menu-title">绑定手机号</span>
-                <span class="my-menu-right">138****8088</span>
+          <div style="padding:12px 14px">
+            <div class="orig-my-menu-list" style="margin:0">
+              <div class="orig-my-menu-item" style="height:56px">
+                <span class="orig-my-menu-title">绑定手机号</span>
+                <span style="font-size:13px;color:#aba7b6">138****8088</span>
               </div>
-              <div class="my-menu-row">
-                <span class="my-menu-title">默认护理偏好</span>
-                <span class="my-menu-right">${state.draft.force}力度 · ${state.draft.vibe}</span>
-              </div>
-              <div class="my-menu-row" onclick="showToast('已同步微信服务通知订阅状态')">
-                <span class="my-menu-title">预约与便签微信通知</span>
-                <span class="my-menu-right" style="color:#2f6b53">已开启 ›</span>
+              <div class="orig-my-menu-item" style="height:56px" onclick="showToast('当前处于已登录状态')">
+                <span class="orig-my-menu-title">解绑微信</span>
+                <img class="orig-my-arrow" src="./assets/right-arrow.png" alt="" />
               </div>
             </div>
           </div>
@@ -3283,28 +3500,50 @@
       `;
     }
 
-    /* ================= 线上 4 栏底部主导航：首页 ｜ 商品 ｜ 轻松卡 ｜ 我的 ================= */
+    /* ================= 底部 4 栏主导航：首页用森林深色栏，商品/轻松卡/我的保持线上原版白底图标栏 ================= */
     function renderBottomNav() {
       const mainTabs = ['home', 'goods', 'gift', 'mine'];
       if (!mainTabs.includes(state.tab)) return '';
-      const isForest = state.tab === 'home';
+
+      if (state.tab === 'home') {
+        return `
+          <nav class="bottom-nav bottom-nav--forest" aria-label="主导航">
+            <button type="button" class="nav-btn active" onclick="state.tab='home';window.scrollTo(0,0);render()">
+              <svg viewBox="0 0 24 24"><path d="M12 3L4 20h16L12 3z"/><path d="M9 14h6"/></svg>
+              <span>首页</span>
+            </button>
+            <button type="button" class="nav-btn" onclick="state.tab='goods';window.scrollTo(0,0);render()">
+              <svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+              <span>商品</span>
+            </button>
+            <button type="button" class="nav-btn" onclick="state.tab='gift';window.scrollTo(0,0);render()">
+              <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8c-2.5 0-4-1.3-4-2.8S9.5 3 11 4.5L12 8zm0 0c2.5 0 4-1.3 4-2.8S14.5 3 13 4.5L12 8z"/></svg>
+              <span>轻松卡</span>
+            </button>
+            <button type="button" class="nav-btn" onclick="state.tab='mine';window.scrollTo(0,0);render()">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.8 4.2-5.5 7-5.5s5.5 1.7 7 5.5"/></svg>
+              <span>我的</span>
+            </button>
+          </nav>
+        `;
+      }
+
       return `
-        <nav class="bottom-nav ${isForest ? 'bottom-nav--forest' : 'bottom-nav--light'}" aria-label="主导航">
-          <button type="button" class="nav-btn ${state.tab === 'home' ? 'active' : ''}" onclick="state.tab='home';window.scrollTo(0,0);render()">
-            <svg viewBox="0 0 24 24"><path d="M12 3L4 20h16L12 3z"/><path d="M9 14h6"/></svg>
+        <nav class="orig-tabbar" aria-label="主导航">
+          <button type="button" class="${state.tab === 'home' ? 'is-active' : ''}" onclick="state.tab='home';window.scrollTo(0,0);render()">
+            <img src="./assets/${state.tab === 'home' ? 'icon-home-selected.png' : 'icon-home.png'}" alt="" />
             <span>首页</span>
           </button>
-          <button type="button" class="nav-btn ${state.tab === 'goods' ? 'active' : ''}" onclick="state.tab='goods';window.scrollTo(0,0);render()">
-            <svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+          <button type="button" class="${state.tab === 'goods' ? 'is-active' : ''}" onclick="state.tab='goods';window.scrollTo(0,0);render()">
+            <img src="./assets/${state.tab === 'goods' ? 'icon-goods-selected.png' : 'icon-goods.png'}" alt="" />
             <span>商品</span>
           </button>
-          <button type="button" class="nav-btn ${state.tab === 'gift' ? 'active' : ''}" onclick="state.tab='gift';window.scrollTo(0,0);render()">
-            <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8c-2.5 0-4-1.3-4-2.8S9.5 3 11 4.5L12 8zm0 0c2.5 0 4-1.3 4-2.8S14.5 3 13 4.5L12 8z"/></svg>
+          <button type="button" class="${state.tab === 'gift' ? 'is-active' : ''}" onclick="state.tab='gift';window.scrollTo(0,0);render()">
+            <img src="./assets/icon-gift.svg" alt="" />
             <span>轻松卡</span>
           </button>
-          <button type="button" class="nav-btn ${state.tab === 'mine' ? 'active' : ''}" onclick="state.tab='mine';window.scrollTo(0,0);render()">
-            ${state.unreadNote ? '<span class="nav-badge-dot"></span>' : ''}
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.8 4.2-5.5 7-5.5s5.5 1.7 7 5.5"/></svg>
+          <button type="button" class="${state.tab === 'mine' ? 'is-active' : ''}" onclick="state.tab='mine';window.scrollTo(0,0);render()">
+            <img src="./assets/${state.tab === 'mine' ? 'icon-my-selected.png' : 'icon-my.png'}" alt="" />
             <span>我的</span>
           </button>
         </nav>
@@ -3632,6 +3871,7 @@
       else if (state.tab === 'goods') screen = renderGoodsTab();
       else if (state.tab === 'gift') screen = renderGiftTab();
       else if (state.tab === 'giftShare') screen = renderGiftSharePage();
+      else if (state.tab === 'myGiftWallet') screen = renderMyGiftWalletPage();
       else if (state.tab === 'mine') screen = renderMine();
       else if (state.tab === 'customize') screen = renderCustomize();
       else if (state.tab === 'schedule') screen = renderSchedule();
@@ -3650,6 +3890,7 @@
         (state.toast ? `<div class="toast-tip">${state.toast}</div>` : '');
 
       if (state.tab === 'home') bindCarouselScrollSync();
+      if (state.tab === 'gift') { const r = document.getElementById('origFaceRail'); if (r && !r.dataset.centered) { r.scrollLeft = 278; r.dataset.centered = '1'; } }
     }
 
     function applyHashRoute() {
