@@ -25,7 +25,6 @@
       --warn-soft: #fff6e5;
       --warn-border: #f2d399;
       --danger: #a72b36;
-      --danger-soft: #fff0f1;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       color: var(--ink);
       font-size: 14px;
@@ -60,7 +59,6 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      position: relative;
     }
 
     .bar {
@@ -108,7 +106,6 @@
     .badge.accent { color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border); }
     .badge.pink { color: var(--pink); background: var(--pink-soft); }
     .badge.muted { color: #465367; background: #eef1f6; }
-    .badge.warn { color: var(--warn); background: var(--warn-soft); border: 1px solid var(--warn-border); }
 
     .section-head {
       display: flex;
@@ -190,7 +187,6 @@
     .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); padding-inline: 8px; }
     .btn.ghost:hover:not(:disabled) { background: var(--subtle); color: var(--ink); }
     .btn.sm { min-height: 30px; padding: 4px 10px; font-size: 12.5px; border-radius: 6px; }
-    .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 
     .footer {
       display: flex;
@@ -201,9 +197,8 @@
       border-top: 1px solid var(--line);
       background: #fafbfc;
     }
-    .footer-right { display: flex; align-items: center; gap: 8px; }
 
-    /* Modal Backdrop & Dialog */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -215,7 +210,7 @@
       z-index: 40;
       animation: fadeIn .14s ease-out;
     }
-    .modal-backdrop.top { z-index: 60; background: rgba(25, 34, 48, .5); }
+    .modal-backdrop.top { z-index: 60; background: rgba(25, 34, 48, .52); }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
     .modal {
@@ -229,17 +224,31 @@
       overflow: hidden;
       animation: popIn .16s ease-out;
     }
-    .modal.sm { width: min(460px, 100%); }
+    .modal.sm { width: min(470px, 100%); }
     @keyframes popIn { from { transform: translateY(6px) scale(.985); opacity: 0; } to { transform: none; opacity: 1; } }
 
     .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 14px 20px;
       border-bottom: 1px solid var(--line);
     }
+    .modal-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .modal-head h2 { font-size: 16.5px; font-weight: 650; }
+    .save-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    .save-pill.idle { color: var(--muted); background: var(--subtle); }
     .close-btn {
       width: 32px; height: 32px; border: 0; border-radius: 8px;
       background: transparent; color: var(--muted); font-size: 18px;
@@ -285,24 +294,14 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-    .phone-display {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .phone-display { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .phone-num {
       font-size: 16px;
       font-weight: 700;
       letter-spacing: .3px;
       font-variant-numeric: tabular-nums;
     }
-    .phone-input-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-    }
+    .phone-input-wrap { display: flex; align-items: center; gap: 8px; width: 100%; }
     .input, .select, .textarea {
       width: 100%;
       border: 1px solid #d5dae3;
@@ -313,7 +312,6 @@
       transition: border-color .15s;
     }
     .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); outline: none; }
-    .input:disabled, .select:disabled, .textarea:disabled { background: var(--subtle); color: var(--muted); }
     .textarea { resize: vertical; min-height: 76px; }
 
     .quick-phones {
@@ -351,15 +349,13 @@
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 13px;
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
     .alert.warn { background: var(--warn-soft); border: 1px solid var(--warn-border); color: #7a4400; }
     .alert.info { background: #f2f6fc; border: 1px solid #d5e3f7; color: #264873; }
+    .alert.ok { background: var(--green-soft); border: 1px solid #bfe3d1; color: var(--green); }
 
-    /* Dynamic Form Grid */
+    /* Form Grid */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -375,7 +371,7 @@
       font-weight: 550;
       color: #323947;
     }
-    .dirty-dot {
+    .saved-dot {
       font-size: 11px;
       font-weight: 500;
       color: var(--accent);
@@ -418,20 +414,14 @@
     .option-title { font-weight: 620; font-size: 14px; }
     .option-desc { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
 
-    .check-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
+    .diff-box {
       padding: 10px 12px;
       border-radius: 8px;
       background: var(--subtle);
-      font-size: 13px;
-      cursor: pointer;
+      border: 1px solid var(--line);
     }
-    .check-row input { margin-top: 3px; accent-color: var(--accent); }
-
     .diff-list {
-      margin: 0;
+      margin: 6px 0 0;
       padding-left: 18px;
       color: #3d4654;
       font-size: 13px;
@@ -457,10 +447,7 @@
 
     @media (max-width: 720px) {
       .columns { display: none; }
-      .service-row {
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
+      .service-row { grid-template-columns: 1fr; gap: 10px; }
       .row-actions { justify-content: flex-start; }
       .form-grid { grid-template-columns: 1fr; }
       .bar, .body, .footer { padding-inline: 16px; }
@@ -475,7 +462,7 @@
           <h1>服务详情</h1>
           <span class="badge green">服务中</span>
         </div>
-        <button class="btn sm ghost" id="btnResetDemo" type="button">重置订单</button>
+        <button class="btn sm ghost" id="btnResetDemo" type="button">重置状态</button>
       </header>
 
       <div class="body">
@@ -508,26 +495,27 @@
       </div>
 
       <footer class="footer">
-        <span style="color:var(--muted);font-size:13px;" id="footerStatus">点击「客户详情」可维护档案或更换非小程序订单绑定的手机号</span>
-        <div class="footer-right">
-          <button class="btn" id="btnOpenPrimary" type="button">打开 1 号位客户详情</button>
-        </div>
+        <span style="color:var(--muted);font-size:13px;">客户信息填写即实时保存</span>
+        <button class="btn" id="btnOpenPrimary" type="button">打开 1 号位客户详情</button>
       </footer>
     </section>
   </main>
 
-  <!-- 客户详情弹窗 -->
+  <!-- 客户详情弹窗（实时自动保存，无确认提交按钮） -->
   <div class="modal-backdrop" id="clientModalBackdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clientModalTitle">
       <header class="modal-head">
-        <h2 id="clientModalTitle">客户信息收集</h2>
+        <div class="modal-head-left">
+          <h2 id="clientModalTitle">客户信息</h2>
+          <span class="save-pill idle" id="saveStatusPill">修改即自动保存</span>
+        </div>
         <button class="close-btn" id="btnCloseClientModal" type="button" aria-label="关闭">×</button>
       </header>
 
       <div class="modal-body">
         <!-- 手机号绑定区 -->
         <div class="phone-card" id="phoneCard">
-          <div class="phone-row" id="phoneViewRow">
+          <div class="phone-row">
             <div class="phone-display">
               <span style="color:var(--muted);font-size:13px;">绑定手机号</span>
               <span class="phone-num" id="displayPhone"></span>
@@ -538,7 +526,7 @@
 
           <div id="phoneEditBox" hidden>
             <div class="phone-input-wrap">
-              <input class="input" id="newPhoneInput" type="tel" maxlength="11" placeholder="请输入或粘贴 11 位正确手机号" autocomplete="off">
+              <input class="input" id="newPhoneInput" type="tel" maxlength="11" placeholder="输入或粘贴 11 位正确手机号" autocomplete="off">
               <button class="btn sm primary" id="btnApplyNewPhone" type="button" disabled>切换</button>
               <button class="btn sm" id="btnCancelChangePhone" type="button">取消</button>
             </div>
@@ -552,16 +540,16 @@
           </div>
 
           <div class="alert info" id="wxLockTip" hidden>
-            <span>小程序自预约订单已关联微信会员资产，暂不支持直接修改绑定手机号。</span>
+            小程序自预约订单已关联微信会员资产，暂不支持更换绑定手机号。
           </div>
         </div>
 
-        <!-- 客户档案动态表单 -->
+        <!-- 实时保存表单 -->
         <form id="clientForm" class="form-grid" novalidate>
           <div class="field">
             <label class="field-label" for="fUserName">
               <span>客户称谓</span>
-              <span class="dirty-dot" data-dirty="userName" hidden>本次已改</span>
+              <span class="saved-dot" data-edited="userName" hidden>本单已改</span>
             </label>
             <input class="input" id="fUserName" name="userName" placeholder="请输入姓名或称呼" maxlength="15">
           </div>
@@ -569,7 +557,7 @@
           <div class="field">
             <label class="field-label" for="fGender">
               <span>性别</span>
-              <span class="dirty-dot" data-dirty="gender" hidden>本次已改</span>
+              <span class="saved-dot" data-edited="gender" hidden>本单已改</span>
             </label>
             <select class="select" id="fGender" name="gender">
               <option value="">请选择</option>
@@ -581,7 +569,7 @@
           <div class="field">
             <label class="field-label" for="fStrength">
               <span>力度偏好</span>
-              <span class="dirty-dot" data-dirty="strength" hidden>本次已改</span>
+              <span class="saved-dot" data-edited="strength" hidden>本单已改</span>
             </label>
             <select class="select" id="fStrength" name="strength">
               <option value="">请选择</option>
@@ -594,7 +582,7 @@
           <div class="field">
             <label class="field-label" for="fOil">
               <span>常用精油</span>
-              <span class="dirty-dot" data-dirty="oil" hidden>本次已改</span>
+              <span class="saved-dot" data-edited="oil" hidden>本单已改</span>
             </label>
             <select class="select" id="fOil" name="oil">
               <option value="">请选择</option>
@@ -608,7 +596,7 @@
           <div class="field full">
             <div class="field-label">
               <span>身体关注与禁忌</span>
-              <span class="dirty-dot" data-dirty="tags" hidden>本次已改</span>
+              <span class="saved-dot" data-edited="tags" hidden>本单已改</span>
             </div>
             <div class="tag-picker" id="fTags"></div>
           </div>
@@ -616,7 +604,7 @@
           <div class="field full">
             <label class="field-label" for="fRemark">
               <span>客户档案备注</span>
-              <span class="dirty-dot" data-dirty="remark" hidden>本次已改</span>
+              <span class="saved-dot" data-edited="remark" hidden>本单已改</span>
             </label>
             <textarea class="textarea" id="fRemark" name="remark" placeholder="记录客户长期偏好、禁忌或服务注意点"></textarea>
           </div>
@@ -624,20 +612,17 @@
       </div>
 
       <footer class="modal-foot">
-        <span style="font-size:12.5px;color:var(--muted);" id="formDirtySummary">当前展示历史档案</span>
-        <div style="display:flex;gap:8px;">
-          <button class="btn" id="btnLaterClientModal" type="button">稍后再填</button>
-          <button class="btn primary" id="btnSaveClientModal" type="button">确认提交</button>
-        </div>
+        <span style="font-size:12.5px;color:var(--muted);" id="formEditSummary">所有修改已实时同步，关闭即可</span>
+        <button class="btn" id="btnDoneClientModal" type="button">完成</button>
       </footer>
     </div>
   </div>
 
-  <!-- 换绑冲突确认弹窗 -->
+  <!-- 换绑确认弹窗 -->
   <div class="modal-backdrop top" id="conflictBackdrop" hidden>
     <div class="modal sm" role="dialog" aria-modal="true" aria-labelledby="conflictTitle">
       <header class="modal-head">
-        <h2 id="conflictTitle">确认更换服务单手机号</h2>
+        <h2 id="conflictTitle">更换手机号并处理已填信息</h2>
         <button class="close-btn" id="btnCloseConflict" type="button" aria-label="关闭">×</button>
       </header>
       <div class="modal-body" id="conflictBody"></div>
@@ -651,16 +636,16 @@
     </div>
   </div>
 
-  <!-- 客户档案库查看弹窗（用于核对 B 未被污染 & A 已正确更新） -->
+  <!-- 客户档案库查看弹窗 -->
   <div class="modal-backdrop top" id="dbBackdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dbTitle">
       <header class="modal-head">
-        <h2 id="dbTitle">客户档案库（实时数据核对）</h2>
+        <h2 id="dbTitle">客户档案库（实时数据）</h2>
         <button class="close-btn" id="btnCloseDb" type="button" aria-label="关闭">×</button>
       </header>
       <div class="modal-body" id="dbBody"></div>
       <footer class="modal-foot">
-        <span style="font-size:12.5px;color:var(--muted);">可用于核对换绑后 B 档案是否保持干净、A 档案是否正确写入</span>
+        <span style="font-size:12.5px;color:var(--muted);">实时反映各手机号在服务端的档案数据</span>
         <button class="btn primary" id="btnOkDb" type="button">关闭</button>
       </footer>
     </div>
@@ -716,9 +701,10 @@
             source: 'MEITUAN',
             sourceLabel: '美团团购',
             phoneEditable: true,
-            phone: '13812340002', // 初始模拟误复制成 B 的手机号
-            // 记录本次服务单最近一次提交给某个手机号的快照，用于支持已提交后反悔撤回
-            lastSubmitRecord: null
+            phone: '13812340002',
+            // 服务单维度的实时修改追踪（后端快照模型）
+            // { phone, beforeSnapshot, editedFields: { [key]: newValue } }
+            editSession: null
           },
           {
             orderNo: 'SO20261208002',
@@ -729,7 +715,7 @@
             sourceLabel: '小程序预约',
             phoneEditable: false,
             phone: '13966660001',
-            lastSubmitRecord: null
+            editSession: null
           }
         ]
       };
@@ -737,14 +723,10 @@
 
     let state = createInitialState();
     let activeOrderNo = null;
-    let baselineForm = null; // 打开或切换手机号时从接口加载的原始值
     let pendingTargetPhone = null;
 
     const $ = (id) => document.getElementById(id);
-
-    function clone(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
+    const clone = (obj) => JSON.parse(JSON.stringify(obj));
 
     function emptyFormData() {
       return { userName: '', gender: '', strength: '', oil: '', tags: [], remark: '' };
@@ -763,13 +745,18 @@
       return phone ? `${phone.slice(0, 3)} ${phone.slice(3, 7)} ${phone.slice(7)}` : '未绑定';
     }
 
+    function nowTimeStr() {
+      const d = new Date();
+      return [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':');
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       const el = $('toast');
       el.textContent = msg;
       el.hidden = false;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 3400);
     }
 
     function renderServiceRows() {
@@ -778,7 +765,9 @@
       state.orders.forEach((order) => {
         const profile = getProfile(order.phone);
         const data = profile ? profile.data : emptyFormData();
-        const nameText = data.userName ? `${data.userName}${data.gender === '男' ? ' 先生' : data.gender === '女' ? ' 女士' : ''}` : '未填称谓';
+        const nameText = data.userName
+          ? `${data.userName}${data.gender === '男' ? ' 先生' : data.gender === '女' ? ' 女士' : ''}`
+          : '未填称谓';
         const visitBadge = profile && profile.serviceCount > 0
           ? `<span class="badge accent">到店 ${profile.serviceCount} 次</span>`
           : `<span class="badge pink">首次服务</span>`;
@@ -825,18 +814,6 @@
       return state.orders.find((o) => o.orderNo === activeOrderNo);
     }
 
-    function readCurrentForm() {
-      const selectedTags = Array.from($('fTags').querySelectorAll('.tag-opt.selected')).map((el) => el.dataset.tag);
-      return {
-        userName: $('fUserName').value.trim(),
-        gender: $('fGender').value,
-        strength: $('fStrength').value,
-        oil: $('fOil').value,
-        tags: selectedTags,
-        remark: $('fRemark').value.trim()
-      };
-    }
-
     function writeForm(data) {
       $('fUserName').value = data.userName || '';
       $('fGender').value = data.gender || '';
@@ -857,48 +834,104 @@
         btn.textContent = tag;
         btn.addEventListener('click', () => {
           btn.classList.toggle('selected');
-          updateDirtyIndicators();
+          const selected = Array.from($('fTags').querySelectorAll('.tag-opt.selected')).map((el) => el.dataset.tag);
+          autoSaveField('tags', selected);
         });
         $('fTags').appendChild(btn);
       });
     }
 
-    function getDirtyFields() {
-      if (!baselineForm) return [];
-      const cur = readCurrentForm();
-      const dirty = [];
-      for (const key of Object.keys(FIELD_LABELS)) {
-        if (key === 'tags') {
-          const a = [...(baselineForm.tags || [])].sort().join('|');
-          const b = [...(cur.tags || [])].sort().join('|');
-          if (a !== b) dirty.push(key);
-        } else if ((baselineForm[key] || '') !== (cur[key] || '')) {
-          dirty.push(key);
-        }
+    function valuesEqual(key, a, b) {
+      if (key === 'tags') {
+        return [...(a || [])].sort().join('|') === [...(b || [])].sort().join('|');
       }
-      return dirty;
+      return (a || '') === (b || '');
     }
 
-    function updateDirtyIndicators() {
-      const dirty = getDirtyFields();
-      const dirtySet = new Set(dirty);
-      document.querySelectorAll('[data-dirty]').forEach((el) => {
-        el.hidden = !dirtySet.has(el.dataset.dirty);
+    // 核心：填写即实时提交 + 维护本服务单的修改快照
+    function autoSaveField(key, value) {
+      const order = getActiveOrder();
+      if (!order) return;
+      const phone = order.phone;
+
+      // 首次在本服务单修改该手机号档案时，记录修改前的原始快照
+      if (!order.editSession || order.editSession.phone !== phone) {
+        order.editSession = {
+          phone,
+          beforeSnapshot: state.profiles[phone] ? clone(state.profiles[phone]) : null,
+          editedFields: {}
+        };
+      }
+
+      // 立即落库到当前手机号档案
+      if (!state.profiles[phone]) {
+        state.profiles[phone] = {
+          phone,
+          serviceCount: 0,
+          data: emptyFormData()
+        };
+      }
+      state.profiles[phone].data[key] = clone(value);
+
+      // 与快照前原始值比对，维护本单实际改动字段集合
+      const origData = order.editSession.beforeSnapshot ? order.editSession.beforeSnapshot.data : emptyFormData();
+      if (valuesEqual(key, origData[key], value)) {
+        delete order.editSession.editedFields[key];
+      } else {
+        order.editSession.editedFields[key] = clone(value);
+      }
+
+      if (Object.keys(order.editSession.editedFields).length === 0) {
+        order.editSession = null;
+      }
+
+      updateEditIndicators(true);
+      renderServiceRows();
+      syncPhoneBadgeOnly();
+    }
+
+    function updateEditIndicators(justSaved = false) {
+      const order = getActiveOrder();
+      const editedKeys = order && order.editSession && order.editSession.phone === order.phone
+        ? Object.keys(order.editSession.editedFields)
+        : [];
+      const editedSet = new Set(editedKeys);
+
+      document.querySelectorAll('[data-edited]').forEach((el) => {
+        el.hidden = !editedSet.has(el.dataset.edited);
       });
-      $('formDirtySummary').textContent = dirty.length
-        ? `本次已修改 ${dirty.length} 项（${dirty.map((k) => FIELD_LABELS[k]).join('、')}）`
-        : '当前展示该手机号历史档案';
+
+      const pill = $('saveStatusPill');
+      if (justSaved) {
+        pill.textContent = `已自动保存 · ${nowTimeStr()}`;
+        pill.className = 'save-pill';
+      } else if (editedKeys.length) {
+        pill.textContent = `本单已实时保存 ${editedKeys.length} 项`;
+        pill.className = 'save-pill';
+      } else {
+        pill.textContent = '修改即自动保存';
+        pill.className = 'save-pill idle';
+      }
+
+      $('formEditSummary').textContent = editedKeys.length
+        ? `本单已实时更新 ${editedKeys.length} 项（${editedKeys.map((k) => FIELD_LABELS[k]).join('、')}）`
+        : '所有修改实时同步，关闭即可';
+    }
+
+    function syncPhoneBadgeOnly() {
+      const order = getActiveOrder();
+      if (!order) return;
+      const profile = getProfile(order.phone);
+      $('displayCustomerBadge').textContent = profile && profile.serviceCount > 0
+        ? `${profile.data.userName || '未填称谓'} · 到店 ${profile.serviceCount} 次`
+        : `${profile && profile.data.userName ? profile.data.userName + ' · ' : ''}首次服务`;
+      $('displayCustomerBadge').className = profile && profile.serviceCount > 0 ? 'badge accent' : 'badge pink';
     }
 
     function syncPhoneHeader() {
       const order = getActiveOrder();
-      const profile = getProfile(order.phone);
       $('displayPhone').textContent = maskPhone(order.phone);
-      $('displayCustomerBadge').textContent = profile
-        ? `${profile.data.userName || '未填称谓'} · 到店 ${profile.serviceCount} 次`
-        : '新客 · 暂无历史档案';
-      $('displayCustomerBadge').className = profile ? 'badge accent' : 'badge pink';
-
+      syncPhoneBadgeOnly();
       $('btnStartChangePhone').hidden = !order.phoneEditable;
       $('wxLockTip').hidden = order.phoneEditable;
       $('phoneEditBox').hidden = true;
@@ -911,18 +944,16 @@
     function openClientModal(orderNo) {
       activeOrderNo = orderNo;
       const order = getActiveOrder();
-      $('clientModalTitle').textContent = `客户信息收集 · ${order.seatLabel}`;
-      baselineForm = getProfileData(order.phone);
-      writeForm(baselineForm);
+      $('clientModalTitle').textContent = `客户信息 · ${order.seatLabel}`;
+      writeForm(getProfileData(order.phone));
       syncPhoneHeader();
-      updateDirtyIndicators();
+      updateEditIndicators(false);
       $('clientModalBackdrop').hidden = false;
     }
 
     function closeClientModal() {
       $('clientModalBackdrop').hidden = true;
       activeOrderNo = null;
-      baselineForm = null;
     }
 
     function isValidPhone(str) {
@@ -954,7 +985,7 @@
         preview.innerHTML = `
           <div>
             <strong>${target.data.userName || '未填称谓'} ${target.data.gender === '男' ? '先生' : target.data.gender === '女' ? '女士' : ''}</strong>
-            <div class="meta">已存在历史档案 · 到店 ${target.serviceCount} 次 · ${(target.data.tags || []).join('、') || '暂无标签'}</div>
+            <div class="meta">老客 · 到店 ${target.serviceCount} 次 · ${(target.data.tags || []).join('、') || '暂无标签'}</div>
           </div>
           <span class="badge accent">老客</span>
         `;
@@ -962,7 +993,7 @@
         preview.innerHTML = `
           <div>
             <strong>新客（${maskPhone(raw)}）</strong>
-            <div class="meta">系统暂无历史档案，切换后将清空原手机号的回显内容</div>
+            <div class="meta">系统暂无历史档案</div>
           </div>
           <span class="badge pink">首次到店</span>
         `;
@@ -972,77 +1003,58 @@
 
     function requestSwitchPhone(targetPhone) {
       const order = getActiveOrder();
-      const dirtyFields = getDirtyFields();
-      const hasSubmittedWrongly = order.lastSubmitRecord && order.lastSubmitRecord.phone === order.phone;
+      const session = order.editSession && order.editSession.phone === order.phone ? order.editSession : null;
+      const editedKeys = session ? Object.keys(session.editedFields) : [];
 
-      // 情况 1：没改过表单，且之前也没误提交过 -> 直接无感安全切换
-      if (!dirtyFields.length && !hasSubmittedWrongly) {
-        executeSwitchPhone(targetPhone, { strategy: 'loadTarget', rollbackPrevSubmit: false, migratePrevSubmit: false });
+      // 情况 1：没改过任何字段，直接无感切换为 A
+      if (!editedKeys.length) {
+        executeSwitchPhone(targetPhone, 'discard');
         return;
       }
 
-      // 情况 2 / 3：存在未保存的手填草稿，或之前已误提交到 B -> 弹出清晰确认框
+      // 情况 2：已实时修改并落库到 B -> 自动恢复 B，并让前台一步确认这几项是否迁给 A
       pendingTargetPhone = targetPhone;
+      const origBName = session.beforeSnapshot && session.beforeSnapshot.data.userName
+        ? `${session.beforeSnapshot.data.userName}（${maskPhone(order.phone)}）`
+        : maskPhone(order.phone);
       const targetProfile = getProfile(targetPhone);
-      const targetName = targetProfile ? `${targetProfile.data.userName || '老客'}（${maskPhone(targetPhone)}）` : `新客（${maskPhone(targetPhone)}）`;
-      const curProfile = getProfile(order.phone);
-      const curName = curProfile ? `${curProfile.data.userName || '原客户'}（${maskPhone(order.phone)}）` : maskPhone(order.phone);
+      const targetName = targetProfile
+        ? `${targetProfile.data.userName || '老客'}（${maskPhone(targetPhone)}）`
+        : `新客（${maskPhone(targetPhone)}）`;
 
-      let html = `
-        <div class="alert warn">
-          <span>即将把本次服务单从 <strong>${curName}</strong> 换绑至 <strong>${targetName}</strong>。原客户的历史回显不会被带入新手机号。</span>
+      const diffItems = editedKeys.map((k) => {
+        const val = k === 'tags' ? (session.editedFields[k].join('、') || '（已清空）') : (session.editedFields[k] || '（已清空）');
+        return `<li><strong>${FIELD_LABELS[k]}</strong>：${val}</li>`;
+      }).join('');
+
+      $('conflictBody').innerHTML = `
+        <div class="alert ok">
+          切换后将<strong>自动恢复 ${origBName} 的原始档案</strong>，撤回本次误改，不影响原客户资料。
+        </div>
+
+        <div class="diff-box">
+          <div style="font-weight:600;font-size:13.5px;">本服务单刚才已填写的 ${editedKeys.length} 项内容：</div>
+          <ul class="diff-list">${diffItems}</ul>
+        </div>
+
+        <div class="option-list">
+          <label class="option-card active">
+            <input type="radio" name="migrateMode" value="migrate" checked>
+            <div>
+              <div class="option-title">将以上 ${editedKeys.length} 项迁移写入 ${targetName}（推荐）</div>
+              <div class="option-desc">其余未修改字段保留目标客户原档案；原客户未动过的历史信息不会带过去。</div>
+            </div>
+          </label>
+          <label class="option-card">
+            <input type="radio" name="migrateMode" value="discard">
+            <div>
+              <div class="option-title">放弃以上填写，直接加载 ${targetName} 原档案</div>
+              <div class="option-desc">新客则展示为空白，后续重新填写。</div>
+            </div>
+          </label>
         </div>
       `;
 
-      if (dirtyFields.length) {
-        const curForm = readCurrentForm();
-        const itemsHtml = dirtyFields.map((k) => {
-          const val = k === 'tags' ? (curForm.tags.join('、') || '（已清空）') : (curForm[k] || '（已清空）');
-          return `<li><strong>${FIELD_LABELS[k]}</strong>：${val}</li>`;
-        }).join('');
-        html += `
-          <div>
-            <div style="font-weight:600;margin-bottom:6px;">检测到你在弹窗中刚手填了 ${dirtyFields.length} 项内容：</div>
-            <ul class="diff-list">${itemsHtml}</ul>
-          </div>
-          <div class="option-list" id="draftStrategyGroup">
-            <label class="option-card active">
-              <input type="radio" name="draftStrategy" value="loadTarget" checked>
-              <div>
-                <div class="option-title">放弃本次手填，直接加载目标手机号档案（推荐）</div>
-                <div class="option-desc">完全避免把原客户的记录串到新客户档案里。</div>
-              </div>
-            </label>
-            <label class="option-card">
-              <input type="radio" name="draftStrategy" value="keepDirty">
-              <div>
-                <div class="option-title">仅保留刚才手填的 ${dirtyFields.length} 项，其余加载目标档案</div>
-                <div class="option-desc">适合你刚按到店客户 A 口述记了一半、只需改绑手机号；原客户 B 的其他历史字段一律丢弃。</div>
-              </div>
-            </label>
-          </div>
-        `;
-      }
-
-      if (hasSubmittedWrongly) {
-        const rec = order.lastSubmitRecord;
-        const fieldsDesc = rec.changedFields.map((k) => FIELD_LABELS[k]).join('、');
-        html += `
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div style="font-weight:600;">本次服务单刚才已向原手机号提交过修改（${fieldsDesc}）：</div>
-            <label class="check-row">
-              <input type="checkbox" id="chkRollbackPrev" checked>
-              <span><strong>撤回原手机号（${maskPhone(rec.phone)}）的本次误改</strong>，将其恢复为提交前的原始档案</span>
-            </label>
-            <label class="check-row">
-              <input type="checkbox" id="chkMigratePrev" ${dirtyFields.length ? '' : 'checked'}>
-              <span><strong>将刚才误填的内容迁移到新手机号表单中</strong>，核对无误后再提交保存</span>
-            </label>
-          </div>
-        `;
-      }
-
-      $('conflictBody').innerHTML = html;
       $('conflictBody').querySelectorAll('.option-card').forEach((card) => {
         card.addEventListener('click', () => {
           $('conflictBody').querySelectorAll('.option-card').forEach((c) => c.classList.remove('active'));
@@ -1050,95 +1062,65 @@
           card.querySelector('input').checked = true;
         });
       });
+
       $('conflictBackdrop').hidden = false;
     }
 
-    function executeSwitchPhone(targetPhone, opts) {
+    function executeSwitchPhone(targetPhone, mode) {
       const order = getActiveOrder();
       const oldPhone = order.phone;
-      const dirtyFields = getDirtyFields();
-      const currentDraft = readCurrentForm();
+      const session = order.editSession && order.editSession.phone === oldPhone ? order.editSession : null;
+      const editedFields = session ? clone(session.editedFields) : {};
+      const editedKeys = Object.keys(editedFields);
 
-      // 1. 如需撤回之前误提交到 B 的记录，恢复 B 的提交前快照
-      let migratedChanges = null;
-      if (order.lastSubmitRecord && order.lastSubmitRecord.phone === oldPhone) {
-        const rec = order.lastSubmitRecord;
-        if (opts.rollbackPrevSubmit) {
-          if (rec.prevProfileSnapshot) {
-            state.profiles[oldPhone] = clone(rec.prevProfileSnapshot);
-          } else {
-            delete state.profiles[oldPhone];
-          }
+      // 1. 自动回滚原手机号 B 至本次服务单修改前的原始档案
+      if (session) {
+        if (session.beforeSnapshot) {
+          state.profiles[oldPhone] = clone(session.beforeSnapshot);
+        } else {
+          delete state.profiles[oldPhone];
         }
-        if (opts.migratePrevSubmit) {
-          migratedChanges = { fields: rec.changedFields, values: rec.submittedValues };
-        }
-        order.lastSubmitRecord = null;
       }
 
-      // 2. 改绑当前服务单手机号为 A
+      // 2. 服务单改绑至新手机号 A
       order.phone = targetPhone;
 
-      // 3. 重新加载 A 的历史档案作为新 baseline（B 的历史回显彻底丢弃）
-      const targetBaseline = getProfileData(targetPhone);
-      baselineForm = clone(targetBaseline);
-
-      // 4. 组装新表单值
-      const nextForm = clone(targetBaseline);
-      if (migratedChanges) {
-        migratedChanges.fields.forEach((k) => {
-          nextForm[k] = clone(migratedChanges.values[k]);
+      // 3. 根据选择决定是否把刚才填的 N 项直接迁移落库给 A
+      if (mode === 'migrate' && editedKeys.length) {
+        const targetBefore = state.profiles[targetPhone] ? clone(state.profiles[targetPhone]) : null;
+        if (!state.profiles[targetPhone]) {
+          state.profiles[targetPhone] = {
+            phone: targetPhone,
+            serviceCount: 0,
+            data: emptyFormData()
+          };
+        }
+        editedKeys.forEach((k) => {
+          state.profiles[targetPhone].data[k] = clone(editedFields[k]);
         });
-      }
-      if (opts.strategy === 'keepDirty') {
-        dirtyFields.forEach((k) => {
-          nextForm[k] = clone(currentDraft[k]);
-        });
+        // 为新手机号建立新快照，支持万一又填错还能继续撤回
+        order.editSession = {
+          phone: targetPhone,
+          beforeSnapshot: targetBefore,
+          editedFields: clone(editedFields)
+        };
+      } else {
+        order.editSession = null;
       }
 
-      writeForm(nextForm);
+      // 4. 刷新界面为 A 的最新档案
+      writeForm(getProfileData(targetPhone));
       syncPhoneHeader();
-      updateDirtyIndicators();
+      updateEditIndicators(mode === 'migrate' && editedKeys.length > 0);
       renderServiceRows();
 
-      const msgParts = [`服务单已换绑至 ${maskPhone(targetPhone)}`];
-      if (opts.rollbackPrevSubmit) msgParts.push(`已恢复原手机号档案`);
-      if (opts.strategy === 'keepDirty' || opts.migratePrevSubmit) {
-        msgParts.push(`已保留手填项待确认提交`);
+      if (session && mode === 'migrate') {
+        showToast(`已恢复原客户档案，并将 ${editedKeys.length} 项填写内容迁移至 ${maskPhone(targetPhone)}`);
+      } else if (session) {
+        showToast(`已恢复原客户档案，服务单已切换为 ${maskPhone(targetPhone)}`);
       } else {
-        msgParts.push(`已加载目标客户档案`);
+        showToast(`服务单已切换为 ${maskPhone(targetPhone)}`);
       }
-      showToast(msgParts.join('，'));
-    }
-
-    function saveClientForm() {
-      const order = getActiveOrder();
-      const dirty = getDirtyFields();
-      const submitted = readCurrentForm();
-
-      const prevSnapshot = state.profiles[order.phone] ? clone(state.profiles[order.phone]) : null;
-      if (!state.profiles[order.phone]) {
-        state.profiles[order.phone] = {
-          phone: order.phone,
-          serviceCount: 0,
-          data: clone(submitted)
-        };
-      } else {
-        state.profiles[order.phone].data = clone(submitted);
-      }
-
-      if (dirty.length) {
-        order.lastSubmitRecord = {
-          phone: order.phone,
-          prevProfileSnapshot: prevSnapshot,
-          changedFields: dirty,
-          submittedValues: clone(submitted)
-        };
-      }
-
-      renderServiceRows();
-      closeClientModal();
-      showToast(`已保存至 ${maskPhone(order.phone)} 的客户档案`);
     }
 
     function openDbModal() {
@@ -1172,8 +1154,7 @@
     // Event bindings
     $('btnOpenPrimary').addEventListener('click', () => openClientModal('SO20261208001'));
     $('btnCloseClientModal').addEventListener('click', closeClientModal);
-    $('btnLaterClientModal').addEventListener('click', closeClientModal);
-    $('btnSaveClientModal').addEventListener('click', saveClientForm);
+    $('btnDoneClientModal').addEventListener('click', closeClientModal);
 
     $('btnStartChangePhone').addEventListener('click', () => {
       $('phoneEditBox').hidden = false;
@@ -1193,24 +1174,39 @@
       if (isValidPhone(target)) requestSwitchPhone(target);
     });
 
-    ['fUserName', 'fGender', 'fStrength', 'fOil', 'fRemark'].forEach((id) => {
-      $(id).addEventListener('input', updateDirtyIndicators);
-      $(id).addEventListener('change', updateDirtyIndicators);
+    // 实时自动保存：文本类输入防抖即时保存 + 失焦兜底，下拉类变更即保存
+    let nameTimer = null;
+    $('fUserName').addEventListener('input', () => {
+      clearTimeout(nameTimer);
+      nameTimer = setTimeout(() => autoSaveField('userName', $('fUserName').value.trim()), 260);
     });
+    $('fUserName').addEventListener('blur', () => {
+      clearTimeout(nameTimer);
+      autoSaveField('userName', $('fUserName').value.trim());
+    });
+
+    let remarkTimer = null;
+    $('fRemark').addEventListener('input', () => {
+      clearTimeout(remarkTimer);
+      remarkTimer = setTimeout(() => autoSaveField('remark', $('fRemark').value.trim()), 320);
+    });
+    $('fRemark').addEventListener('blur', () => {
+      clearTimeout(remarkTimer);
+      autoSaveField('remark', $('fRemark').value.trim());
+    });
+
+    $('fGender').addEventListener('change', () => autoSaveField('gender', $('fGender').value));
+    $('fStrength').addEventListener('change', () => autoSaveField('strength', $('fStrength').value));
+    $('fOil').addEventListener('change', () => autoSaveField('oil', $('fOil').value));
 
     $('btnCloseConflict').addEventListener('click', () => { $('conflictBackdrop').hidden = true; });
     $('btnCancelConflict').addEventListener('click', () => { $('conflictBackdrop').hidden = true; });
     $('btnConfirmConflict').addEventListener('click', () => {
-      const strategyInput = $('conflictBody').querySelector('input[name="draftStrategy"]:checked');
-      const chkRollback = $('chkRollbackPrev');
-      const chkMigrate = $('chkMigratePrev');
+      const modeInput = $('conflictBody').querySelector('input[name="migrateMode"]:checked');
+      const mode = modeInput ? modeInput.value : 'migrate';
       const target = pendingTargetPhone;
       $('conflictBackdrop').hidden = true;
-      executeSwitchPhone(target, {
-        strategy: strategyInput ? strategyInput.value : 'loadTarget',
-        rollbackPrevSubmit: chkRollback ? chkRollback.checked : false,
-        migratePrevSubmit: chkMigrate ? chkMigrate.checked : false
-      });
+      executeSwitchPhone(target, mode);
     });
 
     $('btnInspectProfiles').addEventListener('click', openDbModal);
@@ -1223,7 +1219,6 @@
       showToast('已重置为初始状态（1 号位误绑老客 B 手机号）');
     });
 
-    // Initial render
     renderServiceRows();
   </script>
 </body>
