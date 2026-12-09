@@ -1946,53 +1946,65 @@
       {
         id: 'wanfeng',
         greeting: 'Hi, 晚风很轻',
-        enName: 'Night Breeze',
+        enName: 'N I G H T   B R E E Z E',
+        poeticLine: '雨后窗前的白栀子，微凉入息',
         shortName: '晚风',
-        cardTitle: '「晚风」白栀子',
+        cardTitle: '晚风 · 植萃复方精油',
         seasonal: false,
         price: 0,
-        badge: '当季主推',
-        effect: '雨后白栀子 · 微凉薄荷绿意',
+        badge: '清凉体感',
+        effect: '香调：白栀子 / 绿薄荷 / 岩兰草',
+        bodyFeel: '适合久坐肩颈燥热 · 小隐 ¥199起',
         img: './assets/real-oil-wanfeng.jpg',
+        cardImg: './assets/card-oil-wanfeng.jpg',
         freq: 293.66
       },
       {
         id: 'rose',
         greeting: 'Hi, 晨露玫瑰开了',
-        enName: "Austin's Garden Rose",
+        enName: "A U S T I N ' S   R O S E",
+        poeticLine: '沾着晨露的庭院花瓣，轻柔舒展',
         shortName: '奥斯汀的玫瑰',
-        cardTitle: '「奥斯汀的玫瑰」',
+        cardTitle: '奥斯汀的玫瑰 · 复方油',
         seasonal: false,
         price: 0,
-        badge: '温柔花香',
-        effect: '晨露庭院玫瑰 · 佛手柑天竺葵',
+        badge: '花香舒悦',
+        effect: '香调：庭院玫瑰 / 佛手柑 / 天竺葵',
+        bodyFeel: '适合情绪紧绷疲惫 · 小隐 ¥199起',
         img: './assets/real-oil-rose.jpg',
+        cardImg: './assets/card-oil-rose.jpg',
         freq: 329.63
       },
       {
         id: 'camellia',
         greeting: 'Hi, 桂影山茶暖',
-        enName: 'Osmanthus & Camellia',
+        enName: 'O S M A N T H U S  &  C A M E L L I A',
+        poeticLine: '秋阳漫过白山茶与金桂的温润余香',
         shortName: '桂与山茶',
-        cardTitle: '「桂与山茶」',
+        cardTitle: '桂与山茶 · 植萃复方油',
         seasonal: false,
         price: 0,
         badge: '温润甜愈',
-        effect: '高山白山茶 · 秋日金桂花蜜',
+        effect: '香调：高山白山茶 / 金桂 / 甜杏仁',
+        bodyFeel: '适合换季畏寒乏力 · 小隐 ¥199起',
         img: './assets/real-oil-camellia.jpg',
+        cardImg: './assets/card-oil-camellia.jpg',
         freq: 261.63
       },
       {
         id: 'rainbow',
         greeting: 'Hi, 阳光遇见彩虹',
-        enName: 'Meet the Rainbow',
+        enName: 'M E E T   T H E   R A I N B O W',
+        poeticLine: '穿过水雾的柑橘晨光，轻盈焕活',
         shortName: '遇见彩虹',
-        cardTitle: '「遇见彩虹」',
+        cardTitle: '遇见彩虹 · 鲜果复方油',
         seasonal: false,
         price: 0,
         badge: '明媚元气',
-        effect: '阳光甜橙果香 · 苦橙叶鲜萃',
+        effect: '香调：阳光甜橙 / 苦橙叶 / 白雪松',
+        bodyFeel: '适合午后困倦沉重 · 小隐 ¥199起',
         img: './assets/real-oil-rainbow.jpg',
+        cardImg: './assets/card-oil-rainbow.jpg',
         freq: 349.23
       },
       {
@@ -2435,13 +2447,11 @@
             </div>
           </header>
 
-          <!-- 右侧留白区展示隅间真实产品「晚风」明亮治愈系海报文案 -->
+          <!-- 右侧留白区：仅呈现纯粹气味意境诗句，与下方精油瓶器皿选香卡形成清晰分工 -->
           <div class="bright-hero-editorial">
-            <span class="bright-hero-tag"># ${activeOil.badge} · 植物香气 SPA</span>
             <div class="bright-hero-name">「${activeOil.shortName}」</div>
-            <div class="bright-hero-en">${activeOil.enName || 'Yujian Botanical'}</div>
-            <div class="bright-hero-note">${activeOil.effect}</div>
-            <div class="bright-hero-proj">对应项目：小隐 · 舒压 SPA 90min</div>
+            <div class="bright-hero-en">${activeOil.enName || 'YUJIAN BOTANICAL'}</div>
+            <div class="bright-hero-note" style="font-weight:500;color:#3d5755">${activeOil.poeticLine || activeOil.effect}</div>
           </div>
 
           <section class="home-bottom-deck">
@@ -2478,17 +2488,17 @@
                   onmouseenter="previewOilBackground('${oil.id}')"
                   onclick="if(state.activeOilId!=='${oil.id}'){previewOilBackground('${oil.id}');}else{openCustomizeWithOil('${oil.id}');}"
                 >
-                  <img class="oil-photo-card__img" src="${oil.img}" alt="${oil.shortName}" />
+                  <img class="oil-photo-card__img" src="${oil.cardImg || oil.img}" alt="${oil.shortName}" />
                   <div class="oil-card__head">
-                    <span class="oil-meta-tag">${oil.id === state.activeOilId ? '当前香型' : oil.badge}</span>
+                    <span class="oil-meta-tag">${oil.id === state.activeOilId ? `${oil.badge} · 当前` : oil.badge}</span>
                   </div>
                   <div class="oil-card__foot">
                     <div>
                       <div class="oil-card__title">${oil.cardTitle}</div>
                       <div class="oil-card__sub">${oil.effect}</div>
-                      <div style="font-size:11px;color:#2b635f;font-weight:600;margin-top:4px">小隐 90min · ¥199 起</div>
+                      <div style="font-size:11px;color:#2b635f;font-weight:600;margin-top:4px">${oil.bodyFeel || '小隐 90min · ¥199 起'}</div>
                     </div>
-                    <div class="oil-card__cta" onclick="event.stopPropagation();openCustomizeWithOil('${oil.id}')">选这款去预约 →</div>
+                    <div class="oil-card__cta" onclick="event.stopPropagation();openCustomizeWithOil('${oil.id}')">选这款预约 →</div>
                   </div>
                 </article>
               `
