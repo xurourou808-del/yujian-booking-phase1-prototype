@@ -2685,23 +2685,20 @@
       audioPlaying: false,
       unreadNote: true,
       toast: '',
-      specModeTab: 'rec', // 'rec' | 'my'
       showFormulaSecret: false,
       expandStory: false,
-      isPrefSaved: false,
-      savedPref: {
-        durationMin: 90,
-        oilId: 'camellia',
-        addonClockIds: [],
-        freeIds: ['free_tea', 'free_salt'],
-        paidIds: ['paid_crystal'],
-        force: '受力',
-        vibe: '安静少聊'
-      },
       draftQty: 1,
       draftAddedSnapshot: '',
       editingGuestIdx: -1,
       activeScheduleGuestIdx: 0,
+      postPrefModal: {
+        open: false,
+        orderId: '',
+        force: '适中',
+        vibe: '安静少聊',
+        focusPart: '肩颈斜方肌',
+        remark: ''
+      },
 
       draft: {
         projectId: 'xiaoyin',
@@ -2709,9 +2706,7 @@
         oilId: 'wanfeng',
         addonClockIds: [],
         freeIds: ['free_tea'],
-        paidIds: ['paid_crystal'],
-        force: '适中',
-        vibe: '安静少聊'
+        paidIds: ['paid_crystal']
       },
 
       bag: [],
@@ -2732,13 +2727,14 @@
           phoneMasked: '138****8088',
           withinOneHour: false,
           status: '待到店履约',
+          prefSummary: '力度适中 · 安静少聊 · 重点肩颈斜方肌',
           paySummary: '小隐次卡抵扣 1 次（-¥199）+ 微信补喜马拉雅粉晶盐石差价 ¥29.9',
           guests: [
             {
               title: '第 1 位',
               therapistName: '莹莹',
               projectText: '小隐 · 全身精油SPA（90分钟）',
-              toppingsText: '「晚风」白栀子(¥0) · 喜马拉雅粉晶盐石 · 秋冬限定叠加(+¥29.9) · 迎宾暖茶 · 安静少聊'
+              toppingsText: '「晚风」白栀子(¥0) · 喜马拉雅粉晶盐石 · 秋冬限定叠加(+¥29.9) · 迎宾暖茶'
             }
           ]
         }
@@ -2891,7 +2887,6 @@
     function openCustomizeWithOil(oilId) {
       const picked = OILS.find((o) => o.id === oilId);
       state.activeOilId = oilId;
-      state.specModeTab = 'rec';
       state.draftQty = 1;
       state.editingGuestIdx = -1;
       if (picked && picked.isCombo) {
@@ -2909,41 +2904,36 @@
       render();
     }
 
-    function switchSpecModeTab(mode) {
-      state.specModeTab = mode;
-      if (mode === 'my' && state.savedPref) {
-        state.draft = {
-          projectId: 'xiaoyin',
-          ...JSON.parse(JSON.stringify(state.savedPref))
-        };
-        state.draftAddedSnapshot = '';
-        showToast('已一键套用您上次保存的专属偏好');
-      } else if (mode === 'rec') {
-        const picked = OILS.find((o) => o.id === state.activeOilId);
-        state.draft.durationMin = 90;
-        state.draft.oilId = picked && picked.isCombo ? (picked.targetOilId || 'camellia') : (OILS.some(o => !o.isCombo && o.id === state.activeOilId) ? state.activeOilId : 'wanfeng');
-        state.draft.addonClockIds = [];
-        state.draft.freeIds = ['free_tea'];
-        state.draft.paidIds = picked && picked.targetPaidId ? [picked.targetPaidId] : ['paid_crystal'];
-        state.draft.force = '适中';
-        state.draft.vibe = '安静少聊';
-        state.draftAddedSnapshot = '';
-      }
+    function openOrderPrefModal(orderId) {
+      const ord = state.orders.find((o) => o.id === orderId);
+      state.postPrefModal = {
+        open: true,
+        orderId,
+        force: ord?.prefForce || '适中',
+        vibe: ord?.prefVibe || '安静少聊',
+        focusPart: ord?.prefFocus || '肩颈斜方肌',
+        remark: ord?.prefRemark || ''
+      };
       render();
     }
 
-    function toggleSavePreference() {
-      state.savedPref = {
-        durationMin: state.draft.durationMin,
-        oilId: state.draft.oilId,
-        addonClockIds: [...state.draft.addonClockIds],
-        freeIds: [...state.draft.freeIds],
-        paidIds: [...state.draft.paidIds],
-        force: state.draft.force,
-        vibe: state.draft.vibe
-      };
-      state.isPrefSaved = true;
-      showToast('已保存至「我的上次偏好」，下次点单可一键带入');
+    function savePostOrderPref() {
+      const m = state.postPrefModal;
+      const ord = state.orders.find((o) => o.id === m.orderId);
+      if (ord) {
+        ord.prefForce = m.force;
+        ord.prefVibe = m.vibe;
+        ord.prefFocus = m.focusPart;
+        ord.prefRemark = (m.remark || '').trim();
+        ord.prefSummary = [
+          `力度${m.force}`,
+          m.vibe,
+          `重点${m.focusPart}`,
+          ...(ord.prefRemark ? [ord.prefRemark] : [])
+        ].join(' · ');
+      }
+      state.postPrefModal.open = false;
+      showToast('已将本次服务偏好同步至接单芳疗师工作台');
     }
 
     function editGuestInCustomize(idx) {
@@ -2956,9 +2946,7 @@
         oilId: g.oilId,
         addonClockIds: [...g.addonClockIds],
         freeIds: [...g.freeIds],
-        paidIds: [...g.paidIds],
-        force: g.force,
-        vibe: g.vibe
+        paidIds: [...g.paidIds]
       };
       state.draftQty = 1;
       state.tab = 'customize';
@@ -3259,19 +3247,7 @@
             </button>
           </section>
 
-          <!-- 喜茶同款双页签：隅间推荐 ｜ 我的上次偏好 -->
-          <div class="ht-mode-tabs">
-            <button
-              type="button"
-              class="ht-mode-tab ${state.specModeTab === 'rec' ? 'active' : ''}"
-              onclick="switchSpecModeTab('rec')"
-            >隅间推荐</button>
-            <button
-              type="button"
-              class="ht-mode-tab ${state.specModeTab === 'my' ? 'active' : ''}"
-              onclick="switchSpecModeTab('my')"
-            >我的上次偏好</button>
-          </div>
+          <div class="ht-divider"></div>
 
           ${
             isEditingExisting
@@ -3395,38 +3371,6 @@
             </div>
           </section>
 
-          <!-- 6. 体感偏好 -->
-          <section class="ht-spec-section">
-            <div class="ht-spec-label">
-              <span>力度与沟通偏好</span>
-              <span>开钟前直达接单芳疗师端</span>
-            </div>
-            <div class="ht-flat-grid">
-              ${['适中', '轻柔', '受力']
-                .map(
-                  (lv, idx) => `
-                <button
-                  type="button"
-                  class="ht-flat-opt ${state.draft.force === lv ? 'selected' : ''}"
-                  onclick="state.draft.force='${lv}';render()"
-                >力度${lv}${idx === 0 ? '(推荐)' : ''}</button>
-              `
-                )
-                .join('')}
-              ${['安静少聊', '正常沟通']
-                .map(
-                  (vb, idx) => `
-                <button
-                  type="button"
-                  class="ht-flat-opt ${state.draft.vibe === vb ? 'selected' : ''}"
-                  onclick="state.draft.vibe='${vb}';render()"
-                >${vb}${idx === 0 ? '(推荐)' : ''}</button>
-              `
-                )
-                .join('')}
-            </div>
-          </section>
-
           <!-- 喜茶同款下半屏：精选评价 -->
           <section class="ht-reviews-sec" id="htReviewsSection">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
@@ -3465,24 +3409,16 @@
             </div>
           </section>
 
-          <!-- 喜茶同款底部常驻双层操作栏：保存偏好 + 同款人数步进器 + 预约袋分流 -->
+          <!-- 喜茶同款底部常驻双层操作栏：单份摘要/预约袋 + 同款人数步进器 + 预约袋分流 -->
           <footer class="ht-bottom-dock">
             <div class="ht-dock-top">
               <div style="display:flex;align-items:center;gap:10px">
-                <button
-                  type="button"
-                  class="ht-save-pref-btn ${state.isPrefSaved ? 'saved' : ''}"
-                  onclick="toggleSavePreference()"
-                >
-                  <span>${state.isPrefSaved ? '♥' : '♡'}</span>
-                  <span>${state.isPrefSaved ? '已存偏好' : '保存偏好'}</span>
-                </button>
                 ${
                   state.bag.length > 0 && !isEditingExisting
                     ? `<button type="button" class="bag-trigger" onclick="state.showBagSheet=true;render()">
-                        <span>🛍️ 预约袋 ${state.bag.length}位</span>
+                        <span>🛍️ 预约袋已配 ${state.bag.length}位</span>
                       </button>`
-                    : ''
+                    : `<span style="font-size:12px;color:#6e5d50">单份 <strong>${detail.totalMin}min · ¥${detail.totalPrice}</strong></span>`
                 }
               </div>
 
@@ -3591,7 +3527,7 @@
                         <strong style="font-size:13px">${d.proj.name.split(' · ')[0]} ${d.totalMin}分钟</strong>
                         <span style="font-size:12px;color:var(--brand);margin-left:6px">¥${d.totalPrice}</span>
                       </div>
-                      <p class="guest-formula">${addonNames} · ${g.force}/${g.vibe}</p>
+                      <p class="guest-formula">${addonNames}</p>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
                       <button type="button" style="border:0;background:transparent;color:var(--brand);font-size:12px;cursor:pointer" onclick="editGuestInCustomize(${idx})">改小项</button>
@@ -3929,6 +3865,21 @@
                   )
                   .join('')}
                 <div style="font-size:12px;color:var(--ink-soft)">结算明细：${ord.paySummary}</div>
+
+                <div style="margin-top:10px;padding:9px 12px;border-radius:10px;background:#faf6f1;border:1px solid #ede2d6;display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <div style="font-size:12px;color:#5c493b;min-width:0">
+                    ${
+                      ord.prefSummary
+                        ? `<strong>本次偏好：</strong>${ord.prefSummary}`
+                        : `<span style="color:#8c7b6e">本次力度与沟通偏好（选填 · 直达芳疗师端）</span>`
+                    }
+                  </div>
+                  <button
+                    type="button"
+                    style="border:0;background:transparent;color:#8c5a3c;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer"
+                    onclick="openOrderPrefModal('${ord.id}')"
+                  >${ord.prefSummary ? '修改' : '+ 填写偏好'}</button>
+                </div>
               </div>
 
               <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -4880,6 +4831,80 @@
           </div>
         `;
       }
+      if (state.postPrefModal && state.postPrefModal.open) {
+        const m = state.postPrefModal;
+        html += `
+          <div class="modal-mask" onclick="if(event.target===this){state.postPrefModal.open=false;render();}">
+            <div class="modal-sheet">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                <h3 style="font-size:16px;color:#2e231c">✓ 预约已锁定 · 补充本次偏好（选填）</h3>
+                <button type="button" style="border:0;background:transparent;color:#a39488;font-size:12px;cursor:pointer" onclick="state.postPrefModal.open=false;render()">跳过</button>
+              </div>
+              <p style="font-size:12px;color:#7a6a5e;line-height:1.5;margin-bottom:14px">
+                选购已完成！可顺手勾选本次服务的力度与沟通偏好，开钟前直达接单芳疗师工作台（也可稍后在「我的预约」填写）：
+              </p>
+
+              <div style="font-size:12px;color:#8c7b6e;margin-bottom:8px">本次受力程度</div>
+              <div class="ht-flat-grid" style="margin-bottom:14px">
+                ${['轻柔', '适中', '受力']
+                  .map(
+                    (lv) => `
+                  <button
+                    type="button"
+                    class="ht-flat-opt ${m.force === lv ? 'selected' : ''}"
+                    onclick="state.postPrefModal.force='${lv}';render()"
+                  >力度${lv}</button>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <div style="font-size:12px;color:#8c7b6e;margin-bottom:8px">沟通氛围偏好</div>
+              <div class="ht-flat-grid" style="margin-bottom:14px">
+                ${['安静少聊', '正常沟通']
+                  .map(
+                    (vb) => `
+                  <button
+                    type="button"
+                    class="ht-flat-opt ${m.vibe === vb ? 'selected' : ''}"
+                    onclick="state.postPrefModal.vibe='${vb}';render()"
+                  >${vb}</button>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <div style="font-size:12px;color:#8c7b6e;margin-bottom:8px">本次重点放松部位</div>
+              <div class="ht-flat-grid" style="margin-bottom:14px">
+                ${['肩颈斜方肌', '腰背筋膜', '头皮眼周', '全身均衡']
+                  .map(
+                    (fp) => `
+                  <button
+                    type="button"
+                    class="ht-flat-opt ${m.focusPart === fp ? 'selected' : ''}"
+                    onclick="state.postPrefModal.focusPart='${fp}';render()"
+                  >${fp}</button>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <input
+                type="text"
+                value="${m.remark || ''}"
+                placeholder="其他本次备注（选填，如：空调调暖一点、避开小腿）"
+                oninput="state.postPrefModal.remark=this.value"
+                style="width:100%;height:38px;padding:0 12px;border-radius:6px;border:1px solid #e4d8cc;background:#faf7f3;font-size:12px;margin-bottom:14px"
+              />
+
+              <div class="ht-dock-actions">
+                <button type="button" class="ht-btn-bag" onclick="state.postPrefModal.open=false;render()">暂不填写</button>
+                <button type="button" class="ht-btn-go" onclick="savePostOrderPref()">提交给芳疗师</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
       return html;
     }
 
@@ -4972,8 +4997,9 @@
         state.cardRemaining = Math.max(0, state.cardRemaining - usedCards);
       }
 
+      const newOrderId = 'ORD' + String(Date.now()).slice(-8);
       state.orders.unshift({
-        id: 'ORD' + String(Date.now()).slice(-8),
+        id: newOrderId,
         storeName: store.name,
         dateLabel: `${day.fullLabel}（${day.subLabel}）`,
         startTime: state.selectedStartSlot,
@@ -4983,6 +5009,7 @@
         phoneMasked: '138****8088',
         withinOneHour: false,
         status: '待到店履约',
+        prefSummary: '',
         paySummary:
           (state.payMode === 'card_mix' && usedCards > 0
             ? `自有次卡抵扣 ${usedCards} 次 + 微信补小料差价 ¥${mixDiff}`
@@ -4997,10 +5024,9 @@
             toppingsText: [
               d.oil.shortName,
               ...d.addonClocks.map((a) => a.name),
-              ...d.paidTops.map((p) => p.name),
+              ...d.paidTops.map((p) => p.name.split('（')[0]),
               ...d.freeTops.map((f) => f.name),
-              ...(hitPerk && idx === 0 ? [state.selectedPerkGift] : []),
-              g.vibe
+              ...(hitPerk && idx === 0 ? [state.selectedPerkGift] : [])
             ].join(' · ')
           };
         })
@@ -5009,7 +5035,14 @@
       state.bag = [];
       state.prevTab = 'home';
       state.tab = 'orders';
-      showToast('预约成功！到店报手机号或出示核销码均可开单');
+      state.postPrefModal = {
+        open: true,
+        orderId: newOrderId,
+        force: '适中',
+        vibe: '安静少聊',
+        focusPart: '肩颈斜方肌',
+        remark: ''
+      };
       render();
     }
 
