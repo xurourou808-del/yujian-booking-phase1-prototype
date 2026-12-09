@@ -427,6 +427,31 @@
       background: linear-gradient(180deg, rgba(14, 18, 16, 0.25) 0%, rgba(14, 18, 16, 0.78) 100%);
     }
 
+    .home-screen.is-cocoa-theme .greeting-title,
+    .home-screen.is-cocoa-theme .bright-hero-name {
+      color: #5a3319;
+      text-shadow: 0 2px 12px rgba(255, 250, 242, 0.85);
+    }
+    .home-screen.is-cocoa-theme .bright-hero-en {
+      color: #6c3f20;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+    .home-screen.is-cocoa-theme .bright-hero-note {
+      color: #7d4e2d !important;
+      text-shadow: 0 1px 10px rgba(255, 250, 242, 0.85);
+    }
+    .home-screen.is-cocoa-theme .scene-vignette {
+      background: linear-gradient(
+        180deg,
+        rgba(253, 248, 240, 0.36) 0%,
+        rgba(253, 248, 240, 0.04) 36%,
+        rgba(253, 248, 240, 0.04) 60%,
+        rgba(250, 244, 238, 0.88) 79%,
+        rgba(252, 248, 244, 0.97) 100%
+      );
+    }
     .home-screen.is-warm-bg .greeting-title,
     .home-screen.is-warm-bg .bright-hero-name {
       color: #fffaf4;
@@ -1883,6 +1908,31 @@
     .custom-hero__mask {
       background: linear-gradient(180deg, rgba(246,250,249,0.22) 0%, rgba(246,250,249,0.92) 100%) !important;
     }
+    .home-screen.is-cocoa-theme .greeting-title,
+    .home-screen.is-cocoa-theme .bright-hero-name {
+      color: #5a3319;
+      text-shadow: 0 2px 12px rgba(255, 250, 242, 0.85);
+    }
+    .home-screen.is-cocoa-theme .bright-hero-en {
+      color: #6c3f20;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+    .home-screen.is-cocoa-theme .bright-hero-note {
+      color: #7d4e2d !important;
+      text-shadow: 0 1px 10px rgba(255, 250, 242, 0.85);
+    }
+    .home-screen.is-cocoa-theme .scene-vignette {
+      background: linear-gradient(
+        180deg,
+        rgba(253, 248, 240, 0.36) 0%,
+        rgba(253, 248, 240, 0.04) 36%,
+        rgba(253, 248, 240, 0.04) 60%,
+        rgba(250, 244, 238, 0.88) 79%,
+        rgba(252, 248, 244, 0.97) 100%
+      );
+    }
     .home-screen.is-warm-bg .greeting-title,
     .home-screen.is-warm-bg .bright-hero-name {
       color: #fffaf4;
@@ -2025,21 +2075,21 @@
       {
         id: 'crystal_camellia',
         isCombo: true,
-        warmBg: true,
+        warmCocoaText: true,
         targetOilId: 'camellia',
         targetPaidId: 'paid_crystal',
-        greeting: 'Hi, 粉晶温润入背',
-        enName: 'Himalayan Pink Crystal Salt Stone',
-        poeticLine: '温暖上新 · 秋冬限定叠加项目 · 桂与山茶精油 × 粉晶盐石温敷',
-        shortName: '桂与山茶 × 粉晶盐石',
-        cardTitle: '桂与山茶 × 粉晶盐石',
+        greeting: 'Hi, 桂影粉晶暖',
+        enName: '粉晶盐石热疗 · #温暖上新',
+        poeticLine: '秋日金桂山茶花香 × 喜马拉雅粉晶盐石温热导引',
+        shortName: '桂与山茶',
+        cardTitle: '「桂与山茶」粉晶盐石热疗',
         seasonal: true,
         price: 0,
         badge: '温暖上新',
-        effect: '桂与山茶精油 + 喜马拉雅粉晶盐石',
+        effect: '桂与山茶精油 + 粉晶盐石热疗',
         bodyFeel: '秋冬暖愈 90min · ¥207.9',
-        img: './assets/official-crystal-bg.jpg',
-        cardImg: './assets/crystal-camellia-card.jpg',
+        img: './assets/official-osmanthus-crystal-bg.jpg',
+        cardImg: './assets/osmanthus-crystal-rock-card.jpg',
         freq: 277.18
       },
       {
@@ -2164,7 +2214,7 @@
     ];
 
     const PAID_TOPPINGS = [
-      { id: 'paid_crystal', name: '喜马拉雅粉晶盐石（秋冬限定叠加项目）', price: 29.9, tag: '温暖上新 · 温热盐石背部导引', img: './assets/crystal-camellia-card.jpg' },
+      { id: 'paid_crystal', name: '喜马拉雅粉晶盐石热疗（秋冬限定叠加项目）', price: 29.9, tag: '温暖上新 · 温热盐石背部导引', img: './assets/osmanthus-crystal-rock-card.jpg' },
       { id: 'paid_eyemask', name: '一次性喜马拉雅粉晶盐石温敷耗材包', price: 29, tag: '门店热销核销款' },
       { id: 'paid_moxa', name: '艾草生姜温灸耗材包', price: 49, tag: '温通驱寒' },
       { id: 'paid_bottle', name: '晚风 / 桂与山茶植萃精油外带瓶', price: 128, tag: '门店同款带回家' }
@@ -2482,7 +2532,7 @@
       const activeOil = OILS.find((o) => o.id === state.activeOilId) || OILS[0];
 
       return `
-        <main class="home-screen ${activeOil.warmBg ? 'is-warm-bg' : ''}">
+        <main class="home-screen ${activeOil.warmBg ? 'is-warm-bg' : ''} ${activeOil.warmCocoaText ? 'is-cocoa-theme' : ''}">
           <div class="scene-photo" style="background-image: url('${activeOil.img}')"></div>
           <div class="scene-vignette"></div>
 
@@ -4254,7 +4304,10 @@
               const hn = document.querySelector('.bright-hero-name');
               const he = document.querySelector('.bright-hero-en');
               const hnote = document.querySelector('.bright-hero-note');
-              if (hs) hs.classList.toggle('is-warm-bg', !!targetOil.warmBg);
+              if (hs) {
+                hs.classList.toggle('is-warm-bg', !!targetOil.warmBg);
+                hs.classList.toggle('is-cocoa-theme', !!targetOil.warmCocoaText);
+              }
               if (bg) bg.style.backgroundImage = `url('${targetOil.img}')`;
               if (gt) gt.textContent = targetOil.greeting;
               if (hn) hn.textContent = `「${targetOil.shortName}」`;
