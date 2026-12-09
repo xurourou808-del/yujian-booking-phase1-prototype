@@ -1946,19 +1946,35 @@
     const OILS = [
       {
         id: 'wanfeng',
-        greeting: 'Hi, 晚风很轻',
-        enName: 'N I G H T   B R E E Z E',
-        poeticLine: '雨后窗前的白栀子，微凉入息',
+        greeting: 'Hi, 夏夜微风不燥',
+        enName: 'Night Breeze · Slowly · Touch',
+        poeticLine: '夏夜正好，微风不燥 · 夏季限定晚风精油 × 自研凉感身体霜',
         shortName: '晚风',
-        cardTitle: '「晚风」白栀子',
+        cardTitle: '「晚风」精油',
         seasonal: false,
         price: 0,
-        badge: '当季主推',
-        effect: '雨后微凉绿意 · 舒缓肩颈燥热',
-        bodyFeel: '小隐 90min · ¥199 起',
-        img: './assets/real-oil-wanfeng.jpg',
+        badge: '清凉上新',
+        effect: '夏季限定晚风精油 × 凉感身体霜',
+        bodyFeel: '凉感舒压SPA 90min · 上新价 ¥178',
+        img: './assets/official-wanfeng-bg.jpg',
         cardImg: './assets/gauze-oil-wanfeng.jpg',
         freq: 293.66
+      },
+      {
+        id: 'camellia',
+        greeting: 'Hi, 桂影山茶暖',
+        enName: 'New Arrivals · Osmanthus & Camellia',
+        poeticLine: '温润上新 · 秋日露珠金桂与高山白山茶植物香气舒压 SPA',
+        shortName: '桂与山茶',
+        cardTitle: '「桂与山茶」精油',
+        seasonal: false,
+        price: 0,
+        badge: '温润上新',
+        effect: '高山白山茶 · 秋日金桂花蜜',
+        bodyFeel: '植物香气舒压SPA 90min · ¥178 起',
+        img: './assets/official-camellia-bg.jpg',
+        cardImg: './assets/gauze-oil-camellia.jpg',
+        freq: 261.63
       },
       {
         id: 'rose',
@@ -1971,26 +1987,10 @@
         price: 0,
         badge: '温柔花香',
         effect: '晨露庭院玫瑰 · 佛手柑天竺葵',
-        bodyFeel: '小隐 90min · ¥199 起',
+        bodyFeel: '小隐 90min · ¥178 起',
         img: './assets/real-oil-rose.jpg',
         cardImg: './assets/gauze-oil-rose.jpg',
         freq: 329.63
-      },
-      {
-        id: 'camellia',
-        greeting: 'Hi, 桂影山茶暖',
-        enName: 'O S M A N T H U S  &  C A M E L L I A',
-        poeticLine: '秋阳漫过白山茶与金桂的温润余香',
-        shortName: '桂与山茶',
-        cardTitle: '「桂与山茶」',
-        seasonal: false,
-        price: 0,
-        badge: '温润甜愈',
-        effect: '高山白山茶 · 秋日金桂花蜜',
-        bodyFeel: '小隐 90min · ¥199 起',
-        img: './assets/real-oil-camellia.jpg',
-        cardImg: './assets/gauze-oil-camellia.jpg',
-        freq: 261.63
       },
       {
         id: 'rainbow',
@@ -2003,7 +2003,7 @@
         price: 0,
         badge: '明媚元气',
         effect: '阳光甜橙果香 · 苦橙叶鲜萃',
-        bodyFeel: '小隐 90min · ¥199 起',
+        bodyFeel: '小隐 90min · ¥178 起',
         img: './assets/real-oil-rainbow.jpg',
         cardImg: './assets/gauze-oil-rainbow.jpg',
         freq: 349.23
@@ -2081,7 +2081,7 @@
         name: '小隐 · 植物香气全身舒压 SPA',
         desc: '隅间核心主力躺式精油 SPA · 含迎宾节气茶礼与全身植物精油芳疗抚触',
         durations: [
-          { min: 90, price: 199, desc: '93%客选主力 · 正背面全身沉浸舒压（门市¥268）' },
+          { min: 90, price: 178, desc: '上新特惠主力 · 正背面全身植物香气舒压（门市¥238）' },
           { min: 60, price: 159, desc: '肩颈腰背核心释压松解（门市¥198）' }
         ]
       }
@@ -2098,10 +2098,10 @@
     ];
 
     const PAID_TOPPINGS = [
-      { id: 'paid_eyemask', name: '一次性蒸汽热敷眼罩耗材包', price: 29, tag: '门店热销核销款' },
+      { id: 'paid_crystal', name: '喜马拉雅粉晶盐石（秋冬限定叠加项目）', price: 29.9, tag: '温暖上新 · 温热盐石背部导引', img: './assets/official-crystal-card.jpg' },
+      { id: 'paid_eyemask', name: '一次性喜马拉雅粉晶盐石温敷耗材包', price: 29, tag: '门店热销核销款' },
       { id: 'paid_moxa', name: '艾草生姜温灸耗材包', price: 49, tag: '温通驱寒' },
-      { id: 'paid_upgrade', name: '高端复方精油单次升级', price: 68, tag: '院线高阶香氛' },
-      { id: 'paid_bottle', name: '晚风植萃身体精油 50ml（外带瓶装）', price: 128, tag: '同款带回家' }
+      { id: 'paid_bottle', name: '晚风 / 桂与山茶植萃精油外带瓶', price: 128, tag: '门店同款带回家' }
     ];
 
     const OFFPEAK_GIFTS = [
@@ -2181,7 +2181,7 @@
         oilId: 'wanfeng',
         addonClockIds: [],
         freeIds: ['free_tea'],
-        paidIds: ['paid_eyemask'],
+        paidIds: ['paid_crystal'],
         force: '适中',
         vibe: '安静少聊'
       },
@@ -2204,13 +2204,13 @@
           phoneMasked: '138****8088',
           withinOneHour: false,
           status: '待到店履约',
-          paySummary: '小隐次卡抵扣 1 次（-¥199）+ 微信补蒸汽眼罩差价 ¥29',
+          paySummary: '小隐次卡抵扣 1 次（-¥199）+ 微信补喜马拉雅粉晶盐石差价 ¥29.9',
           guests: [
             {
               title: '第 1 位',
               therapistName: '莹莹',
               projectText: '小隐 · 全身精油SPA（90分钟）',
-              toppingsText: '「晚风」白栀子(¥0) · 一次性蒸汽热敷眼罩耗材包(+¥29) · 迎宾暖茶 · 安静少聊'
+              toppingsText: '「晚风」白栀子(¥0) · 喜马拉雅粉晶盐石 · 秋冬限定叠加(+¥29.9) · 迎宾暖茶 · 安静少聊'
             }
           ]
         }
@@ -3105,11 +3105,11 @@
               <div class="note-focus-pills">
                 <span class="note-focus-pill">小隐 90分钟</span>
                 <span class="note-focus-pill">右侧斜方肌偏紧</span>
-                <span class="note-focus-pill">蒸汽热敷眼罩</span>
+                <span class="note-focus-pill">喜马拉雅粉晶盐石温敷</span>
               </div>
 
               <div class="note-body">
-                Hi 林女士，今天帮你重点松解了右侧斜方肌和肩胛缝的劳损结节，特意用微凉清透的「晚风」白栀子精油做了慢节律安抚，配合蒸汽热敷眼罩后眼周和肩颈都松软了不少。<br/>
+                Hi 林女士，今天帮你重点松解了右侧斜方肌和肩胛缝的劳损结节，特意用微凉清透的「晚风」白栀子精油做了慢节律安抚，配合喜马拉雅粉晶盐石温敷后眼周和肩颈都松软了不少。<br/>
                 回去 <strong>4 小时内先别冲凉水澡</strong>，今晚多喝温水，早点休息睡个好觉～
               </div>
 
