@@ -5293,74 +5293,19 @@
             <img src="${curInfo.proj.bannerImg}" alt="${curInfo.displayTitle}" />
           </div>
 
-          <!-- 商品标题 + 价格与唯一人数步进器 + 无门店纯净规格行 -->
+          <!-- 商品标题 + 纯净单价 + 规格简介（不含任何表单操作项，操作统一收进下方在线预约区左对齐） -->
           <section class="od-main-sheet" style="padding-bottom:12px">
             <h1 class="od-title">${curInfo.displayTitle}</h1>
-            <div class="od-price-row">
+            <div class="od-price-row" style="justify-content:flex-start">
               <div>
                 <span class="od-price-now">¥ ${curInfo.totalPrice.toFixed(2)}</span>
                 <span class="od-price-old">¥ ${curInfo.displayOrigin.toFixed(2)}</span>
-              </div>
-              <div class="od-stepper" aria-label="到店人数">
-                <span style="font-size:12px;color:#8f8c99;margin-right:2px">人数</span>
-                <button
-                  type="button"
-                  class="od-step-btn minus"
-                  ${db.guestCount <= 1 ? 'disabled' : ''}
-                  onclick="syncDetailGuestsLen(${db.guestCount - 1})"
-                >−</button>
-                <span class="od-step-num">${db.guestCount}</span>
-                <button
-                  type="button"
-                  class="od-step-btn plus"
-                  onclick="syncDetailGuestsLen(${db.guestCount + 1})"
-                >+</button>
               </div>
             </div>
 
             <div class="od-spec-summary" style="justify-content:flex-start">
               <span>${curInfo.proj.regionText}　${curInfo.comboText}</span>
             </div>
-
-            ${
-              overCapacity
-                ? `<div style="margin-top:8px;padding:6px 10px;border-radius:4px;background:#fef2f2;color:#b91c1c;font-size:11.5px">
-                    已选 ${db.guestCount} 位超出单时段接待上限（${store.maxCapacity} 位），请减少人数。
-                  </div>`
-                : db.guestCount >= 2
-                ? `<div style="margin-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#7a6a5e">
-                    <div style="display:flex;align-items:center;gap:6px">
-                      <button
-                        type="button"
-                        style="border:0;background:${!db.customPerGuest ? '#fbf5ef' : '#f6f5f8'};color:${!db.customPerGuest ? '#aa7650' : '#7b7885'};font-weight:${!db.customPerGuest ? '600' : '400'};border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer"
-                        onclick="state.detailBooking.customPerGuest=false;syncDetailGuestsLen(${db.guestCount})"
-                      >多人同款</button>
-                      <button
-                        type="button"
-                        style="border:0;background:${db.customPerGuest ? '#fbf5ef' : '#f6f5f8'};color:${db.customPerGuest ? '#aa7650' : '#7b7885'};font-weight:${db.customPerGuest ? '600' : '400'};border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer"
-                        onclick="state.detailBooking.customPerGuest=true;render()"
-                      >按人分别选</button>
-                      ${
-                        db.customPerGuest
-                          ? db.guests
-                              .map(
-                                (g, idx) => `<button
-                                  type="button"
-                                  style="border:1px solid ${idx === curGuestIdx ? '#aa7650' : '#e5e3ec'};background:#fff;color:${idx === curGuestIdx ? '#aa7650' : '#7b7885'};border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer"
-                                  onclick="state.detailBooking.activeGuestIdx=${idx};render()"
-                                >第${idx + 1}位</button>`
-                              )
-                              .join('')
-                          : ''
-                      }
-                    </div>
-                    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">
-                      <input type="checkbox" ${state.acceptSplitSingleRoom ? 'checked' : ''} onchange="state.acceptSplitSingleRoom=this.checked;render()" />
-                      <span>双人同房(满房可分房)</span>
-                    </label>
-                  </div>`
-                : ''
-            }
           </section>
 
           <!-- 首屏可见 Tab 切换栏：在线预约 | 图文详情 | 购买须知（原地切换，不拉长纵向页面） -->
@@ -5401,9 +5346,89 @@
               </section>
             `
               : `
-              <!-- 在线预约 Tab：宽松留白，免费项与付费项清晰分开 -->
+              <!-- 在线预约 Tab：全项统一左对齐顺向动线（到店人数 → 项目时长 → 小项 → 芳疗师 → 时间） -->
               <section class="od-min-form" style="border-top:0;padding-top:2px">
-                <!-- 1. 项目时长 -->
+                <!-- 1A. 到店人数（与下方项目时长统一左对齐，无需右上左下横跳） -->
+                <div class="od-min-row" style="margin-top:14px">
+                  <div class="od-min-label"><span>到店人数</span></div>
+                  <div class="od-pill-wrap">
+                    <button
+                      type="button"
+                      class="od-flat-pill ${db.guestCount === 1 ? 'selected' : ''}"
+                      onclick="syncDetailGuestsLen(1)"
+                    ><span>1 位</span></button>
+                    <button
+                      type="button"
+                      class="od-flat-pill ${db.guestCount === 2 ? 'selected' : ''}"
+                      onclick="syncDetailGuestsLen(2)"
+                    ><span>2 位</span></button>
+                    ${
+                      db.guestCount >= 3
+                        ? `<div class="od-flat-pill selected" style="padding:0 6px;gap:8px;cursor:default">
+                            <button
+                              type="button"
+                              aria-label="减少人数"
+                              style="border:0;background:transparent;color:#8f5c38;font-size:15px;width:24px;height:30px;cursor:pointer"
+                              onclick="syncDetailGuestsLen(${db.guestCount - 1})"
+                            >−</button>
+                            <span>${db.guestCount} 位</span>
+                            <button
+                              type="button"
+                              aria-label="增加人数"
+                              style="border:0;background:transparent;color:#8f5c38;font-size:15px;width:24px;height:30px;cursor:pointer"
+                              onclick="syncDetailGuestsLen(${db.guestCount + 1})"
+                            >+</button>
+                          </div>`
+                        : `<button
+                            type="button"
+                            class="od-flat-pill"
+                            onclick="syncDetailGuestsLen(3)"
+                          ><span>3 位+</span></button>`
+                    }
+                  </div>
+
+                  ${
+                    overCapacity
+                      ? `<div style="margin-top:8px;padding:6px 10px;border-radius:4px;background:#fef2f2;color:#b91c1c;font-size:11.5px">
+                          已选 ${db.guestCount} 位超出单时段接待上限（${store.maxCapacity} 位），请减少人数。
+                        </div>`
+                      : db.guestCount >= 2
+                      ? `<div style="margin-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#7a6a5e">
+                          <div style="display:flex;align-items:center;gap:6px">
+                            <button
+                              type="button"
+                              style="border:0;background:${!db.customPerGuest ? '#fbf5ef' : '#f6f5f8'};color:${!db.customPerGuest ? '#aa7650' : '#7b7885'};font-weight:${!db.customPerGuest ? '600' : '400'};border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer"
+                              onclick="state.detailBooking.customPerGuest=false;syncDetailGuestsLen(${db.guestCount})"
+                            >多人同款</button>
+                            <button
+                              type="button"
+                              style="border:0;background:${db.customPerGuest ? '#fbf5ef' : '#f6f5f8'};color:${db.customPerGuest ? '#aa7650' : '#7b7885'};font-weight:${db.customPerGuest ? '600' : '400'};border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer"
+                              onclick="state.detailBooking.customPerGuest=true;render()"
+                            >按人分别选</button>
+                            ${
+                              db.customPerGuest
+                                ? db.guests
+                                    .map(
+                                      (g, idx) => `<button
+                                        type="button"
+                                        style="border:1px solid ${idx === curGuestIdx ? '#aa7650' : '#e5e3ec'};background:#fff;color:${idx === curGuestIdx ? '#aa7650' : '#7b7885'};border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer"
+                                        onclick="state.detailBooking.activeGuestIdx=${idx};render()"
+                                      >第${idx + 1}位</button>`
+                                    )
+                                    .join('')
+                                : ''
+                            }
+                          </div>
+                          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+                            <input type="checkbox" ${state.acceptSplitSingleRoom ? 'checked' : ''} onchange="state.acceptSplitSingleRoom=this.checked;render()" />
+                            <span>双人同房(满房可分房)</span>
+                          </label>
+                        </div>`
+                      : ''
+                  }
+                </div>
+
+                <!-- 1B. 项目时长 -->
                 <div class="od-min-row">
                   <div class="od-min-label"><span>项目时长</span></div>
                   <div class="od-pill-wrap">
