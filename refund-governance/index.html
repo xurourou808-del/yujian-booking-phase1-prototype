@@ -569,7 +569,7 @@
             <div class="bar-track"><div class="bar-fill" style="width:30%;background:#ff8800;"></div></div>
           </div>
           <div class="bar-row">
-            <div class="bar-head"><span>转购次卡（“退款买卡”回流 +1）</span><span>5 单 · 25%</span></div>
+            <div class="bar-head"><span>改买次卡 / 换卡（原枚举3，“退款买卡”回流 +1）</span><span>5 单 · 25%</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:25%;background:#b67a50;"></div></div>
           </div>
           <div class="bar-row">
@@ -715,7 +715,7 @@
             <td><strong>前台看板</strong><br><code>yujian-pad</code></td>
             <td><code>src/exposes/Order/Components/RefundReasonInput.tsx</code></td>
             <td>3 列卡片网格，前台主色 <code>#ff8800</code>；文案偏抽象，选「其他」无关键词纠偏，选「客诉」无快捷标签</td>
-            <td>① 按钮文案口语化（<code>2</code> 改为「美团、抖音等购买」、<code>4</code> 改为「买错 / 换项目」）；② 选「其他」含买错/买贵/买卡词自动弹一键改选提示；③ 选「客诉」展示快捷标签芯片</td>
+            <td>① 按钮文案口语化（<code>2</code> 改为「美团、抖音等购买」、<code>3</code> 改为「改买次卡 / 换卡」、<code>4</code> 改为「买错 / 换项目」）；② 选「其他」含买错/买贵/买卡词自动弹一键改选提示；③ 选「客诉」展示快捷标签芯片</td>
             <td><strong>0.5 人日</strong></td>
           </tr>
           <tr>
@@ -742,11 +742,11 @@
   const reasons = [
     { value: 1, label: '客诉以及差评退款', placeholder: '请描述具体客诉/差评点（可点上方快捷标签补充，避免仅填“不满意”）' },
     { value: 2, label: '美团、抖音等购买', isNew: true, tagText: '文案优化', placeholder: '请填写更便宜或重新购买的平台名称（如美团/抖音/小程序）' },
-    { value: 3, label: '转购次卡', placeholder: '请填写客户购买的次卡类型' },
+    { value: 3, label: '改买次卡 / 换卡', isNew: true, tagText: '文案优化', placeholder: '请填写客户购买或更换的次卡类型（如轻松卡）' },
     { value: 4, label: '买错 / 换项目', isNew: true, tagText: '文案优化', placeholder: '请描述买错的项目/规格或需要更换的新项目' },
     { value: 6, label: '小恍等 30 分钟退款', placeholder: '请简要描述客户退款原因' },
     { value: 7, label: '神秘访客', placeholder: '请简要描述退款情况' },
-    { value: 5, label: '其他退款', placeholder: '若属于买错/他端更便宜/转购次卡请优先选上方对应项' },
+    { value: 5, label: '其他退款', placeholder: '若属于买错/他端更便宜/改买次卡换卡请优先选上方对应项' },
   ];
 
   let selectedReason = null;
@@ -785,7 +785,7 @@
     suggestedReason = null;
     if (selectedReason === 5 && /次卡|买卡|换卡/.test(txt)) {
       suggestedReason = 3;
-      alertTxt.textContent = '检测到说明涉及“买卡/换卡”，建议一键改选「转购次卡」，避免落入其他退款黑盒。';
+      alertTxt.textContent = '检测到说明涉及“买卡/换卡”，建议一键改选现有的「改买次卡 / 换卡」（枚举 3）。';
       alertEl.classList.add('show');
     } else if (selectedReason === 5 && /买错|拍错|选错/.test(txt)) {
       suggestedReason = 4;
