@@ -3607,6 +3607,149 @@
       padding: 5px 0;
     }
 
+    /* 前置第一步：拾意之径式独立「选择预约门店」页 */
+    .ss-page {
+      min-height: 100vh;
+      background: #f8f6f3;
+      padding-bottom: 36px;
+    }
+    .ss-search-bar {
+      margin: 12px 14px 6px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #ece7e1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #2a2a2d;
+    }
+    .ss-search-input {
+      flex: 1;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 12.5px;
+      color: #2a2a2d;
+    }
+    .ss-context-tip {
+      margin: 6px 15px 10px;
+      font-size: 11.5px;
+      color: #8c7b6e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ss-store-card {
+      margin: 0 14px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px solid #efeae4;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .ss-store-card.is-current {
+      border-color: #aa7650;
+      box-shadow: 0 6px 18px rgba(140, 90, 60, 0.08);
+    }
+    .ss-store-cover {
+      position: relative;
+      height: 116px;
+      overflow: hidden;
+      background: #e9dfd5;
+    }
+    .ss-store-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ss-store-cover__mask {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(28, 20, 15, 0.14) 0%, rgba(28, 20, 15, 0.56) 100%);
+    }
+    .ss-store-badges {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      display: flex;
+      gap: 6px;
+    }
+    .ss-badge-visited {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(42, 30, 22, 0.76);
+      backdrop-filter: blur(4px);
+      color: #fff6ec;
+      font-size: 10.5px;
+      font-weight: 500;
+    }
+    .ss-badge-near {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(255, 250, 244, 0.9);
+      color: #8c5a3c;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .ss-store-cover__title {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 10px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+    .ss-store-body {
+      padding: 11px 14px 12px;
+    }
+    .ss-store-foot {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #f0ebe5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ss-go-btn {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 0;
+      background: #aa7650;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .od-top-store-pill {
+      position: absolute;
+      top: 14px;
+      left: 54px;
+      z-index: 4;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(8px);
+      color: #3b2d23;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
     /* 独立「确认预约」页（融合常乐锁位倒计时+管家式暖心备注+退改说明） */
     .cf-page {
       min-height: 100vh;
@@ -3666,8 +3809,12 @@
       {
         id: 's1',
         name: '隅间杭州中心店',
+        shortName: '杭州中心店',
         lastVisited: true,
-        earliestHint: '今日 13:30 可约',
+        isNearest: true,
+        earliestHint: '今日最快 13:30 可约',
+        rosterText: '在岗芳疗师：颖子、莹莹等 4 位',
+        coverImg: './assets/official-camellia-bg.jpg',
         distance: '距您 620m',
         hours: '11:00–23:00',
         address: '滨江区江南大道 228 号星光国际广场 2 幢 302',
@@ -3675,26 +3822,34 @@
         maxCapacity: 5
       },
       {
-        id: 's2',
-        name: '隅间西溪天街店',
-        lastVisited: false,
-        earliestHint: '今日 14:00 可约',
-        distance: '距您 4.2km',
-        hours: '11:00–23:00',
-        address: '西湖区余杭塘路 1001 号龙湖西溪天街 B 馆 4F-18',
-        guide: '地铁 5 号线蒋村站 E 口直通商场，乘 3 号客梯至 4 楼空中花园旁。',
-        maxCapacity: 6
-      },
-      {
         id: 's3',
         name: '隅间滨江宝龙店',
+        shortName: '滨江宝龙店',
         lastVisited: false,
-        earliestHint: '今日 15:30 可约',
+        isNearest: false,
+        earliestHint: '今日最快 14:30 可约',
+        rosterText: '在岗芳疗师：林溪、沐沐等 3 位',
+        coverImg: './assets/official-osmanthus-crystal-bg.jpg',
         distance: '距您 2.8km',
         hours: '11:00–23:00',
         address: '滨江区滨盛路 3867 号宝龙城 A 区 3F-029',
         guide: '地铁 6 号线诚业路站 C 口出，商场 2 号门扶梯直上 3 楼西侧静谧走廊。',
         maxCapacity: 5
+      },
+      {
+        id: 's2',
+        name: '隅间西溪天街店',
+        shortName: '西溪天街店',
+        lastVisited: false,
+        isNearest: false,
+        earliestHint: '今日最快 14:00 可约',
+        rosterText: '在岗芳疗师：苏苏、安安等 3 位',
+        coverImg: './assets/official-wanfeng-bg.jpg',
+        distance: '距您 4.2km',
+        hours: '11:00–23:00',
+        address: '西湖区余杭塘路 1001 号龙湖西溪天街 B 馆 4F-18',
+        guide: '地铁 5 号线蒋村站 E 口直通商场，乘 3 号客梯至 4 楼空中花园旁。',
+        maxCapacity: 6
       }
     ];
 
@@ -4029,12 +4184,26 @@
     ];
 
     const THERAPISTS = [
-      { id: 'auto', name: '顺位安排', history: false, restDays: [], tags: ['按到店时段智能匹配在岗芳疗师'] },
-      { id: 'yingzi', name: '颖子', history: true, repeatRate: '回头率 38%', restDays: [1], busySlots: ['11:00', '11:30', '12:00', '13:00', '13:30', '14:00', '19:30', '20:00', '20:30'], tags: ['力道恰到好处 128', '安静不推销 96'] },
-      { id: 'yingying', name: '莹莹', history: false, repeatRate: '回头率 35%', restDays: [6], busySlots: ['12:00', '12:30', '16:00', '16:30'], tags: ['肩颈松解透彻 142', '房间整洁好闻 88'] },
-      { id: 'haohao', name: '浩浩', history: false, repeatRate: '回头率 31%', restDays: [2], busySlots: ['15:30', '16:00', '20:00', '20:30', '21:00'], tags: ['受力客首选 91', '酸痛缓解明显 74'] },
-      { id: 'xiaoxue', name: '小雪', history: false, repeatRate: '回头率 29%', restDays: [5], busySlots: ['14:00', '14:30', '15:00', '18:00', '18:30'], tags: ['手法细腻柔和 83', '助眠放松 67'] }
+      { id: 'auto', storeId: 'all', name: '顺位安排', history: false, restDays: [], tags: ['按到店时段智能匹配在岗芳疗师'] },
+      // 杭州中心店 (s1)
+      { id: 'yingzi', storeId: 's1', name: '颖子', history: true, repeatRate: '回头率 38%', restDays: [1], busySlots: ['11:00', '11:30', '12:00', '13:00', '13:30', '14:00', '19:30', '20:00', '20:30'], tags: ['力道恰到好处 128', '安静不推销 96'] },
+      { id: 'yingying', storeId: 's1', name: '莹莹', history: false, repeatRate: '回头率 35%', restDays: [6], busySlots: ['12:00', '12:30', '16:00', '16:30'], tags: ['肩颈松解透彻 142', '房间整洁好闻 88'] },
+      { id: 'haohao', storeId: 's1', name: '浩浩', history: false, repeatRate: '回头率 31%', restDays: [2], busySlots: ['15:30', '16:00', '20:00', '20:30', '21:00'], tags: ['受力客首选 91', '酸痛缓解明显 74'] },
+      { id: 'xiaoxue', storeId: 's1', name: '小雪', history: false, repeatRate: '回头率 29%', restDays: [5], busySlots: ['14:00', '14:30', '15:00', '18:00', '18:30'], tags: ['手法细腻柔和 83', '助眠放松 67'] },
+      // 滨江宝龙店 (s3)
+      { id: 'linxi', storeId: 's3', name: '林溪', history: false, repeatRate: '回头率 36%', restDays: [3], busySlots: ['13:30', '14:00', '18:30', '19:00'], tags: ['肩颈舒缓 112', '轻柔细腻 84'] },
+      { id: 'mumu', storeId: 's3', name: '沐沐', history: false, repeatRate: '回头率 33%', restDays: [5], busySlots: ['15:30', '16:00', '20:00'], tags: ['经络通透 95', '安静治愈 79'] },
+      { id: 'xiaoman', storeId: 's3', name: '小满', history: false, repeatRate: '回头率 29%', restDays: [1], busySlots: ['14:00', '14:30', '19:30'], tags: ['助眠头疗 68', '温暖贴心 61'] },
+      // 西溪天街店 (s2)
+      { id: 'susu', storeId: 's2', name: '苏苏', history: false, repeatRate: '回头率 37%', restDays: [2], busySlots: ['13:30', '14:00', '19:00', '19:30'], tags: ['深层释压 134', '力道稳健 92'] },
+      { id: 'anan', storeId: 's2', name: '安安', history: false, repeatRate: '回头率 34%', restDays: [4], busySlots: ['15:00', '15:30', '20:00'], tags: ['柔和助眠 106', '安静不打扰 89'] },
+      { id: 'zhixia', storeId: 's2', name: '知夏', history: false, repeatRate: '回头率 30%', restDays: [6], busySlots: ['14:00', '14:30', '18:00'], tags: ['腰背疏通 77', '香气调配 65'] }
     ];
+
+    function getStoreTherapists(storeId, includeAuto = true) {
+      const sid = storeId || state.storeId || 's1';
+      return THERAPISTS.filter((t) => (includeAuto && t.id === 'auto') || t.storeId === sid);
+    }
 
     const ALL_30M_SLOTS = [
       '10:00', '10:30', '11:00', '11:30',
@@ -4090,6 +4259,9 @@
       selectedPerkGift: OFFPEAK_GIFTS[0],
       activeOilId: 'camellia',
       homeSlideIdx: 0,
+      pendingBookingOilId: 'camellia',
+      pendingDetailProjId: 'proj_crystal_90',
+      storeSearchKw: '',
       detailAnchor: 'book', // 'book' | 'graphic' | 'notice'
       detailBooking: {
         guestCount: 1,
@@ -4439,6 +4611,25 @@
       return { kind: 'rest', label: '今日已满', targetSlot: '' };
     }
 
+    function openSelectStoreForBooking(oilId, detailProjOverride) {
+      state.pendingBookingOilId = oilId || state.activeOilId || 'camellia';
+      state.pendingDetailProjId = detailProjOverride || (state.pendingBookingOilId === 'wanfeng' ? 'proj_wanfeng_90' : 'proj_crystal_90');
+      state.storeSearchKw = '';
+      state.tab = 'selectStore';
+      window.scrollTo(0, 0);
+      render();
+    }
+
+    function pickStoreAndGoCustomize(storeId) {
+      const changed = state.storeId !== storeId;
+      state.storeId = storeId;
+      openCustomizeWithOil(state.pendingBookingOilId, state.pendingDetailProjId);
+      if (changed) {
+        const st = STORES.find((s) => s.id === storeId);
+        if (st) showToast(`已选定 ${st.name}`);
+      }
+    }
+
     function openCustomizeWithOil(oilId, detailProjOverride) {
       state.activeOilId = oilId || 'camellia';
       let targetProjId = detailProjOverride || 'proj_crystal_90';
@@ -4541,10 +4732,11 @@
           g.therapistId = 'auto';
         });
       } else {
-        const realPool = THERAPISTS.filter((t) => t.id !== 'auto');
+        const realPool = getStoreTherapists(state.storeId, false);
         const usedIds = [];
         db.guests.forEach((g) => {
-          if (!g.therapistId || g.therapistId === 'auto') {
+          const validInStore = realPool.some((t) => t.id === g.therapistId);
+          if (!g.therapistId || g.therapistId === 'auto' || !validInStore) {
             const freeNow = realPool.find(
               (t) =>
                 !usedIds.includes(t.id) &&
@@ -4930,7 +5122,7 @@
 
             <article
               class="ed-single-card"
-              onclick="openCustomizeWithOil('${slide.oilId}', '${slide.detailProjId}')"
+              onclick="openSelectStoreForBooking('${slide.oilId}', '${slide.detailProjId}')"
             >
               <img class="ed-single-card__thumb" src="${slide.thumbImg}" alt="${slide.cardTitle}" />
               <div class="ed-single-card__body">
@@ -4943,7 +5135,7 @@
                   <button
                     type="button"
                     class="ed-single-card__cta"
-                    onclick="event.stopPropagation();openCustomizeWithOil('${slide.oilId}', '${slide.detailProjId}')"
+                    onclick="event.stopPropagation();openSelectStoreForBooking('${slide.oilId}', '${slide.detailProjId}')"
                   >立即预约</button>
                 </div>
               </div>
@@ -4963,6 +5155,84 @@
             </div>
           </section>
         </main>
+      `;
+    }
+
+    /* ================= 前置第 1 步：拾意之径式「选择预约门店」页 ================= */
+    function renderSelectStorePage() {
+      const targetProj =
+        DETAIL_PROJECTS.find((p) => p.id === state.pendingDetailProjId) || DETAIL_PROJECTS[0];
+      const kw = (state.storeSearchKw || '').trim();
+      const filteredStores = kw
+        ? STORES.filter((s) => s.name.includes(kw) || s.address.includes(kw))
+        : STORES;
+
+      return `
+        <div class="ss-page">
+          <header class="topbar" style="background:#ffffff">
+            <button type="button" class="icon-back" onclick="state.tab='home';window.scrollTo(0,0);render()">← 返回</button>
+            <span class="topbar-title">选择预约门店</span>
+            <span style="width:48px"></span>
+          </header>
+
+          <div class="ss-search-bar">
+            <span style="font-weight:500;white-space:nowrap">杭州市 ▾</span>
+            <span style="color:#e0dad3">|</span>
+            <input
+              type="text"
+              class="ss-search-input"
+              placeholder="搜索门店或商圈"
+              value="${state.storeSearchKw || ''}"
+              oninput="state.storeSearchKw=this.value;render()"
+            />
+          </div>
+
+          <div class="ss-context-tip">
+            <span>已选：${targetProj.titleWithCrystal}</span>
+            <span>第 1 步：先定门店</span>
+          </div>
+
+          ${filteredStores
+            .map(
+              (s) => `
+            <article
+              class="ss-store-card ${s.id === state.storeId ? 'is-current' : ''}"
+              onclick="pickStoreAndGoCustomize('${s.id}')"
+            >
+              <div class="ss-store-cover">
+                <img src="${s.coverImg || './assets/official-camellia-bg.jpg'}" alt="${s.name}" />
+                <div class="ss-store-cover__mask"></div>
+                <div class="ss-store-badges">
+                  ${s.lastVisited ? '<span class="ss-badge-visited">上次去过</span>' : ''}
+                  ${s.isNearest ? '<span class="ss-badge-near">距您最近</span>' : ''}
+                </div>
+                <div class="ss-store-cover__title">
+                  <strong style="font-size:15.5px;letter-spacing:0.3px">${s.name}</strong>
+                  <span style="font-size:12px;opacity:0.94">${s.distance}</span>
+                </div>
+              </div>
+
+              <div class="ss-store-body">
+                <div style="font-size:11.5px;color:#7a7482;line-height:1.5">
+                  营业时间 ${s.hours} · ${s.address}
+                </div>
+                <div class="ss-store-foot">
+                  <div>
+                    <div style="font-size:12px;font-weight:600;color:#5b8c67">● ${s.earliestHint || '今日可约'}</div>
+                    <div style="font-size:11px;color:#9a928a;margin-top:2px">${s.rosterText || ''}</div>
+                  </div>
+                  <button
+                    type="button"
+                    class="ss-go-btn"
+                    onclick="event.stopPropagation();pickStoreAndGoCustomize('${s.id}')"
+                  >选这家店</button>
+                </div>
+              </div>
+            </article>
+          `
+            )
+            .join('')}
+        </div>
       `;
     }
 
@@ -5007,10 +5277,18 @@
 
       return `
         <div class="od-page" style="background:#ffffff;padding-bottom:92px">
-          <!-- 顶部官方商品头图（1:1 线上详情页） -->
+          <!-- 顶部官方商品头图（左上返回重选门店 + 轻量悬浮当前门店胶囊，不挤占下方规格行） -->
           <div class="od-hero" id="secDetailTop" style="height:242px">
-            <button type="button" class="od-back-btn" aria-label="返回首页" onclick="state.tab='home';window.scrollTo(0,0);render()">
+            <button type="button" class="od-back-btn" aria-label="返回选择门店" onclick="state.tab='selectStore';window.scrollTo(0,0);render()">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button
+              type="button"
+              class="od-top-store-pill"
+              onclick="state.tab='selectStore';window.scrollTo(0,0);render()"
+            >
+              <span>📍 ${store.shortName || store.name}</span>
+              <span style="color:#aa7650;font-size:11px">切换 ▾</span>
             </button>
             <img src="${curInfo.proj.bannerImg}" alt="${curInfo.displayTitle}" />
           </div>
@@ -5228,7 +5506,7 @@
                       ${(() => {
                         const targetIdx = db.guests.length >= 2 ? Math.min(state.activeScheduleGuestIdx, db.guests.length - 1) : 0;
                         const g = db.guests[targetIdx] || db.guests[0];
-                        const candidates = db.guests.length >= 2 ? THERAPISTS : THERAPISTS.filter((t) => t.id !== 'auto');
+                        const candidates = getStoreTherapists(state.storeId, db.guests.length >= 2);
                         return `
                           <div class="od-th-grid">
                             ${candidates
@@ -7467,6 +7745,7 @@
       else if (state.tab === 'giftShare') screen = renderGiftSharePage();
       else if (state.tab === 'myGiftWallet') screen = renderMyGiftWalletPage();
       else if (state.tab === 'mine') screen = renderMine();
+      else if (state.tab === 'selectStore') screen = renderSelectStorePage();
       else if (state.tab === 'customize') screen = renderCustomize();
       else if (state.tab === 'confirm') screen = renderConfirmBookingPage();
       else if (state.tab === 'schedule') screen = renderSchedule();
@@ -7515,6 +7794,7 @@
       if (h === '#/goods') state.tab = 'goods';
       else if (h === '#/gift') state.tab = 'gift';
       else if (h === '#/mine') state.tab = 'mine';
+      else if (h === '#/select-store') state.tab = 'selectStore';
       else if (h === '#/customize') state.tab = 'customize';
       else if (h === '#/confirm') {
         startConfirmLockTimer();
