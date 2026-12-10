@@ -3341,6 +3341,122 @@
       cursor: not-allowed;
     }
 
+    /* ====== 极简扁平选配样式（融入线上原版详情页白底） ====== */
+    .od-min-form {
+      background: #ffffff;
+      padding: 4px 16px 16px;
+      border-top: 1px solid #f2f1f5;
+    }
+    .od-min-row {
+      margin-top: 14px;
+    }
+    .od-min-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #8a8694;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .od-pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .od-flat-pill {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 4px;
+      border: 1px solid #efeff4;
+      background: #f6f5f8;
+      color: #2a2a2d;
+      font-size: 12.5px;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .od-flat-pill em {
+      font-style: normal;
+      font-size: 11.5px;
+      color: #8f8c99;
+    }
+    .od-flat-pill.selected {
+      border-color: #aa7650;
+      background: #fbf5ef;
+      color: #8f5c38;
+      font-weight: 600;
+    }
+    .od-flat-pill.selected em {
+      color: #aa7650;
+    }
+    .od-flat-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .od-min-dates {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #f3f2f6;
+      scrollbar-width: none;
+    }
+    .od-min-dates::-webkit-scrollbar { display: none; }
+    .od-min-date-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      padding: 0 0 6px;
+      font-size: 12.5px;
+      color: #9a96a6;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .od-min-date-btn.selected {
+      color: #2a2a2d;
+      font-weight: 600;
+    }
+    .od-min-date-btn.selected::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 2.5px;
+      border-radius: 2px;
+      background: #aa7650;
+    }
+    .od-min-times {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .od-min-time {
+      height: 34px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: #f6f5f8;
+      color: #2a2a2d;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .od-min-time.selected {
+      background: #aa7650;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .od-min-time:disabled {
+      background: #f4f4f7;
+      color: #c9c6d3;
+      cursor: not-allowed;
+    }
+
   </style>
 </head>
 <body>
@@ -4591,24 +4707,25 @@
         : `点钟·已指定${activePointTherapists.length}位`;
 
       return `
-        <div class="od-page">
-          <!-- 顶部官方商品头图（1:1 沿用线上详情页） -->
-          <div class="od-hero" id="secDetailTop">
+        <div class="od-page" style="background:#ffffff;padding-bottom:76px">
+          <!-- 顶部官方商品头图（1:1 线上详情页） -->
+          <div class="od-hero" id="secDetailTop" style="height:252px">
             <button type="button" class="od-back-btn" aria-label="返回首页" onclick="state.tab='home';window.scrollTo(0,0);render()">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
             <img src="${curInfo.proj.bannerImg}" alt="${curInfo.proj.title}" />
           </div>
 
-          <!-- 线上详情页白底商品概要卡：标题 + 价格与人数步进器 + 规格简介 -->
-          <section class="od-main-sheet">
+          <!-- 商品标题 + 价格与唯一人数步进器 -->
+          <section class="od-main-sheet" style="padding-bottom:12px">
             <h1 class="od-title">${curInfo.proj.title}</h1>
             <div class="od-price-row">
               <div>
                 <span class="od-price-now">¥ ${curInfo.proj.price.toFixed(2)}</span>
                 <span class="od-price-old">¥ ${curInfo.proj.originPrice.toFixed(2)}</span>
               </div>
-              <div class="od-stepper" aria-label="预约人数快捷步进">
+              <div class="od-stepper" aria-label="到店人数">
+                <span style="font-size:12px;color:#8f8c99;margin-right:2px">人数</span>
                 <button
                   type="button"
                   class="od-step-btn minus"
@@ -4632,395 +4749,264 @@
                 onclick="state.showStoreSheet=true;render()"
               >${store.name.replace('隅间', '')} ▾</button>
             </div>
-          </section>
-
-          <!-- 吸顶锚点栏：同页兼顾「在线预约」与「图文详情」「购买须知」 -->
-          <nav class="od-anchor-tabs" aria-label="详情与预约定位">
-            <button
-              type="button"
-              class="od-anchor-tab ${state.detailAnchor === 'book' ? 'active' : ''}"
-              onclick="jumpToDetailSection('book', 'secStep1')"
-            >在线预约</button>
-            <button
-              type="button"
-              class="od-anchor-tab ${state.detailAnchor === 'graphic' ? 'active' : ''}"
-              onclick="jumpToDetailSection('graphic', 'secGraphicDetail')"
-            >图文详情</button>
-            <button
-              type="button"
-              class="od-anchor-tab ${state.detailAnchor === 'notice' ? 'active' : ''}"
-              onclick="jumpToDetailSection('notice', 'secNoticeDetail')"
-            >购买须知</button>
-          </nav>
-
-          <!-- Step 1: 简化为只选人数和项目时长（60min / 90min） -->
-          <section class="od-step-card" id="secStep1">
-            <div class="od-step-head">
-              <div class="od-step-title">
-                <span class="od-step-num-badge">1</span>
-                <span>选择人数与时长</span>
-              </div>
-              <span class="od-step-hint">支持多人同行 · 次卡可抵主项目</span>
-            </div>
-
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:6px;background:#f8f8fa;margin-bottom:10px">
-              <div>
-                <strong style="font-size:13px;color:#2a2a2d">到店人数</strong>
-                <span style="font-size:11.5px;color:#8f8c99;margin-left:6px">当前共 ${db.guestCount} 位到店</span>
-              </div>
-              <div class="od-stepper">
-                <button
-                  type="button"
-                  class="od-step-btn minus"
-                  ${db.guestCount <= 1 ? 'disabled' : ''}
-                  onclick="syncDetailGuestsLen(${db.guestCount - 1})"
-                >−</button>
-                <span class="od-step-num">${db.guestCount}</span>
-                <button
-                  type="button"
-                  class="od-step-btn plus"
-                  onclick="syncDetailGuestsLen(${db.guestCount + 1})"
-                >+</button>
-              </div>
-            </div>
 
             ${
               overCapacity
-                ? `<div style="padding:8px 10px;border-radius:5px;background:#fef2f2;color:#b91c1c;font-size:11.5px;margin-bottom:10px">
-                    已选 ${db.guestCount} 位超出 ${store.name} 单时段最大在岗接待数（${store.maxCapacity} 位），请减少人数或分批预约。
+                ? `<div style="margin-top:8px;padding:6px 10px;border-radius:4px;background:#fef2f2;color:#b91c1c;font-size:11.5px">
+                    已选 ${db.guestCount} 位超出单时段接待上限（${store.maxCapacity} 位），请减少人数。
                   </div>`
-                : ''
-            }
-
-            ${
-              db.guestCount >= 2
-                ? `
-                <div style="margin-bottom:10px;padding:9px 10px;border-radius:6px;background:#fbf6f1;border:1px solid #ead8c9">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                    <span style="font-size:12px;color:#6b4c35;font-weight:600">多人选配方式</span>
-                    <div style="display:inline-flex;gap:6px">
+                : db.guestCount >= 2
+                ? `<div style="margin-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#7a6a5e">
+                    <div style="display:flex;align-items:center;gap:6px">
                       <button
                         type="button"
-                        style="border:1px solid ${!db.customPerGuest ? '#aa7650' : '#dfd7cf'};background:${!db.customPerGuest ? '#aa7650' : '#fff'};color:${!db.customPerGuest ? '#fff' : '#6e6c78'};border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer"
+                        style="border:0;background:${!db.customPerGuest ? '#fbf5ef' : '#f6f5f8'};color:${!db.customPerGuest ? '#aa7650' : '#7b7885'};font-weight:${!db.customPerGuest ? '600' : '400'};border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer"
                         onclick="state.detailBooking.customPerGuest=false;syncDetailGuestsLen(${db.guestCount})"
                       >多人同款</button>
                       <button
                         type="button"
-                        style="border:1px solid ${db.customPerGuest ? '#aa7650' : '#dfd7cf'};background:${db.customPerGuest ? '#aa7650' : '#fff'};color:${db.customPerGuest ? '#fff' : '#6e6c78'};border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer"
+                        style="border:0;background:${db.customPerGuest ? '#fbf5ef' : '#f6f5f8'};color:${db.customPerGuest ? '#aa7650' : '#7b7885'};font-weight:${db.customPerGuest ? '600' : '400'};border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer"
                         onclick="state.detailBooking.customPerGuest=true;render()"
                       >按人分别选</button>
+                      ${
+                        db.customPerGuest
+                          ? db.guests
+                              .map(
+                                (g, idx) => `<button
+                                  type="button"
+                                  style="border:1px solid ${idx === curGuestIdx ? '#aa7650' : '#e5e3ec'};background:#fff;color:${idx === curGuestIdx ? '#aa7650' : '#7b7885'};border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer"
+                                  onclick="state.detailBooking.activeGuestIdx=${idx};render()"
+                                >第${idx + 1}位</button>`
+                              )
+                              .join('')
+                          : ''
+                      }
                     </div>
-                  </div>
+                    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+                      <input type="checkbox" ${state.acceptSplitSingleRoom ? 'checked' : ''} onchange="state.acceptSplitSingleRoom=this.checked;render()" />
+                      <span>双人同房(满房可分房)</span>
+                    </label>
+                  </div>`
+                : ''
+            }
+          </section>
+
+          <!-- 极简一体式选配区：时长 / 小项 / 点钟 / 时间 -->
+          <section class="od-min-form">
+            <!-- 1. 项目时长 -->
+            <div class="od-min-row">
+              <div class="od-min-label"><span>项目时长</span></div>
+              <div class="od-pill-wrap">
+                ${DETAIL_PROJECTS.filter((p) => p.seriesKey === (curInfo.proj.seriesKey || 'crystal'))
+                  .map((p) => {
+                    const sel = curGuest.detailProjId === p.id;
+                    return `
+                      <button
+                        type="button"
+                        class="od-flat-pill ${sel ? 'selected' : ''}"
+                        onclick="updateDetailGuestField(g => { g.detailProjId = '${p.id}'; })"
+                      >
+                        <span>${p.min}min</span>
+                        <em>¥${p.price}</em>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- 2. 添加小项（免费项 + 收费项，单行紧凑扁平胶囊） -->
+            <div class="od-min-row">
+              <div class="od-min-label"><span>添加小项（免费 / 收费可选）</span></div>
+              <div class="od-pill-wrap">
+                ${DETAIL_FREE_ITEMS.slice(0, 2)
+                  .map((fi) => {
+                    const sel = curGuest.freeIds.includes(fi.id);
+                    return `
+                      <button
+                        type="button"
+                        class="od-flat-pill ${sel ? 'selected' : ''}"
+                        onclick="updateDetailGuestField(g => toggleArrItem(g.freeIds, '${fi.id}'))"
+                      >
+                        <span>${fi.name.replace('迎宾节气', '').replace('肩颈', '')}</span>
+                        <em>免费</em>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+                ${DETAIL_PAID_ITEMS.filter((pi) => !(curInfo.proj.includesCrystal && pi.isCrystalUpgrade))
+                  .slice(0, 3)
+                  .map((pi) => {
+                    const sel = curGuest.paidIds.includes(pi.id);
+                    return `
+                      <button
+                        type="button"
+                        class="od-flat-pill ${sel ? 'selected' : ''}"
+                        onclick="updateDetailGuestField(g => toggleArrItem(g.paidIds, '${pi.id}'))"
+                      >
+                        <span>${pi.name.replace('一次性', '').replace('耗材', '')}</span>
+                        <em>+¥${pi.price}</em>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- 3. 是否点钟 -->
+            <div class="od-min-row">
+              <div class="od-min-label"><span>芳疗师分配</span></div>
+              <div class="od-pill-wrap">
+                <button
+                  type="button"
+                  class="od-flat-pill ${!db.pointClock ? 'selected' : ''}"
+                  onclick="toggleDetailPointClock(false)"
+                >不点钟（随机分配）</button>
+                <button
+                  type="button"
+                  class="od-flat-pill ${db.pointClock ? 'selected' : ''}"
+                  onclick="toggleDetailPointClock(true)"
+                >点钟选人</button>
+              </div>
+
+              ${
+                db.pointClock
+                  ? `
                   ${
-                    db.customPerGuest
-                      ? `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+                    db.guests.length >= 2
+                      ? `<div style="display:flex;gap:6px;margin-top:8px">
                           ${db.guests
-                            .map((g, idx) => {
-                              const gi = calcDetailGuestInfo(g);
-                              const act = idx === curGuestIdx;
+                            .map((g, gIdx) => {
+                              const th = THERAPISTS.find((t) => t.id === g.therapistId) || THERAPISTS[0];
+                              const act = state.activeScheduleGuestIdx === gIdx;
                               return `<button
                                 type="button"
-                                style="border:1px solid ${act ? '#aa7650' : '#e2dad2'};background:${act ? '#fff' : 'rgba(255,255,255,0.6)'};color:${act ? '#aa7650' : '#6e6c78'};font-weight:${act ? '600' : '400'};border-radius:4px;padding:4px 9px;font-size:11.5px;cursor:pointer"
-                                onclick="state.detailBooking.activeGuestIdx=${idx};render()"
-                              >第${idx + 1}位 · ${gi.proj.min}m</button>`;
+                                style="border:0;background:${act ? '#fbf5ef' : '#f6f5f8'};color:${act ? '#aa7650' : '#7b7885'};font-weight:${act ? '600' : '400'};border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer"
+                                onclick="state.activeScheduleGuestIdx=${gIdx};render()"
+                              >第${gIdx + 1}位：${th.id === 'auto' ? '随机' : th.name}</button>`;
                             })
                             .join('')}
                         </div>`
                       : ''
                   }
-                  <label style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:7px;border-top:1px dashed #e6d5c6;font-size:11.5px;color:#6b4c35;cursor:pointer">
-                    <span>优先安排双人同房（满房可接受单人房组合）</span>
-                    <input type="checkbox" ${state.acceptSplitSingleRoom ? 'checked' : ''} onchange="state.acceptSplitSingleRoom=this.checked;render()" />
-                  </label>
-                </div>
-              `
-                : ''
-            }
-
-            <div class="od-addon-grid">
-              ${DETAIL_PROJECTS.filter((p) => p.seriesKey === (curInfo.proj.seriesKey || 'crystal'))
-                .map((p) => {
-                  const sel = curGuest.detailProjId === p.id;
-                  return `
-                    <button
-                      type="button"
-                      class="od-addon-chip ${sel ? 'selected' : ''}"
-                      style="padding:10px 12px"
-                      onclick="updateDetailGuestField(g => { g.detailProjId = '${p.id}'; })"
-                    >
-                      <div style="display:flex;align-items:baseline;justify-content:space-between;width:100%">
-                        <strong style="font-size:14px;color:#2a2a2d">${p.min} min</strong>
-                        <span style="font-size:13.5px;font-weight:700;color:${sel ? '#aa7650' : '#2a2a2d'}">¥${p.price}</span>
-                      </div>
-                      <span style="font-size:11px;color:#9a96a6">${p.durNote}</span>
-                    </button>
-                  `;
-                })
-                .join('')}
-            </div>
-          </section>
-
-          <!-- Step 2: 添加小项（免费项和收费项） -->
-          <section class="od-step-card" id="secStep2">
-            <div class="od-step-head">
-              <div class="od-step-title">
-                <span class="od-step-num-badge">2</span>
-                <span>添加小项</span>
-              </div>
-              <span class="od-step-hint">${db.customPerGuest ? `正在为第 ${curGuestIdx + 1} 位勾选` : '免费项与收费加项可自由多选'}</span>
-            </div>
-
-            <div class="od-addon-group-label" style="margin-top:2px">
-              <span>免费项（茶礼与热敷）</span>
-              <span style="color:#aa7650;font-weight:500">¥0 免费可选</span>
-            </div>
-            <div class="od-addon-grid">
-              ${DETAIL_FREE_ITEMS.map((fi) => {
-                const sel = curGuest.freeIds.includes(fi.id);
-                return `
-                  <button
-                    type="button"
-                    class="od-addon-chip ${sel ? 'selected' : ''}"
-                    onclick="updateDetailGuestField(g => toggleArrItem(g.freeIds, '${fi.id}'))"
-                  >
-                    <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
-                      <strong style="font-size:12.5px;color:#2a2a2d">${fi.name}</strong>
-                      <span style="font-size:11.5px;font-weight:600;color:#aa7650">${sel ? '✓ ¥0' : '¥0'}</span>
-                    </div>
-                    <span style="font-size:11px;color:#9a96a6">${fi.sub}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            <div class="od-addon-group-label" style="margin-top:14px">
-              <span>收费项（局部加钟 & 特色热疗耗材）</span>
-              <span style="font-weight:400;color:#9e9aa8">可多选</span>
-            </div>
-            <div class="od-addon-grid">
-              ${DETAIL_PAID_ITEMS.map((pi) => {
-                const includedInCombo = curInfo.proj.includesCrystal && pi.isCrystalUpgrade;
-                const sel = includedInCombo || curGuest.paidIds.includes(pi.id);
-                return `
-                  <button
-                    type="button"
-                    class="od-addon-chip ${sel ? 'selected' : ''}"
-                    ${includedInCombo ? 'disabled style="opacity:0.88;cursor:default"' : ''}
-                    onclick="${includedInCombo ? '' : `updateDetailGuestField(g => toggleArrItem(g.paidIds, '${pi.id}'))`}"
-                  >
-                    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px">
-                      <strong style="font-size:12.5px;color:#2a2a2d">${pi.name}</strong>
-                      <span style="font-size:11.5px;font-weight:700;color:#aa7650;white-space:nowrap">
-                        ${includedInCombo ? '已含' : `+¥${pi.price}`}
-                      </span>
-                    </div>
-                    <span style="font-size:11px;color:#9a96a6">${includedInCombo ? '当前项目已包含该组合' : pi.sub}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </section>
-
-          <!-- Step 3: 是否点钟（不点钟随机分配，点钟选人） -->
-          <section class="od-step-card" id="secStep3">
-            <div class="od-step-head">
-              <div class="od-step-title">
-                <span class="od-step-num-badge">3</span>
-                <span>是否点钟</span>
-              </div>
-              <span class="od-step-hint">不点钟随机分配 · 点钟可指定芳疗师</span>
-            </div>
-
-            <div class="od-clock-switch">
-              <button
-                type="button"
-                class="od-clock-card ${!db.pointClock ? 'selected' : ''}"
-                onclick="toggleDetailPointClock(false)"
-              >
-                <div style="display:flex;align-items:center;justify-content:space-between">
-                  <strong style="font-size:13.5px;color:#2a2a2d">不点钟 · 随机分配</strong>
-                  <span style="font-size:12px;color:${!db.pointClock ? '#aa7650' : '#c4c1cc'}">${!db.pointClock ? '●' : '○'}</span>
-                </div>
-                <p style="font-size:11px;color:#8a8694;margin-top:4px;line-height:1.4">门店按在岗顺位智能分配，可约时段更充裕</p>
-              </button>
-
-              <button
-                type="button"
-                class="od-clock-card ${db.pointClock ? 'selected' : ''}"
-                onclick="toggleDetailPointClock(true)"
-              >
-                <div style="display:flex;align-items:center;justify-content:space-between">
-                  <strong style="font-size:13.5px;color:#2a2a2d">点钟 · 指定芳疗师</strong>
-                  <span style="font-size:12px;color:${db.pointClock ? '#aa7650' : '#c4c1cc'}">${db.pointClock ? '●' : '○'}</span>
-                </div>
-                <p style="font-size:11px;color:#8a8694;margin-top:4px;line-height:1.4">自由选择心仪芳疗师，可约时间实时联动</p>
-              </button>
-            </div>
-
-            ${
-              db.pointClock
-                ? `
-                ${
-                  db.guests.length >= 2
-                    ? `<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
-                        ${db.guests
-                          .map((g, gIdx) => {
-                            const th = THERAPISTS.find((t) => t.id === g.therapistId) || THERAPISTS[0];
-                            const act = state.activeScheduleGuestIdx === gIdx;
-                            return `<button
-                              type="button"
-                              style="border:1px solid ${act ? '#aa7650' : '#e5e2ec'};background:${act ? '#fbf6f1' : '#fff'};color:${act ? '#aa7650' : '#6e6c78'};border-radius:4px;padding:4px 9px;font-size:11.5px;font-weight:${act ? '600' : '400'};cursor:pointer"
-                              onclick="state.activeScheduleGuestIdx=${gIdx};render()"
-                            >第${gIdx + 1}位：${th.id === 'auto' ? '随机分配' : th.name}</button>`;
+                  ${(() => {
+                    const targetIdx = db.guests.length >= 2 ? Math.min(state.activeScheduleGuestIdx, db.guests.length - 1) : 0;
+                    const g = db.guests[targetIdx] || db.guests[0];
+                    const candidates = db.guests.length >= 2 ? THERAPISTS : THERAPISTS.filter((t) => t.id !== 'auto');
+                    return `
+                      <div class="od-pill-wrap" style="margin-top:8px">
+                        ${candidates
+                          .map((th) => {
+                            const taken =
+                              th.id !== 'auto' &&
+                              db.guests.some((other, oIdx) => oIdx !== targetIdx && other.therapistId === th.id);
+                            const sel = g.therapistId === th.id;
+                            return `
+                              <button
+                                type="button"
+                                class="od-flat-pill ${sel ? 'selected' : ''}"
+                                ${taken ? 'disabled' : ''}
+                                onclick="selectDetailTherapist(${targetIdx}, '${th.id}')"
+                              >
+                                <span>${th.id === 'auto' ? '随机分配' : th.name}</span>
+                                ${th.history ? '<em>上次约过</em>' : ''}
+                              </button>
+                            `;
                           })
                           .join('')}
-                      </div>`
-                    : ''
-                }
-                ${(() => {
-                  const targetIdx = db.guests.length >= 2 ? Math.min(state.activeScheduleGuestIdx, db.guests.length - 1) : 0;
-                  const g = db.guests[targetIdx] || db.guests[0];
-                  const candidates = db.guests.length >= 2 ? THERAPISTS : THERAPISTS.filter((t) => t.id !== 'auto');
-                  return `
-                    <div class="od-therapist-rail">
-                      ${candidates
-                        .map((th) => {
-                          const takenByCompanion =
-                            th.id !== 'auto' &&
-                            db.guests.some((other, oIdx) => oIdx !== targetIdx && other.therapistId === th.id);
-                          const sel = g.therapistId === th.id;
-                          return `
-                            <button
-                              type="button"
-                              class="od-th-card ${sel ? 'selected' : ''}"
-                              ${takenByCompanion ? 'disabled style="opacity:0.45;cursor:not-allowed"' : ''}
-                              onclick="selectDetailTherapist(${targetIdx}, '${th.id}')"
-                            >
-                              <div style="display:flex;align-items:center;gap:7px">
-                                <span style="width:28px;height:28px;border-radius:50%;background:${sel ? '#aa7650' : '#ece8e4'};color:${sel ? '#fff' : '#5e4b3c'};font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">
-                                  ${th.id === 'auto' ? '随' : th.name.slice(0, 1)}
-                                </span>
-                                <div style="min-width:0">
-                                  <strong style="font-size:13px;color:#2a2a2d;display:block">${th.id === 'auto' ? '随机分配' : th.name}</strong>
-                                  <span style="font-size:10px;color:#8f8c99">${th.repeatRate || '该位不点钟'}</span>
-                                </div>
-                              </div>
-                              ${
-                                th.history
-                                  ? '<div style="margin-top:6px;display:inline-block;padding:1px 5px;border-radius:3px;background:#f5e8dc;color:#935f38;font-size:10px;font-weight:600">★ 上次约过</div>'
-                                  : ''
-                              }
-                              <div style="margin-top:5px;font-size:10.5px;color:#7b7885;line-height:1.35">
-                                ${takenByCompanion ? '已被同行人选定' : th.tags[0]}
-                              </div>
-                            </button>
-                          `;
-                        })
-                        .join('')}
-                    </div>
-                  `;
-                })()}
-              `
-                : ''
-            }
-          </section>
-
-          <!-- Step 4: 选择时间 -->
-          <section class="od-step-card" id="secStep4">
-            <div class="od-step-head">
-              <div class="od-step-title">
-                <span class="od-step-num-badge">4</span>
-                <span>选择时间</span>
-              </div>
-              <span class="od-step-hint">单人占时 ${maxMin}min${endSlotLabel ? ` · 预计 ${endSlotLabel} 下钟` : ''}</span>
+                      </div>
+                    `;
+                  })()}
+                `
+                  : ''
+              }
             </div>
 
-            <div class="od-date-rail">
-              ${days
-                .map((d) => {
-                  const isRest = activePointTherapists.some((t) => t.restDays.includes(d.idx));
-                  const sel = state.dayIdx === d.idx;
+            <!-- 4. 选择时间 -->
+            <div class="od-min-row">
+              <div class="od-min-label">
+                <span>预约时间</span>
+                <span style="font-weight:400;font-size:11.5px;color:#9e9aa8">
+                  ${state.selectedStartSlot ? `已选 ${days[state.dayIdx].subLabel} ${state.selectedStartSlot}–${endSlotLabel}` : '请选择时间'}
+                </span>
+              </div>
+
+              <div class="od-min-dates">
+                ${days
+                  .slice(0, 5)
+                  .map((d) => {
+                    const isRest = activePointTherapists.some((t) => t.restDays.includes(d.idx));
+                    const sel = state.dayIdx === d.idx;
+                    return `
+                      <button
+                        type="button"
+                        class="od-min-date-btn ${sel ? 'selected' : ''}"
+                        onclick="state.dayIdx=${d.idx};ensureValidDetailSlot();render()"
+                      >${d.subLabel} ${d.fullLabel.replace('月', '.').replace('日', '')}${isRest ? '(休)' : ''}</button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+
+              <div class="od-min-times">
+                ${['13:00', '14:00', '15:00', '16:30', '17:00', '19:00', '19:30', '20:30'].map((slot) => {
+                  const selectable = isDetailSlotSelectable(slot);
+                  const isSelected = state.selectedStartSlot === slot;
                   return `
                     <button
                       type="button"
-                      class="od-date-pill ${sel ? 'selected' : ''}"
-                      onclick="state.dayIdx=${d.idx};ensureValidDetailSlot();render()"
-                    >
-                      <div style="font-size:11px;opacity:0.85">${isRest ? '休息' : d.subLabel}</div>
-                      <div style="font-size:12.5px;font-weight:600;margin-top:2px">${d.fullLabel.replace('月', '.').replace('日', '')}</div>
-                    </button>
+                      class="od-min-time ${isSelected ? 'selected' : ''}"
+                      ${!selectable ? 'disabled' : ''}
+                      onclick="${selectable ? `state.selectedStartSlot='${slot}';render()` : ''}"
+                    >${slot}</button>
                   `;
-                })
-                .join('')}
-            </div>
-
-            <div class="od-time-grid">
-              ${ALL_30M_SLOTS.slice(2, 22).map((slot) => {
-                const slotGlobalIdx = ALL_30M_SLOTS.indexOf(slot);
-                const selectable = isDetailSlotSelectable(slot);
-                const isSelected = state.selectedStartSlot === slot;
-                const inSpan =
-                  startIdx >= 0 &&
-                  state.selectedStartSlot &&
-                  slotGlobalIdx > startIdx &&
-                  slotGlobalIdx < startIdx + spanBlocks;
-
-                return `
-                  <button
-                    type="button"
-                    class="od-time-btn ${isSelected ? 'selected' : ''} ${inSpan ? 'in-span' : ''}"
-                    ${!selectable && !inSpan ? 'disabled' : ''}
-                    onclick="${selectable ? `state.selectedStartSlot='${slot}';render()` : ''}"
-                  >
-                    <span>${slot}</span>
-                    <span style="font-size:9.5px;font-weight:400;opacity:0.86">
-                      ${isSelected ? '已选起点' : inSpan ? '服务占用' : !selectable ? '约满' : '可约'}
-                    </span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            <!-- 支付抵扣方式轻量切换（保留次卡抵扣主项目 + 微信补差价约束） -->
-            <div style="margin-top:12px;padding-top:11px;border-top:1px solid #f1f0f5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-              <span style="font-size:12px;color:#6e6c78">支付方式（次卡余 ${state.cardRemaining} 次）</span>
-              <div style="display:inline-flex;gap:6px">
-                <button
-                  type="button"
-                  style="border:1px solid ${state.payMode === 'wechat' ? '#aa7650' : '#e2e0e8'};background:${state.payMode === 'wechat' ? '#fbf6f1' : '#fff'};color:${state.payMode === 'wechat' ? '#aa7650' : '#6e6c78'};border-radius:4px;padding:4px 9px;font-size:11.5px;font-weight:${state.payMode === 'wechat' ? '600' : '400'};cursor:pointer"
-                  onclick="state.payMode='wechat';render()"
-                >微信直付 ¥${fullTotal}</button>
-                <button
-                  type="button"
-                  style="border:1px solid ${state.payMode === 'card_mix' ? '#aa7650' : '#e2e0e8'};background:${state.payMode === 'card_mix' ? '#fbf6f1' : '#fff'};color:${state.payMode === 'card_mix' ? '#aa7650' : '#6e6c78'};border-radius:4px;padding:4px 9px;font-size:11.5px;font-weight:${state.payMode === 'card_mix' ? '600' : '400'};cursor:pointer"
-                  onclick="state.payMode='card_mix';render()"
-                >次卡抵主项 + 补¥${mixDiff}</button>
+                }).join('')}
               </div>
             </div>
+
+            <!-- 极简一行次卡抵扣勾选项 -->
+            <label style="margin-top:14px;padding-top:11px;border-top:1px solid #f3f2f6;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#6e6c78;cursor:pointer">
+              <span>使用账户次卡抵扣主项目（余 ${state.cardRemaining} 次）</span>
+              <input
+                type="checkbox"
+                ${state.payMode === 'card_mix' ? 'checked' : ''}
+                onchange="state.payMode=this.checked?'card_mix':'wechat';render()"
+              />
+            </label>
           </section>
 
-          <!-- 同页紧接：线上详情页原版「图文详情」长海报与「购买须知」 -->
-          <section class="od-poster-sec" id="secGraphicDetail">
-            <h3>图文详情</h3>
-            <img class="od-poster-img" src="./assets/poster-osmanthus-camellia.jpg" alt="温润上新 · 桂与山茶" />
-            <img class="od-poster-img" src="./assets/poster-crystal-camellia.jpg" alt="喜马拉雅粉晶盐石 · 秋冬限定叠加" style="margin-bottom:0" />
-          </section>
+          <!-- 线上原版 图文详情 | 购买须知 切换区 -->
+          <div style="height:8px;background:#f6f6f8"></div>
+          <nav class="od-anchor-tabs" style="position:static;border-top:0">
+            <button
+              type="button"
+              class="od-anchor-tab ${state.detailAnchor !== 'notice' ? 'active' : ''}"
+              onclick="state.detailAnchor='graphic';render()"
+            >图文详情</button>
+            <button
+              type="button"
+              class="od-anchor-tab ${state.detailAnchor === 'notice' ? 'active' : ''}"
+              onclick="state.detailAnchor='notice';render()"
+            >购买须知</button>
+          </nav>
 
-          <section class="od-poster-sec" id="secNoticeDetail">
-            <h3>购买须知</h3>
-            <div style="font-size:12.5px;color:#6e6c78;line-height:1.75">
-              <p>1. <strong>自助退改规则</strong>：距离预约开钟时间提前 1 小时及以上，支持在小程序「我的预约」免费自助取消或改期；不足 1 小时请联系门店前台协助处理。</p>
-              <p style="margin-top:6px">2. <strong>到店核销方式</strong>：到店后向门店前台报预约手机号或出示 8 位数字预约核销码均可快速开单。</p>
-              <p style="margin-top:6px">3. <strong>次卡抵扣说明</strong>：支持隅间自有次卡/轻松卡抵扣主项目基础价，局部加钟与粉晶盐石、眼罩等收费小项可通过微信合并补差价。服务力度与沟通偏好可在下单成功后选填。</p>
-            </div>
-          </section>
+          ${
+            state.detailAnchor === 'notice'
+              ? `<section class="od-poster-sec" style="margin-top:0">
+                  <div style="font-size:12.5px;color:#6e6c78;line-height:1.75">
+                    <p>1. 开钟前提前 1 小时及以上，支持在小程序免费自助取消或改期。</p>
+                    <p style="margin-top:6px">2. 到店报预约手机号或出示 8 位数字核销码均可核销开单。</p>
+                    <p style="margin-top:6px">3. 支持自有次卡抵扣主项目，小项差价通过微信合并支付；下单后可选填服务力度偏好。</p>
+                  </div>
+                </section>`
+              : `<section class="od-poster-sec" style="margin-top:0">
+                  <h3>图文详情</h3>
+                  <img class="od-poster-img" src="./assets/poster-osmanthus-camellia.jpg" alt="温润上新 · 桂与山茶" style="margin-bottom:0" />
+                </section>`
+          }
 
-          <!-- 线上原版底部暖棕通栏下单条（#AA7650） -->
-          <footer class="od-bottom-bar">
-            <div class="od-bottom-summary">
-              <span>${db.guestCount}位 · ${days[state.dayIdx].fullLabel} ${state.selectedStartSlot ? `${state.selectedStartSlot}–${endSlotLabel}` : '请选择时间'} · ${pointSummaryText}</span>
-              <strong style="color:#aa7650">${state.payMode === 'card_mix' && usableCards > 0 ? `扣${usableCards}次卡+¥${mixDiff}` : `合计 ¥${fullTotal}`}</strong>
-            </div>
+          <!-- 1:1 线上原版极简通栏按钮底栏 -->
+          <footer class="od-bottom-bar" style="padding-top:10px">
             <button
               type="button"
               class="od-submit-btn"
