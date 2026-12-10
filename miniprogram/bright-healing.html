@@ -2572,12 +2572,43 @@
       color: rgba(24, 24, 27, 0.46);
       background: rgba(0, 0, 0, 0.032);
     }
+    .pn-tips-body {
+      padding: 18px 24px 6px;
+      text-align: left;
+      color: #18181b;
+    }
+    .pn-tips-heading {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(24, 24, 27, 0.11);
+    }
+    .pn-tips-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .pn-tips-item {
+      font-size: 12.5px;
+      line-height: 1.62;
+      color: rgba(24, 24, 27, 0.82);
+      letter-spacing: 0px;
+    }
+    .pn-tips-item strong {
+      font-weight: 700;
+      color: #18181b;
+    }
     .pn-hand-body {
-      padding: 8px 24px 0;
+      padding: 8px 22px 0;
       text-align: center;
       font-family: "STKaiti", "Kaiti SC", "KaiTi", "Caveat", cursive, serif;
-      font-size: 21px;
-      line-height: 1.72;
+      font-size: 20px;
+      line-height: 1.76;
       color: #18181b;
     }
     .pn-hand-line {
@@ -3042,16 +3073,21 @@
       pinnedNotes: [
         {
           id: 'pn1',
-          catLabel: '桂与山茶 · 粉晶热疗',
+          kind: 'care-tips',
+          catLabel: '护理安心贴 · 01',
           dateShort: '12.08',
-          timeMeta: '12月08日',
-          bg: '#FBF09B',
+          timeMeta: '桂与山茶 · 12月08日',
+          bg: '#F8EE94',
+          headingColor: '#7A4E2D',
           underline: '#E08E2D',
-          line1: '今天右侧肩颈偏紧，已帮你揉开',
-          line2Muted: '回去后',
-          line2Highlight: '4小时内先别冲凉水澡',
-          line3: '多喝温水，今晚早点睡个好觉～',
+          heading: '护理后出现以下感受均属正常，请您安心',
+          items: [
+            { bold: '局部酸胀：', text: '肌肉疏通正常反应，24h 内逐渐缓解' },
+            { bold: '微热或困倦：', text: '气血循环加快，小睡片刻即可' },
+            { bold: '出痧或按压感：', text: '身体正常代谢排酸，不用担心' }
+          ],
           storeMeta: '杭州中心店 · 小隐 90m',
+          signRight: '隅间护理安心贴',
           therapistId: 'yingzi',
           therapistName: '颖子',
           oilId: 'camellia',
@@ -3061,60 +3097,47 @@
         },
         {
           id: 'pn2',
-          catLabel: '晚风 · 凉感舒压',
-          dateShort: '11.24',
-          timeMeta: '11月24日',
+          kind: 'care-tips',
+          catLabel: '延续放松贴 · 02',
+          dateShort: '12.08',
+          timeMeta: '桂与山茶 · 12月08日',
           bg: '#D4F3B7',
+          headingColor: '#2F5229',
           underline: '#57A846',
-          line1: '久坐肩胛骨缝的酸胀松快不少',
-          line2Muted: '回去后',
-          line2Highlight: '避开空调冷风直吹后颈',
-          line3: '睡前可以用热毛巾敷 10 分钟哦',
+          heading: '为延续身心放松护理效果，建议您',
+          items: [
+            { bold: '', highlight: '2小时内', text: ' 小口饮用 300ml 温水（请避免冰水）' },
+            { bold: '', highlight: '2-4小时后再沐浴', text: '，避免大力搓揉护理部位' },
+            { bold: '', text: '睡前可做 3 组扩胸伸展，每组 10 秒帮助放松' }
+          ],
           storeMeta: '杭州中心店 · 小隐 90m',
+          signRight: '隅间归家养护贴',
           therapistId: 'yingzi',
           therapistName: '颖子',
-          oilId: 'wanfeng',
-          paidIds: [],
-          echoed: true,
-          echoSummary: '力道恰到好处'
+          oilId: 'camellia',
+          paidIds: ['paid_crystal'],
+          echoed: false,
+          echoSummary: ''
         },
         {
           id: 'pn3',
-          catLabel: '奥斯汀的玫瑰',
-          dateShort: '11.09',
-          timeMeta: '11月09日',
+          kind: 'healing-letter',
+          catLabel: '芳疗师疗愈寄语 · 03',
+          dateShort: '12.08',
+          timeMeta: '桂与山茶 · 12月08日',
           bg: '#F8D3C2',
           underline: '#D96B52',
-          line1: '看你连日浅眠疲惫，多按了头疗',
-          line2Muted: '回去后',
-          line2Highlight: '睡前少看手机放空一会儿',
-          line3: '愿伴着玫瑰余香一觉睡到天亮',
+          line1: '今天按到肩颈绷得好紧，最近辛苦啦',
+          line2Muted: '忙碌之余，也要记得',
+          line2Highlight: '好好照顾自己',
+          line3: '祝今晚好眠、焕然新生，下次见～',
           storeMeta: '杭州中心店 · 小隐 90m',
-          therapistId: 'yingying',
-          therapistName: '莹莹',
-          oilId: 'rose',
-          paidIds: [],
-          echoed: true,
-          echoSummary: '手法细腻柔和'
-        },
-        {
-          id: 'pn4',
-          catLabel: '大地摇篮曲',
-          dateShort: '10.19',
-          timeMeta: '10月19日',
-          bg: '#D4DEFA',
-          underline: '#5B7BE0',
-          line1: '换季腰背容易发紧，已做温油舒展',
-          line2Muted: '回去后',
-          line2Highlight: '睡前用温热水泡泡脚驱寒',
-          line3: '天凉记得添衣，下次见呀～',
-          storeMeta: '西溪天街店 · 小隐 90m',
           therapistId: 'yingzi',
           therapistName: '颖子',
-          oilId: 'lullaby',
-          paidIds: [],
-          echoed: true,
-          echoSummary: '酸痛缓解明显'
+          oilId: 'camellia',
+          paidIds: ['paid_crystal'],
+          echoed: false,
+          echoSummary: ''
         }
       ]
     };
@@ -4439,7 +4462,7 @@
           <!-- 计数与左右翻页器 -->
           <div class="pn-summary-bar">
             <div class="pn-summary-left">
-              芳疗师寄语<span>共 ${list.length} 张</span>
+              护理与疗愈便签<span>共 ${list.length} 张</span>
             </div>
             <div class="pn-stepper-group">
               <span class="pn-counter">${safeIdx + 1}/${list.length}</span>
@@ -4452,7 +4475,7 @@
             </div>
           </div>
 
-          <!-- 居中纯粹图钉叠卡便利贴（无Todo列表、无划线，纯暖心手写寄语） -->
+          <!-- 居中纯粹图钉叠卡便利贴（1护理安心提醒 + 2延续放松建议 + 3芳疗师疗愈寄语） -->
           <div class="pn-center-wrap">
             <div class="pn-deck-stage">
               <div class="pn-pushpin" aria-hidden="true">
@@ -4474,25 +4497,54 @@
                   <span>${cur.timeMeta}</span>
                 </div>
 
-                <div class="pn-hand-body">
-                  <span class="pn-hand-line" style="font-weight:500;font-size:19px;color:rgba(24,24,27,0.78)">
-                    ${cur.line1}
-                  </span>
-                  <span class="pn-hand-line" style="margin-top:4px">
-                    <span class="pn-hand-muted">${cur.line2Muted}</span>
-                    <span class="pn-underline-wrap">
-                      ${cur.line2Highlight}
-                      <span class="pn-underline-bar" style="background:${cur.underline}"></span>
+                ${
+                  cur.kind === 'care-tips'
+                    ? `
+                  <div class="pn-tips-body">
+                    <div class="pn-tips-heading" style="color:${cur.headingColor || '#7A4E2D'}">${cur.heading}</div>
+                    <ul class="pn-tips-list">
+                      ${cur.items
+                        .map(
+                          (it) => `
+                        <li class="pn-tips-item">
+                          <strong>${it.bold}</strong>${
+                            it.highlight
+                              ? `<span class="pn-underline-wrap" style="font-weight:700;color:#18181b">${it.highlight}<span class="pn-underline-bar" style="background:${cur.underline}"></span></span>`
+                              : ''
+                          }${it.text}
+                        </li>
+                      `
+                        )
+                        .join('')}
+                    </ul>
+                  </div>
+                `
+                    : `
+                  <div class="pn-hand-body">
+                    <span class="pn-hand-line" style="font-weight:500;font-size:17.5px;color:rgba(24,24,27,0.8)">
+                      ${cur.line1}
                     </span>
-                  </span>
-                  <span class="pn-hand-line" style="margin-top:4px;font-weight:500;font-size:19px;color:rgba(24,24,27,0.78)">
-                    ${cur.line3}
-                  </span>
-                </div>
+                    <span class="pn-hand-line" style="margin-top:10px;font-weight:400;font-size:16.5px;color:rgba(24,24,27,0.52)">
+                      ${cur.line2Muted}
+                    </span>
+                    <span class="pn-hand-line" style="margin-top:2px">
+                      <span class="pn-underline-wrap" style="font-size:24px;font-weight:700;color:#18181b">
+                        ${cur.line2Highlight}
+                        <span class="pn-underline-bar" style="background:${cur.underline};height:3px"></span>
+                      </span>
+                    </span>
+                    <span class="pn-hand-line" style="margin-top:12px;font-weight:500;font-size:17.5px;color:rgba(24,24,27,0.8)">
+                      ${cur.line3}
+                    </span>
+                  </div>
+                `
+                }
 
                 <div class="pn-card-sign">
                   <span>${cur.storeMeta}</span>
-                  <span class="pn-card-sign__author">— 芳疗师 ${cur.therapistName}</span>
+                  <span class="pn-card-sign__author" style="${cur.kind === 'care-tips' ? 'font-family:inherit;font-size:11.5px;font-weight:600;color:rgba(24,24,27,0.52)' : ''}">
+                    ${cur.kind === 'care-tips' ? cur.signRight : `— 芳疗师 ${cur.therapistName}`}
+                  </span>
                 </div>
               </article>
             </div>
