@@ -3348,13 +3348,13 @@
       border-top: 1px solid #f2f1f5;
     }
     .od-min-row {
-      margin-top: 14px;
+      margin-top: 18px;
     }
     .od-min-label {
       font-size: 12.5px;
       font-weight: 500;
       color: #8a8694;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -3362,20 +3362,20 @@
     .od-pill-wrap {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
     .od-flat-pill {
-      height: 34px;
-      padding: 0 13px;
+      height: 36px;
+      padding: 0 16px;
       border-radius: 4px;
       border: 1px solid #efeff4;
       background: #f6f5f8;
       color: #2a2a2d;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 400;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       cursor: pointer;
       transition: all 120ms ease;
     }
@@ -3718,107 +3718,76 @@
       {
         id: 'proj_crystal_90',
         seriesKey: 'crystal',
-        title: '「桂与山茶」粉晶盐石舒压SPA·90min',
-        shortTitle: '「桂与山茶」粉晶盐石舒压SPA',
+        titleWithCrystal: '「桂与山茶」粉晶盐石舒压SPA·90min',
+        titleBase: '「桂与山茶」植物精油舒压SPA·90min',
+        shortTitle: '「桂与山茶」舒压SPA',
         min: 90,
-        durNote: '全身舒压（推荐）',
-        price: 208,
-        originPrice: 378,
+        price: 188,
+        originPrice: 328,
         oilId: 'camellia',
-        includesCrystal: true,
+        defaultCrystal: true,
         bannerImg: './assets/banner-crystal-camellia.jpg',
         regionText: '全身 / 躺式',
-        comboText: '「桂与山茶」精油+粉晶盐石热疗组合'
+        comboWithCrystal: '「桂与山茶」精油+粉晶盐石热疗组合',
+        comboBase: '「桂与山茶」植物精油全身舒压'
       },
       {
         id: 'proj_crystal_60',
         seriesKey: 'crystal',
-        title: '「桂与山茶」粉晶盐石舒压SPA·60min',
-        shortTitle: '「桂与山茶」粉晶盐石舒压SPA',
+        titleWithCrystal: '「桂与山茶」粉晶盐石舒压SPA·60min',
+        titleBase: '「桂与山茶」植物精油舒压SPA·60min',
+        shortTitle: '「桂与山茶」舒压SPA',
         min: 60,
-        durNote: '核心经络释压',
-        price: 178,
-        originPrice: 318,
-        oilId: 'camellia',
-        includesCrystal: true,
-        bannerImg: './assets/banner-crystal-camellia.jpg',
-        regionText: '肩颈腰背 / 躺式',
-        comboText: '「桂与山茶」精油+粉晶盐石热疗组合'
-      },
-      {
-        id: 'proj_camellia_90',
-        seriesKey: 'camellia',
-        title: '「桂与山茶」植物精油舒压SPA·90min',
-        shortTitle: '「桂与山茶」植物精油舒压SPA',
-        min: 90,
-        durNote: '全身舒压（推荐）',
-        price: 188,
-        originPrice: 328,
-        oilId: 'camellia',
-        includesCrystal: false,
-        bannerImg: './assets/official-camellia-bg.jpg',
-        regionText: '全身 / 躺式',
-        comboText: '秋日金桂与高山白山茶植萃全身精油'
-      },
-      {
-        id: 'proj_camellia_60',
-        seriesKey: 'camellia',
-        title: '「桂与山茶」植物精油舒压SPA·60min',
-        shortTitle: '「桂与山茶」植物精油舒压SPA',
-        min: 60,
-        durNote: '核心经络释压',
-        price: 159,
+        price: 158,
         originPrice: 268,
         oilId: 'camellia',
-        includesCrystal: false,
-        bannerImg: './assets/official-camellia-bg.jpg',
+        defaultCrystal: true,
+        bannerImg: './assets/banner-crystal-camellia.jpg',
         regionText: '肩颈腰背 / 躺式',
-        comboText: '「桂与山茶」精油核心经络释压松解'
+        comboWithCrystal: '「桂与山茶」精油+粉晶盐石热疗组合',
+        comboBase: '「桂与山茶」植物精油核心释压'
       },
       {
         id: 'proj_wanfeng_90',
         seriesKey: 'wanfeng',
-        title: '「晚风」凉感植物精油舒压SPA·90min',
-        shortTitle: '「晚风」凉感植物精油舒压SPA',
+        titleWithCrystal: '「晚风」粉晶盐石舒压SPA·90min',
+        titleBase: '「晚风」凉感植物精油舒压SPA·90min',
+        shortTitle: '「晚风」凉感舒压SPA',
         min: 90,
-        durNote: '全身舒压（推荐）',
         price: 188,
         originPrice: 328,
         oilId: 'wanfeng',
-        includesCrystal: false,
+        defaultCrystal: false,
         bannerImg: './assets/official-wanfeng-bg.jpg',
         regionText: '全身 / 躺式',
-        comboText: '夏季限定晚风精油 + 自研凉感身体霜'
+        comboWithCrystal: '「晚风」精油+粉晶盐石热疗组合',
+        comboBase: '夏季限定晚风精油+自研凉感身体霜'
       },
       {
         id: 'proj_wanfeng_60',
         seriesKey: 'wanfeng',
-        title: '「晚风」凉感植物精油舒压SPA·60min',
-        shortTitle: '「晚风」凉感植物精油舒压SPA',
+        titleWithCrystal: '「晚风」粉晶盐石舒压SPA·60min',
+        titleBase: '「晚风」凉感植物精油舒压SPA·60min',
+        shortTitle: '「晚风」凉感舒压SPA',
         min: 60,
-        durNote: '核心经络释压',
-        price: 159,
+        price: 158,
         originPrice: 268,
         oilId: 'wanfeng',
-        includesCrystal: false,
+        defaultCrystal: false,
         bannerImg: './assets/official-wanfeng-bg.jpg',
         regionText: '肩颈腰背 / 躺式',
-        comboText: '夏季限定晚风精油 + 自研凉感身体霜'
+        comboWithCrystal: '「晚风」精油+粉晶盐石热疗组合',
+        comboBase: '夏季限定晚风精油+自研凉感身体霜'
       }
     ];
 
     const DETAIL_FREE_ITEMS = [
-      { id: 'free_tea', name: '迎宾节气草本暖茶', sub: '到店奉茶' },
-      { id: 'free_pack', name: '肩颈草本热敷包', sub: '放松斜方肌' },
-      { id: 'free_towel', name: '护理后热毛巾舒缓', sub: '温热净肤' }
+      { id: 'free_eyemask', name: '眼罩' },
+      { id: 'free_warmer', name: '暖宝宝' }
     ];
 
     const DETAIL_PAID_ITEMS = [
-      { id: 'add_neck', name: '肩颈局部加强 30m', price: 68, extraMin: 30, sub: '占排钟时长 +30min' },
-      { id: 'add_back', name: '腰背疏通加强 30m', price: 68, extraMin: 30, sub: '占排钟时长 +30min' },
-      { id: 'paid_eyemask', name: '一次性蒸汽热敷眼罩', price: 29, extraMin: 0, sub: '眼周温润助眠' },
-      { id: 'paid_moxa', name: '艾草生姜温灸包', price: 49, extraMin: 0, sub: '温通驱寒' },
-      { id: 'paid_crystal', name: '喜马拉雅粉晶盐石热疗', price: 29.9, extraMin: 0, sub: '秋冬限定叠加', isCrystalUpgrade: true }
+      { id: 'paid_crystal', name: '粉晶盐石', price: 20, originAdd: 50, extraMin: 0 }
     ];
 
     const PROJECTS = [
@@ -3927,8 +3896,8 @@
         guests: [
           {
             detailProjId: 'proj_crystal_90',
-            freeIds: ['free_tea'],
-            paidIds: [],
+            freeIds: [],
+            paidIds: ['paid_crystal'],
             therapistId: 'auto'
           }
         ]
@@ -4214,9 +4183,9 @@
       let targetProjId = detailProjOverride || 'proj_crystal_90';
       if (!detailProjOverride) {
         if (oilId === 'wanfeng') targetProjId = 'proj_wanfeng_90';
-        else if (oilId === 'camellia') targetProjId = 'proj_crystal_90';
-        else if (oilId === 'crystal_camellia') targetProjId = 'proj_crystal_90';
+        else targetProjId = 'proj_crystal_90';
       }
+      const targetProj = DETAIL_PROJECTS.find((p) => p.id === targetProjId) || DETAIL_PROJECTS[0];
       state.detailAnchor = 'book';
       state.detailBooking = {
         guestCount: 1,
@@ -4226,13 +4195,13 @@
         guests: [
           {
             detailProjId: targetProjId,
-            freeIds: ['free_tea'],
-            paidIds: [],
+            freeIds: [],
+            paidIds: targetProj.defaultCrystal ? ['paid_crystal'] : [],
             therapistId: 'auto'
           }
         ]
       };
-      state.payMode = 'wechat'; // 默认展示线上同款 ¥208 立即下单，也可一键切次卡抵扣
+      state.payMode = 'wechat';
       state.tab = 'customize';
       if (state.audioPlaying) playAmbientChord();
       window.scrollTo(0, 0);
@@ -4245,8 +4214,8 @@
       db.guestCount = cnt;
       const tpl = db.guests[0] || {
         detailProjId: 'proj_crystal_90',
-        freeIds: ['free_tea'],
-        paidIds: [],
+        freeIds: [],
+        paidIds: ['paid_crystal'],
         therapistId: 'auto'
       };
       while (db.guests.length < cnt) {
@@ -4268,13 +4237,17 @@
     function calcDetailGuestInfo(g) {
       const proj = DETAIL_PROJECTS.find((p) => p.id === g.detailProjId) || DETAIL_PROJECTS[0];
       const freeItems = DETAIL_FREE_ITEMS.filter((f) => g.freeIds.includes(f.id));
-      const paidItems = DETAIL_PAID_ITEMS.filter(
-        (p) => g.paidIds.includes(p.id) && !(proj.includesCrystal && p.isCrystalUpgrade)
-      );
+      const paidItems = DETAIL_PAID_ITEMS.filter((p) => g.paidIds.includes(p.id));
+      const hasCrystal = g.paidIds.includes('paid_crystal');
       const extraPrice = paidItems.reduce((s, x) => s + x.price, 0);
+      const extraOrigin = paidItems.reduce((s, x) => s + (x.originAdd || x.price), 0);
       const extraMin = paidItems.reduce((s, x) => s + (x.extraMin || 0), 0);
       return {
         proj,
+        hasCrystal,
+        displayTitle: hasCrystal ? proj.titleWithCrystal : proj.titleBase,
+        comboText: hasCrystal ? proj.comboWithCrystal : proj.comboBase,
+        displayOrigin: proj.originPrice + extraOrigin,
         freeItems,
         paidItems,
         basePrice: proj.price,
@@ -4409,11 +4382,11 @@
           return {
             title: `第 ${idx + 1} 位`,
             therapistName: db.pointClock ? `${th.name}（点钟）` : '不点钟·门店随机分配',
-            projectText: `${inf.proj.shortTitle}（${inf.totalMin}min）`,
+            projectText: inf.displayTitle,
             toppingsText: [
-              inf.proj.comboText,
+              inf.comboText,
               ...inf.paidItems.map((p) => `${p.name}(+¥${p.price})`),
-              ...inf.freeItems.map((f) => `${f.name}(¥0)`)
+              ...inf.freeItems.map((f) => `${f.name}(免费)`)
             ].join(' · ')
           };
         })
@@ -4709,20 +4682,20 @@
       return `
         <div class="od-page" style="background:#ffffff;padding-bottom:76px">
           <!-- 顶部官方商品头图（1:1 线上详情页） -->
-          <div class="od-hero" id="secDetailTop" style="height:252px">
+          <div class="od-hero" id="secDetailTop" style="height:242px">
             <button type="button" class="od-back-btn" aria-label="返回首页" onclick="state.tab='home';window.scrollTo(0,0);render()">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
-            <img src="${curInfo.proj.bannerImg}" alt="${curInfo.proj.title}" />
+            <img src="${curInfo.proj.bannerImg}" alt="${curInfo.displayTitle}" />
           </div>
 
-          <!-- 商品标题 + 价格与唯一人数步进器 -->
+          <!-- 商品标题 + 价格与唯一人数步进器 + 无门店纯净规格行 -->
           <section class="od-main-sheet" style="padding-bottom:12px">
-            <h1 class="od-title">${curInfo.proj.title}</h1>
+            <h1 class="od-title">${curInfo.displayTitle}</h1>
             <div class="od-price-row">
               <div>
-                <span class="od-price-now">¥ ${curInfo.proj.price.toFixed(2)}</span>
-                <span class="od-price-old">¥ ${curInfo.proj.originPrice.toFixed(2)}</span>
+                <span class="od-price-now">¥ ${curInfo.totalPrice.toFixed(2)}</span>
+                <span class="od-price-old">¥ ${curInfo.displayOrigin.toFixed(2)}</span>
               </div>
               <div class="od-stepper" aria-label="到店人数">
                 <span style="font-size:12px;color:#8f8c99;margin-right:2px">人数</span>
@@ -4741,13 +4714,8 @@
               </div>
             </div>
 
-            <div class="od-spec-summary">
-              <span>${curInfo.proj.regionText}　${curInfo.proj.comboText}</span>
-              <button
-                type="button"
-                style="border:0;background:transparent;color:#aa7650;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;padding:0"
-                onclick="state.showStoreSheet=true;render()"
-              >${store.name.replace('隅间', '')} ▾</button>
+            <div class="od-spec-summary" style="justify-content:flex-start">
+              <span>${curInfo.proj.regionText}　${curInfo.comboText}</span>
             </div>
 
             ${
@@ -4791,196 +4759,16 @@
             }
           </section>
 
-          <!-- 极简一体式选配区：时长 / 小项 / 点钟 / 时间 -->
-          <section class="od-min-form">
-            <!-- 1. 项目时长 -->
-            <div class="od-min-row">
-              <div class="od-min-label"><span>项目时长</span></div>
-              <div class="od-pill-wrap">
-                ${DETAIL_PROJECTS.filter((p) => p.seriesKey === (curInfo.proj.seriesKey || 'crystal'))
-                  .map((p) => {
-                    const sel = curGuest.detailProjId === p.id;
-                    return `
-                      <button
-                        type="button"
-                        class="od-flat-pill ${sel ? 'selected' : ''}"
-                        onclick="updateDetailGuestField(g => { g.detailProjId = '${p.id}'; })"
-                      >
-                        <span>${p.min}min</span>
-                        <em>¥${p.price}</em>
-                      </button>
-                    `;
-                  })
-                  .join('')}
-              </div>
-            </div>
-
-            <!-- 2. 添加小项（免费项 + 收费项，单行紧凑扁平胶囊） -->
-            <div class="od-min-row">
-              <div class="od-min-label"><span>添加小项（免费 / 收费可选）</span></div>
-              <div class="od-pill-wrap">
-                ${DETAIL_FREE_ITEMS.slice(0, 2)
-                  .map((fi) => {
-                    const sel = curGuest.freeIds.includes(fi.id);
-                    return `
-                      <button
-                        type="button"
-                        class="od-flat-pill ${sel ? 'selected' : ''}"
-                        onclick="updateDetailGuestField(g => toggleArrItem(g.freeIds, '${fi.id}'))"
-                      >
-                        <span>${fi.name.replace('迎宾节气', '').replace('肩颈', '')}</span>
-                        <em>免费</em>
-                      </button>
-                    `;
-                  })
-                  .join('')}
-                ${DETAIL_PAID_ITEMS.filter((pi) => !(curInfo.proj.includesCrystal && pi.isCrystalUpgrade))
-                  .slice(0, 3)
-                  .map((pi) => {
-                    const sel = curGuest.paidIds.includes(pi.id);
-                    return `
-                      <button
-                        type="button"
-                        class="od-flat-pill ${sel ? 'selected' : ''}"
-                        onclick="updateDetailGuestField(g => toggleArrItem(g.paidIds, '${pi.id}'))"
-                      >
-                        <span>${pi.name.replace('一次性', '').replace('耗材', '')}</span>
-                        <em>+¥${pi.price}</em>
-                      </button>
-                    `;
-                  })
-                  .join('')}
-              </div>
-            </div>
-
-            <!-- 3. 是否点钟 -->
-            <div class="od-min-row">
-              <div class="od-min-label"><span>芳疗师分配</span></div>
-              <div class="od-pill-wrap">
-                <button
-                  type="button"
-                  class="od-flat-pill ${!db.pointClock ? 'selected' : ''}"
-                  onclick="toggleDetailPointClock(false)"
-                >不点钟（随机分配）</button>
-                <button
-                  type="button"
-                  class="od-flat-pill ${db.pointClock ? 'selected' : ''}"
-                  onclick="toggleDetailPointClock(true)"
-                >点钟选人</button>
-              </div>
-
-              ${
-                db.pointClock
-                  ? `
-                  ${
-                    db.guests.length >= 2
-                      ? `<div style="display:flex;gap:6px;margin-top:8px">
-                          ${db.guests
-                            .map((g, gIdx) => {
-                              const th = THERAPISTS.find((t) => t.id === g.therapistId) || THERAPISTS[0];
-                              const act = state.activeScheduleGuestIdx === gIdx;
-                              return `<button
-                                type="button"
-                                style="border:0;background:${act ? '#fbf5ef' : '#f6f5f8'};color:${act ? '#aa7650' : '#7b7885'};font-weight:${act ? '600' : '400'};border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer"
-                                onclick="state.activeScheduleGuestIdx=${gIdx};render()"
-                              >第${gIdx + 1}位：${th.id === 'auto' ? '随机' : th.name}</button>`;
-                            })
-                            .join('')}
-                        </div>`
-                      : ''
-                  }
-                  ${(() => {
-                    const targetIdx = db.guests.length >= 2 ? Math.min(state.activeScheduleGuestIdx, db.guests.length - 1) : 0;
-                    const g = db.guests[targetIdx] || db.guests[0];
-                    const candidates = db.guests.length >= 2 ? THERAPISTS : THERAPISTS.filter((t) => t.id !== 'auto');
-                    return `
-                      <div class="od-pill-wrap" style="margin-top:8px">
-                        ${candidates
-                          .map((th) => {
-                            const taken =
-                              th.id !== 'auto' &&
-                              db.guests.some((other, oIdx) => oIdx !== targetIdx && other.therapistId === th.id);
-                            const sel = g.therapistId === th.id;
-                            return `
-                              <button
-                                type="button"
-                                class="od-flat-pill ${sel ? 'selected' : ''}"
-                                ${taken ? 'disabled' : ''}
-                                onclick="selectDetailTherapist(${targetIdx}, '${th.id}')"
-                              >
-                                <span>${th.id === 'auto' ? '随机分配' : th.name}</span>
-                                ${th.history ? '<em>上次约过</em>' : ''}
-                              </button>
-                            `;
-                          })
-                          .join('')}
-                      </div>
-                    `;
-                  })()}
-                `
-                  : ''
-              }
-            </div>
-
-            <!-- 4. 选择时间 -->
-            <div class="od-min-row">
-              <div class="od-min-label">
-                <span>预约时间</span>
-                <span style="font-weight:400;font-size:11.5px;color:#9e9aa8">
-                  ${state.selectedStartSlot ? `已选 ${days[state.dayIdx].subLabel} ${state.selectedStartSlot}–${endSlotLabel}` : '请选择时间'}
-                </span>
-              </div>
-
-              <div class="od-min-dates">
-                ${days
-                  .slice(0, 5)
-                  .map((d) => {
-                    const isRest = activePointTherapists.some((t) => t.restDays.includes(d.idx));
-                    const sel = state.dayIdx === d.idx;
-                    return `
-                      <button
-                        type="button"
-                        class="od-min-date-btn ${sel ? 'selected' : ''}"
-                        onclick="state.dayIdx=${d.idx};ensureValidDetailSlot();render()"
-                      >${d.subLabel} ${d.fullLabel.replace('月', '.').replace('日', '')}${isRest ? '(休)' : ''}</button>
-                    `;
-                  })
-                  .join('')}
-              </div>
-
-              <div class="od-min-times">
-                ${['13:00', '14:00', '15:00', '16:30', '17:00', '19:00', '19:30', '20:30'].map((slot) => {
-                  const selectable = isDetailSlotSelectable(slot);
-                  const isSelected = state.selectedStartSlot === slot;
-                  return `
-                    <button
-                      type="button"
-                      class="od-min-time ${isSelected ? 'selected' : ''}"
-                      ${!selectable ? 'disabled' : ''}
-                      onclick="${selectable ? `state.selectedStartSlot='${slot}';render()` : ''}"
-                    >${slot}</button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-
-            <!-- 极简一行次卡抵扣勾选项 -->
-            <label style="margin-top:14px;padding-top:11px;border-top:1px solid #f3f2f6;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#6e6c78;cursor:pointer">
-              <span>使用账户次卡抵扣主项目（余 ${state.cardRemaining} 次）</span>
-              <input
-                type="checkbox"
-                ${state.payMode === 'card_mix' ? 'checked' : ''}
-                onchange="state.payMode=this.checked?'card_mix':'wechat';render()"
-              />
-            </label>
-          </section>
-
-          <!-- 线上原版 图文详情 | 购买须知 切换区 -->
-          <div style="height:8px;background:#f6f6f8"></div>
-          <nav class="od-anchor-tabs" style="position:static;border-top:0">
+          <!-- 首屏可见 Tab 切换栏：在线预约 | 图文详情 | 购买须知（原地切换，不拉长纵向页面） -->
+          <nav class="od-anchor-tabs" aria-label="预约与详情切换">
             <button
               type="button"
-              class="od-anchor-tab ${state.detailAnchor !== 'notice' ? 'active' : ''}"
+              class="od-anchor-tab ${state.detailAnchor === 'book' ? 'active' : ''}"
+              onclick="state.detailAnchor='book';render()"
+            >在线预约</button>
+            <button
+              type="button"
+              class="od-anchor-tab ${state.detailAnchor === 'graphic' ? 'active' : ''}"
               onclick="state.detailAnchor='graphic';render()"
             >图文详情</button>
             <button
@@ -4991,18 +4779,209 @@
           </nav>
 
           ${
-            state.detailAnchor === 'notice'
-              ? `<section class="od-poster-sec" style="margin-top:0">
-                  <div style="font-size:12.5px;color:#6e6c78;line-height:1.75">
-                    <p>1. 开钟前提前 1 小时及以上，支持在小程序免费自助取消或改期。</p>
-                    <p style="margin-top:6px">2. 到店报预约手机号或出示 8 位数字核销码均可核销开单。</p>
-                    <p style="margin-top:6px">3. 支持自有次卡抵扣主项目，小项差价通过微信合并支付；下单后可选填服务力度偏好。</p>
+            state.detailAnchor === 'graphic'
+              ? `
+              <section class="od-poster-sec" style="margin-top:0">
+                <img class="od-poster-img" src="./assets/poster-osmanthus-camellia.jpg" alt="温润上新 · 桂与山茶" />
+                <img class="od-poster-img" src="./assets/poster-crystal-camellia.jpg" alt="喜马拉雅粉晶盐石" style="margin-bottom:0" />
+              </section>
+            `
+              : state.detailAnchor === 'notice'
+              ? `
+              <section class="od-poster-sec" style="margin-top:0">
+                <div style="font-size:13px;color:#6e6c78;line-height:1.85">
+                  <p>1. 开钟前提前 1 小时及以上，支持在小程序免费自助取消或改期。</p>
+                  <p style="margin-top:8px">2. 到店报预约手机号或出示 8 位数字核销码均可核销开单。</p>
+                  <p style="margin-top:8px">3. 支持自有次卡抵扣主项目，付费小项通过微信补差价；下单后可选填服务力度偏好。</p>
+                </div>
+              </section>
+            `
+              : `
+              <!-- 在线预约 Tab：宽松留白，免费项与付费项清晰分开 -->
+              <section class="od-min-form" style="border-top:0;padding-top:2px">
+                <!-- 1. 项目时长 -->
+                <div class="od-min-row">
+                  <div class="od-min-label"><span>项目时长</span></div>
+                  <div class="od-pill-wrap">
+                    ${DETAIL_PROJECTS.filter((p) => p.seriesKey === (curInfo.proj.seriesKey || 'crystal'))
+                      .map((p) => {
+                        const sel = curGuest.detailProjId === p.id;
+                        return `
+                          <button
+                            type="button"
+                            class="od-flat-pill ${sel ? 'selected' : ''}"
+                            onclick="updateDetailGuestField(g => { g.detailProjId = '${p.id}'; })"
+                          >
+                            <span>${p.min} min</span>
+                          </button>
+                        `;
+                      })
+                      .join('')}
                   </div>
-                </section>`
-              : `<section class="od-poster-sec" style="margin-top:0">
-                  <h3>图文详情</h3>
-                  <img class="od-poster-img" src="./assets/poster-osmanthus-camellia.jpg" alt="温润上新 · 桂与山茶" style="margin-bottom:0" />
-                </section>`
+                </div>
+
+                <!-- 2A. 免费小项（眼罩、暖宝宝） -->
+                <div class="od-min-row">
+                  <div class="od-min-label"><span>免费小项</span></div>
+                  <div class="od-pill-wrap">
+                    ${DETAIL_FREE_ITEMS.map((fi) => {
+                      const sel = curGuest.freeIds.includes(fi.id);
+                      return `
+                        <button
+                          type="button"
+                          class="od-flat-pill ${sel ? 'selected' : ''}"
+                          onclick="updateDetailGuestField(g => toggleArrItem(g.freeIds, '${fi.id}'))"
+                        >
+                          <span>${fi.name}</span>
+                          <em>免费</em>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- 2B. 付费小项（粉晶盐石 · 套餐默认勾选，点击可随时取消） -->
+                <div class="od-min-row">
+                  <div class="od-min-label"><span>付费小项</span></div>
+                  <div class="od-pill-wrap">
+                    ${DETAIL_PAID_ITEMS.map((pi) => {
+                      const sel = curGuest.paidIds.includes(pi.id);
+                      return `
+                        <button
+                          type="button"
+                          class="od-flat-pill ${sel ? 'selected' : ''}"
+                          onclick="updateDetailGuestField(g => toggleArrItem(g.paidIds, '${pi.id}'))"
+                        >
+                          <span>${sel ? '✓ ' : ''}${pi.name}</span>
+                          <em>+¥${pi.price}</em>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- 3. 是否点钟 -->
+                <div class="od-min-row">
+                  <div class="od-min-label"><span>芳疗师分配</span></div>
+                  <div class="od-pill-wrap">
+                    <button
+                      type="button"
+                      class="od-flat-pill ${!db.pointClock ? 'selected' : ''}"
+                      onclick="toggleDetailPointClock(false)"
+                    >不点钟（随机分配）</button>
+                    <button
+                      type="button"
+                      class="od-flat-pill ${db.pointClock ? 'selected' : ''}"
+                      onclick="toggleDetailPointClock(true)"
+                    >点钟选人</button>
+                  </div>
+
+                  ${
+                    db.pointClock
+                      ? `
+                      ${
+                        db.guests.length >= 2
+                          ? `<div style="display:flex;gap:6px;margin-top:8px">
+                              ${db.guests
+                                .map((g, gIdx) => {
+                                  const th = THERAPISTS.find((t) => t.id === g.therapistId) || THERAPISTS[0];
+                                  const act = state.activeScheduleGuestIdx === gIdx;
+                                  return `<button
+                                    type="button"
+                                    style="border:0;background:${act ? '#fbf5ef' : '#f6f5f8'};color:${act ? '#aa7650' : '#7b7885'};font-weight:${act ? '600' : '400'};border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer"
+                                    onclick="state.activeScheduleGuestIdx=${gIdx};render()"
+                                  >第${gIdx + 1}位：${th.id === 'auto' ? '随机' : th.name}</button>`;
+                                })
+                                .join('')}
+                            </div>`
+                          : ''
+                      }
+                      ${(() => {
+                        const targetIdx = db.guests.length >= 2 ? Math.min(state.activeScheduleGuestIdx, db.guests.length - 1) : 0;
+                        const g = db.guests[targetIdx] || db.guests[0];
+                        const candidates = db.guests.length >= 2 ? THERAPISTS : THERAPISTS.filter((t) => t.id !== 'auto');
+                        return `
+                          <div class="od-pill-wrap" style="margin-top:10px">
+                            ${candidates
+                              .map((th) => {
+                                const taken =
+                                  th.id !== 'auto' &&
+                                  db.guests.some((other, oIdx) => oIdx !== targetIdx && other.therapistId === th.id);
+                                const sel = g.therapistId === th.id;
+                                return `
+                                  <button
+                                    type="button"
+                                    class="od-flat-pill ${sel ? 'selected' : ''}"
+                                    ${taken ? 'disabled' : ''}
+                                    onclick="selectDetailTherapist(${targetIdx}, '${th.id}')"
+                                  >
+                                    <span>${th.id === 'auto' ? '随机分配' : th.name}</span>
+                                    ${th.history ? '<em>上次约过</em>' : ''}
+                                  </button>
+                                `;
+                              })
+                              .join('')}
+                          </div>
+                        `;
+                      })()}
+                    `
+                      : ''
+                  }
+                </div>
+
+                <!-- 4. 选择时间 -->
+                <div class="od-min-row">
+                  <div class="od-min-label">
+                    <span>预约时间</span>
+                    <span style="font-weight:400;font-size:11.5px;color:#9e9aa8">
+                      ${state.selectedStartSlot ? `已选 ${days[state.dayIdx].subLabel} ${state.selectedStartSlot}–${endSlotLabel}` : '请选择时间'}
+                    </span>
+                  </div>
+
+                  <div class="od-min-dates">
+                    ${days
+                      .slice(0, 5)
+                      .map((d) => {
+                        const isRest = activePointTherapists.some((t) => t.restDays.includes(d.idx));
+                        const sel = state.dayIdx === d.idx;
+                        return `
+                          <button
+                            type="button"
+                            class="od-min-date-btn ${sel ? 'selected' : ''}"
+                            onclick="state.dayIdx=${d.idx};ensureValidDetailSlot();render()"
+                          >${d.subLabel} ${d.fullLabel.replace('月', '.').replace('日', '')}${isRest ? '(休)' : ''}</button>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+
+                  <div class="od-min-times">
+                    ${['13:00', '14:00', '15:00', '16:30', '17:00', '19:00', '19:30', '20:30'].map((slot) => {
+                      const selectable = isDetailSlotSelectable(slot);
+                      const isSelected = state.selectedStartSlot === slot;
+                      return `
+                        <button
+                          type="button"
+                          class="od-min-time ${isSelected ? 'selected' : ''}"
+                          ${!selectable ? 'disabled' : ''}
+                          onclick="${selectable ? `state.selectedStartSlot='${slot}';render()` : ''}"
+                        >${slot}</button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- 极简一行次卡抵扣勾选项 -->
+                <label style="margin-top:16px;padding-top:12px;border-top:1px solid #f3f2f6;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#6e6c78;cursor:pointer">
+                  <span>使用账户次卡抵扣主项目（余 ${state.cardRemaining} 次）</span>
+                  <input
+                    type="checkbox"
+                    ${state.payMode === 'card_mix' ? 'checked' : ''}
+                    onchange="state.payMode=this.checked?'card_mix':'wechat';render()"
+                  />
+                </label>
+              </section>
+            `
           }
 
           <!-- 1:1 线上原版极简通栏按钮底栏 -->
@@ -5551,8 +5530,8 @@
         guests: [
           {
             detailProjId: 'proj_crystal_90',
-            freeIds: ['free_tea'],
-            paidIds: [],
+            freeIds: ['free_eyemask'],
+            paidIds: ['paid_crystal'],
             therapistId: nt.therapistId || 'yingzi'
           }
         ]
