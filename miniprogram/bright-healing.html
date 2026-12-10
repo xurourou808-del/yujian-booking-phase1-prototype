@@ -3601,9 +3601,11 @@
     const DETAIL_PROJECTS = [
       {
         id: 'proj_crystal_90',
+        seriesKey: 'crystal',
         title: '「桂与山茶」粉晶盐石舒压SPA·90min',
         shortTitle: '「桂与山茶」粉晶盐石舒压SPA',
         min: 90,
+        durNote: '全身舒压（推荐）',
         price: 208,
         originPrice: 378,
         oilId: 'camellia',
@@ -3613,10 +3615,27 @@
         comboText: '「桂与山茶」精油+粉晶盐石热疗组合'
       },
       {
+        id: 'proj_crystal_60',
+        seriesKey: 'crystal',
+        title: '「桂与山茶」粉晶盐石舒压SPA·60min',
+        shortTitle: '「桂与山茶」粉晶盐石舒压SPA',
+        min: 60,
+        durNote: '核心经络释压',
+        price: 178,
+        originPrice: 318,
+        oilId: 'camellia',
+        includesCrystal: true,
+        bannerImg: './assets/banner-crystal-camellia.jpg',
+        regionText: '肩颈腰背 / 躺式',
+        comboText: '「桂与山茶」精油+粉晶盐石热疗组合'
+      },
+      {
         id: 'proj_camellia_90',
+        seriesKey: 'camellia',
         title: '「桂与山茶」植物精油舒压SPA·90min',
         shortTitle: '「桂与山茶」植物精油舒压SPA',
         min: 90,
+        durNote: '全身舒压（推荐）',
         price: 188,
         originPrice: 328,
         oilId: 'camellia',
@@ -3627,9 +3646,11 @@
       },
       {
         id: 'proj_camellia_60',
+        seriesKey: 'camellia',
         title: '「桂与山茶」植物精油舒压SPA·60min',
         shortTitle: '「桂与山茶」植物精油舒压SPA',
         min: 60,
+        durNote: '核心经络释压',
         price: 159,
         originPrice: 268,
         oilId: 'camellia',
@@ -3640,15 +3661,32 @@
       },
       {
         id: 'proj_wanfeng_90',
+        seriesKey: 'wanfeng',
         title: '「晚风」凉感植物精油舒压SPA·90min',
         shortTitle: '「晚风」凉感植物精油舒压SPA',
         min: 90,
+        durNote: '全身舒压（推荐）',
         price: 188,
         originPrice: 328,
         oilId: 'wanfeng',
         includesCrystal: false,
         bannerImg: './assets/official-wanfeng-bg.jpg',
         regionText: '全身 / 躺式',
+        comboText: '夏季限定晚风精油 + 自研凉感身体霜'
+      },
+      {
+        id: 'proj_wanfeng_60',
+        seriesKey: 'wanfeng',
+        title: '「晚风」凉感植物精油舒压SPA·60min',
+        shortTitle: '「晚风」凉感植物精油舒压SPA',
+        min: 60,
+        durNote: '核心经络释压',
+        price: 159,
+        originPrice: 268,
+        oilId: 'wanfeng',
+        includesCrystal: false,
+        bannerImg: './assets/official-wanfeng-bg.jpg',
+        regionText: '肩颈腰背 / 躺式',
         comboText: '夏季限定晚风精油 + 自研凉感身体霜'
       }
     ];
@@ -4615,12 +4653,12 @@
             >购买须知</button>
           </nav>
 
-          <!-- Step 1: 选择人数和项目 -->
+          <!-- Step 1: 简化为只选人数和项目时长（60min / 90min） -->
           <section class="od-step-card" id="secStep1">
             <div class="od-step-head">
               <div class="od-step-title">
                 <span class="od-step-num-badge">1</span>
-                <span>选择人数和项目</span>
+                <span>选择人数与时长</span>
               </div>
               <span class="od-step-hint">支持多人同行 · 次卡可抵主项目</span>
             </div>
@@ -4684,7 +4722,7 @@
                                 type="button"
                                 style="border:1px solid ${act ? '#aa7650' : '#e2dad2'};background:${act ? '#fff' : 'rgba(255,255,255,0.6)'};color:${act ? '#aa7650' : '#6e6c78'};font-weight:${act ? '600' : '400'};border-radius:4px;padding:4px 9px;font-size:11.5px;cursor:pointer"
                                 onclick="state.detailBooking.activeGuestIdx=${idx};render()"
-                              >第${idx + 1}位 · ¥${gi.totalPrice}</button>`;
+                              >第${idx + 1}位 · ${gi.proj.min}m</button>`;
                             })
                             .join('')}
                         </div>`
@@ -4699,26 +4737,26 @@
                 : ''
             }
 
-            <div class="od-proj-list">
-              ${DETAIL_PROJECTS.map((p) => {
-                const sel = curGuest.detailProjId === p.id;
-                return `
-                  <button
-                    type="button"
-                    class="od-proj-opt ${sel ? 'selected' : ''}"
-                    onclick="updateDetailGuestField(g => { g.detailProjId = '${p.id}'; })"
-                  >
-                    <div style="min-width:0">
-                      <div style="font-size:13.5px;font-weight:600;color:#2a2a2d">${p.title}</div>
-                      <div style="font-size:11.5px;color:#8a8694;margin-top:3px">${p.regionText} · ${p.comboText}</div>
-                    </div>
-                    <div style="text-align:right;flex-shrink:0">
-                      <div style="font-size:14.5px;font-weight:700;color:${sel ? '#aa7650' : '#2a2a2d'}">¥${p.price}</div>
-                      <div style="font-size:11px;color:#aba7b6;text-decoration:line-through">¥${p.originPrice}</div>
-                    </div>
-                  </button>
-                `;
-              }).join('')}
+            <div class="od-addon-grid">
+              ${DETAIL_PROJECTS.filter((p) => p.seriesKey === (curInfo.proj.seriesKey || 'crystal'))
+                .map((p) => {
+                  const sel = curGuest.detailProjId === p.id;
+                  return `
+                    <button
+                      type="button"
+                      class="od-addon-chip ${sel ? 'selected' : ''}"
+                      style="padding:10px 12px"
+                      onclick="updateDetailGuestField(g => { g.detailProjId = '${p.id}'; })"
+                    >
+                      <div style="display:flex;align-items:baseline;justify-content:space-between;width:100%">
+                        <strong style="font-size:14px;color:#2a2a2d">${p.min} min</strong>
+                        <span style="font-size:13.5px;font-weight:700;color:${sel ? '#aa7650' : '#2a2a2d'}">¥${p.price}</span>
+                      </div>
+                      <span style="font-size:11px;color:#9a96a6">${p.durNote}</span>
+                    </button>
+                  `;
+                })
+                .join('')}
             </div>
           </section>
 
