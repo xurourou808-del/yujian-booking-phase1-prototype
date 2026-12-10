@@ -526,8 +526,9 @@
         <div class="quick-demo">
           <span style="font-size:12px;color:#646a73;line-height:24px;">快速模拟本周真实场景：</span>
           <button type="button" onclick="simulateCase('card')">场景A：选「其他」却填“退款买卡”</button>
-          <button type="button" onclick="simulateCase('short')">场景B：选「客诉」只填“不满意”</button>
-          <button type="button" onclick="simulateCase('coupon')">场景C：选新增「漏用券/买贵重拍」</button>
+          <button type="button" onclick="simulateCase('price')">场景B：选「其他」却填“买贵了”</button>
+          <button type="button" onclick="simulateCase('short')">场景C：选「客诉」只填“不满意”</button>
+          <button type="button" onclick="simulateCase('coupon')">场景D：选新增「忘用券重拍」</button>
         </div>
 
         <div class="modal-footer">
@@ -576,12 +577,12 @@
             <div class="bar-track"><div class="bar-fill" style="width:20%;background:#00b42a;"></div></div>
           </div>
           <div class="bar-row">
-            <div class="bar-head"><span>【新增】漏用券/买贵重拍</span><strong style="color:#00b42a;">3 单 · 15%</strong></div>
-            <div class="bar-track"><div class="bar-fill" style="width:15%;background:#00b42a;"></div></div>
+            <div class="bar-head"><span>其他平台购买（“买贵了”回流 +2）</span><strong style="color:#165dff;">3 单 · 15%</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:15%;background:#165dff;"></div></div>
           </div>
           <div class="bar-row">
-            <div class="bar-head"><span>其他平台购买</span><span>1 单 · 5%</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:5%;background:#86909c;"></div></div>
+            <div class="bar-head"><span>【新增】忘用券重拍</span><strong style="color:#00b42a;">1 单 · 5%</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:5%;background:#00b42a;"></div></div>
           </div>
           <div class="bar-row">
             <div class="bar-head"><span>其他退款（黑盒大幅收敛）</span><strong>1 单 · 5%（测试单）</strong></div>
@@ -681,9 +682,14 @@
               <td>份数 ≥2 时高亮二次核对条（项目 + 份数 + 门店）</td>
             </tr>
             <tr>
-              <td>漏用券 / 买贵了秒退</td>
-              <td><strong>3 单 / 534 元</strong></td>
-              <td>结算页默认自动勾选最优可用优惠券，并外显“已享最低价”</td>
+              <td>忘用优惠券（下单 2 分钟后秒退）</td>
+              <td><strong>1 单 / 188 元</strong></td>
+              <td>结算页默认自动勾选最优可用优惠券，免去手动领券核对</td>
+            </tr>
+            <tr>
+              <td>跨平台比价“买贵了”（他端更便宜）</td>
+              <td><strong>3 单 / 514 元</strong>（含原归类 1 单 + 买贵回流 2 单）</td>
+              <td>归口至现有「其他平台购买」监控跨渠道价差，不混入其他退款</td>
             </tr>
           </tbody>
         </table>
@@ -706,14 +712,14 @@
             <td><strong>后端</strong><br><code>lefit-spa</code></td>
             <td><code>RefundReasonTypeEnum.java</code><br><code>refunds.aggregate / list</code> 契约</td>
             <td>正式枚举仅 <code>1~7</code>（无买错/漏用券），<code>99</code> 为历史未分类；说明必填 1–200 字</td>
-            <td>新增枚举 <code>8 买错项目/规格</code>、<code>9 漏用券/买贵重拍</code>；放开查询接口白名单；兼容历史 <code>1~7</code> 与 <code>99</code>，<strong>不改数据库表结构</strong></td>
+            <td>新增枚举 <code>8 买错项目/规格</code>、<code>9 忘用券重拍</code>；放开查询接口白名单；兼容历史 <code>1~7</code> 与 <code>99</code>，<strong>不改数据库表结构</strong></td>
             <td>0.5 人日</td>
           </tr>
           <tr>
             <td><strong>前台看板</strong><br><code>yujian-pad</code></td>
             <td><code>src/exposes/Order/Components/RefundReasonInput.tsx</code><br><code>Filter.tsx</code></td>
             <td>3 列卡片网格，前台主色 <code>#ff8800</code>；选「其他」无关键词纠偏；选「客诉」无快捷标签</td>
-            <td>枚举同步新增 2 项；选「其他」含买卡/换卡词触发改选提示；选「客诉」展示快捷标签芯片</td>
+            <td>枚举同步新增 2 项；选「其他」含买卡/买贵/买错等词自动触发改选提示（「转购次卡」「其他平台购买」等）；选「客诉」展示快捷标签芯片</td>
             <td>0.5–1 人日</td>
           </tr>
           <tr>
@@ -739,14 +745,14 @@
 <script>
   const reasons = [
     { value: 1, label: '客诉以及差评退款', placeholder: '请描述具体客诉/差评点（可点上方快捷标签补充，避免仅填“不满意”）' },
-    { value: 2, label: '其他平台购买', placeholder: '请填写客户重新购买的平台名称' },
+    { value: 2, label: '其他平台购买', placeholder: '请填写更便宜或重新购买的平台名称（如小程序/美团/抖音）' },
     { value: 3, label: '转购次卡', placeholder: '请填写客户购买的次卡类型' },
     { value: 4, label: '换项目', placeholder: '请描述更换的项目' },
     { value: 8, label: '买错项目/规格', isNew: true, placeholder: '请简述买错的具体项目、时长或份数' },
-    { value: 9, label: '漏用券/买贵重拍', isNew: true, placeholder: '请简述未用券或比价重拍情况' },
+    { value: 9, label: '忘用券重拍', isNew: true, placeholder: '请简述未用券退单重拍情况' },
     { value: 6, label: '小恍等 30 分钟退款', placeholder: '请简要描述客户退款原因' },
     { value: 7, label: '神秘访客', placeholder: '请简要描述退款情况' },
-    { value: 5, label: '其他退款', placeholder: '若属于买错/漏用券/转购次卡请优先选上方对应项' },
+    { value: 5, label: '其他退款', placeholder: '若属于他端更便宜/买错/忘用券/转购次卡请优先选上方对应项' },
   ];
 
   let selectedReason = null;
@@ -791,9 +797,13 @@
       suggestedReason = 8;
       alertTxt.textContent = '检测到说明涉及“买错”，建议一键改选新增的「买错项目/规格」。';
       alertEl.classList.add('show');
-    } else if (selectedReason === 5 && /券|买贵|价格/.test(txt)) {
+    } else if (selectedReason === 5 && /买贵|便宜|美团|抖音|大众|其他平台/.test(txt)) {
+      suggestedReason = 2;
+      alertTxt.textContent = '检测到说明涉及“买贵/其他平台更便宜”，建议一键改选现有的「其他平台购买」。';
+      alertEl.classList.add('show');
+    } else if (selectedReason === 5 && /券/.test(txt)) {
       suggestedReason = 9;
-      alertTxt.textContent = '检测到说明涉及“用券/买贵”，建议一键改选新增的「漏用券/买贵重拍」。';
+      alertTxt.textContent = '检测到说明涉及“忘用券”，建议一键改选新增的「忘用券重拍」。';
       alertEl.classList.add('show');
     } else {
       alertEl.classList.remove('show');
@@ -819,6 +829,10 @@
     if (type === 'card') {
       selectReason(5);
       input.value = '退款买卡';
+      onDescChange();
+    } else if (type === 'price') {
+      selectReason(5);
+      input.value = '买贵了，其他平台更便宜';
       onDescChange();
     } else if (type === 'short') {
       selectReason(1);
