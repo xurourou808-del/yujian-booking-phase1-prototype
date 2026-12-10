@@ -499,13 +499,8 @@
           <div><span>可退金额：</span><strong style="color:#cf1322;">¥188.00</strong></div>
         </div>
 
-        <div class="field-label">退款原因（沿用现有 7 项编码，零后端改动；文案优化 + 智能防误选）</div>
+        <div class="field-label">退款原因</div>
         <div class="reason-grid" id="reasonGrid"></div>
-
-        <div id="smartAlert" class="smart-alert">
-          <span id="smartAlertText">检测到说明涉及买卡/换卡，建议改选「转购次卡」以保证报表归因准确。</span>
-          <button type="button" onclick="applySuggestion()">一键切换</button>
-        </div>
 
         <div id="complaintChips" class="chips-wrap">
           <span style="font-size:12px;color:#646a73;line-height:26px;">快捷补充原因：</span>
@@ -520,6 +515,11 @@
         <div class="textarea-meta">
           <span id="descHint">必填，1–200 字</span>
           <span><span id="charCount">0</span> / 200</span>
+        </div>
+
+        <div id="smartAlert" class="smart-alert" style="border-left:4px solid #fa8c16;">
+          <span id="smartAlertText" style="font-weight:600;"></span>
+          <button type="button" id="smartAlertBtn" onclick="applySuggestion()">改选</button>
         </div>
 
         <div class="quick-demo">
@@ -670,18 +670,22 @@
     const txt = document.getElementById('descInput').value.trim();
     const alertEl = document.getElementById('smartAlert');
     const alertTxt = document.getElementById('smartAlertText');
+    const alertBtn = document.getElementById('smartAlertBtn');
     suggestedReason = null;
     if (selectedReason === 5 && /次卡|买卡|换卡/.test(txt)) {
       suggestedReason = 3;
-      alertTxt.textContent = '检测到说明涉及“买卡/换卡”，建议一键改选现有的「改买次卡 / 换卡」（枚举 3）。';
+      alertTxt.textContent = '⚠️ 当前填写属于“买卡/换卡”退款，请勿选「其他退款」';
+      alertBtn.textContent = '改选「改买次卡 / 换卡」';
       alertEl.classList.add('show');
     } else if (selectedReason === 5 && /买错|拍错|选错/.test(txt)) {
       suggestedReason = 4;
-      alertTxt.textContent = '检测到说明涉及“买错”，建议一键改选现有的「买错 / 换项目」（枚举 4）。';
+      alertTxt.textContent = '⚠️ 当前填写属于“买错项目/规格”，请勿选「其他退款」';
+      alertBtn.textContent = '改选「买错 / 换项目」';
       alertEl.classList.add('show');
     } else if (selectedReason === 5 && /买贵|便宜|美团|抖音|大众|其他平台/.test(txt)) {
       suggestedReason = 2;
-      alertTxt.textContent = '检测到说明涉及“买贵/其他平台更便宜”，建议一键改选现有的「美团、抖音等购买」（枚举 2）。';
+      alertTxt.textContent = '⚠️ 当前填写属于“其他平台更便宜”，请勿选「其他退款」';
+      alertBtn.textContent = '改选「美团、抖音等购买」';
       alertEl.classList.add('show');
     } else {
       alertEl.classList.remove('show');
