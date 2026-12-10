@@ -2358,48 +2358,49 @@
       background: #8c5a3c !important;
     }
 
-    /* ====== 小红书 Pinned 同款：图钉叠卡便利贴芳疗便签 UI & 撕页动效 ====== */
+    /* ====== 小红书 Pinned 1:1 极简还原：图钉叠卡便利贴 UI & 撕页动效 ====== */
     .pinned-page {
       min-height: 100vh;
-      background: #f6f4f0;
-      padding: 14px 20px calc(44px + env(safe-area-inset-bottom, 0px));
-      color: #2e231c;
+      background: #f7f8fa;
+      padding: 14px 20px calc(18px + env(safe-area-inset-bottom, 0px));
+      color: #18181b;
+      display: flex;
+      flex-direction: column;
       user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
     }
     .pn-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
     }
     .pn-circle-back {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: 0;
-      background: #ece8e1;
-      color: #2e231c;
-      font-size: 18px;
+      background: #efeff2;
+      color: #18181b;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
     .pn-brand-script {
-      font-family: "Georgia", "STKaiti", "Kaiti SC", serif;
+      font-family: "Caveat", "Segoe Print", "Bradley Hand", "STKaiti", "Kaiti SC", cursive;
       font-style: italic;
       font-weight: 700;
-      font-size: 20px;
-      color: #2e231c;
-      letter-spacing: 0.3px;
+      font-size: 22px;
+      color: #18181b;
+      letter-spacing: -0.2px;
     }
     .pn-bell-pill {
       height: 34px;
-      padding: 0 12px;
+      padding: 0 11px;
       border-radius: 999px;
       border: 0;
-      background: #ece8e1;
-      color: #2e231c;
+      background: #efeff2;
+      color: #18181b;
       font-size: 12px;
       font-weight: 600;
       display: inline-flex;
@@ -2411,38 +2412,39 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      margin-top: 18px;
     }
     .pn-summary-left {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
-      color: #2e231c;
+      color: #18181b;
+      letter-spacing: -0.2px;
     }
     .pn-summary-left span {
       font-weight: 500;
-      color: #a39488;
+      color: #9ca3af;
       margin-left: 5px;
       font-size: 15px;
     }
     .pn-stepper-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
     .pn-counter {
-      font-size: 13px;
-      font-weight: 600;
-      color: #9c8e82;
+      font-size: 12px;
+      font-weight: 500;
+      color: #9ca3af;
       margin-right: 4px;
+      font-variant-numeric: tabular-nums;
     }
     .pn-step-arrow {
-      width: 32px;
-      height: 32px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: 0;
-      background: #ece8e1;
-      color: #2e231c;
-      font-size: 16px;
+      background: #efeff2;
+      color: #3f3f46;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -2451,79 +2453,101 @@
     }
     .pn-step-arrow:active {
       transform: scale(0.92);
-      background: #e2dcd3;
+      background: #e4e4e8;
     }
     .pn-deck-stage {
       position: relative;
-      width: 318px;
-      height: 322px;
-      margin: 12px auto 26px;
-      perspective: 900px;
+      width: 326px;
+      height: 332px;
+      margin: 26px auto 34px;
+      flex-shrink: 0;
     }
+    /* 图钉固定在顶部背胶条正中偏上，带真实针孔椭圆接触投影 */
     .pn-pushpin {
       position: absolute;
-      top: -10px;
+      top: 0px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 25;
-      width: 24px;
-      height: 28px;
+      width: 22px;
+      height: 26px;
       pointer-events: none;
     }
+    .pn-pushpin__contact-shadow {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 11px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.48);
+      filter: blur(0.6px);
+    }
+    .pn-pushpin__needle {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 5px;
+      background: #3f3f46;
+    }
     .pn-pushpin__head {
-      width: 22px;
-      height: 22px;
+      position: relative;
+      z-index: 2;
+      width: 18px;
+      height: 18px;
       margin: 0 auto;
       border-radius: 50%;
-      background: radial-gradient(circle at 34% 30%, #7d7068 0%, #2c211b 45%, #150f0c 100%);
-      box-shadow: 0 5px 10px rgba(28, 18, 12, 0.36);
-      position: relative;
+      background: radial-gradient(circle at 35% 28%, #6b6b73 0%, #1f1f23 44%, #09090b 100%);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.28);
     }
     .pn-pushpin__head::after {
       content: "";
       position: absolute;
-      top: 4px;
-      left: 5px;
+      top: 3px;
+      left: 4px;
       width: 5px;
-      height: 5px;
+      height: 3.5px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.78);
-    }
-    .pn-pushpin__needle {
-      width: 3px;
-      height: 6px;
-      margin: -1px auto 0;
-      background: #5a4d46;
-      border-radius: 0 0 2px 2px;
+      transform: rotate(-28deg);
+      background: rgba(255, 255, 255, 0.85);
     }
     .pn-back-sheet {
       position: absolute;
-      inset: 6px;
-      border-radius: 4px;
-      box-shadow: 0 10px 24px rgba(61, 38, 22, 0.08);
+      top: 10px;
+      left: 4px;
+      right: 4px;
+      bottom: 0;
+      border-radius: 2px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
       transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 280ms ease;
       pointer-events: none;
     }
     .pn-back-sheet.layer-2 {
-      transform: rotate(-3.4deg) translate(-4px, 5px);
+      transform: rotate(-3.2deg) translate(-5px, 4px);
       z-index: 1;
     }
     .pn-back-sheet.layer-1 {
-      transform: rotate(2.7deg) translate(5px, 4px);
+      transform: rotate(2.4deg) translate(4px, 5px);
       z-index: 2;
     }
     .pn-sticky-card {
       position: absolute;
-      inset: 0;
+      top: 10px;
+      left: 0;
+      right: 0;
+      bottom: 0;
       z-index: 10;
-      border-radius: 4px;
+      border-radius: 2px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       box-shadow:
-        0 16px 34px rgba(61, 38, 22, 0.13),
-        0 2px 6px rgba(61, 38, 22, 0.06);
-      transform-origin: 50% 10px;
+        0 14px 26px rgba(0, 0, 0, 0.08),
+        0 2px 5px rgba(0, 0, 0, 0.04);
+      transform-origin: 50% 8px;
       touch-action: pan-y;
       cursor: grab;
       overflow: hidden;
@@ -2531,51 +2555,54 @@
     }
     .pn-sticky-card:active { cursor: grabbing; }
     .pn-sticky-card.peel-left {
-      transform: translateX(-118%) rotate(-12deg) !important;
+      transform: translateX(-118%) rotate(-11deg) !important;
       opacity: 0;
     }
     .pn-sticky-card.peel-right {
-      transform: translateX(118%) rotate(12deg) !important;
+      transform: translateX(118%) rotate(11deg) !important;
       opacity: 0;
     }
     @keyframes pnInkReveal {
-      0% { opacity: 0.12; transform: translateY(3px); }
-      100% { opacity: 1; transform: translateY(0); }
+      0% { opacity: 0.08; }
+      100% { opacity: 1; }
     }
     .pn-sticky-card.ink-enter .pn-hand-body,
     .pn-sticky-card.ink-enter .pn-card-foot {
-      animation: pnInkReveal 240ms ease forwards;
+      animation: pnInkReveal 220ms ease forwards;
     }
     .pn-adhesive-band {
-      height: 42px;
-      padding: 0 18px;
+      height: 36px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.4px;
-      color: rgba(46, 35, 28, 0.62);
-      background: rgba(61, 38, 22, 0.045);
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      color: rgba(24, 24, 27, 0.48);
+      background: rgba(0, 0, 0, 0.032);
     }
     .pn-hand-body {
-      padding: 10px 22px 6px;
+      padding: 0 24px 6px;
       text-align: center;
-      font-family: "STKaiti", "Kaiti SC", "KaiTi", "Georgia", cursive, serif;
-      font-size: 24px;
-      line-height: 1.52;
-      color: #241b15;
+      font-family: "STKaiti", "Kaiti SC", "KaiTi", "Caveat", cursive, serif;
+      font-size: 25px;
+      line-height: 1.46;
+      color: #18181b;
     }
     .pn-hand-line {
       position: relative;
-      display: block;
+      display: table;
+      margin: 0 auto;
       font-weight: 700;
+      letter-spacing: 0.3px;
     }
     .pn-hand-muted {
       font-weight: 400;
-      color: rgba(46, 35, 28, 0.46);
+      color: rgba(24, 24, 27, 0.42);
       font-size: 21px;
-      margin: 0 3px;
+      margin: 0 4px;
     }
     .pn-underline-wrap {
       position: relative;
@@ -2583,41 +2610,29 @@
     }
     .pn-underline-bar {
       position: absolute;
-      left: -2px;
-      right: -2px;
+      left: -1px;
+      right: -1px;
       bottom: 1px;
-      height: 3.5px;
-      border-radius: 4px;
-      transform: rotate(-1.1deg);
-      opacity: 0.85;
+      height: 2.5px;
+      border-radius: 3px;
+      transform: rotate(-1deg);
     }
     .pn-sticky-card.is-done .pn-hand-line {
-      color: rgba(46, 35, 28, 0.46);
+      color: rgba(24, 24, 27, 0.42);
     }
     .pn-sticky-card.is-done .pn-hand-line::after {
       content: "";
       position: absolute;
-      left: 10%;
-      right: 10%;
+      left: -4px;
+      right: -4px;
       top: 53%;
-      height: 2.5px;
-      background: rgba(46, 35, 28, 0.48);
-      border-radius: 3px;
-      transform: rotate(-0.8deg);
-    }
-    .pn-postscript {
-      margin-top: 8px;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-      font-size: 12px;
-      color: rgba(46, 35, 28, 0.65);
-      font-weight: 400;
+      height: 2px;
+      background: rgba(24, 24, 27, 0.48);
+      border-radius: 2px;
+      transform: rotate(-0.7deg);
     }
     .pn-card-foot {
       padding: 0 18px 16px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 8px;
     }
     .pn-foot-cta {
       border: 0;
@@ -2625,67 +2640,57 @@
       padding: 0;
       text-align: left;
       cursor: pointer;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     }
     .pn-foot-cta__main {
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 700;
-      color: #241b15;
-      display: flex;
+      color: #18181b;
+      display: inline-flex;
       align-items: center;
       gap: 4px;
     }
     .pn-foot-cta__sub {
       margin-top: 2px;
-      font-size: 11px;
-      color: rgba(46, 35, 28, 0.54);
-    }
-    .pn-mini-action-pill {
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(46, 35, 28, 0.16);
-      background: rgba(255, 255, 255, 0.48);
-      color: #2e231c;
-      font-size: 11px;
-      font-weight: 600;
-      white-space:nowrap;
-      cursor: pointer;
+      font-size: 10.5px;
+      color: rgba(24, 24, 27, 0.4);
     }
     .pn-filter-track {
       display: flex;
       align-items: center;
-      padding: 4px;
+      padding: 3px;
       border-radius: 999px;
-      background: #ece8e1;
-      margin-bottom: 16px;
+      background: #efeff2;
     }
     .pn-filter-pill {
       flex: 1;
-      height: 34px;
+      height: 32px;
       border-radius: 999px;
       border: 0;
       background: transparent;
-      color: #7a6a5e;
+      color: #71717a;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       transition: background 150ms ease, color 150ms ease;
     }
     .pn-filter-pill.active {
       background: #ffffff;
-      color: #2e231c;
-      box-shadow: 0 2px 8px rgba(61, 38, 22, 0.08);
+      color: #18181b;
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
     }
     .pn-archive-card {
       background: #ffffff;
       border-radius: 18px;
-      padding: 6px 14px;
-      box-shadow: 0 6px 20px rgba(61, 38, 22, 0.04);
+      padding: 2px 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
     }
     .pn-archive-row {
       width: 100%;
-      padding: 11px 2px;
+      padding: 12px 2px;
       border: 0;
-      border-bottom: 1px solid #f3ede6;
+      border-bottom: 1px solid #f2f3f6;
       background: transparent;
       display: flex;
       align-items: center;
@@ -2695,20 +2700,19 @@
     }
     .pn-archive-row:last-child { border-bottom: 0; }
     .pn-mini-note-ico {
-      width: 42px;
-      height: 42px;
-      border-radius: 4px;
+      width: 38px;
+      height: 38px;
+      border-radius: 2px;
       flex-shrink: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-family: "Georgia", "STKaiti", serif;
+      font-family: "Caveat", "Georgia", "STKaiti", cursive;
       font-style: italic;
       font-weight: 700;
-      font-size: 12px;
-      color: #2e231c;
-      box-shadow: 0 3px 8px rgba(61, 38, 22, 0.1);
+      font-size: 11px;
+      color: #18181b;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.07);
       position: relative;
       overflow: hidden;
     }
@@ -2718,20 +2722,17 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 7px;
-      background: rgba(61, 38, 22, 0.07);
+      height: 6px;
+      background: rgba(0, 0, 0, 0.05);
     }
     .pn-footer-date {
-      margin-top: 16px;
-      padding: 0 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      color: #9c8e82;
+      padding: 2px 2px 0;
+      font-size: 12.5px;
+      color: #9ca3af;
     }
     .pn-footer-date strong {
-      color: #2e231c;
+      color: #18181b;
+      font-weight: 700;
       margin-right: 5px;
     }
 
@@ -3131,19 +3132,18 @@
         {
           id: 'pn1',
           cat: 'camellia',
-          catLabel: '桂与山茶 · 粉晶热疗',
+          catLabel: '桂与山茶',
           dateShort: '12.08',
-          timeMeta: '今日 18:30 · 颖子',
-          bg: '#FAE79D',
-          underline: '#D4802A',
-          line1Bold: '右侧斜方肌',
-          line1Muted: '深层松解',
-          line2Muted: '配合',
-          line2Bold: '粉晶盐石温敷',
+          timeMeta: '今日 18:30',
+          bg: '#FBF09B',
+          underline: '#E08E2D',
+          line1Bold: '右侧斜方肌松解',
+          line1Muted: '',
+          line2Muted: '芳疗师',
+          line2Bold: '颖子',
           line3Muted: '今晚',
-          line3Bold: '4h内勿冲凉水澡',
-          postscript: '记得多喝温热草本水，早点休息睡个好觉',
-          storeMeta: '杭州中心店 · 小隐 90min + 粉晶盐石',
+          line3Bold: '4h勿冲凉水',
+          storeMeta: '杭州中心店 · 小隐 90m',
           therapistId: 'yingzi',
           therapistName: '颖子',
           oilId: 'camellia',
@@ -3155,67 +3155,64 @@
         {
           id: 'pn2',
           cat: 'wanfeng',
-          catLabel: '晚风 · 凉感舒压',
+          catLabel: '晚风',
           dateShort: '11.24',
-          timeMeta: '11.24 · 颖子',
-          bg: '#F7D3C0',
-          underline: '#C86B4B',
-          line1Bold: '久坐肩胛骨缝',
-          line1Muted: '慢揉开结',
-          line2Muted: '辅以',
-          line2Bold: '白栀子凉感霜',
+          timeMeta: '11月24日',
+          bg: '#D4F3B7',
+          underline: '#57A846',
+          line1Bold: '肩胛骨缝揉开结',
+          line1Muted: '',
+          line2Muted: '芳疗师',
+          line2Bold: '颖子',
           line3Muted: '睡前',
-          line3Bold: '热敷颈后10分钟',
-          postscript: '避开空调冷风直吹后颈，肩背会松快很多',
-          storeMeta: '杭州中心店 · 小隐 90min · 晚风精油',
+          line3Bold: '热敷10分钟',
+          storeMeta: '杭州中心店 · 小隐 90m',
           therapistId: 'yingzi',
           therapistName: '颖子',
           oilId: 'wanfeng',
           paidIds: [],
           done: false,
           echoed: true,
-          echoSummary: '力道恰到好处 · 安静不推销'
+          echoSummary: '力道恰到好处'
         },
         {
           id: 'pn3',
-          cat: 'camellia',
-          catLabel: '奥斯汀的玫瑰',
+          cat: 'rose',
+          catLabel: '奥斯汀玫瑰',
           dateShort: '11.09',
-          timeMeta: '11.09 · 莹莹',
-          bg: '#F6D7DF',
-          underline: '#C05E7C',
-          line1Bold: '头皮与太阳穴',
-          line1Muted: '芳香指压',
-          line2Muted: '舒缓',
-          line2Bold: '连日浅眠紧绷',
+          timeMeta: '11月09日',
+          bg: '#F8D3C2',
+          underline: '#D96B52',
+          line1Bold: '头皮太阳穴指压',
+          line1Muted: '',
+          line2Muted: '芳疗师',
+          line2Bold: '莹莹',
           line3Muted: '枕边',
-          line3Bold: '滴1滴玫瑰安神',
-          postscript: '肩颈热敷包睡前微波炉加热 30 秒即可复用',
-          storeMeta: '杭州中心店 · 小隐 90min · 奥斯汀的玫瑰',
+          line3Bold: '滴玫瑰安神',
+          storeMeta: '杭州中心店 · 小隐 90m',
           therapistId: 'yingying',
           therapistName: '莹莹',
           oilId: 'rose',
           paidIds: [],
           done: false,
           echoed: true,
-          echoSummary: '手法细腻柔和 · 助眠放松'
+          echoSummary: '手法细腻柔和'
         },
         {
           id: 'pn4',
           cat: 'wanfeng',
-          catLabel: '大地摇篮曲 · 已践行',
+          catLabel: '大地摇篮曲',
           dateShort: '10.19',
-          timeMeta: '已践行 ✓',
-          bg: '#EDE1C9',
-          underline: '#8C5A3C',
-          line1Bold: '腰背深层筋膜',
-          line1Muted: '温油舒展',
-          line2Muted: '睡前',
-          line2Bold: '温水泡脚15分钟',
-          line3Muted: '放下手机',
+          timeMeta: '已践行',
+          bg: '#CBECE1',
+          underline: '#4C9A82',
+          line1Bold: '腰背筋膜温油展',
+          line1Muted: '',
+          line2Muted: '芳疗师',
+          line2Bold: '颖子',
+          line3Muted: '睡前',
           line3Bold: '23点前入睡',
-          postscript: '养护叮嘱已全部打卡践行，身体状态很棒',
-          storeMeta: '西溪天街店 · 小隐 90min · 大地摇篮曲',
+          storeMeta: '西溪天街店 · 小隐 90m',
           therapistId: 'yingzi',
           therapistName: '颖子',
           oilId: 'lullaby',
@@ -4378,13 +4375,13 @@
 
     function getFilteredPinnedNotes() {
       if (state.pinnedFilter === 'camellia') {
-        return state.pinnedNotes.filter((n) => n.oilId === 'camellia' || n.oilId === 'rose');
+        return state.pinnedNotes.filter((n) => n.cat === 'camellia');
       }
       if (state.pinnedFilter === 'wanfeng') {
-        return state.pinnedNotes.filter((n) => n.oilId === 'wanfeng' || n.oilId === 'lullaby');
+        return state.pinnedNotes.filter((n) => n.cat === 'wanfeng');
       }
-      if (state.pinnedFilter === 'todo') {
-        return state.pinnedNotes.filter((n) => !n.echoed);
+      if (state.pinnedFilter === 'rose') {
+        return state.pinnedNotes.filter((n) => n.cat === 'rose');
       }
       return state.pinnedNotes;
     }
@@ -4541,41 +4538,51 @@
       const cur = list[safeIdx] || state.pinnedNotes[0];
       const next1 = list.length > 1 ? list[(safeIdx + 1) % list.length] : state.pinnedNotes[1];
       const next2 = list.length > 2 ? list[(safeIdx + 2) % list.length] : state.pinnedNotes[2];
-      const unreadTodoCount = state.pinnedNotes.filter((n) => !n.echoed).length;
+      const previewRows = state.pinnedNotes.filter((n) => n.id !== cur.id).slice(0, 2);
+      const unreadCount = state.pinnedNotes.filter((n) => !n.echoed).length || 1;
 
       return `
         <div class="pinned-page">
-          <!-- 1:1 Pinned 顶栏：圆返回 + 手写斜体标题 + 右侧提醒胶囊 -->
-          <header class="pn-topbar">
-            <button type="button" class="pn-circle-back" aria-label="返回" onclick="goBackFromSubpage()">‹</button>
-            <div class="pn-brand-script">Pinned · 芳疗便签</div>
-            <button
-              type="button"
-              class="pn-bell-pill"
-              onclick="state.pinnedFilter='todo';state.pinnedIdx=0;render()"
-            >
-              <span>✉</span>
-              <span>${state.pinnedNotes.length}</span>
-            </button>
-          </header>
+          <div>
+            <!-- 1:1 Pinned 极简顶栏 -->
+            <header class="pn-topbar">
+              <button type="button" class="pn-circle-back" aria-label="返回" onclick="goBackFromSubpage()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <div class="pn-brand-script">Pinned</div>
+              <button
+                type="button"
+                class="pn-bell-pill"
+                onclick="openEchoSheetForNote('${cur.id}')"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>${unreadCount}</span>
+              </button>
+            </header>
 
-          <!-- 汇总计数与左右翻页器（对标 7 meetings Today | 1/7 < >） -->
-          <div class="pn-summary-bar">
-            <div class="pn-summary-left">
-              ${list.length} 张便签<span>芳疗师手记</span>
-            </div>
-            <div class="pn-stepper-group">
-              <span class="pn-counter">${safeIdx + 1}/${list.length}</span>
-              <button type="button" class="pn-step-arrow" aria-label="上一张便利贴" onclick="flipPinnedNote(-1)">‹</button>
-              <button type="button" class="pn-step-arrow" aria-label="下一张便利贴" onclick="flipPinnedNote(1)">›</button>
+            <!-- 1:1 汇总计数与步进栏：4 张便签 今日 | 1/4 < > -->
+            <div class="pn-summary-bar">
+              <div class="pn-summary-left">
+                ${list.length} 张便签<span>本季</span>
+              </div>
+              <div class="pn-stepper-group">
+                <span class="pn-counter">${safeIdx + 1}/${list.length}</span>
+                <button type="button" class="pn-step-arrow" aria-label="上一张便利贴" onclick="flipPinnedNote(-1)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="pn-step-arrow" aria-label="下一张便利贴" onclick="flipPinnedNote(1)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- 核心图钉叠卡便利贴区（支持左右拖拽撕页 & 点击 ‹ › 翻页） -->
+          <!-- 1:1 图钉叠卡便利贴（大面积留白 · 仅 3 行手写字 + 左下角轻量动作） -->
           <div class="pn-deck-stage">
             <div class="pn-pushpin" aria-hidden="true">
               <div class="pn-pushpin__head"></div>
               <div class="pn-pushpin__needle"></div>
+              <div class="pn-pushpin__contact-shadow"></div>
             </div>
 
             ${next2 ? `<div class="pn-back-sheet layer-2" style="background:${next2.bg}"></div>` : ''}
@@ -4590,15 +4597,14 @@
                 <span>${cur.catLabel}</span>
                 <button
                   type="button"
-                  style="border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;padding:2px 0"
-                  title="点击标记养护叮嘱已践行"
+                  style="border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;padding:0"
                   onclick="toggleNoteDoneState('${cur.id}')"
                 >${cur.timeMeta}</button>
               </div>
 
               <div class="pn-hand-body">
                 <span class="pn-hand-line">
-                  ${cur.line1Bold}<span class="pn-hand-muted">${cur.line1Muted}</span>
+                  ${cur.line1Bold}${cur.line1Muted ? `<span class="pn-hand-muted">${cur.line1Muted}</span>` : ''}
                 </span>
                 <span class="pn-hand-line">
                   <span class="pn-hand-muted">${cur.line2Muted}</span>${cur.line2Bold}
@@ -4610,85 +4616,79 @@
                     ${!cur.done ? `<span class="pn-underline-bar" style="background:${cur.underline}"></span>` : ''}
                   </span>
                 </span>
-                <div class="pn-postscript">“${cur.postscript}”</div>
               </div>
 
               <div class="pn-card-foot">
-                <button type="button" class="pn-foot-cta" onclick="rebookFromPinnedNote('${cur.id}')">
-                  <div class="pn-foot-cta__main">
-                    <span>按同款配方再约 ${cur.therapistName}</span>
-                    <span>↗</span>
-                  </div>
-                  <div class="pn-foot-cta__sub">${cur.storeMeta}</div>
-                </button>
-
-                <button
-                  type="button"
-                  class="pn-mini-action-pill"
-                  onclick="openEchoSheetForNote('${cur.id}')"
-                >${cur.echoed ? '✓ 已回音' : '写回音 ✎'}</button>
+                ${
+                  cur.done
+                    ? '<div style="height:26px"></div>'
+                    : `<button type="button" class="pn-foot-cta" onclick="openEchoSheetForNote('${cur.id}')">
+                        <div class="pn-foot-cta__main">
+                          <span>${cur.echoed ? `再约 ${cur.therapistName}` : '写回音 / 再约她'}</span>
+                          <span>↗</span>
+                        </div>
+                        <div class="pn-foot-cta__sub">${cur.storeMeta}</div>
+                      </button>`
+                }
               </div>
             </article>
           </div>
 
-          <div style="text-align:center;font-size:11px;color:#a39488;margin:-12px 0 16px">
-            左右拖动便利贴或点击右上角 ‹ › 一张张翻阅 · 点击右上日期可划践行线
-          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <!-- 1:1 极简四栏筛选胶囊（2字短签） -->
+            <div class="pn-filter-track">
+              ${[
+                { k: 'all', label: '全部' },
+                { k: 'camellia', label: '山茶' },
+                { k: 'wanfeng', label: '晚风' },
+                { k: 'rose', label: '玫瑰' }
+              ]
+                .map(
+                  (f) => `
+                <button
+                  type="button"
+                  class="pn-filter-pill ${state.pinnedFilter === f.k ? 'active' : ''}"
+                  onclick="state.pinnedFilter='${f.k}';state.pinnedIdx=0;render()"
+                >${f.label}</button>
+              `
+                )
+                .join('')}
+            </div>
 
-          <!-- 分段胶囊筛选条（对标 All | Work | School | Personal） -->
-          <div class="pn-filter-track">
-            ${[
-              { k: 'all', label: '全部' },
-              { k: 'camellia', label: '桂与山茶/花香' },
-              { k: 'wanfeng', label: '晚风/草木' },
-              { k: 'todo', label: unreadTodoCount ? `待回音(${unreadTodoCount})` : '待回音' }
-            ]
-              .map(
-                (f) => `
-              <button
-                type="button"
-                class="pn-filter-pill ${state.pinnedFilter === f.k ? 'active' : ''}"
-                onclick="state.pinnedFilter='${f.k}';state.pinnedIdx=0;render()"
-              >${f.label}</button>
-            `
-              )
-              .join('')}
-          </div>
-
-          <!-- 底部圆角白卡列表 + 迷你微斜彩色便利贴图标（1:1 对标视频底部列表） -->
-          <section class="pn-archive-card">
-            ${state.pinnedNotes
-              .map(
-                (nt, i) => `
-              <button
-                type="button"
-                class="pn-archive-row"
-                onclick="jumpToPinnedNote('${nt.id}')"
-              >
-                <div
-                  class="pn-mini-note-ico"
-                  style="background:${nt.bg};transform:rotate(${i % 2 === 0 ? '-4deg' : '3.5deg'})"
+            <!-- 1:1 仅展示 2 条极简独立白卡预览 -->
+            <section class="pn-archive-card">
+              ${previewRows
+                .map(
+                  (nt, i) => `
+                <button
+                  type="button"
+                  class="pn-archive-row"
+                  onclick="jumpToPinnedNote('${nt.id}')"
                 >
-                  <span style="margin-top:4px">${nt.dateShort}</span>
-                </div>
-                <div style="flex:1;min-width:0">
-                  <div style="font-size:13px;font-weight:700;color:#2e231c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-                    ${nt.line1Bold}${nt.line1Muted} · ${nt.line2Bold}
+                  <div
+                    class="pn-mini-note-ico"
+                    style="background:${nt.bg};transform:rotate(${i % 2 === 0 ? '-4deg' : '3.5deg'})"
+                  >
+                    <span style="margin-top:3px">${nt.dateShort}</span>
                   </div>
-                  <div style="font-size:11px;color:#8c7b6e;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-                    ${nt.catLabel.split(' · ')[0]} · 芳疗师 ${nt.therapistName} · ${nt.echoed ? `已回音(${nt.echoSummary.split(' · ')[0]})` : '待写回音'}
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:13px;font-weight:600;color:#18181b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                      ${nt.line1Bold}
+                    </div>
+                    <div style="font-size:11px;color:#9ca3af;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                      ${nt.catLabel} · ${nt.therapistName} · 90 min
+                    </div>
                   </div>
-                </div>
-                <span style="color:#b8aa9d;font-size:16px">›</span>
-              </button>
-            `
-              )
-              .join('')}
-          </section>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c4c4cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+              `
+                )
+                .join('')}
+            </section>
 
-          <div class="pn-footer-date">
-            <div><strong>隅间芳疗手记</strong>2026 秋冬疗愈季</div>
-            <span>点选列表可直达对应便签</span>
+            <div class="pn-footer-date">
+              <strong>周三</strong>12月10日
+            </div>
           </div>
         </div>
       `;
@@ -5549,9 +5549,14 @@
                   : ''
               }
 
-              <button type="button" class="ht-btn-go" style="width:100%" onclick="saveEchoForPinnedNote()">
-                贴上我的回音
-              </button>
+              <div class="ht-dock-actions">
+                <button type="button" class="ht-btn-bag" onclick="state.showEchoModalNoteId='';rebookFromPinnedNote('${nt.id}')">
+                  同款配方再约 ↗
+                </button>
+                <button type="button" class="ht-btn-go" onclick="saveEchoForPinnedNote()">
+                  贴上我的回音
+                </button>
+              </div>
             </div>
           </div>
         `;
