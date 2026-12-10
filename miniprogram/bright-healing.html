@@ -3438,7 +3438,7 @@
       gap: 7px;
     }
     .od-min-time {
-      height: 34px;
+      height: 36px;
       border-radius: 4px;
       border: 1px solid transparent;
       background: #f6f5f8;
@@ -3457,6 +3457,203 @@
       cursor: not-allowed;
     }
 
+    /* 昼夜两段时段切换（借鉴拾意之径） */
+    .od-period-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .od-period-btn {
+      height: 32px;
+      border-radius: 4px;
+      border: 1px solid #eceaf2;
+      background: #faf9fc;
+      color: #7b7885;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .od-period-btn.active {
+      border-color: #aa7650;
+      background: #fbf5ef;
+      color: #8f5c38;
+      font-weight: 600;
+    }
+
+    /* 点钟选人卡片（带微错峰顺延提示） */
+    .od-th-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .od-th-item {
+      padding: 9px 10px;
+      border-radius: 5px;
+      border: 1px solid #efeff4;
+      background: #f8f7fa;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .od-th-item.selected {
+      border-color: #aa7650;
+      background: #fbf5ef;
+    }
+    .od-th-item:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .od-th-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .od-th-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #2a2a2d;
+    }
+    .od-th-item.selected .od-th-name {
+      color: #8f5c38;
+    }
+    .od-th-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: #f3e8dd;
+      color: #98623c;
+      font-weight: 500;
+    }
+    .od-th-avail {
+      font-size: 11px;
+      color: #5b8c67;
+    }
+    .od-th-avail.delay {
+      color: #b5733d;
+    }
+    .od-th-avail.rest {
+      color: #b4b0be;
+    }
+
+    /* 底栏左价格+明细抽屉 / 右确认按钮（借鉴泰合玺） */
+    .od-bottom-split {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .od-bottom-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .od-bottom-price-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .od-bottom-price-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: #2a2a2d;
+      line-height: 1.1;
+    }
+    .od-detail-toggle {
+      border: 0;
+      background: transparent;
+      color: #8a8694;
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+    .od-price-drawer {
+      position: fixed;
+      left: 50%;
+      bottom: 58px;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-top: 1px solid #ebe7e2;
+      border-radius: 12px 12px 0 0;
+      padding: 14px 16px 18px;
+      z-index: 44;
+      box-shadow: 0 -10px 26px rgba(34, 24, 17, 0.12);
+    }
+    .od-drawer-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 20, 18, 0.32);
+      z-index: 43;
+    }
+    .od-drawer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #55525e;
+      padding: 5px 0;
+    }
+
+    /* 独立「确认预约」页（融合常乐锁位倒计时+管家式暖心备注+退改说明） */
+    .cf-page {
+      min-height: 100vh;
+      background: #f8f6f3;
+      padding-bottom: 98px;
+    }
+    .cf-lock-banner {
+      background: #fbf3eb;
+      border-bottom: 1px solid #efe1d3;
+      color: #8c5a3c;
+      font-size: 12px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cf-card {
+      margin: 10px 12px 0;
+      padding: 14px 15px;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .cf-card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #2a2a2d;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cf-remark-box {
+      width: 100%;
+      min-height: 64px;
+      padding: 9px 11px;
+      border-radius: 6px;
+      border: 1px solid #ebe6e0;
+      background: #faf8f6;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #2a2a2d;
+      resize: none;
+    }
+    .cf-remark-box::placeholder {
+      color: #a39c95;
+    }
+
   </style>
 </head>
 <body>
@@ -3469,6 +3666,8 @@
       {
         id: 's1',
         name: '隅间杭州中心店',
+        lastVisited: true,
+        earliestHint: '今日 13:30 可约',
         distance: '距您 620m',
         hours: '11:00–23:00',
         address: '滨江区江南大道 228 号星光国际广场 2 幢 302',
@@ -3478,6 +3677,8 @@
       {
         id: 's2',
         name: '隅间西溪天街店',
+        lastVisited: false,
+        earliestHint: '今日 14:00 可约',
         distance: '距您 4.2km',
         hours: '11:00–23:00',
         address: '西湖区余杭塘路 1001 号龙湖西溪天街 B 馆 4F-18',
@@ -3487,6 +3688,8 @@
       {
         id: 's3',
         name: '隅间滨江宝龙店',
+        lastVisited: false,
+        earliestHint: '今日 15:30 可约',
         distance: '距您 2.8km',
         hours: '11:00–23:00',
         address: '滨江区滨盛路 3867 号宝龙城 A 区 3F-029',
@@ -3828,9 +4031,9 @@
     const THERAPISTS = [
       { id: 'auto', name: '顺位安排', history: false, restDays: [], tags: ['按到店时段智能匹配在岗芳疗师'] },
       { id: 'yingzi', name: '颖子', history: true, repeatRate: '回头率 38%', restDays: [1], busySlots: ['11:00', '11:30', '12:00', '13:00', '13:30', '14:00', '19:30', '20:00', '20:30'], tags: ['力道恰到好处 128', '安静不推销 96'] },
-      { id: 'yingying', name: '莹莹', history: false, repeatRate: '回头率 35%', restDays: [6], busySlots: ['13:00', '13:30', '14:00', '15:30', '16:00', '16:30'], tags: ['肩颈松解透彻 142', '房间整洁好闻 88'] },
-      { id: 'haohao', name: '浩浩', history: false, repeatRate: '回头率 31%', restDays: [2], busySlots: ['15:00', '15:30', '16:00', '20:00', '20:30', '21:00'], tags: ['受力客首选 91', '酸痛缓解明显 74'] },
-      { id: 'xiaoxue', name: '小雪', history: false, repeatRate: '回头率 29%', restDays: [5], busySlots: ['14:00', '14:30', '15:00', '19:00', '19:30'], tags: ['手法细腻柔和 83', '助眠放松 67'] }
+      { id: 'yingying', name: '莹莹', history: false, repeatRate: '回头率 35%', restDays: [6], busySlots: ['12:00', '12:30', '16:00', '16:30'], tags: ['肩颈松解透彻 142', '房间整洁好闻 88'] },
+      { id: 'haohao', name: '浩浩', history: false, repeatRate: '回头率 31%', restDays: [2], busySlots: ['15:30', '16:00', '20:00', '20:30', '21:00'], tags: ['受力客首选 91', '酸痛缓解明显 74'] },
+      { id: 'xiaoxue', name: '小雪', history: false, repeatRate: '回头率 29%', restDays: [5], busySlots: ['14:00', '14:30', '15:00', '18:00', '18:30'], tags: ['手法细腻柔和 83', '助眠放松 67'] }
     ];
 
     const ALL_30M_SLOTS = [
@@ -3931,9 +4134,17 @@
 
       bag: [],
       dayIdx: IS_PHASE5 ? 2 : 0, // 五期默认展示周三工作日闲时礼遇+候补
-      selectedStartSlot: IS_PHASE5 ? '13:00' : '17:00',
+      selectedStartSlot: IS_PHASE5 ? '13:30' : '14:00',
+      detailTimePeriod: 'day', // 'day' (12:00-17:00) | 'night' (17:30-21:00)
+      showDetailPriceDrawer: false,
+      confirmLockSec: 298,
+      confirmPref: {
+        force: '',
+        vibe: '',
+        remark: ''
+      },
       acceptSplitSingleRoom: true,
-      payMode: 'card_mix',
+      payMode: 'wechat',
       cardRemaining: 3,
 
       orders: [
@@ -4178,6 +4389,56 @@
       return true;
     }
 
+    const DETAIL_DAY_SLOTS = ['12:00', '13:00', '13:30', '14:00', '14:30', '15:30', '16:30', '17:00'];
+    const DETAIL_NIGHT_SLOTS = ['17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'];
+    const DETAIL_ALL_SLOTS = [...DETAIL_DAY_SLOTS, ...DETAIL_NIGHT_SLOTS];
+
+    function syncDetailPeriodBySlot(slotStr) {
+      if (!slotStr) return;
+      state.detailTimePeriod = DETAIL_NIGHT_SLOTS.includes(slotStr) || slotStr >= '17:30' ? 'night' : 'day';
+    }
+
+    function isSingleTherapistFreeAtDetailSlot(th, guestItem, dayIdx, slotStr) {
+      const slotIdx = ALL_30M_SLOTS.indexOf(slotStr);
+      if (slotIdx < 0) return false;
+      if (dayIdx === 0 && slotIdx < 7) return false;
+      const info = calcDetailGuestInfo(guestItem);
+      const neededBlocks = Math.ceil(info.totalMin / 30);
+      if (slotIdx + neededBlocks > ALL_30M_SLOTS.length) return false;
+      if (!th || th.id === 'auto') return true;
+      if (th.restDays && th.restDays.includes(dayIdx)) return false;
+      for (let step = 0; step < neededBlocks; step += 1) {
+        const checkSlot = ALL_30M_SLOTS[slotIdx + step];
+        if (th.busySlots && th.busySlots.includes(checkSlot)) return false;
+      }
+      return true;
+    }
+
+    function getDetailTherapistAvailStatus(th, guestItem, dayIdx, curSlot) {
+      if (!th || th.id === 'auto') {
+        return { kind: 'ok', label: `${curSlot || '当前'} 可约`, targetSlot: curSlot };
+      }
+      if (th.restDays && th.restDays.includes(dayIdx)) {
+        return { kind: 'rest', label: '今日休息', targetSlot: '' };
+      }
+      if (curSlot && isSingleTherapistFreeAtDetailSlot(th, guestItem, dayIdx, curSlot)) {
+        return { kind: 'ok', label: `${curSlot} 可约`, targetSlot: curSlot };
+      }
+      const afterSlots = curSlot ? DETAIL_ALL_SLOTS.filter((s) => s > curSlot) : DETAIL_ALL_SLOTS;
+      const beforeSlots = curSlot ? DETAIL_ALL_SLOTS.filter((s) => s < curSlot) : [];
+      const nextOk = [...afterSlots, ...beforeSlots].find((s) =>
+        isSingleTherapistFreeAtDetailSlot(th, guestItem, dayIdx, s)
+      );
+      if (nextOk) {
+        return {
+          kind: 'delay',
+          label: nextOk > (curSlot || '') ? `顺延 ${nextOk} 可约` : `${nextOk} 可约`,
+          targetSlot: nextOk
+        };
+      }
+      return { kind: 'rest', label: '今日已满', targetSlot: '' };
+    }
+
     function openCustomizeWithOil(oilId, detailProjOverride) {
       state.activeOilId = oilId || 'camellia';
       let targetProjId = detailProjOverride || 'proj_crystal_90';
@@ -4187,6 +4448,7 @@
       }
       const targetProj = DETAIL_PROJECTS.find((p) => p.id === targetProjId) || DETAIL_PROJECTS[0];
       state.detailAnchor = 'book';
+      state.showDetailPriceDrawer = false;
       state.detailBooking = {
         guestCount: 1,
         customPerGuest: false,
@@ -4202,6 +4464,8 @@
         ]
       };
       state.payMode = 'wechat';
+      ensureValidDetailSlot();
+      syncDetailPeriodBySlot(state.selectedStartSlot);
       state.tab = 'customize';
       if (state.audioPlaying) playAmbientChord();
       window.scrollTo(0, 0);
@@ -4277,10 +4541,19 @@
           g.therapistId = 'auto';
         });
       } else {
-        const availPool = ['yingzi', 'yingying', 'haohao', 'xiaoxue'];
-        db.guests.forEach((g, idx) => {
+        const realPool = THERAPISTS.filter((t) => t.id !== 'auto');
+        const usedIds = [];
+        db.guests.forEach((g) => {
           if (!g.therapistId || g.therapistId === 'auto') {
-            g.therapistId = availPool[idx % availPool.length];
+            const freeNow = realPool.find(
+              (t) =>
+                !usedIds.includes(t.id) &&
+                isSingleTherapistFreeAtDetailSlot(t, g, state.dayIdx, state.selectedStartSlot)
+            );
+            const fallback = realPool.find((t) => !usedIds.includes(t.id)) || realPool[0];
+            const picked = freeNow || fallback;
+            g.therapistId = picked.id;
+            usedIds.push(picked.id);
           }
         });
       }
@@ -4292,8 +4565,26 @@
       const db = state.detailBooking;
       const g = db.guests[guestIdx];
       if (!g) return;
+      const prevSlot = state.selectedStartSlot;
+      const th = THERAPISTS.find((t) => t.id === therapistId);
+      const st = th ? getDetailTherapistAvailStatus(th, g, state.dayIdx, prevSlot) : null;
+      if (st && st.kind === 'rest') {
+        showToast(`${th.name}${st.label}，请选择其他芳疗师或切换日期`);
+        return;
+      }
       g.therapistId = therapistId;
-      ensureValidDetailSlot();
+      if (st && st.kind === 'delay' && st.targetSlot) {
+        state.selectedStartSlot = st.targetSlot;
+        syncDetailPeriodBySlot(st.targetSlot);
+        if (isDetailSlotSelectable(st.targetSlot)) {
+          showToast(`已自动顺延至 ${th.name} 最早可约时段 ${st.targetSlot}`);
+        } else {
+          ensureValidDetailSlot();
+          showToast(`已切换芳疗师 ${th.name}，时段同步更新为 ${state.selectedStartSlot}`);
+        }
+      } else {
+        ensureValidDetailSlot();
+      }
       render();
     }
 
@@ -4303,27 +4594,57 @@
       if (db.guests.length > store.maxCapacity) return false;
       const slotIdx = ALL_30M_SLOTS.indexOf(slotStr);
       if (slotIdx < 0) return false;
-      if (state.dayIdx === 0 && slotIdx < 11) return false;
+      if (state.dayIdx === 0 && slotIdx < 7) return false;
 
       for (const g of db.guests) {
-        const info = calcDetailGuestInfo(g);
-        const neededBlocks = Math.ceil(info.totalMin / 30);
-        if (slotIdx + neededBlocks > ALL_30M_SLOTS.length) return false;
-        const thId = db.pointClock ? (g.therapistId || 'yingzi') : 'auto';
+        const thId = db.pointClock ? (g.therapistId || 'yingying') : 'auto';
         const th = THERAPISTS.find((t) => t.id === thId) || THERAPISTS[0];
-        if (th.restDays && th.restDays.includes(state.dayIdx)) return false;
-        for (let step = 0; step < neededBlocks; step += 1) {
-          const checkSlot = ALL_30M_SLOTS[slotIdx + step];
-          if (th.busySlots && th.busySlots.includes(checkSlot)) return false;
-        }
+        if (!isSingleTherapistFreeAtDetailSlot(th, g, state.dayIdx, slotStr)) return false;
       }
       return true;
     }
 
     function ensureValidDetailSlot() {
       if (!state.selectedStartSlot || !isDetailSlotSelectable(state.selectedStartSlot)) {
-        state.selectedStartSlot = ALL_30M_SLOTS.find((s) => isDetailSlotSelectable(s)) || '';
+        const periodPool = state.detailTimePeriod === 'night' ? DETAIL_NIGHT_SLOTS : DETAIL_DAY_SLOTS;
+        const foundInPeriod = periodPool.find((s) => isDetailSlotSelectable(s));
+        const foundAny = foundInPeriod || DETAIL_ALL_SLOTS.find((s) => isDetailSlotSelectable(s)) || '';
+        state.selectedStartSlot = foundAny;
+        if (foundAny) syncDetailPeriodBySlot(foundAny);
       }
+    }
+
+    function startConfirmLockTimer() {
+      clearInterval(window.__confirmLockTimer);
+      state.confirmLockSec = 299;
+      window.__confirmLockTimer = setInterval(() => {
+        if (state.tab !== 'confirm') {
+          clearInterval(window.__confirmLockTimer);
+          return;
+        }
+        if (state.confirmLockSec > 0) {
+          state.confirmLockSec -= 1;
+          const el = document.getElementById('confirmLockClock');
+          if (el) {
+            const mm = String(Math.floor(state.confirmLockSec / 60)).padStart(2, '0');
+            const ss = String(state.confirmLockSec % 60).padStart(2, '0');
+            el.textContent = `${mm}:${ss}`;
+          }
+        }
+      }, 1000);
+    }
+
+    function openConfirmBookingPage() {
+      if (!state.selectedStartSlot) {
+        showToast('请先选择预约时间');
+        return;
+      }
+      state.showDetailPriceDrawer = false;
+      state.confirmPref = { force: '', vibe: '', remark: '' };
+      startConfirmLockTimer();
+      state.tab = 'confirm';
+      window.scrollTo(0, 0);
+      render();
     }
 
     function jumpToDetailSection(anchorKey, elemId) {
@@ -4358,6 +4679,13 @@
         state.cardRemaining = Math.max(0, state.cardRemaining - usedCards);
       }
 
+      const cp = state.confirmPref || { force: '', vibe: '', remark: '' };
+      const prefParts = [
+        ...(cp.force ? [`力度${cp.force}`] : []),
+        ...(cp.vibe ? [cp.vibe] : []),
+        ...((cp.remark || '').trim() ? [(cp.remark || '').trim()] : [])
+      ];
+
       const newOrderId = 'ORD' + String(Date.now()).slice(-8);
       state.orders.unshift({
         id: newOrderId,
@@ -4370,14 +4698,17 @@
         phoneMasked: '138****8088',
         withinOneHour: false,
         status: '待到店履约',
-        prefSummary: '',
+        prefForce: cp.force || '',
+        prefVibe: cp.vibe || '',
+        prefRemark: (cp.remark || '').trim(),
+        prefSummary: prefParts.join(' · '),
         paySummary:
           state.payMode === 'card_mix' && usedCards > 0
             ? `隅间次卡抵扣 ${usedCards} 次（-¥${deductBase}）+ 微信补小项差价 ¥${mixDiff}`
             : `微信直接支付 ¥${fullTotal}`,
         guests: db.guests.map((g, idx) => {
           const inf = infos[idx];
-          const thId = db.pointClock ? (g.therapistId || 'yingzi') : 'auto';
+          const thId = db.pointClock ? (g.therapistId || 'yingying') : 'auto';
           const th = THERAPISTS.find((t) => t.id === thId) || THERAPISTS[0];
           return {
             title: `第 ${idx + 1} 位`,
@@ -4392,16 +4723,11 @@
         })
       });
 
+      clearInterval(window.__confirmLockTimer);
       state.prevTab = 'home';
       state.tab = 'orders';
-      state.postPrefModal = {
-        open: true,
-        orderId: newOrderId,
-        force: '适中',
-        vibe: '安静少聊',
-        focusPart: '肩颈斜方肌',
-        remark: ''
-      };
+      state.postPrefModal.open = false;
+      showToast('预约成功，已为您锁定房间与排钟');
       window.scrollTo(0, 0);
       render();
     }
@@ -4680,7 +5006,7 @@
         : `点钟·已指定${activePointTherapists.length}位`;
 
       return `
-        <div class="od-page" style="background:#ffffff;padding-bottom:76px">
+        <div class="od-page" style="background:#ffffff;padding-bottom:92px">
           <!-- 顶部官方商品头图（1:1 线上详情页） -->
           <div class="od-hero" id="secDetailTop" style="height:242px">
             <button type="button" class="od-back-btn" aria-label="返回首页" onclick="state.tab='home';window.scrollTo(0,0);render()">
@@ -4790,9 +5116,9 @@
               ? `
               <section class="od-poster-sec" style="margin-top:0">
                 <div style="font-size:13px;color:#6e6c78;line-height:1.85">
-                  <p>1. 开钟前提前 1 小时及以上，支持在小程序免费自助取消或改期。</p>
-                  <p style="margin-top:8px">2. 到店报预约手机号或出示 8 位数字核销码均可核销开单。</p>
-                  <p style="margin-top:8px">3. 支持自有次卡抵扣主项目，付费小项通过微信补差价；下单后可选填服务力度偏好。</p>
+                  <p>1. <strong>安心退改</strong>：下单 15 分钟内拍错，或距开钟时间 ≥ 1 小时，支持在小程序免费自助取消或改期（100% 原路退回）。</p>
+                  <p style="margin-top:8px">2. <strong>到店提醒</strong>：建议提前 10 分钟到店闻香静心，超时未到将影响实际护理时长；报预约手机号或出示 8 位数字核销码均可开单。</p>
+                  <p style="margin-top:8px">3. <strong>结算与备注</strong>：支持隅间自有次卡抵扣主项目，付费小项通过微信补差价；确认预约时可按需备注茶水、室温与护理偏好。</p>
                 </div>
               </section>
             `
@@ -4860,9 +5186,12 @@
                   </div>
                 </div>
 
-                <!-- 3. 是否点钟 -->
+                <!-- 3. 是否点钟（展开态带微错峰顺延可约提示） -->
                 <div class="od-min-row">
-                  <div class="od-min-label"><span>芳疗师分配</span></div>
+                  <div class="od-min-label">
+                    <span>芳疗师分配</span>
+                    ${db.pointClock ? '<span style="font-weight:400;font-size:11px;color:#9e9aa8">忙碌时段可自动顺延</span>' : ''}
+                  </div>
                   <div class="od-pill-wrap">
                     <button
                       type="button"
@@ -4901,22 +5230,28 @@
                         const g = db.guests[targetIdx] || db.guests[0];
                         const candidates = db.guests.length >= 2 ? THERAPISTS : THERAPISTS.filter((t) => t.id !== 'auto');
                         return `
-                          <div class="od-pill-wrap" style="margin-top:10px">
+                          <div class="od-th-grid">
                             ${candidates
                               .map((th) => {
                                 const taken =
                                   th.id !== 'auto' &&
                                   db.guests.some((other, oIdx) => oIdx !== targetIdx && other.therapistId === th.id);
                                 const sel = g.therapistId === th.id;
+                                const avail = getDetailTherapistAvailStatus(th, g, state.dayIdx, state.selectedStartSlot);
                                 return `
                                   <button
                                     type="button"
-                                    class="od-flat-pill ${sel ? 'selected' : ''}"
-                                    ${taken ? 'disabled' : ''}
+                                    class="od-th-item ${sel ? 'selected' : ''}"
+                                    ${taken || avail.kind === 'rest' ? 'disabled' : ''}
                                     onclick="selectDetailTherapist(${targetIdx}, '${th.id}')"
                                   >
-                                    <span>${th.id === 'auto' ? '随机分配' : th.name}</span>
-                                    ${th.history ? '<em>上次约过</em>' : ''}
+                                    <div class="od-th-top">
+                                      <span class="od-th-name">${th.id === 'auto' ? '随机分配' : th.name}</span>
+                                      ${th.history ? '<span class="od-th-tag">上次约过</span>' : th.repeatRate ? `<span style="font-size:10px;color:#9e9aa8">${th.repeatRate}</span>` : ''}
+                                    </div>
+                                    <div class="od-th-avail ${taken ? 'rest' : avail.kind}">
+                                      ${taken ? '同行人已选' : avail.label}
+                                    </div>
                                   </button>
                                 `;
                               })
@@ -4929,11 +5264,11 @@
                   }
                 </div>
 
-                <!-- 4. 选择时间 -->
+                <!-- 4. 预约时间（右侧回显总时长 + 日间/晚间两段切换） -->
                 <div class="od-min-row">
                   <div class="od-min-label">
-                    <span>预约时间</span>
-                    <span style="font-weight:400;font-size:11.5px;color:#9e9aa8">
+                    <span>预约时间 <em style="font-style:normal;font-weight:400;color:#aa7650;margin-left:4px">共 ${maxMin} 分钟</em></span>
+                    <span style="font-weight:400;font-size:11.5px;color:#8e8a98">
                       ${state.selectedStartSlot ? `已选 ${days[state.dayIdx].subLabel} ${state.selectedStartSlot}–${endSlotLabel}` : '请选择时间'}
                     </span>
                   </div>
@@ -4955,49 +5290,311 @@
                       .join('')}
                   </div>
 
+                  <div class="od-period-switch">
+                    <button
+                      type="button"
+                      class="od-period-btn ${state.detailTimePeriod !== 'night' ? 'active' : ''}"
+                      onclick="state.detailTimePeriod='day';render()"
+                    >☀️ 日间 12:00–17:00</button>
+                    <button
+                      type="button"
+                      class="od-period-btn ${state.detailTimePeriod === 'night' ? 'active' : ''}"
+                      onclick="state.detailTimePeriod='night';render()"
+                    >🌙 晚间 17:30–21:00</button>
+                  </div>
+
                   <div class="od-min-times">
-                    ${['13:00', '14:00', '15:00', '16:30', '17:00', '19:00', '19:30', '20:30'].map((slot) => {
-                      const selectable = isDetailSlotSelectable(slot);
-                      const isSelected = state.selectedStartSlot === slot;
-                      return `
-                        <button
-                          type="button"
-                          class="od-min-time ${isSelected ? 'selected' : ''}"
-                          ${!selectable ? 'disabled' : ''}
-                          onclick="${selectable ? `state.selectedStartSlot='${slot}';render()` : ''}"
-                        >${slot}</button>
-                      `;
-                    }).join('')}
+                    ${(state.detailTimePeriod === 'night' ? DETAIL_NIGHT_SLOTS : DETAIL_DAY_SLOTS)
+                      .map((slot) => {
+                        const selectable = isDetailSlotSelectable(slot);
+                        const isSelected = state.selectedStartSlot === slot;
+                        return `
+                          <button
+                            type="button"
+                            class="od-min-time ${isSelected ? 'selected' : ''}"
+                            ${!selectable ? 'disabled' : ''}
+                            onclick="${selectable ? `state.selectedStartSlot='${slot}';syncDetailPeriodBySlot('${slot}');render()` : ''}"
+                          >${slot}</button>
+                        `;
+                      })
+                      .join('')}
                   </div>
                 </div>
-
-                <!-- 极简一行次卡抵扣勾选项 -->
-                <label style="margin-top:16px;padding-top:12px;border-top:1px solid #f3f2f6;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#6e6c78;cursor:pointer">
-                  <span>使用账户次卡抵扣主项目（余 ${state.cardRemaining} 次）</span>
-                  <input
-                    type="checkbox"
-                    ${state.payMode === 'card_mix' ? 'checked' : ''}
-                    onchange="state.payMode=this.checked?'card_mix':'wechat';render()"
-                  />
-                </label>
               </section>
             `
           }
 
-          <!-- 1:1 线上原版极简通栏按钮底栏 -->
-          <footer class="od-bottom-bar" style="padding-top:10px">
-            <button
-              type="button"
-              class="od-submit-btn"
-              ${!state.selectedStartSlot || overCapacity ? 'disabled' : ''}
-              onclick="submitUnifiedDetailOrder()"
-            >
-              ${
-                state.payMode === 'card_mix' && usableCards > 0
-                  ? `扣 ${usableCards} 次卡${mixDiff > 0 ? ` + ¥ ${mixDiff} ` : ' '}立即下单`
-                  : `¥ ${fullTotal} 立即下单`
-              }
-            </button>
+          ${
+            state.showDetailPriceDrawer
+              ? `
+              <div class="od-drawer-mask" onclick="state.showDetailPriceDrawer=false;render()"></div>
+              <section class="od-price-drawer" aria-label="费用明细">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #f2efe9">
+                  <strong style="font-size:13.5px;color:#2a2a2d">预约费用明细（共 ${db.guestCount} 位）</strong>
+                  <button type="button" style="border:0;background:transparent;color:#9a96a6;font-size:12px;cursor:pointer" onclick="state.showDetailPriceDrawer=false;render()">收起 ▾</button>
+                </div>
+                ${allInfos
+                  .map(
+                    (inf, idx) => `
+                  <div class="od-drawer-row">
+                    <span>${db.guestCount > 1 ? `第${idx + 1}位 · ` : ''}${inf.proj.titleBase}</span>
+                    <strong>¥${inf.basePrice.toFixed(2)}</strong>
+                  </div>
+                  ${inf.paidItems
+                    .map(
+                      (pi) => `
+                    <div class="od-drawer-row" style="color:#8f5c38">
+                      <span>${db.guestCount > 1 ? `第${idx + 1}位 · ` : ''}付费小项：${pi.name}</span>
+                      <span>+¥${pi.price.toFixed(2)}</span>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                  ${
+                    inf.freeItems.length
+                      ? `<div class="od-drawer-row" style="color:#8e8a98;font-size:11.5px">
+                          <span>${db.guestCount > 1 ? `第${idx + 1}位 · ` : ''}免费小项：${inf.freeItems.map((f) => f.name).join('、')}</span>
+                          <span>¥0.00</span>
+                        </div>`
+                      : ''
+                  }
+                `
+                  )
+                  .join('')}
+                ${
+                  state.payMode === 'card_mix' && usableCards > 0
+                    ? `<div class="od-drawer-row" style="color:#aa7650;border-top:1px dashed #eee8e0;margin-top:4px;padding-top:8px">
+                        <span>自有次卡抵扣主项目（-${usableCards} 次）</span>
+                        <strong>-¥${deductBase.toFixed(2)}</strong>
+                      </div>`
+                    : `<div style="margin-top:6px;padding-top:7px;border-top:1px dashed #f1ece6;font-size:11.5px;color:#9a928a">
+                        账户有可用次卡 ${state.cardRemaining} 次，下一步确认页可勾选抵扣主项目
+                      </div>`
+                }
+              </section>
+            `
+              : ''
+          }
+
+          <!-- 左价格+明细抽屉 · 右去确认预约（借鉴泰合玺清晰账单） -->
+          <footer class="od-bottom-bar" style="padding-top:8px">
+            <div class="od-bottom-split">
+              <div class="od-bottom-left">
+                <div class="od-bottom-price-line">
+                  <span style="font-size:11.5px;color:#7b7885">合计</span>
+                  <span class="od-bottom-price-val">¥ ${(state.payMode === 'card_mix' && usableCards > 0 ? mixDiff : fullTotal).toFixed(2)}</span>
+                  ${
+                    state.payMode === 'card_mix' && usableCards > 0
+                      ? `<span style="font-size:10.5px;color:#aa7650;background:#fbf5ef;padding:1px 5px;border-radius:3px">已扣${usableCards}次卡</span>`
+                      : ''
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="od-detail-toggle"
+                  onclick="state.showDetailPriceDrawer=!state.showDetailPriceDrawer;render()"
+                >
+                  <span>${pointSummaryText} · 费用明细</span>
+                  <span>${state.showDetailPriceDrawer ? '▾' : '▴'}</span>
+                </button>
+              </div>
+              <button
+                type="button"
+                class="od-submit-btn"
+                style="width:176px;flex-shrink:0"
+                ${!state.selectedStartSlot || overCapacity ? 'disabled' : ''}
+                onclick="openConfirmBookingPage()"
+              >去确认预约</button>
+            </div>
+          </footer>
+        </div>
+      `;
+    }
+
+    function renderConfirmBookingPage() {
+      const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
+      const db = state.detailBooking;
+      const allInfos = db.guests.map((g) => calcDetailGuestInfo(g));
+      const fullTotal = Number(allInfos.reduce((s, d) => s + d.totalPrice, 0).toFixed(1));
+      const usableCards = Math.min(state.cardRemaining, allInfos.length);
+      const deductBase = Number(allInfos.slice(0, usableCards).reduce((s, d) => s + d.basePrice, 0).toFixed(1));
+      const mixDiff = Number(Math.max(0, fullTotal - deductBase).toFixed(1));
+
+      const days = getSevenDays();
+      const day = days[state.dayIdx] || days[0];
+      const maxMin = Math.max(...allInfos.map((d) => d.totalMin));
+      let endSlotLabel = '';
+      if (state.selectedStartSlot) {
+        const [sh, sm] = state.selectedStartSlot.split(':').map(Number);
+        const endM = sh * 60 + sm + maxMin;
+        endSlotLabel = `${String(Math.floor(endM / 60)).padStart(2, '0')}:${String(endM % 60).padStart(2, '0')}`;
+      }
+
+      const mm = String(Math.floor((state.confirmLockSec || 298) / 60)).padStart(2, '0');
+      const ss = String((state.confirmLockSec || 298) % 60).padStart(2, '0');
+      const cp = state.confirmPref || { force: '', vibe: '', remark: '' };
+      const finalPay = state.payMode === 'card_mix' && usableCards > 0 ? mixDiff : fullTotal;
+
+      return `
+        <div class="cf-page">
+          <header class="topbar" style="background:#ffffff">
+            <button type="button" class="icon-back" onclick="clearInterval(window.__confirmLockTimer);state.tab='customize';render()">← 返回修改</button>
+            <span class="topbar-title">确认预约</span>
+            <span style="width:64px"></span>
+          </header>
+
+          <!-- 1. 锁位倒计时条（借鉴常乐防并发占坑） -->
+          <div class="cf-lock-banner">
+            <span>已为您临时锁定 ${day.subLabel} ${state.selectedStartSlot} 工位</span>
+            <span>锁位剩余 <strong id="confirmLockClock">${mm}:${ss}</strong></span>
+          </div>
+
+          <!-- 2. 到店门店与履约提醒（借鉴泰合玺+厘舍） -->
+          <section class="cf-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div>
+                <strong style="font-size:15px;color:#2a2a2d">${store.name}</strong>
+                <p style="font-size:11.5px;color:#8a8694;margin-top:3px">${store.distance} · ${store.address}</p>
+              </div>
+              <button type="button" style="border:1px solid #e6ddd3;background:#faf7f3;color:#8c5a3c;border-radius:4px;padding:5px 9px;font-size:11.5px;white-space:nowrap;cursor:pointer" onclick="showToast('已拉起地图导航：${store.name}')">导航</button>
+            </div>
+            <div style="margin-top:10px;padding-top:9px;border-top:1px dashed #efeae4;font-size:11.5px;color:#9c6b46;line-height:1.5">
+              建议您在 ${day.fullLabel}（${day.subLabel}）<strong>${state.selectedStartSlot} 前提前 10 分钟</strong>到店闻香静心，超时未到将影响实际护理时长。
+            </div>
+          </section>
+
+          <!-- 3. 预约项目与费用结算方式（次卡抵主项目 + 微信补小项差价） -->
+          <section class="cf-card">
+            <div class="cf-card-title">
+              <span>预约明细</span>
+              <span style="font-size:12px;font-weight:500;color:#aa7650">${day.fullLabel} ${state.selectedStartSlot}–${endSlotLabel}（共 ${maxMin} 分钟）</span>
+            </div>
+
+            ${allInfos
+              .map((inf, idx) => {
+                const g = db.guests[idx];
+                const thId = db.pointClock ? (g.therapistId || 'yingying') : 'auto';
+                const th = THERAPISTS.find((t) => t.id === thId) || THERAPISTS[0];
+                const thText = db.pointClock ? `点钟 · ${th.name}` : '不点钟 · 随机分配';
+                const addonList = [
+                  ...inf.paidItems.map((p) => `${p.name} +¥${p.price}`),
+                  ...inf.freeItems.map((f) => `${f.name}(免费)`)
+                ];
+                return `
+                  <div style="padding:9px 0;border-bottom:1px solid #f4f1ed">
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px">
+                      <strong style="color:#2a2a2d">${db.guestCount > 1 ? `第${idx + 1}位：` : ''}${inf.displayTitle}</strong>
+                      <strong style="color:#2a2a2d">¥${inf.totalPrice.toFixed(2)}</strong>
+                    </div>
+                    <div style="margin-top:4px;font-size:11.5px;color:#8a8694;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                      <span>芳疗师：${thText}</span>
+                      <span>${addonList.length ? addonList.join(' · ') : '纯精油标准护理'}</span>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+
+            <div style="margin-top:11px">
+              <div style="font-size:12px;color:#8a8694;margin-bottom:8px">选择结算方式</div>
+              <div
+                style="padding:10px 11px;border-radius:6px;border:1.5px solid ${state.payMode === 'card_mix' ? '#aa7650' : '#ece9e4'};background:${state.payMode === 'card_mix' ? '#fbf5ef' : '#faf9f7'};display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;margin-bottom:8px"
+                onclick="state.payMode='card_mix';render()"
+              >
+                <div>
+                  <strong style="font-size:12.5px;color:#2a2a2d">隅间次卡抵扣主项目（账户余 ${state.cardRemaining} 次）</strong>
+                  <p style="font-size:11px;color:#8a7f75;margin-top:2px">抵扣主项目 -¥${deductBase}，付费小项微信补差价 ¥${mixDiff}</p>
+                </div>
+                <span style="font-size:13px;font-weight:700;color:#aa7650">补 ¥${mixDiff}</span>
+              </div>
+
+              <div
+                style="padding:10px 11px;border-radius:6px;border:1.5px solid ${state.payMode === 'wechat' ? '#aa7650' : '#ece9e4'};background:${state.payMode === 'wechat' ? '#fbf5ef' : '#faf9f7'};display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer"
+                onclick="state.payMode='wechat';render()"
+              >
+                <div>
+                  <strong style="font-size:12.5px;color:#2a2a2d">微信直接支付</strong>
+                  <p style="font-size:11px;color:#8a7f75;margin-top:2px">不使用账户次卡，全额微信支付锁定预约</p>
+                </div>
+                <span style="font-size:13px;font-weight:700;color:#2a2a2d">¥${fullTotal}</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. 管家式备注与本次偏好（选购后选填 · 不预填历史偏好 · 常乐式暖心引导词） -->
+          <section class="cf-card">
+            <div class="cf-card-title">
+              <span>护理偏好与管家备注</span>
+              <span style="font-size:11px;font-weight:400;color:#9e9aa8">选填 · 直达芳疗师端</span>
+            </div>
+            <div class="od-pill-wrap" style="margin-bottom:10px;gap:7px">
+              ${['轻柔', '适中', '受力']
+                .map(
+                  (lv) => `
+                <button
+                  type="button"
+                  class="od-flat-pill ${cp.force === lv ? 'selected' : ''}"
+                  style="height:30px;padding:0 11px;font-size:12px"
+                  onclick="state.confirmPref.force=(state.confirmPref.force==='${lv}'?'':'${lv}');render()"
+                >力度${lv}</button>
+              `
+                )
+                .join('')}
+              <button
+                type="button"
+                class="od-flat-pill ${cp.vibe === '安静少聊' ? 'selected' : ''}"
+                style="height:30px;padding:0 11px;font-size:12px"
+                onclick="state.confirmPref.vibe=(state.confirmPref.vibe==='安静少聊'?'':'安静少聊');render()"
+              >安静少聊</button>
+            </div>
+            <textarea
+              class="cf-remark-box"
+              placeholder="您对茶水、房间温度或护理部位是否有特殊需求，我们将提前为您做好准备"
+              oninput="state.confirmPref.remark=this.value"
+            >${cp.remark || ''}</textarea>
+          </section>
+
+          <!-- 5. 安心退改说明（借鉴常乐15分钟反悔保护 + 隅间开钟前1小时自助退改） -->
+          <section class="cf-card">
+            <div class="cf-card-title" style="margin-bottom:6px">
+              <span>退改说明</span>
+            </div>
+            <div style="font-size:11.5px;color:#7a7582;line-height:1.7">
+              <p>• 下单 15 分钟内拍错，或距开钟时间 ≥ 1 小时，支持小程序免费自助取消/改期，次卡与实付金额 100% 原路退回。</p>
+              <p>• 距开钟不足 1 小时如需临时调整，请联系门店管家协助安排。</p>
+            </div>
+          </section>
+
+          <footer class="od-bottom-bar" style="padding-top:8px">
+            <div class="od-bottom-split">
+              <div class="od-bottom-left">
+                <div class="od-bottom-price-line">
+                  <span style="font-size:11.5px;color:#7b7885">微信实付</span>
+                  <span class="od-bottom-price-val" style="color:#aa7650">¥ ${finalPay.toFixed(2)}</span>
+                </div>
+                <span style="font-size:11px;color:#8e8a98">
+                  ${
+                    state.payMode === 'card_mix' && usableCards > 0
+                      ? `已抵扣 ${usableCards} 次卡（-¥${deductBase}）`
+                      : '支持开钟前 1 小时免费退改'
+                  }
+                </span>
+              </div>
+              <button
+                type="button"
+                class="od-submit-btn"
+                style="width:184px;flex-shrink:0"
+                onclick="submitUnifiedDetailOrder()"
+              >
+                ${
+                  state.payMode === 'card_mix' && usableCards > 0
+                    ? mixDiff > 0
+                      ? `扣卡并支付 ¥${mixDiff}`
+                      : '确认次卡 0 元预约'
+                    : `确认支付 ¥${fullTotal}`
+                }
+              </button>
+            </div>
           </footer>
         </div>
       `;
@@ -5424,7 +6021,7 @@
               </div>
 
               <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                <span style="color:var(--ink-muted);font-size:11px">开钟前 ≥1 小时免费自助退改</span>
+                <span style="color:var(--ink-muted);font-size:11px">下单15分钟内 / 开钟前 ≥1 小时免费退改</span>
                 <div style="display:flex;gap:8px">
                   <button type="button" class="btn-secondary" style="height:34px;padding:0 14px;font-size:12px" onclick="rescheduleOrder(${idx})">自助改期</button>
                   <button type="button" class="btn-secondary" style="height:34px;padding:0 14px;font-size:12px;border-color:#d6cfc7;background:#fff;color:#6e675f" onclick="cancelOrder(${idx})">取消预约</button>
@@ -6395,7 +6992,11 @@
                   onclick="state.storeId='${s.id}';render()"
                 >
                   <div>
-                    <strong style="font-size:14px">${s.name}</strong>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                      <strong style="font-size:14px">${s.name}</strong>
+                      ${s.lastVisited ? '<span style="font-size:10px;padding:1px 6px;border-radius:3px;background:#f3e8dd;color:#98623c;font-weight:600">上次去过</span>' : ''}
+                      ${s.earliestHint ? `<span style="font-size:10.5px;color:#5b8c67">${s.earliestHint}</span>` : ''}
+                    </div>
                     <p style="font-size:11px;color:var(--ink-soft);margin-top:3px">营业时间 ${s.hours} · ${s.address}</p>
                   </div>
                   <span style="font-size:12px;color:var(--brand);white-space:nowrap">${s.distance}</span>
@@ -6867,6 +7468,7 @@
       else if (state.tab === 'myGiftWallet') screen = renderMyGiftWalletPage();
       else if (state.tab === 'mine') screen = renderMine();
       else if (state.tab === 'customize') screen = renderCustomize();
+      else if (state.tab === 'confirm') screen = renderConfirmBookingPage();
       else if (state.tab === 'schedule') screen = renderSchedule();
       else if (state.tab === 'orders') screen = renderOrders();
       else if (state.tab === 'notes') screen = renderNotes();
@@ -6914,6 +7516,10 @@
       else if (h === '#/gift') state.tab = 'gift';
       else if (h === '#/mine') state.tab = 'mine';
       else if (h === '#/customize') state.tab = 'customize';
+      else if (h === '#/confirm') {
+        startConfirmLockTimer();
+        state.tab = 'confirm';
+      }
       else if (h === '#/schedule') {
         if (!state.bag.length) {
           state.bag = [
