@@ -618,14 +618,14 @@
             </div>
           </div>
 
-          <!-- 防呆 1：自动勾选最优券 -->
+          <!-- 现状核实：优惠券已自动勾选 -->
           <div class="m-card">
             <div class="m-row">
-              <span>优惠券</span>
-              <span class="coupon-pill" id="couponToggle" onclick="toggleCoupon()">✓ 已自动匹配最优券 -¥20</span>
+              <span>优惠券（现有能力已自动勾选）</span>
+              <span style="color:#00b42a;font-size:12px;font-weight:600;">已自动勾选最优券 -¥20</span>
             </div>
-            <div style="font-size:11px;color:#00b42a;margin-top:4px;" id="couponTip">
-              系统已为您默认勾选当前最高立减券，无需手动领取核对
+            <div style="font-size:11px;color:#86909c;margin-top:4px;">
+              已核查 yujian/src/pages/order/confirm.vue：首屏已自动勾选默认可用券，本期不再重复改造
             </div>
           </div>
 
@@ -657,10 +657,10 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">为什么这 3 个防呆点能拦住 70.7% 退款金额？</h2>
+          <h2 class="card-title">聚焦 C 端 2 个真实大头摩擦（9 单 / 1,393 元）</h2>
         </div>
         <p style="font-size:13px;color:var(--sub);margin-top:0;">
-          点一下左侧手机里的 <strong>「+ 份数」「优惠券」「改买次卡」</strong> 体验效果。每一个设计都直接对应 12/03–12/09 真实退款流水：
+          已实查 <code>yujian/src/pages/order/confirm.vue</code>，确认优惠券首屏已自动勾选，故剔除重复需求；点左侧手机的 <strong>「+ 份数」「改买次卡」</strong> 体验真正高价值防呆：
         </p>
         <table>
           <thead>
@@ -676,16 +676,6 @@
               <td>买错项目/规格（多为下单 1 分钟内连退 2 份）</td>
               <td><strong>4 单 / 512 元</strong></td>
               <td>份数 ≥2 时高亮二次核对条（项目 + 份数 + 门店）</td>
-            </tr>
-            <tr>
-              <td>忘用优惠券（下单 2 分钟后秒退）</td>
-              <td><strong>1 单 / 188 元</strong></td>
-              <td>结算页默认自动勾选最优可用优惠券，免去手动领券核对</td>
-            </tr>
-            <tr>
-              <td>跨平台比价“买贵了”（他端更便宜）</td>
-              <td><strong>3 单 / 514 元</strong>（含原归类 1 单 + 买贵回流 2 单）</td>
-              <td>归口至现有「美团、抖音等购买」监控跨渠道价差，不混入其他退款</td>
             </tr>
           </tbody>
         </table>
@@ -727,10 +717,10 @@
           </tr>
           <tr>
             <td><strong>C 端小程序</strong>（二期可选）</td>
-            <td>结算确认页（需确认小程序仓库）</td>
-            <td>单次下单需手动选券、无次卡对比、多份无强提醒</td>
-            <td>默认勾选最优券 + 次卡换购条 + 多份确认条</td>
-            <td>1–2 人日</td>
+            <td><code>yujian/src/pages/order/confirm.vue</code></td>
+            <td>已实查代码：首屏已自动勾选默认可用券；无单次转次卡对比、无多份强提醒</td>
+            <td>聚焦次卡换购引导条 + 多份确认条（外加顺手补：加购数量满足新满减门槛时重算默认券）</td>
+            <td>1–1.5 人日</td>
           </tr>
         </tbody>
       </table>
@@ -898,17 +888,12 @@
       document.getElementById('mUnitPrice').textContent = '¥474';
       document.getElementById('mTotalPrice').textContent = `¥${474 * qty}`;
       document.getElementById('switchCardBtn').textContent = '换回单次';
-      document.getElementById('couponToggle').textContent = '次卡已享最低折后价';
-      document.getElementById('couponTip').textContent = '已一步到位购卡，无需先买单次再退单换卡';
     } else {
       document.getElementById('mItemName').textContent = '经典芳香全身 SPA（60 分钟）';
       document.getElementById('mItemSub').textContent = '单次体验 · 随时可退';
       document.getElementById('mUnitPrice').textContent = '¥188';
-      const discount = couponOn ? 20 : 0;
-      document.getElementById('mTotalPrice').textContent = `¥${188 * qty - discount}`;
+      document.getElementById('mTotalPrice').textContent = `¥${188 * qty - 20}`;
       document.getElementById('switchCardBtn').textContent = '改买次卡';
-      document.getElementById('couponToggle').textContent = couponOn ? '✓ 已自动匹配最优券 -¥20' : '未用券（点此开启自动最优）';
-      document.getElementById('couponTip').textContent = couponOn ? '系统已为您默认勾选当前最高立减券，无需手动领取核对' : '未勾选优惠券可能导致顾客事后发现买贵而秒退';
     }
   }
   function changeQty(delta) { qty = Math.max(1, Math.min(5, qty + delta)); renderPhone(); }
