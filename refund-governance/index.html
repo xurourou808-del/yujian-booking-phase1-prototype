@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>隅间退款归因细化与下单防呆 · 交互原型（非生产实现）</title>
+<title>隅间退款归因细化与防误选 · 交互原型（非生产实现）</title>
 <style>
   :root {
     --bg: #f5f5f7;
@@ -469,7 +469,7 @@
 <div class="proto-banner">
   <div>
     <span class="proto-badge">原型 / 演示 / 非生产实现</span>
-    <strong>隅间 · 交易摩擦退款治理与退款原因细化提案</strong>（基于 2026-12-03 ~ 12-09 全品牌 23 家正式营业门店真实数据）
+    <strong>隅间 · 退款归因细化与防误选提案</strong>（0.5 人日纯前端，零后端改动 · 基于 2026-12-03 ~ 12-09 全品牌 23 店真实数据）
   </div>
   <div style="opacity:.85;">对应代码：lefit-spa / yujian-pad / yujian-cms</div>
 </div>
@@ -477,8 +477,7 @@
 <div class="container">
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('tab1', this)">① 前台/后台退款弹窗改造（1:1 复刻）</button>
-    <button class="tab-btn" onclick="switchTab('tab2', this)">② 小程序结算页防呆（拦截 70.7% 摩擦退款）</button>
-    <button class="tab-btn" onclick="switchTab('tab3', this)">③ 本周数据证据 & 代码影响范围</button>
+    <button class="tab-btn" onclick="switchTab('tab3', this)">② 本周数据证据 & 代码影响范围</button>
   </div>
 
   <!-- TAB 1 -->
@@ -589,101 +588,7 @@
     </div>
   </div>
 
-  <!-- TAB 2 -->
-  <div id="tab2" class="panel">
-    <div class="phone-wrap">
-      <div class="phone">
-        <div class="phone-nav">确认订单（小程序）</div>
-        <div class="phone-body">
-          <div class="m-card">
-            <div style="font-size:12px;color:#86909c;margin-bottom:4px;">适用门店</div>
-            <div style="font-weight:700;font-size:14px;">隅间邻里中心店</div>
-          </div>
-
-          <div class="m-card">
-            <div class="m-row">
-              <div>
-                <div style="font-weight:700;font-size:14px;" id="mItemName">经典芳香全身 SPA（60 分钟）</div>
-                <div style="font-size:12px;color:#86909c;margin-top:2px;" id="mItemSub">单次体验 · 随时可退</div>
-              </div>
-              <div style="font-weight:700;font-size:15px;" id="mUnitPrice">¥188</div>
-            </div>
-            <div class="m-row" style="padding-top:8px;border-top:1px solid #f2f3f5;">
-              <span>购买份数</span>
-              <div class="qty-box">
-                <button type="button" onclick="changeQty(-1)">-</button>
-                <span id="mQty">1</span>
-                <button type="button" onclick="changeQty(1)">+</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 现状核实：优惠券已自动勾选 -->
-          <div class="m-card">
-            <div class="m-row">
-              <span>优惠券（现有能力已自动勾选）</span>
-              <span style="color:#00b42a;font-size:12px;font-weight:600;">已自动勾选最优券 -¥20</span>
-            </div>
-            <div style="font-size:11px;color:#86909c;margin-top:4px;">
-              已核查 yujian/src/pages/order/confirm.vue：首屏已自动勾选默认可用券，本期不再重复改造
-            </div>
-          </div>
-
-          <!-- 防呆 2：单次转次卡前置引导 -->
-          <div class="upsell-card" id="upsellCard">
-            <span class="upsell-tag">前置引导 · 减少退单换卡</span>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <div>
-                <div style="font-weight:700;font-size:13px;color:#5c3a1e;">升级 3 次轻松卡，折合 ¥158/次</div>
-                <div style="font-size:11px;color:#8c6239;margin-top:2px;">比单次立省 ¥30/次 · 买完无需再退单换卡</div>
-              </div>
-              <button type="button" id="switchCardBtn" onclick="toggleCardMode()" style="border:none;background:#b67a50;color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">改买次卡</button>
-            </div>
-          </div>
-
-          <!-- 防呆 3：多份下单二次确认提示 -->
-          <div class="double-check-bar" id="multiCheckBar">
-            ⚠️ 您当前选择了 <strong id="checkQtyText">2</strong> 份「经典芳香全身 SPA（60 分钟）」，请确认项目与份数无误，避免买错退款。
-          </div>
-        </div>
-        <div class="phone-footer">
-          <div>
-            <div style="font-size:11px;color:#86909c;">实付金额</div>
-            <div style="font-size:20px;font-weight:800;color:#cf1322;" id="mTotalPrice">¥168</div>
-          </div>
-          <button type="button" class="pay-btn" onclick="mockPay()">立即支付</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">聚焦 C 端 2 个真实大头摩擦（9 单 / 1,393 元）</h2>
-        </div>
-        <p style="font-size:13px;color:var(--sub);margin-top:0;">
-          已实查 <code>yujian/src/pages/order/confirm.vue</code>，确认优惠券首屏已自动勾选，故剔除重复需求；点左侧手机的 <strong>「+ 份数」「改买次卡」</strong> 体验真正高价值防呆：
-        </p>
-        <table>
-          <thead>
-            <tr><th>本周真实摩擦场景</th><th>发生频次 / 金额</th><th>对应小程序防呆动作</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>买了单次再退单转购次卡</td>
-              <td><strong>5 单 / 881 元</strong></td>
-              <td>单次结算页嵌入「升级次卡立省」一键切换条</td>
-            </tr>
-            <tr>
-              <td>买错项目/规格（多为下单 1 分钟内连退 2 份）</td>
-              <td><strong>4 单 / 512 元</strong></td>
-              <td>份数 ≥2 时高亮二次核对条（项目 + 份数 + 门店）</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 3 -->
+  <!-- TAB 2 (Data & Code Impact) -->
   <div id="tab3" class="panel">
     <div class="card" style="margin-bottom:18px;">
       <div class="card-header">
@@ -714,13 +619,6 @@
             <td>通过 <code>mode="CONSUMER"</code> 直接复用 <code>yujian-pad</code> 远端组件（棕色 <code>#b67a50</code>）</td>
             <td><strong>自动同步生效</strong>，仅需回归验证筛选与导出</td>
             <td>0.2 人日</td>
-          </tr>
-          <tr>
-            <td><strong>C 端小程序</strong>（二期可选）</td>
-            <td><code>yujian/src/pages/order/confirm.vue</code></td>
-            <td>已实查代码：首屏已自动勾选默认可用券；无单次转次卡对比、无多份强提醒</td>
-            <td>聚焦次卡换购引导条 + 多份确认条（外加顺手补：加购数量满足新满减门槛时重算默认券）</td>
-            <td>1–1.5 人日</td>
           </tr>
         </tbody>
       </table>
@@ -873,38 +771,7 @@
     btn.classList.add('active');
   }
 
-  // Tab 2 Miniprogram state
-  let qty = 1;
-  let couponOn = true;
-  let isCard = false;
-
-  function renderPhone() {
-    document.getElementById('mQty').textContent = qty;
-    document.getElementById('checkQtyText').textContent = qty;
-    document.getElementById('multiCheckBar').classList.toggle('show', !isCard && qty >= 2);
-    if (isCard) {
-      document.getElementById('mItemName').textContent = '经典芳香 SPA · 3 次轻松卡';
-      document.getElementById('mItemSub').textContent = '折合 ¥158/次 · 有效期 180 天';
-      document.getElementById('mUnitPrice').textContent = '¥474';
-      document.getElementById('mTotalPrice').textContent = `¥${474 * qty}`;
-      document.getElementById('switchCardBtn').textContent = '换回单次';
-    } else {
-      document.getElementById('mItemName').textContent = '经典芳香全身 SPA（60 分钟）';
-      document.getElementById('mItemSub').textContent = '单次体验 · 随时可退';
-      document.getElementById('mUnitPrice').textContent = '¥188';
-      document.getElementById('mTotalPrice').textContent = `¥${188 * qty - 20}`;
-      document.getElementById('switchCardBtn').textContent = '改买次卡';
-    }
-  }
-  function changeQty(delta) { qty = Math.max(1, Math.min(5, qty + delta)); renderPhone(); }
-  function toggleCoupon() { if (!isCard) { couponOn = !couponOn; renderPhone(); } }
-  function toggleCardMode() { isCard = !isCard; qty = 1; renderPhone(); }
-  function mockPay() {
-    alert(isCard ? '模拟支付成功：已直接购买 3 次轻松卡，避免先买单次再退单换卡！' : `模拟支付成功：共 ${qty} 份，实付 ${document.getElementById('mTotalPrice').textContent}`);
-  }
-
   renderReasons();
-  renderPhone();
 </script>
 </body>
 </html>
