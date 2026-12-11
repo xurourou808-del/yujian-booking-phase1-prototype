@@ -3863,24 +3863,29 @@
       font-weight: 400;
       font-size: 11.5px;
     }
-    .od-th-check {
-      width: 22px;
-      height: 22px;
+    .th-add-btn {
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      border: 1.5px solid #cbc6d2;
-      background: #ffffff;
+      background: #a47149;
       color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      transition: transform 120ms ease, background 120ms ease;
     }
-    .od-th-item.selected .od-th-check,
-    .th-pro-card.selected .od-th-check {
-      border-color: #aa7650;
-      background: #aa7650;
+    .th-add-btn.is-added {
+      background: #e3ddd6;
+      color: #6b6157;
+      font-weight: 600;
+    }
+    .th-add-btn.is-disabled {
+      background: #eceae7;
+      color: #c2bdb7;
     }
     .bk-dock-top {
       display: flex;
@@ -5206,16 +5211,38 @@
       render();
     }
 
+    function removeCombinedGuestAt(combinedIdx) {
+      const pb = state.pureBooking;
+      if (combinedIdx < pb.companions.length) {
+        pb.companions.splice(combinedIdx, 1);
+      } else {
+        const sIdx = combinedIdx - pb.companions.length;
+        if (sIdx >= 0 && sIdx < pb.selectedTherapistIds.length) {
+          pb.selectedTherapistIds.splice(sIdx, 1);
+        }
+      }
+      if (getCombinedBookingGuests().length === 0) {
+        state.showDetailPriceDrawer = false;
+      }
+      ensureValidPureSlot();
+      render();
+    }
+
     function togglePureTherapistCheck(therapistId) {
       const pb = state.pureBooking;
       const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
-      if (pb.companions.some((c) => c.therapistId === therapistId)) {
-        showToast('该芳疗师已为同伴选定');
+      const cartIdx = pb.companions.findIndex((c) => c.therapistId === therapistId);
+      if (cartIdx >= 0) {
+        pb.companions.splice(cartIdx, 1);
+        if (getCombinedBookingGuests().length === 0) state.showDetailPriceDrawer = false;
+        ensureValidPureSlot();
+        render();
         return;
       }
       const idx = pb.selectedTherapistIds.indexOf(therapistId);
       if (idx >= 0) {
         pb.selectedTherapistIds.splice(idx, 1);
+        if (getCombinedBookingGuests().length === 0) state.showDetailPriceDrawer = false;
         render();
         return;
       }
@@ -5305,27 +5332,20 @@
 
     function addCurrentToCompanionBag() {
       const pb = state.pureBooking;
-      if (pb.selectedTherapistIds.length === 0) {
-        showToast('请先为当前这位勾选芳疗师，再点「+ 添加同伴」');
-        return;
-      }
-      if (!state.selectedStartSlot) {
-        showToast('请先确认可约时间');
-        return;
-      }
-      pb.selectedTherapistIds.forEach((thId) => {
-        pb.companions.push({
-          detailProjId: pb.detailProjId,
-          freeIds: [...pb.freeIds],
-          paidIds: [...pb.paidIds],
-          therapistId: thId,
-          isNamedPoint: pb.mode === 'by_therapist'
+      if (pb.selectedTherapistIds.length > 0) {
+        pb.selectedTherapistIds.forEach((thId) => {
+          pb.companions.push({
+            detailProjId: pb.detailProjId,
+            freeIds: [...pb.freeIds],
+            paidIds: [...pb.paidIds],
+            therapistId: thId,
+            isNamedPoint: pb.mode === 'by_therapist'
+          });
         });
-      });
-      pb.selectedTherapistIds = [];
+        pb.selectedTherapistIds = [];
+      }
       state.showDetailPriceDrawer = false;
       state.tab = 'customize';
-      showToast(`已暂存前 ${pb.companions.length} 位，请为第 ${pb.companions.length + 1} 位同伴选时长与小项`);
       window.scrollTo(0, 0);
       render();
     }
@@ -6076,12 +6096,12 @@
               isAddingCompanion
                 ? `<div style="margin-bottom:12px;padding:10px 12px;border-radius:8px;background:#fbf6f0;border:1px solid #ead8c7">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                      <strong style="font-size:12.5px;color:#7a4b2a">已暂存前 ${pb.companions.length} 位 · 请为第 ${pb.companions.length + 1} 位同伴选规格</strong>
+                      <strong style="font-size:12.5px;color:#7a4b2a">已选 ${pb.companions.length} 位 · 继续加选其他项目</strong>
                       <button
                         type="button"
-                        style="border:0;background:transparent;color:#8f5c38;font-size:11.5px;cursor:pointer"
+                        style="border:0;background:transparent;color:#8f5c38;font-size:11.5px;font-weight:500;cursor:pointer"
                         onclick="state.tab='pickTime';window.scrollTo(0,0);render()"
-                      >回预约车 ›</button>
+                      >返回已选 ›</button>
                     </div>
                     <div style="display:flex;gap:6px;margin-top:8px">
                       <button
@@ -6296,26 +6316,24 @@
           <div class="od-min-row" style="margin-top:${isTop ? '0' : '20px'}">
             <div class="od-min-label">
               <span style="font-size:14px;color:#222225">选择芳疗师</span>
-              ${
-                pb.selectedTherapistIds.length >= 2
-                  ? `<span style="font-size:12px;font-weight:500;color:#aa7650">已选 ${pb.selectedTherapistIds.length} 位</span>`
-                  : ''
-              }
             </div>
 
             <div class="th-pro-list">
               ${orderedRoster
                 .map((th) => {
-                  const inCart = takenInCartIds.includes(th.id);
+                  const cartComp = pb.companions.find((c) => c.therapistId === th.id);
+                  const inCart = !!cartComp;
                   const sel = pb.selectedTherapistIds.includes(th.id);
+                  const isAdded = sel || inCart;
                   const isRestToday = th.restDays && th.restDays.includes(state.dayIdx);
 
                   let statusText = '空闲';
                   let statusCls = '';
 
                   if (inCart) {
-                    statusText = '已选';
-                    statusCls = 'rest';
+                    const cInf = calcDetailGuestInfo(cartComp);
+                    statusText = `已选·${cInf.proj.min}min`;
+                    statusCls = '';
                   } else if (isRestToday) {
                     statusText = '今日休';
                     statusCls = 'rest';
@@ -6356,12 +6374,12 @@
                     }
                   }
 
-                  const disabledCard = inCart || (pb.mode === 'by_time' && isRestToday);
+                  const disabledCard = !isAdded && pb.mode === 'by_time' && isRestToday;
 
                   return `
                     <button
                       type="button"
-                      class="th-pro-card ${sel ? 'selected' : ''}"
+                      class="th-pro-card ${isAdded ? 'selected' : ''}"
                       ${disabledCard ? 'disabled' : ''}
                       onclick="togglePureTherapistCheck('${th.id}')"
                     >
@@ -6388,7 +6406,7 @@
 
                       <div class="th-pro-right">
                         <span class="th-pro-status ${statusCls}">${statusText}</span>
-                        <span class="od-th-check">${sel ? '✓' : ''}</span>
+                        <span class="th-add-btn ${isAdded ? 'is-added' : disabledCard ? 'is-disabled' : ''}">${isAdded ? '−' : '+'}</span>
                       </div>
                     </button>
                   `;
@@ -6402,7 +6420,7 @@
       const canProceed = combinedGuests.length > 0 && !!state.selectedStartSlot;
 
       return `
-        <div class="od-page" style="background:#ffffff;min-height:100vh;padding-bottom:88px">
+        <div class="od-page" style="background:#ffffff;min-height:100vh;padding-bottom:${combinedGuests.length > 0 ? '88px' : '24px'}">
           <header class="topbar" style="background:#ffffff">
             <button type="button" class="icon-back" onclick="state.tab='customize';window.scrollTo(0,0);render()">← 返回</button>
             <span class="topbar-title">选时间与芳疗师</span>
@@ -6412,24 +6430,6 @@
               onclick="state.tab='selectStore';window.scrollTo(0,0);render()"
             >${(store.shortName || store.name).replace('隅间', '')} ▾</button>
           </header>
-
-          ${
-            pb.companions.length > 0
-              ? `<div style="padding:8px 16px;background:#fbf6f0;border-bottom:1px solid #efe3d5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#7a4b2a">
-                  <span>已加同伴：</span>
-                  ${pb.companions
-                    .map((comp, cIdx) => {
-                      const cInf = calcDetailGuestInfo(comp);
-                      const cTh = THERAPISTS.find((t) => t.id === comp.therapistId) || THERAPISTS[1];
-                      return `<span style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:#ffffff;border:1px solid #e6d2be">
-                        <strong>${cTh.name}</strong>·${cInf.proj.min}min
-                        <button type="button" style="border:0;background:transparent;color:#9c6640;padding:0;font-size:12px;cursor:pointer" onclick="removeCompanionFromBag(${cIdx})">×</button>
-                      </span>`;
-                    })
-                    .join('')}
-                </div>`
-              : ''
-          }
 
           <section class="od-min-form" style="border-top:0;padding:14px 16px 10px">
             <div class="bk-mode-tabs" role="tablist">
@@ -6456,70 +6456,83 @@
             state.showDetailPriceDrawer && combinedInfos.length > 0
               ? `
               <div class="od-drawer-mask" onclick="state.showDetailPriceDrawer=false;render()"></div>
-              <section class="od-price-drawer" aria-label="费用明细">
+              <section class="od-price-drawer" aria-label="已选芳疗师">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #f2efe9">
-                  <strong style="font-size:13.5px;color:#2a2a2d">费用明细（${combinedInfos.length} 位）</strong>
+                  <strong style="font-size:13.5px;color:#2a2a2d">已选芳疗师（${combinedInfos.length} 位）</strong>
                   <button type="button" style="border:0;background:transparent;color:#9a96a6;font-size:12px;cursor:pointer" onclick="state.showDetailPriceDrawer=false;render()">收起 ▾</button>
                 </div>
                 ${combinedInfos
                   .map((inf, idx) => {
                     const g = combinedGuests[idx];
                     const th = THERAPISTS.find((t) => t.id === g.therapistId) || THERAPISTS[1];
+                    const addons = [
+                      ...inf.paidItems.map((x) => x.name),
+                      ...inf.freeItems.map((x) => x.name)
+                    ];
                     return `
-                      <div class="od-drawer-row">
-                        <span>${th.name} · ${inf.displayTitle}</span>
-                        <strong>¥${inf.totalPrice.toFixed(2)}</strong>
+                      <div class="od-drawer-row" style="padding:8px 0;border-bottom:1px dashed #f3efe9">
+                        <div style="display:flex;align-items:center;gap:9px;min-width:0">
+                          <img src="${th.avatar || './assets/therapist-yingzi.jpg'}" alt="${th.name}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0" />
+                          <div style="min-width:0">
+                            <div style="font-size:13px;font-weight:600;color:#222225">${th.name}</div>
+                            <div style="font-size:11px;color:#8e8a98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                              ${inf.proj.shortTitle} ${inf.proj.min}min${addons.length ? ` + ${addons.join('/')}` : ''}
+                            </div>
+                          </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+                          <strong>¥${inf.totalPrice.toFixed(0)}</strong>
+                          <button
+                            type="button"
+                            class="th-add-btn is-added"
+                            style="border:0;cursor:pointer"
+                            onclick="removeCombinedGuestAt(${idx})"
+                          >−</button>
+                        </div>
                       </div>
                     `;
                   })
                   .join('')}
-                <div style="margin-top:6px;padding-top:7px;border-top:1px dashed #f1ece6;font-size:11.5px;color:#9a928a">
-                  可用次卡 ${state.cardRemaining} 次（抵扣 -¥${deductBase.toFixed(2)}），下一步可勾选
-                </div>
               </section>
             `
               : ''
           }
 
-          <!-- 极简一行式底栏（无顶部提示语） -->
-          <footer class="od-bottom-bar" style="padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px))">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-              <div style="min-width:0">
-                <div class="od-bottom-price-line">
-                  <span class="od-bottom-price-val" style="color:${combinedGuests.length > 0 ? '#1f1f22' : '#b5b1bc'}">¥ ${fullTotal.toFixed(0)}</span>
-                  ${
-                    combinedGuests.length > 0
-                      ? `<button
-                          type="button"
-                          class="od-detail-toggle"
-                          style="margin-top:0;margin-left:4px"
-                          onclick="state.showDetailPriceDrawer=!state.showDetailPriceDrawer;render()"
-                        >明细 ${state.showDetailPriceDrawer ? '▾' : '▴'}</button>`
-                      : ''
-                  }
-                </div>
-              </div>
+          <!-- 拾意之径式底栏：未选人时不展示；点「+」加满 ≥1 位后浮现「已选 X 位 ▴ | 继续预约 | 去下单」 -->
+          ${
+            combinedGuests.length > 0
+              ? `<footer class="od-bottom-bar" style="padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px))">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                    <button
+                      type="button"
+                      style="border:0;background:transparent;padding:0;text-align:left;cursor:pointer;min-width:0"
+                      onclick="state.showDetailPriceDrawer=!state.showDetailPriceDrawer;render()"
+                    >
+                      <div style="font-size:13px;color:#222225">
+                        已选：<strong style="color:#8f5c38">${combinedGuests.length}位芳疗师</strong> ${state.showDetailPriceDrawer ? '▾' : '▴'}
+                      </div>
+                      <div style="font-size:11.5px;color:#8e8a98;margin-top:1px">合计 ¥${fullTotal.toFixed(0)}</div>
+                    </button>
 
-              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-                <button
-                  type="button"
-                  class="bk-add-companion-btn"
-                  style="padding:0 12px"
-                  onclick="addCurrentToCompanionBag()"
-                >
-                  <span>+ 同伴</span>
-                  ${pb.companions.length > 0 ? `<span class="bk-bag-badge">${pb.companions.length}</span>` : ''}
-                </button>
-                <button
-                  type="button"
-                  class="od-submit-btn"
-                  style="width:132px;height:42px"
-                  ${!canProceed ? 'disabled' : ''}
-                  onclick="openConfirmBookingPage()"
-                >确认预约${combinedGuests.length > 1 ? ` (${combinedGuests.length})` : ''}</button>
-              </div>
-            </div>
-          </footer>
+                    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+                      <button
+                        type="button"
+                        class="bk-add-companion-btn"
+                        style="height:40px;padding:0 14px;border-radius:999px"
+                        onclick="addCurrentToCompanionBag()"
+                      >继续预约</button>
+                      <button
+                        type="button"
+                        class="od-submit-btn"
+                        style="width:104px;height:40px;border-radius:999px"
+                        ${!canProceed ? 'disabled' : ''}
+                        onclick="openConfirmBookingPage()"
+                      >去下单</button>
+                    </div>
+                  </div>
+                </footer>`
+              : ''
+          }
         </div>
       `;
     }
