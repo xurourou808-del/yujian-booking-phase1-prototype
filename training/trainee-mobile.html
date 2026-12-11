@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>隅间芳疗师端 · 新人学习</title>
+<style>
+  :root {
+    --primary: #b67a4f;
+    --primary-bg: #faf3ed;
+    --primary-border: #ead5c3;
+    --bg: #f7f5f2;
+    --card: #ffffff;
+    --border: #ede8e2;
+    --text: #221e1a;
+    --text-2: #5d564f;
+    --text-3: #928980;
+    --success: #2b8a57;
+    --success-bg: #eaf7f0;
+    --danger: #d1242f;
+    --danger-bg: #fff1f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: #ece8e3;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .phone-shell {
+    width: 100%; max-width: 430px; min-height: 100vh; background: var(--bg);
+    display: flex; flex-direction: column; position: relative; box-shadow: 0 0 28px rgba(0,0,0,0.08);
+  }
+  .hero {
+    background: linear-gradient(135deg, #c2885d 0%, #9f673e 100%);
+    color: #fff; padding: 18px 16px 16px;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; }
+  .hero-name { font-size: 17px; font-weight: 600; }
+  .hero-sub { font-size: 12px; opacity: 0.9; margin-top: 3px; }
+  .hero-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px;
+    background: rgba(255,255,255,0.14); border-radius: 10px; padding: 10px 8px; text-align: center;
+  }
+  .hs-num { font-size: 17px; font-weight: 700; }
+  .hs-label { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+
+  .page-body { flex: 1; padding: 12px 14px 78px; overflow-y: auto; }
+  .section-title { font-size: 14.5px; font-weight: 600; margin: 4px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px; margin-bottom: 10px;
+  }
+  .tag {
+    display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 4px;
+    font-size: 11.5px; font-weight: 500;
+  }
+  .tag-brand { background: var(--primary-bg); color: var(--primary); }
+  .tag-green { background: var(--success-bg); color: var(--success); }
+  .tag-red { background: var(--danger-bg); color: var(--danger); }
+  .tag-gray { background: #f2efeb; color: var(--text-2); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); font-size: 12.5px; font-weight: 500; cursor: pointer;
+  }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-block { width: 100%; height: 40px; font-size: 14px; font-weight: 600; }
+
+  .course-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 8px;
+    border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-size: 13px;
+  }
+  .quiz-opt.selected { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+  .quiz-opt.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+  .quiz-opt.wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+
+  .tabbar {
+    position: fixed; bottom: 0; width: 100%; max-width: 430px; height: 60px;
+    background: #ffffff; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(3, 1fr); z-index: 25;
+  }
+  .tab-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 11.5px; color: var(--text-3); cursor: pointer; position: relative;
+  }
+  .tab-item.active { color: var(--primary); font-weight: 600; }
+  .tab-badge {
+    position: absolute; top: 6px; right: 32%; background: var(--danger); color: #fff;
+    font-size: 10px; padding: 0 5px; border-radius: 8px; font-weight: 600;
+  }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 430px; max-height: 85vh; background: #fff;
+    border-radius: 16px 16px 0 0; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .sheet-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  .sheet-body { padding: 14px 16px 18px; overflow-y: auto; }
+  .video-box {
+    background: #231f1c; color: #fff; border-radius: 10px; height: 168px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px;
+  }
+
+  .toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(34,30,26,0.92); color: #fff; padding: 8px 16px; border-radius: 20px;
+    font-size: 12.5px; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="phone-shell">
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="hero-name">林小夏 · 新人学习</div>
+        <div class="hero-sub">社招组 · 入校第 4 天 · 意向：杭州滨江天街新店</div>
+      </div>
+      <span class="tag" style="background:rgba(255,255,255,0.2);color:#fff;">带教：陈老师</span>
+    </div>
+    <div class="hero-stats" id="hero-stats"></div>
+  </div>
+
+  <main class="page-body" id="page-body"></main>
+
+  <nav class="tabbar">
+    <div class="tab-item active" data-tab="learn" onclick="switchTab('learn')">
+      <span style="font-size:17px;">▶</span><span>学习与抽测</span>
+    </div>
+    <div class="tab-item" data-tab="weak" onclick="switchTab('weak')">
+      <span style="font-size:17px;">◎</span><span>短板清单</span>
+      <span class="tab-badge" id="weak-badge">2</span>
+    </div>
+    <div class="tab-item" data-tab="profile" onclick="switchTab('profile')">
+      <span style="font-size:17px;">◈</span><span>成长档案</span>
+    </div>
+  </nav>
+</div>
+
+<div class="modal-overlay" id="sheet-overlay" onclick="if(event.target===this) closeSheet()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span id="sheet-title">微课学习</span>
+      <button class="btn" style="height:28px;padding:0 10px;" onclick="closeSheet()">关闭</button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let tab = 'learn';
+
+let courses = [
+  { id: 'C1', cat: '产品与精油', title: '四款核心精油速记（桂语山茶 / 奥斯汀玫瑰 / 沉香木韵 / 雪松柑橘）', dur: '6分钟', done: true, points: ['桂语山茶：舒缓润泽、主打热石温养，适合肩颈僵硬与换季干燥客群', '奥斯汀玫瑰：情绪疗愈、花香柔和，适合睡眠浅与压力大女性客群', '顾客问“哪款最放松”时，先问喜好香型（花香/木质）再推荐'] },
+  { id: 'C2', cat: '服务红线', title: '服务红线与客诉避坑（卫生 / 边界 / 出房与退房请房话术）', dur: '5分钟', done: true, points: ['临时出房必须明确告知顾客“我去拿热毛巾，大约需要1分钟”', '服务结束退房前，主动提醒“稍后前台可能会来请房，您慢用茶点”', '严禁提前缩水时长或过度推销办卡'] },
+  { id: 'C3', cat: '项目流程', title: '桂语山茶 90 分钟全流程与部位顺序示范', dur: '12分钟', done: true, points: ['标准顺序：暖足理(3分钟) → 背部开背 → 肩颈深层 → 腿部直推 → 头部冥想收尾', '开始后 5-10 分钟必须做一次力度与温度二次确认'] },
+  { id: 'C4', cat: '入校答疑', title: '新入职芳疗师薪资结构、轮排规则与门店晋升说明', dur: '8分钟', done: false, points: ['下店前三个月新人保护与基础保底口径说明', '门店轮排与老客点约的提成区别', '认证 → 星选芳疗师的成长路径'] }
+];
+
+let weakItems = [
+  { id: 'W1', level: '红线', part: '退房与收尾', title: '退房前告知前台可能请房', teacherTip: '陈老师提醒：昨日模考漏掉这一句，结束递茶水时顺口提醒即可，避免顾客被突然敲门吓到。', clip: '退房引导标准话术（25秒示范）', practiced: false },
+  { id: 'W2', level: '核心必做', part: '腿部手法', title: '腿部直推力度均匀度与掌推稳度', teacherTip: '陈老师提醒：推到小腿肚时不要只用手腕顶，沉肩用身体重心往前送，手就不抖了。', clip: '腿部重心带动发力示范（40秒）', practiced: false }
+];
+
+const QUIZ = [
+  { q: '1. 服务中途需要临时出房拿热毛巾时，正确的做法是？', opts: ['直接轻手轻脚出去拿，不打扰顾客', '明确告知顾客去拿什么及预计等候时长', '等服务结束后再补拿'], ans: 1, exp: '临时出房告知实际等候时长属于服务红线，避免顾客趴着产生不安感。' },
+  { q: '2. 桂语山茶项目开始后，应在什么时间节点主动做力度与体感二次确认？', opts: ['开始后 5–10 分钟', '服务进行到一半（45 分钟）时', '等顾客主动开口喊疼再问'], ans: 0, exp: '开场 5–10 分钟二次确认力度与温度，是保证整场体感舒适的关键节点。' }
+];
+let quizScore = 92;
+let quizAnswers = {};
+let quizSubmitted = false;
+
+function switchTab(t) {
+  tab = t;
+  document.querySelectorAll('.tab-item').forEach(el => el.classList.toggle('active', el.dataset.tab === t));
+  render();
+}
+
+function renderHero() {
+  const doneCnt = courses.filter(c => c.done).length;
+  const remainWeak = weakItems.filter(w => !w.practiced).length;
+  document.getElementById('weak-badge').textContent = remainWeak;
+  document.getElementById('weak-badge').style.display = remainWeak ? 'inline-block' : 'none';
+  document.getElementById('hero-stats').innerHTML = `
+    <div><div class="hs-num">${doneCnt}/${courses.length}</div><div class="hs-label">前置微课</div></div>
+    <div><div class="hs-num">${quizScore}分</div><div class="hs-label">理论抽测</div></div>
+    <div><div class="hs-num">3/6</div><div class="hs-label">已过部位</div></div>
+  `;
+}
+
+function render() {
+  renderHero();
+  const root = document.getElementById('page-body');
+  if (tab === 'learn') root.innerHTML = renderLearn();
+  else if (tab === 'weak') root.innerHTML = renderWeak();
+  else root.innerHTML = renderProfile();
+}
+
+function renderLearn() {
+  return `
+    <div class="section-title">
+      <span>入校前置短视频课</span>
+      <span style="font-size:12px;font-weight:400;color:var(--text-3);">先看视频，线下专练手法</span>
+    </div>
+    ${courses.map(c => `
+      <div class="card">
+        <div class="course-row">
+          <div style="flex:1;">
+            <div style="margin-bottom:4px;">
+              <span class="tag tag-brand">${c.cat}</span>
+              <span style="font-size:11.5px;color:var(--text-3);margin-left:6px;">${c.dur}</span>
+            </div>
+            <div style="font-weight:600;font-size:13.5px;">${c.title}</div>
+          </div>
+          <button class="btn ${c.done?'':'btn-primary'}" onclick="openCourse('${c.id}')">${c.done?'复习':'去学习'}</button>
+        </div>
+      </div>
+    `).join('')}
+
+    <div class="section-title" style="margin-top:14px;">
+      <span>随堂理论抽测</span>
+      <span class="tag tag-green">最近成绩：${quizScore}分</span>
+    </div>
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:4px;">桂语山茶 · 精油与服务红线抽测</div>
+      <div style="font-size:12.5px;color:var(--text-2);margin-bottom:10px;">85 分达标，支持随时刷题巩固，不限重考次数</div>
+      <button class="btn btn-primary btn-block" onclick="openQuiz()">开始随堂抽测</button>
+    </div>
+  `;
+}
+
+function renderWeak() {
+  return `
+    <div class="section-title">
+      <span>今日定向单练清单</span>
+      <span style="font-size:12px;font-weight:400;color:var(--text-3);">同步自老师日报与模考打点</span>
+    </div>
+    ${weakItems.map(w => `
+      <div class="card" style="${w.practiced?'opacity:0.7;':''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div>
+            <span class="tag ${w.level==='红线'?'tag-red':'tag-brand'}">${w.level}</span>
+            <span class="tag tag-gray" style="margin-left:4px;">${w.part}</span>
+          </div>
+          ${w.practiced ? '<span class="tag tag-green">已自练打卡</span>' : '<span class="tag tag-red">待复考</span>'}
+        </div>
+        <div style="font-weight:600;font-size:14px;margin-bottom:6px;">${w.title}</div>
+        <div style="font-size:12.5px;color:var(--text-2);background:#faf8f5;padding:8px 10px;border-radius:8px;margin-bottom:10px;">
+          ${w.teacherTip}
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" style="flex:1;" onclick="openClip('${w.title}','${w.clip}','${w.teacherTip}')">看标准示范片段</button>
+          <button class="btn ${w.practiced?'':'btn-primary'}" style="flex:1;" onclick="togglePractice('${w.id}')">${w.practiced?'取消打卡':'已自练打卡'}</button>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderProfile() {
+  return `
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:10px;">我的过关进度（目标 8 天出师）</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+        <span class="tag tag-green">✓ 准备房与迎宾</span>
+        <span class="tag tag-green">✓ 暖足理</span>
+        <span class="tag tag-green">✓ 背部基础手法</span>
+        <span class="tag tag-red">○ 腿部手法（补练中）</span>
+        <span class="tag tag-gray">○ 肩颈与头疗</span>
+        <span class="tag tag-red">○ 退房与收尾（红线补练）</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-3);">试手法预估周期：8 天 · 预计 2026-12-15 参加毕业体验验收</div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:8px;">考核历史快照</div>
+      <div style="border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12.5px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <strong>2026-12-10 · 培训模考</strong>
+          <span class="tag tag-red">2 项待复考</span>
+        </div>
+        <div style="color:var(--text-3);">桂语山茶 90分钟 · 陈老师 · 复考仅重考未过项</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:8px;">毕业后将点亮的服务项目</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:500;">桂语山茶 · 90分钟</div>
+          <div style="font-size:12px;color:var(--text-3);">通过主管毕业验收后自动开通门店接单资格</div>
+        </div>
+        <span class="tag tag-brand">待毕业解锁</span>
+      </div>
+    </div>
+  `;
+}
+
+function openCourse(id) {
+  const c = courses.find(x => x.id === id);
+  document.getElementById('sheet-title').textContent = c.cat;
+  document.getElementById('sheet-body').innerHTML = `
+    <div class="video-box">
+      <div style="font-size:28px;">▶</div>
+      <div style="font-size:13px;padding:0 16px;text-align:center;">${c.title}</div>
+      <div style="font-size:11.5px;opacity:0.7;">${c.dur} · 隅间标准示范视频</div>
+    </div>
+    <div style="font-weight:600;margin-bottom:8px;">核心记忆要点</div>
+    <ul style="padding-left:18px;font-size:13px;color:var(--text-2);margin-bottom:14px;">
+      ${c.points.map(p => `<li style="margin-bottom:6px;">${p}</li>`).join('')}
+    </ul>
+    <button class="btn btn-primary btn-block" onclick="markCourseDone('${c.id}')">${c.done?'已完成学习':'标记已学完'}</button>
+  `;
+  document.getElementById('sheet-overlay').classList.add('open');
+}
+
+function markCourseDone(id) {
+  const c = courses.find(x => x.id === id);
+  c.done = true;
+  closeSheet();
+  render();
+  toast('已标记学完');
+}
+
+function openClip(title, clip, tip) {
+  document.getElementById('sheet-title').textContent = '标准示范片段';
+  document.getElementById('sheet-body').innerHTML = `
+    <div class="video-box">
+      <div style="font-size:28px;">▶</div>
+      <div style="font-size:13px;">${clip}</div>
+    </div>
+    <div style="font-weight:600;margin-bottom:6px;">对应动作：${title}</div>
+    <div style="font-size:13px;color:var(--text-2);background:#faf8f5;padding:10px;border-radius:8px;">${tip}</div>
+  `;
+  document.getElementById('sheet-overlay').classList.add('open');
+}
+
+function togglePractice(id) {
+  const w = weakItems.find(x => x.id === id);
+  w.practiced = !w.practiced;
+  render();
+  toast(w.practiced ? '已打卡自练，已同步给陈老师' : '已取消打卡');
+}
+
+function openQuiz() {
+  quizAnswers = {};
+  quizSubmitted = false;
+  document.getElementById('sheet-title').textContent = '随堂理论抽测';
+  renderQuizBody();
+  document.getElementById('sheet-overlay').classList.add('open');
+}
+
+function renderQuizBody() {
+  document.getElementById('sheet-body').innerHTML = `
+    ${QUIZ.map((item, qi) => `
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:600;margin-bottom:8px;">${item.q}</div>
+        ${item.opts.map((opt, oi) => {
+          let cls = 'quiz-opt';
+          if (quizSubmitted) {
+            if (oi === item.ans) cls += ' correct';
+            else if (quizAnswers[qi] === oi) cls += ' wrong';
+          } else if (quizAnswers[qi] === oi) {
+            cls += ' selected';
+          }
+          return `<button class="${cls}" onclick="pickQuiz(${qi},${oi})">${String.fromCharCode(65+oi)}. ${opt}</button>`;
+        }).join('')}
+        ${quizSubmitted ? `<div style="font-size:12px;color:var(--text-2);background:#faf8f5;padding:6px 10px;border-radius:6px;">解析：${item.exp}</div>` : ''}
+      </div>
+    `).join('')}
+    ${quizSubmitted
+      ? `<button class="btn btn-primary btn-block" onclick="closeSheet()">完成并返回</button>`
+      : `<button class="btn btn-primary btn-block" onclick="submitQuiz()">提交答卷</button>`}
+  `;
+}
+
+function pickQuiz(qi, oi) {
+  if (quizSubmitted) return;
+  quizAnswers[qi] = oi;
+  renderQuizBody();
+}
+
+function submitQuiz() {
+  if (Object.keys(quizAnswers).length < QUIZ.length) { toast('请先完成所有题目'); return; }
+  quizSubmitted = true;
+  let right = 0;
+  QUIZ.forEach((q, i) => { if (quizAnswers[i] === q.ans) right++; });
+  quizScore = Math.round((right / QUIZ.length) * 100);
+  renderHero();
+  renderQuizBody();
+  toast(`本次抽测得分：${quizScore} 分`);
+}
+
+function closeSheet() { document.getElementById('sheet-overlay').classList.remove('open'); }
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+render();
+</script>
+</body>
+</html>

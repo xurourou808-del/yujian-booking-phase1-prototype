@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>隅间培训 · 老师/主管移动端</title>
+<style>
+  :root {
+    --primary: #b67a4f;
+    --primary-dark: #99623b;
+    --primary-bg: #faf3ed;
+    --primary-border: #e9d4c2;
+    --bg: #f6f4f1;
+    --card: #ffffff;
+    --border: #ece7e1;
+    --text: #1f1c19;
+    --text-2: #5c554e;
+    --text-3: #8f867d;
+    --success: #2b8a57;
+    --success-bg: #eaf7f0;
+    --danger: #d1242f;
+    --danger-bg: #fff1f0;
+    --warning: #c97a00;
+    --warning-bg: #fff8e6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: #ece8e3;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .phone-shell {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 0 28px rgba(0,0,0,0.08);
+  }
+  .top-header {
+    background: #ffffff;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .top-title { font-size: 16px; font-weight: 600; }
+  .role-switch {
+    display: inline-flex; background: #f3efe9; border-radius: 16px; padding: 2px; gap: 2px;
+  }
+  .role-btn {
+    border: none; background: transparent; padding: 4px 10px; border-radius: 14px;
+    font-size: 12px; color: var(--text-2); cursor: pointer; font-weight: 500;
+  }
+  .role-btn.active { background: var(--primary); color: #fff; }
+
+  .page-body { flex: 1; padding: 12px 14px 80px; overflow-y: auto; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+  .tag {
+    display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 4px;
+    font-size: 11.5px; font-weight: 500; white-space: nowrap;
+  }
+  .tag-brand { background: var(--primary-bg); color: var(--primary); }
+  .tag-red { background: var(--danger-bg); color: var(--danger); }
+  .tag-green { background: var(--success-bg); color: var(--success); }
+  .tag-amber { background: var(--warning-bg); color: var(--warning); }
+  .tag-gray { background: #f2efeb; color: var(--text-2); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer;
+  }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 6px; }
+  .btn-block { width: 100%; height: 42px; font-size: 14px; font-weight: 600; }
+
+  .summary-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .sum-box {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; text-align: center;
+  }
+  .sum-num { font-size: 20px; font-weight: 700; color: var(--text); }
+  .sum-label { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip {
+    padding: 6px 11px; border-radius: 16px; border: 1px solid var(--border); background: #fff;
+    font-size: 12.5px; color: var(--text-2); cursor: pointer; user-select: none;
+  }
+  .chip.selected { background: var(--primary-bg); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+  .chip.selected-red { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); font-weight: 600; }
+
+  .field-label { font-size: 12.5px; color: var(--text-2); font-weight: 600; margin: 12px 0 6px; }
+  .input, .select, .textarea {
+    width: 100%; border: 1px solid #dfd9d2; border-radius: 8px; padding: 9px 10px;
+    font-size: 13.5px; background: #fff; color: var(--text); font-family: inherit;
+  }
+  .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--primary); }
+
+  /* Assessment checklist */
+  .assess-bar {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    position: sticky; top: 54px; z-index: 15;
+  }
+  .check-row {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f3efe9;
+  }
+  .check-row:last-child { border-bottom: none; }
+  .status-toggle {
+    display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; flex-shrink: 0;
+  }
+  .st-btn {
+    border: none; background: #fff; padding: 4px 9px; font-size: 12px; color: var(--text-2); cursor: pointer;
+  }
+  .st-btn.pass { background: var(--success-bg); color: var(--success); font-weight: 600; }
+  .st-btn.fail { background: var(--danger-bg); color: var(--danger); font-weight: 600; }
+
+  /* Bottom tabbar */
+  .tabbar {
+    position: fixed; bottom: 0; width: 100%; max-width: 430px; height: 60px;
+    background: #ffffff; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(3, 1fr); z-index: 25;
+  }
+  .tab-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 11.5px; color: var(--text-3); cursor: pointer; user-select: none;
+  }
+  .tab-item.active { color: var(--primary); font-weight: 600; }
+  .tab-dot { font-size: 17px; line-height: 1; }
+
+  /* Bottom Sheet */
+  .sheet-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 50;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .sheet-overlay.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 430px; max-height: 86vh; background: #fff;
+    border-radius: 16px 16px 0 0; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .sheet-head {
+    padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 600;
+  }
+  .sheet-body { padding: 12px 16px 18px; overflow-y: auto; }
+  .sheet-foot { padding: 10px 16px 18px; border-top: 1px solid var(--border); background: #faf8f5; }
+
+  .toast {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+    background: rgba(31,28,25,0.92); color: #fff; padding: 8px 16px; border-radius: 20px;
+    font-size: 12.5px; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .2s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="phone-shell">
+  <header class="top-header">
+    <div class="top-title" id="header-title">今日带教</div>
+    <div class="role-switch">
+      <button class="role-btn active" id="role-teacher" onclick="setRole('teacher')">陈老师</button>
+      <button class="role-btn" id="role-lead" onclick="setRole('lead')">张主管</button>
+    </div>
+  </header>
+
+  <main class="page-body" id="page-body"></main>
+
+  <nav class="tabbar">
+    <div class="tab-item active" data-tab="daily" onclick="switchTab('daily')">
+      <span class="tab-dot">✎</span><span>今日带教</span>
+    </div>
+    <div class="tab-item" data-tab="assess" onclick="switchTab('assess')">
+      <span class="tab-dot">✓</span><span>实操考核</span>
+    </div>
+    <div class="tab-item" data-tab="trial" onclick="switchTab('trial')">
+      <span class="tab-dot">⊕</span><span>试手法</span>
+    </div>
+  </nav>
+</div>
+
+<div class="sheet-overlay" id="sheet-overlay" onclick="if(event.target===this) closeSheet()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span id="sheet-title">记录今日日报</span>
+      <button class="btn btn-sm" onclick="closeSheet()">关闭</button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+    <div class="sheet-foot" id="sheet-foot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let role = 'teacher';
+let tab = 'daily';
+
+let students = [
+  { id: 'T101', name: '林小夏', group: '社招熟手', day: 4, est: 8, part: '腿部手法', stuckDays: 2, mood: '正常', loggedToday: false, status: '在训', unpassed: ['I8', 'I11'], note: '腿部直推力度偏轻，退房前忘告知请房' },
+  { id: 'T103', name: '许婉晴', group: '校招新人', day: 11, est: 12, part: '肩颈与头疗', stuckDays: 3, mood: '有波动', loggedToday: false, status: '在训', unpassed: ['I5', 'I7'], note: '肩颈点位偏硬，练习体力吃力' },
+  { id: 'T106', name: '唐果', group: '校招新人', day: 2, est: 12, part: '暖足理', stuckDays: 0, mood: '正常', loggedToday: true, status: '在训', unpassed: [], note: '流程刚上手，明日复查水温与节奏' },
+  { id: 'T102', name: '周宁', group: '社招熟手', day: 7, est: 8, part: '90分钟全流程', stuckDays: 0, mood: '积极', loggedToday: true, status: '待毕业验收', unpassed: [], note: '模考已过，待张主管毕业验收' },
+  { id: 'T104', name: '沈佳宜', group: '社招熟手', day: 8, est: 9, part: '90分钟全流程', stuckDays: 0, mood: '正常', loggedToday: true, status: '待毕业验收', unpassed: [], note: '模考已过，待主管验收' }
+];
+
+const CHECK_ITEMS = [
+  { id: 'I1', part: '准备房与迎宾', name: '一次性用品、首饰盘与精油托盘备齐，温湿度到位', level: '红线' },
+  { id: 'I2', part: '准备房与迎宾', name: '核对顾客偏好，询问禁忌部位与今日重点诉求', level: '核心必做' },
+  { id: 'I3', part: '暖足理', name: '提前试水温并口头确认，毛巾包裹防着凉', level: '红线' },
+  { id: 'I4', part: '暖足理', name: '3分钟核心按压节奏稳定、过渡自然', level: '核心必做' },
+  { id: 'I5', part: '背部与肩颈', name: '开始后 5-10 分钟二次确认力度与体感', level: '核心必做' },
+  { id: 'I6', part: '背部与肩颈', name: '掌推服帖不抖动、身体重心带动发力', level: '核心必做' },
+  { id: 'I7', part: '背部与肩颈', name: '肩颈斜方肌点位准确，慢沉准透', level: '核心必做' },
+  { id: 'I8', part: '腿部手法', name: '腿部直推力度均匀度与节奏控制', level: '核心必做' },
+  { id: 'I9', part: '腿部手法', name: '隐私遮盖与身体接触边界严格合规', level: '红线' },
+  { id: 'I10', part: '退房与收尾', name: '服务足时履约，无提前缩水或过度推销', level: '红线' },
+  { id: 'I11', part: '退房与收尾', name: '临时出房告知等候时长；退房前告知前台可能请房', level: '红线' }
+];
+
+const ISSUE_TAGS = ['掌推略抖', '直推力度不足', '点位偏硬不准', '节奏偏快', '服帖度不够', '忘做力度二次确认', '退房忘告知请房', '精油介绍卡壳'];
+
+let assessState = {
+  studentId: 'T101',
+  mode: 'retest', // full | retest
+  type: '培训模考',
+  results: {} // itemId -> 'pass' | 'fail'
+};
+
+function initAssessResults() {
+  assessState.results = {};
+  const st = students.find(s => s.id === assessState.studentId);
+  CHECK_ITEMS.forEach(item => {
+    assessState.results[item.id] = (st && st.unpassed.includes(item.id)) ? 'fail' : 'pass';
+  });
+}
+initAssessResults();
+
+function setRole(r) {
+  role = r;
+  document.getElementById('role-teacher').classList.toggle('active', r === 'teacher');
+  document.getElementById('role-lead').classList.toggle('active', r === 'lead');
+  if (r === 'lead') {
+    assessState.type = '主管毕业验收';
+    const wait = students.find(s => s.status === '待毕业验收');
+    if (wait) { assessState.studentId = wait.id; assessState.mode = 'full'; initAssessResults(); }
+  } else {
+    assessState.type = '培训模考';
+  }
+  render();
+  toast(r === 'lead' ? '已切换：张主管（培训主管验收视角）' : '已切换：陈老师（带教老师视角）');
+}
+
+function switchTab(t) {
+  tab = t;
+  document.querySelectorAll('.tab-item').forEach(el => el.classList.toggle('active', el.dataset.tab === t));
+  const titles = { daily: '今日带教', assess: '实操打点考核', trial: '现场面试试手法' };
+  document.getElementById('header-title').textContent = titles[t];
+  render();
+}
+
+function render() {
+  const root = document.getElementById('page-body');
+  if (tab === 'daily') root.innerHTML = renderDaily();
+  else if (tab === 'assess') root.innerHTML = renderAssess();
+  else root.innerHTML = renderTrial();
+}
+
+function renderDaily() {
+  const active = students.filter(s => s.status === '在训');
+  const wait = students.filter(s => s.status === '待毕业验收');
+  const unlogged = active.filter(s => !s.loggedToday).length;
+  const alerts = active.filter(s => s.stuckDays >= 2 || s.day > 10).length;
+
+  return `
+    <div class="summary-strip">
+      <div class="sum-box"><div class="sum-num">${active.length}</div><div class="sum-label">在训学员</div></div>
+      <div class="sum-box"><div class="sum-num" style="color:${unlogged?'var(--primary)':'var(--success)'};">${unlogged}</div><div class="sum-label">今日待记日报</div></div>
+      <div class="sum-box"><div class="sum-num" style="color:${alerts?'var(--danger)':'var(--text)'};">${alerts}</div><div class="sum-label">卡点 / 超期预警</div></div>
+    </div>
+
+    ${role === 'lead' && wait.length ? `
+      <div class="card" style="border-color:var(--primary-border);background:#fffcf9;">
+        <div class="card-head">
+          <strong style="color:var(--primary);">待毕业体验验收（${wait.length} 人）</strong>
+          <span class="tag tag-brand">模考已通过</span>
+        </div>
+        ${wait.map(s => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #f3e9df;">
+            <div>
+              <div style="font-weight:600;">${s.name} <span class="tag tag-gray">${s.group} · 第${s.day}天</span></div>
+              <div style="font-size:12px;color:var(--text-3);margin-top:2px;">${s.note}</div>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="goAssess('${s.id}','主管毕业验收','full')">去验收</button>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+
+    ${active.map(s => `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <strong style="font-size:15px;">${s.name}</strong>
+            <span class="tag tag-brand" style="margin-left:6px;">${s.group}</span>
+            <span class="tag ${s.day>10?'tag-red':'tag-gray'}" style="margin-left:4px;">第 ${s.day}/${s.est} 天</span>
+          </div>
+          ${s.loggedToday ? '<span class="tag tag-green">今日已记</span>' : '<span class="tag tag-amber">待记日报</span>'}
+        </div>
+        <div style="font-size:12.5px;color:var(--text-2);margin-bottom:8px;">
+          当前部位：<strong>${s.part}</strong>
+          ${s.stuckDays>=2 ? `<span class="tag tag-red" style="margin-left:6px;">连卡 ${s.stuckDays} 天</span>` : ''}
+          ${s.mood==='有波动' ? `<span class="tag tag-amber" style="margin-left:4px;">情绪有波动</span>` : ''}
+        </div>
+        <div style="font-size:12.5px;color:var(--text-3);background:#faf8f5;padding:7px 10px;border-radius:6px;margin-bottom:10px;">
+          最近卡点：${s.note}
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-primary" style="flex:1;" onclick="openLogSheet('${s.id}')">30秒记日报</button>
+          <button class="btn btn-sm" style="flex:1;" onclick="goAssess('${s.id}','培训模考','${s.unpassed.length?'retest':'full'}')">
+            ${s.unpassed.length ? `复考未过项 (${s.unpassed.length})` : '发起实操模考'}
+          </button>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function goAssess(studentId, type, mode) {
+  assessState.studentId = studentId;
+  assessState.type = type;
+  assessState.mode = mode;
+  initAssessResults();
+  switchTab('assess');
+}
+
+function renderAssess() {
+  const st = students.find(s => s.id === assessState.studentId) || students[0];
+  const visibleItems = (assessState.mode === 'retest' && st.unpassed.length)
+    ? CHECK_ITEMS.filter(i => st.unpassed.includes(i.id))
+    : CHECK_ITEMS;
+
+  const redFails = visibleItems.filter(i => i.level === '红线' && assessState.results[i.id] === 'fail').length;
+  const coreItems = visibleItems.filter(i => i.level === '核心必做');
+  const corePass = coreItems.filter(i => assessState.results[i.id] === 'pass').length;
+  const corePct = coreItems.length ? Math.round((corePass / coreItems.length) * 100) : 100;
+  const canPass = redFails === 0 && corePct >= 80;
+  const parts = [...new Set(visibleItems.map(i => i.part))];
+
+  return `
+    <div class="card" style="padding:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <select class="select" onchange="assessState.studentId=this.value;initAssessResults();render()">
+          ${students.map(s => `<option value="${s.id}" ${s.id===st.id?'selected':''}>${s.name}（${s.status}）</option>`).join('')}
+        </select>
+        <select class="select" onchange="assessState.type=this.value;render()">
+          <option value="培训模考" ${assessState.type==='培训模考'?'selected':''}>培训模考</option>
+          <option value="主管毕业验收" ${assessState.type==='主管毕业验收'?'selected':''}>主管毕业验收</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+        <span style="color:var(--text-2);">模板：桂语山茶 90分钟 · V2.3</span>
+        ${st.unpassed.length ? `
+          <div class="role-switch">
+            <button class="role-btn ${assessState.mode==='retest'?'active':''}" onclick="assessState.mode='retest';render()">仅复考未过项(${st.unpassed.length})</button>
+            <button class="role-btn ${assessState.mode==='full'?'active':''}" onclick="assessState.mode='full';render()">全量考核</button>
+          </div>
+        ` : `<span class="tag tag-gray">全量考核</span>`}
+      </div>
+    </div>
+
+    <div class="assess-bar">
+      <div>
+        <div style="font-size:12px;color:var(--text-3);">实时判定（红线0失误 + 核心≥80%）</div>
+        <div style="font-size:13.5px;font-weight:600;margin-top:2px;">
+          红线失误 <span style="color:${redFails?'var(--danger)':'var(--success)'};">${redFails}</span> ·
+          核心达标 <span style="color:${corePct>=80?'var(--success)':'var(--danger)'};">${corePass}/${coreItems.length} (${corePct}%)</span>
+        </div>
+      </div>
+      <span class="tag ${canPass?'tag-green':'tag-red'}">${canPass?'当前达标':'暂未达标'}</span>
+    </div>
+
+    ${parts.map(part => `
+      <div class="card">
+        <div style="font-weight:600;font-size:13.5px;color:var(--primary);margin-bottom:6px;">${part}</div>
+        ${visibleItems.filter(i => i.part === part).map(item => {
+          const val = assessState.results[item.id] || 'pass';
+          return `
+            <div class="check-row">
+              <div style="flex:1;">
+                <span class="tag ${item.level==='红线'?'tag-red':'tag-brand'}" style="margin-right:4px;">${item.level}</span>
+                <span style="font-size:13px;">${item.name}</span>
+              </div>
+              <div class="status-toggle">
+                <button class="st-btn ${val==='pass'?'pass':''}" onclick="setAssessItem('${item.id}','pass')">过</button>
+                <button class="st-btn ${val==='fail'?'fail':''}" onclick="setAssessItem('${item.id}','fail')">未过</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `).join('')}
+
+    <div class="card">
+      <div class="field-label" style="margin-top:0;">纠偏建议（将同步给学员端短板清单）</div>
+      <textarea class="textarea" id="assess-remark" rows="2" placeholder="选填：一句话指出动作改进要点"></textarea>
+      <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="submitAssess(${canPass})">
+        ${canPass ? `提交通过（${assessState.type==='主管毕业验收'?'进入下店分配':'流转主管验收'}）` : '提交并退回生成定向补练清单'}
+      </button>
+    </div>
+  `;
+}
+
+function setAssessItem(id, val) {
+  assessState.results[id] = val;
+  render();
+}
+
+function submitAssess(passed) {
+  const st = students.find(s => s.id === assessState.studentId);
+  const failedIds = Object.keys(assessState.results).filter(k => assessState.results[k] === 'fail');
+  if (passed) {
+    st.unpassed = [];
+    if (assessState.type === '主管毕业验收') {
+      st.status = '已毕业待下店';
+      st.note = '主管毕业验收通过，等待后台同步建档下店';
+      toast(`「${st.name}」毕业验收通过，已同步回后台`);
+    } else {
+      st.status = '待毕业验收';
+      st.note = '模考通过，已推送张主管验收';
+      toast(`「${st.name}」模考通过，已推给主管验收`);
+    }
+  } else {
+    st.unpassed = failedIds;
+    st.status = '在训';
+    st.note = `考核未通过，${failedIds.length} 项待补练`;
+    toast(`已退回补训，${failedIds.length} 项未过动作已推到学员端`);
+  }
+  switchTab('daily');
+}
+
+function renderTrial() {
+  return `
+    <div class="card">
+      <div class="field-label" style="margin-top:0;">候选人姓名 *</div>
+      <input class="input" id="tr-name" placeholder="请输入姓名" />
+      <div class="field-label">分组与意向门店</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <select class="select" id="tr-group"><option>社招熟手</option><option>校招新人</option></select>
+        <select class="select" id="tr-store"><option>杭州·滨江天街新店</option><option>杭州·城西银泰店</option><option>杭州·拱墅宝龙店</option></select>
+      </div>
+      <div class="field-label">6 动作试手法重点观察</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div><div style="font-size:12px;color:var(--text-3);margin-bottom:4px;">掌推是否抖动</div><select class="select"><option>稳定不抖</option><option>轻微抖动</option><option>明显抖动</option></select></div>
+        <div><div style="font-size:12px;color:var(--text-3);margin-bottom:4px;">直推力度上限</div><select class="select"><option>充足</option><option>中等偏轻</option><option>偏弱</option></select></div>
+        <div><div style="font-size:12px;color:var(--text-3);margin-bottom:4px;">节奏与可纠正性</div><select class="select"><option>高（教1遍即改）</option><option>中（需反复带）</option><option>低（不建议录用）</option></select></div>
+        <div><div style="font-size:12px;color:var(--text-3);margin-bottom:4px;">预估培训天数</div><input class="input" type="number" id="tr-est" value="8" /></div>
+      </div>
+      <div class="field-label">交接给带教老师的备注</div>
+      <textarea class="textarea" id="tr-note" rows="2" placeholder="例如：手法底子好，入校先过四款精油与红线话术"></textarea>
+      <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="submitTrial()">试手法通过 · 一键入校建档</button>
+    </div>
+  `;
+}
+
+function submitTrial() {
+  const name = document.getElementById('tr-name').value.trim();
+  if (!name) { toast('请填写候选人姓名'); return; }
+  students.unshift({
+    id: 'T' + Date.now().toString().slice(-3),
+    name,
+    group: document.getElementById('tr-group').value,
+    day: 1,
+    est: Number(document.getElementById('tr-est').value) || 8,
+    part: '准备房与迎宾',
+    stuckDays: 0,
+    mood: '正常',
+    loggedToday: false,
+    status: '在训',
+    unpassed: [],
+    note: document.getElementById('tr-note').value.trim() || '试手法通过，刚入校'
+  });
+  toast(`「${name}」已建档入校，线上前置课已推送`);
+  switchTab('daily');
+}
+
+// 30 秒日报抽屉
+let logDraft = { id: '', part: '腿部手法', result: '需单练', tags: [], mood: '正常' };
+function openLogSheet(id) {
+  const st = students.find(s => s.id === id);
+  logDraft = { id, part: st.part, result: '需单练', tags: [], mood: st.mood === '有波动' ? '有波动需沟通' : '正常' };
+  document.getElementById('sheet-title').textContent = `30秒记日报 · ${st.name}（第${st.day}天）`;
+  renderLogSheetBody();
+  document.getElementById('sheet-foot').innerHTML = `<button class="btn btn-primary btn-block" onclick="saveDailyLog()">提交日报并同步短板清单</button>`;
+  document.getElementById('sheet-overlay').classList.add('open');
+}
+
+function renderLogSheetBody() {
+  document.getElementById('sheet-body').innerHTML = `
+    <div class="field-label" style="margin-top:0;">今日练习部位</div>
+    <div class="chip-group">
+      ${['准备房与迎宾','暖足理','背部基础手法','肩颈与头疗','腿部手法','退房与收尾'].map(p => `
+        <span class="chip ${logDraft.part===p?'selected':''}" onclick="logDraft.part='${p}';renderLogSheetBody()">${p}</span>
+      `).join('')}
+    </div>
+
+    <div class="field-label">今日达标判定</div>
+    <div class="chip-group">
+      ${['过关','需单练'].map(r => `
+        <span class="chip ${logDraft.result===r?(r==='需单练'?'selected-red':'selected'):''}" onclick="logDraft.result='${r}';renderLogSheetBody()">${r}</span>
+      `).join('')}
+    </div>
+
+    ${logDraft.result === '需单练' ? `
+      <div class="field-label">快捷勾选卡点动作（自动推给学员次日单练）</div>
+      <div class="chip-group">
+        ${ISSUE_TAGS.map(t => `
+          <span class="chip ${logDraft.tags.includes(t)?'selected-red':''}" onclick="toggleLogTag('${t}')">${t}</span>
+        `).join('')}
+      </div>
+    ` : ''}
+
+    <div class="field-label">服务意识与情绪状态</div>
+    <div class="chip-group">
+      ${['积极','正常','有波动需沟通'].map(m => `
+        <span class="chip ${logDraft.mood===m?'selected':''}" onclick="logDraft.mood='${m}';renderLogSheetBody()">${m}</span>
+      `).join('')}
+    </div>
+  `;
+}
+
+function toggleLogTag(t) {
+  if (logDraft.tags.includes(t)) logDraft.tags = logDraft.tags.filter(x => x !== t);
+  else logDraft.tags.push(t);
+  renderLogSheetBody();
+}
+
+function saveDailyLog() {
+  const st = students.find(s => s.id === logDraft.id);
+  st.part = logDraft.part;
+  st.loggedToday = true;
+  st.mood = logDraft.mood.includes('波动') ? '有波动' : logDraft.mood;
+  if (logDraft.result === '需单练') {
+    st.stuckDays = st.stuckDays + 1;
+    st.note = logDraft.tags.length ? logDraft.tags.join('、') : `${logDraft.part}需明日继续单练`;
+  } else {
+    st.stuckDays = 0;
+    st.note = `${logDraft.part}今日已过关`;
+  }
+  closeSheet();
+  render();
+  toast(`已保存「${st.name}」日报${logDraft.result==='需单练'?'，次日单练清单已更新':''}`);
+}
+
+function closeSheet() { document.getElementById('sheet-overlay').classList.remove('open'); }
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+render();
+</script>
+</body>
+</html>

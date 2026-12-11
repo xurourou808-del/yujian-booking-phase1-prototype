@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>隅间运营后台 · 培训管理</title>
+<style>
+  :root {
+    --primary: #b67a4f;
+    --primary-hover: #9e653d;
+    --primary-bg: #faf4ef;
+    --primary-border: #e7d1bf;
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --border: #ebe8e4;
+    --border-light: #f2efeb;
+    --text: #1f1f1f;
+    --text-2: #595959;
+    --text-3: #8c8c8c;
+    --success: #2f8f5b;
+    --success-bg: #edf8f2;
+    --warning: #d48806;
+    --warning-bg: #fff9e6;
+    --danger: #cf1322;
+    --danger-bg: #fff1f0;
+    --info: #2f6db8;
+    --info-bg: #eef5ff;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(31, 31, 31, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; }
+
+  /* Layout */
+  .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar {
+    height: 56px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; color: var(--text); }
+  .brand img { width: 28px; height: 28px; border-radius: 6px; object-fit: contain; background: var(--primary-bg); }
+  .brand-fallback {
+    width: 28px; height: 28px; border-radius: 6px; background: var(--primary); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 16px; color: var(--text-2); font-size: 13px; }
+  .user-pill { display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 16px; background: #faf8f6; border: 1px solid var(--border); }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+
+  .main-wrap { display: flex; flex: 1; min-height: calc(100vh - 56px); }
+  .sider {
+    width: 224px;
+    background: #ffffff;
+    border-right: 1px solid var(--border);
+    padding: 12px 8px;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .menu-group-title {
+    font-size: 12px; color: var(--text-3); padding: 10px 12px 4px; letter-spacing: 0.3px;
+  }
+  .menu-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px;
+    color: var(--text-2); cursor: pointer; transition: all .15s; margin-bottom: 2px;
+    user-select: none;
+  }
+  .menu-item:hover { background: #f7f4f1; color: var(--text); }
+  .menu-item.active { background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+  .menu-item.muted { color: var(--text-3); }
+  .menu-sub { padding-left: 34px; font-size: 13.5px; }
+  .menu-badge {
+    margin-left: auto; font-size: 11px; padding: 1px 6px; border-radius: 10px;
+    background: var(--danger-bg); color: var(--danger); font-weight: 600;
+  }
+
+  .content { flex: 1; padding: 20px 24px; min-width: 0; }
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap;
+  }
+  .page-title { font-size: 20px; font-weight: 600; color: var(--text); }
+  .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); cursor: pointer; font-size: 13px; font-weight: 500;
+    transition: all .15s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+  .btn-danger { color: var(--danger); border-color: #ffccc7; background: #fff; }
+  .btn-danger:hover { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+  .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+  .btn-link { border: none; background: transparent; color: var(--primary); padding: 0 4px; height: auto; }
+  .btn-link:hover { color: var(--primary-hover); text-decoration: underline; }
+
+  /* Cards & Grid */
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 15px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+  }
+  .kpi-label { font-size: 12.5px; color: var(--text-3); margin-bottom: 6px; }
+  .kpi-val { font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .kpi-sub { font-size: 12px; color: var(--text-2); margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* Tags */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px;
+    font-size: 12px; font-weight: 500; white-space: nowrap;
+  }
+  .tag-red { background: var(--danger-bg); color: var(--danger); border: 1px solid #ffccc7; }
+  .tag-amber { background: var(--warning-bg); color: var(--warning); border: 1px solid #ffe58f; }
+  .tag-green { background: var(--success-bg); color: var(--success); border: 1px solid #b7eb8f; }
+  .tag-blue { background: var(--info-bg); color: var(--info); border: 1px solid #adc6ff; }
+  .tag-brand { background: var(--primary-bg); color: var(--primary); border: 1px solid var(--primary-border); }
+  .tag-gray { background: #f5f5f5; color: var(--text-2); border: 1px solid #e0e0e0; }
+
+  /* Filter bar */
+  .filter-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .input, .select, .textarea {
+    height: 34px; border: 1px solid #d9d9d9; border-radius: 6px; padding: 0 10px; background: #fff; color: var(--text); font-size: 13px;
+  }
+  .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(182,122,79,0.12); }
+  .textarea { height: auto; padding: 8px 10px; width: 100%; resize: vertical; }
+
+  /* Tables */
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; padding: 10px 12px; background: #faf8f6; color: var(--text-2); font-weight: 600;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+  tr:hover td { background: #fcfaf8; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .tab {
+    padding: 9px 16px; cursor: pointer; font-size: 14px; color: var(--text-2); border-bottom: 2px solid transparent;
+    margin-bottom: -1px; font-weight: 500;
+  }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+  /* Funnel */
+  .funnel-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .funnel-step {
+    border: 1px solid var(--border); border-radius: 6px; padding: 12px; background: #fcfbfa;
+    cursor: pointer; transition: border-color .15s;
+  }
+  .funnel-step:hover { border-color: var(--primary); }
+  .funnel-step-num { font-size: 22px; font-weight: 700; color: var(--text); margin: 4px 0; }
+  .funnel-step-name { font-size: 12px; color: var(--text-2); }
+  .funnel-step-note { font-size: 11.5px; color: var(--text-3); }
+
+  /* Progress bar */
+  .bar-track { height: 7px; background: #f0ece8; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--primary); border-radius: 4px; }
+  .bar-fill.green { background: var(--success); }
+  .bar-fill.red { background: var(--danger); }
+
+  /* Drawer & Modal */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 60;
+    display: none; justify-content: flex-end;
+  }
+  .overlay.open { display: flex; }
+  .drawer {
+    width: 660px; max-width: 96vw; background: #fff; height: 100%; display: flex; flex-direction: column;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.12);
+  }
+  .drawer-head {
+    padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;
+  }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 18px 20px; }
+  .drawer-foot {
+    padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #faf9f7;
+  }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 70;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    width: 560px; max-width: 100%; max-height: 90vh; background: #fff; border-radius: 10px;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+  }
+  .modal-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 15px; }
+  .modal-body { padding: 16px 18px; overflow-y: auto; }
+  .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #faf9f7; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-item { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .form-item label { font-size: 12.5px; color: var(--text-2); font-weight: 500; }
+  .form-item.full { grid-column: 1 / -1; }
+
+  .timeline { border-left: 2px solid var(--primary-border); padding-left: 14px; margin-left: 6px; }
+  .tl-item { position: relative; margin-bottom: 14px; }
+  .tl-item::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary);
+    position: absolute; left: -19px; top: 6px;
+  }
+
+  .toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: #1f1f1f; color: #fff; padding: 9px 18px; border-radius: 6px; font-size: 13px;
+    z-index: 100; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .toast.show { opacity: 1; }
+
+  .empty-state { text-align: center; padding: 36px 16px; color: var(--text-3); font-size: 13px; }
+  .switch {
+    position: relative; display: inline-block; width: 34px; height: 18px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0; background: #d9d9d9; border-radius: 18px; transition: .2s;
+  }
+  .slider:before {
+    content: ""; position: absolute; height: 14px; width: 14px; left: 2px; bottom: 2px; background: #fff; border-radius: 50%; transition: .2s;
+  }
+  input:checked + .slider { background: var(--primary); }
+  input:checked + .slider:before { transform: translateX(16px); }
+
+  @media (max-width: 1120px) {
+    .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .funnel-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 820px) {
+    .sider { display: none; }
+    .content { padding: 14px; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <img src="https://res.leoao.com/1720669594162_Ft270AXiNBYS2cQ0wHYuODDwginW.png" alt="隅间" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+      <span class="brand-fallback" style="display:none;">隅</span>
+      <span>隅间运营后台</span>
+    </div>
+    <div class="topbar-right">
+      <span>杭州区域 · 24 家门店</span>
+      <div class="user-pill">
+        <span class="avatar">陈</span>
+        <span>陈老师（培训主管）</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-wrap">
+    <aside class="sider">
+      <div class="menu-item muted" onclick="toast('已有业务模块：经营数据')">经营数据</div>
+      <div class="menu-item muted" onclick="toast('已有业务模块：门店资源')">门店资源</div>
+      <div class="menu-item muted" onclick="toast('已有业务模块：员工管理（编制/芳疗师）')">员工管理</div>
+      <div class="menu-item muted" onclick="toast('已有业务模块：项目管理')">项目管理</div>
+      <div class="menu-item muted" onclick="toast('已有业务模块：稽查管理')">稽查管理</div>
+      <div class="menu-group-title">培训管理</div>
+      <div class="menu-item active" data-page="overview" onclick="nav('overview')">培训总览</div>
+      <div class="menu-item" data-page="trainees" onclick="nav('trainees')">试手法与学员档案 <span class="menu-badge" id="badge-alert">2</span></div>
+      <div class="menu-item" data-page="standards" onclick="nav('standards')">可迭代标准库</div>
+      <div class="menu-item" data-page="daily" onclick="nav('daily')">带教日报与卡点</div>
+      <div class="menu-item" data-page="acceptance" onclick="nav('acceptance')">毕业验收与下店 <span class="menu-badge" id="badge-accept">2</span></div>
+    </aside>
+
+    <main class="content" id="app-content"></main>
+  </div>
+</div>
+
+<!-- Drawer -->
+<div class="overlay" id="drawer-overlay" onclick="if(event.target===this) closeDrawer()">
+  <div class="drawer">
+    <div class="drawer-head">
+      <div style="font-weight:600;font-size:16px;" id="drawer-title">学员档案</div>
+      <button class="btn btn-sm" onclick="closeDrawer()">关闭</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-foot" id="drawer-foot"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="modal-title">新建</span>
+      <button class="btn btn-sm" onclick="closeModal()">关闭</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ================= Mock 业务数据（基于隅间真实门店、项目与培训口径） =================
+const STORES = [
+  { id: 'S1', name: '杭州·城西银泰店', type: '老店补缺', target: 10, onDuty: 9, inTraining: 2, openDate: '已开业', gap: 1 },
+  { id: 'S2', name: '杭州·拱墅宝龙店', type: '老店补缺', target: 10, onDuty: 8, inTraining: 2, openDate: '已开业', gap: 2 },
+  { id: 'S3', name: '杭州·滨江天街新店', type: '新店开业倒排', target: 11, onDuty: 5, inTraining: 4, openDate: '2026-12-28（剩17天）', gap: 6 },
+  { id: 'S4', name: '杭州·未来科技城万达店', type: '老店补缺', target: 9, onDuty: 8, inTraining: 1, openDate: '已开业', gap: 1 }
+];
+
+const TEACHERS = ['陈老师', '王老师', '林老师'];
+
+let trainees = [
+  {
+    id: 'T101', name: '林小夏', phone: '138****6210', group: '社招熟手', teacher: '陈老师',
+    targetStore: '杭州·滨江天街新店', dayCount: 4, estDays: 8, stage: '在校第4-7天',
+    onlinePct: 100, theoryScore: 92, stuckDays: 2, stuckPoint: '腿部直推力度上限不足、掌推略抖',
+    mood: '正常', status: '在训', syncedToStaff: false,
+    trial: { date: '2026-12-07', palmShake: '轻微抖动', pushPower: '中等偏轻', rhythm: '稳定', speech: '自然清晰', correctable: '高', estDays: 8, note: '有2年养生馆经验，流程记很快，需单练腿部发力与身体带动。' },
+    passedParts: ['准备房与迎宾', '暖足理', '背部基础手法'],
+    unpassedItems: ['腿部直推力度均匀度', '退房前告知前台可能请房'],
+    logs: [
+      { date: '2026-12-11', part: '腿部手法', result: '需单练', issue: '腿部直推力度上限不足、掌推略抖', mood: '正常', by: '陈老师' },
+      { date: '2026-12-10', part: '腿部手法', result: '需单练', issue: '掌推换手衔接略卡顿', mood: '正常', by: '陈老师' },
+      { date: '2026-12-09', part: '背部基础手法', result: '过关', issue: '无', mood: '积极', by: '陈老师' }
+    ],
+    assessments: [
+      { id: 'A901', date: '2026-12-10', type: '培训模考', project: '桂语山茶 · 90分钟', templateVer: 'V2.3（快照）', evaluator: '陈老师', redFail: 1, corePass: 13, coreTotal: 15, result: '未通过（待补练）', failedItems: ['退房前告知前台可能请房（红线）', '腿部直推力度均匀度（核心）'] }
+    ]
+  },
+  {
+    id: 'T102', name: '周宁', phone: '137****9042', group: '社招熟手', teacher: '王老师',
+    targetStore: '杭州·城西银泰店', dayCount: 7, estDays: 8, stage: '待毕业验收',
+    onlinePct: 100, theoryScore: 96, stuckDays: 0, stuckPoint: '无',
+    mood: '积极', status: '待验收', syncedToStaff: false,
+    trial: { date: '2026-12-04', palmShake: '稳定不抖', pushPower: '充足', rhythm: '慢沉准', speech: '流畅', correctable: '高', estDays: 8, note: '熟手底子扎实，重点对齐隅间红线话术与四款精油介绍。' },
+    passedParts: ['准备房与迎宾', '暖足理', '背部基础手法', '腿部手法', '肩颈与头疗', '退房与收尾'],
+    unpassedItems: [],
+    logs: [
+      { date: '2026-12-11', part: '90分钟全流程串练', result: '过关', issue: '无，已提交主管毕业验收', mood: '积极', by: '王老师' }
+    ],
+    assessments: [
+      { id: 'A902', date: '2026-12-11', type: '培训模考', project: '桂语山茶 · 90分钟', templateVer: 'V2.3（快照）', evaluator: '王老师', redFail: 0, corePass: 15, coreTotal: 15, result: '模考通过', failedItems: [] }
+    ]
+  },
+  {
+    id: 'T103', name: '许婉晴', phone: '159****3318', group: '校招新人', teacher: '林老师',
+    targetStore: '杭州·滨江天街新店', dayCount: 11, estDays: 12, stage: '超期预警(>10天)',
+    onlinePct: 85, theoryScore: 84, stuckDays: 3, stuckPoint: '肩颈点位不准、练习体力吃力',
+    mood: '有波动需沟通', status: '在训', syncedToStaff: false,
+    trial: { date: '2026-11-30', palmShake: '有抖动', pushPower: '偏轻', rhythm: '偏快', speech: '亲和力强', correctable: '中', estDays: 12, note: '校招零基础，服务意识好但手劲需循序渐进。' },
+    passedParts: ['准备房与迎宾', '暖足理'],
+    unpassedItems: ['肩颈斜方肌点位准确度', '背部推油服帖度', '开始后5-10分钟力度二次确认'],
+    logs: [
+      { date: '2026-12-11', part: '肩颈与头疗', result: '需单练', issue: '肩颈点位不准，反馈手腕酸痛情绪偏低', mood: '有波动需沟通', by: '林老师' },
+      { date: '2026-12-10', part: '肩颈与头疗', result: '需单练', issue: '节奏偏快', mood: '有波动需沟通', by: '林老师' }
+    ],
+    assessments: []
+  },
+  {
+    id: 'T104', name: '沈佳宜', phone: '186****4120', group: '社招熟手', teacher: '陈老师',
+    targetStore: '杭州·拱墅宝龙店', dayCount: 8, estDays: 9, stage: '待毕业验收',
+    onlinePct: 100, theoryScore: 90, stuckDays: 0, stuckPoint: '无',
+    mood: '正常', status: '待验收', syncedToStaff: false,
+    trial: { date: '2026-12-03', palmShake: '稳定', pushPower: '充足', rhythm: '稳', speech: '标准', correctable: '高', estDays: 9, note: '曾做过高端SPA，节奏感好。' },
+    passedParts: ['准备房与迎宾', '暖足理', '背部基础手法', '腿部手法', '肩颈与头疗', '退房与收尾'],
+    unpassedItems: [],
+    logs: [
+      { date: '2026-12-11', part: '90分钟全流程串练', result: '过关', issue: '无，等待张主管交叉验收', mood: '正常', by: '陈老师' }
+    ],
+    assessments: [
+      { id: 'A903', date: '2026-12-10', type: '培训模考', project: '桂语山茶 · 90分钟', templateVer: 'V2.3（快照）', evaluator: '陈老师', redFail: 0, corePass: 14, coreTotal: 15, result: '模考通过', failedItems: ['热石温度衔接微慢（了解项）'] }
+    ]
+  },
+  {
+    id: 'T105', name: '赵敏敏', phone: '150****7781', group: '社招熟手', teacher: '王老师',
+    targetStore: '杭州·拱墅宝龙店', dayCount: 9, estDays: 9, stage: '已毕业待下店',
+    onlinePct: 100, theoryScore: 94, stuckDays: 0, stuckPoint: '无',
+    mood: '积极', status: '已毕业待下店', syncedToStaff: false,
+    trial: { date: '2026-12-01', palmShake: '稳定', pushPower: '充足', rhythm: '慢沉准', speech: '好', correctable: '高', estDays: 9, note: '综合优秀。' },
+    passedParts: ['准备房与迎宾', '暖足理', '背部基础手法', '腿部手法', '肩颈与头疗', '退房与收尾'],
+    unpassedItems: [],
+    logs: [
+      { date: '2026-12-10', part: '主管毕业验收', result: '通过', issue: '无', mood: '积极', by: '张主管' }
+    ],
+    assessments: [
+      { id: 'A904', date: '2026-12-10', type: '主管毕业验收', project: '桂语山茶 · 90分钟', templateVer: 'V2.3（快照）', evaluator: '张主管', redFail: 0, corePass: 15, coreTotal: 15, result: '毕业通过', failedItems: [] }
+    ]
+  },
+  {
+    id: 'T106', name: '唐果', phone: '139****2051', group: '校招新人', teacher: '林老师',
+    targetStore: '杭州·滨江天街新店', dayCount: 2, estDays: 12, stage: '在校第1-3天',
+    onlinePct: 60, theoryScore: 78, stuckDays: 0, stuckPoint: '无',
+    mood: '正常', status: '在训', syncedToStaff: false,
+    trial: { date: '2026-12-09', palmShake: '轻微', pushPower: '中等', rhythm: '待练', speech: '清晰', correctable: '高', estDays: 12, note: '学习意愿强，先完成四款精油与准备房线上课。' },
+    passedParts: ['准备房与迎宾'],
+    unpassedItems: [],
+    logs: [
+      { date: '2026-12-11', part: '暖足理', result: '学习中', issue: '刚上手流程，明天实操检查', mood: '正常', by: '林老师' }
+    ],
+    assessments: []
+  },
+  {
+    id: 'T107', name: '吴雨欣', phone: '136****8893', group: '社招熟手', teacher: '陈老师',
+    targetStore: '杭州·未来科技城万达店', dayCount: 3, estDays: 10, stage: '已离校',
+    onlinePct: 40, theoryScore: 0, stuckDays: 0, stuckPoint: '待遇预期与上岗时间不符',
+    mood: '已离开', status: '已离校', leaveType: '自行离开', leaveReason: '对比同行保底与上岗周期后自行放弃', syncedToStaff: false,
+    trial: { date: '2026-12-05', palmShake: '稳', pushPower: '足', rhythm: '稳', speech: '一般', correctable: '中', estDays: 10, note: '较关注前三个月收入保障。' },
+    passedParts: [], unpassedItems: [], logs: [], assessments: []
+  },
+  {
+    id: 'T108', name: '高雅', phone: '158****1140', group: '校招新人', teacher: '林老师',
+    targetStore: '杭州·滨江天街新店', dayCount: 5, estDays: 14, stage: '已离校',
+    onlinePct: 75, theoryScore: 70, stuckDays: 0, stuckPoint: '直推发力难以纠正',
+    mood: '已离开', status: '已离校', leaveType: '主动淘汰', leaveReason: '连续5天基础发力与节奏无法达标，主动劝退', syncedToStaff: false,
+    trial: { date: '2026-12-02', palmShake: '明显抖动', pushPower: '弱', rhythm: '快', speech: '好', correctable: '低', estDays: 14, note: '试手法时已预警手劲偏弱。' },
+    passedParts: ['准备房与迎宾'], unpassedItems: [], logs: [], assessments: []
+  }
+];
+
+let microCourses = [
+  { id: 'C1', title: '四款核心精油速记：桂语山茶 / 奥斯汀玫瑰 / 沉香木韵 / 雪松柑橘', cat: '产品与精油', type: '短视频 6分钟', required: true, questions: 12, status: '已启用', updatedAt: '2026-12-10' },
+  { id: 'C2', title: '服务红线与客诉避坑（卫生 / 接触边界 / 临时出房与退房请房话术）', cat: '服务红线', type: '短视频 5分钟', required: true, questions: 15, status: '已启用', updatedAt: '2026-12-11' },
+  { id: 'C3', title: '桂语山茶 90 分钟全流程与部位顺序拆解', cat: '项目流程', type: '示范视频 12分钟', required: true, questions: 10, status: '已启用', updatedAt: '2026-12-08' },
+  { id: 'C4', title: '暖足理 3 分钟标准动作与水温/沟通要点', cat: '项目流程', type: '示范视频 4分钟', required: true, questions: 8, status: '已启用', updatedAt: '2026-12-09' },
+  { id: 'C5', title: '新入职芳疗师常见问题：薪资结构、轮排机制与门店晋升路径', cat: '入校答疑', type: '陈老师讲解 8分钟', required: true, questions: 5, status: '已启用', updatedAt: '2026-12-06' }
+];
+
+let checkTemplates = [
+  {
+    id: 'TPL-1', project: '桂语山茶 · 90分钟', version: 'V2.3', passRule: '红线 0 失误 + 核心必做 ≥ 80%', updatedAt: '2026-12-11',
+    items: [
+      { id: 'I1', part: '准备房与迎宾', name: '备齐一次性用品、首饰盘与精油托盘，房间温度/香氛到位', level: '红线', enabled: true },
+      { id: 'I2', part: '准备房与迎宾', name: '核对顾客偏好卡片，主动询问禁忌部位与今日重点诉求', level: '核心必做', enabled: true },
+      { id: 'I3', part: '暖足理', name: '提前试水温并口头确认，毛巾包裹防着凉', level: '红线', enabled: true },
+      { id: 'I4', part: '暖足理', name: '3分钟核心按压节奏稳定、过渡自然', level: '核心必做', enabled: true },
+      { id: 'I5', part: '背部与肩颈', name: '开始后 5-10 分钟二次确认力度与体感', level: '核心必做', enabled: true },
+      { id: 'I6', part: '背部与肩颈', name: '掌推服帖不抖动、以身体重心带动发力', level: '核心必做', enabled: true },
+      { id: 'I7', part: '背部与肩颈', name: '肩颈斜方肌点位准确，慢沉准透不生硬顶压', level: '核心必做', enabled: true },
+      { id: 'I8', part: '腿部手法', name: '腿部直推力度均匀度与节奏控制', level: '核心必做', enabled: true },
+      { id: 'I9', part: '腿部手法', name: '隐私遮盖与身体接触边界严格合规', level: '红线', enabled: true },
+      { id: 'I10', part: '退房与收尾', name: '服务足时履约，不得提前缩水或过度推销', level: '红线', enabled: true },
+      { id: 'I11', part: '退房与收尾', name: '临时出房必须告知实际等候时长；退房前告知前台可能请房', level: '红线', enabled: true },
+      { id: 'I12', part: '退房与收尾', name: '自然介绍桂花热石与本次使用精油的居家护理建议', level: '了解项', enabled: true }
+    ]
+  },
+  {
+    id: 'TPL-2', project: '经络舒缓 · 60分钟', version: 'V1.5', passRule: '红线 0 失误 + 核心必做 ≥ 80%', updatedAt: '2026-12-05',
+    items: [
+      { id: 'J1', part: '准备房与迎宾', name: '房间卫生与物品归位检查', level: '红线', enabled: true },
+      { id: 'J2', part: '背部与肩颈', name: '膀胱经直推力度上限与均匀度', level: '核心必做', enabled: true },
+      { id: 'J3', part: '退房与收尾', name: '足时履约与退房引导话术', level: '红线', enabled: true }
+    ]
+  }
+];
+
+let currentPage = 'overview';
+let stdTab = 'templates';
+let selectedTplId = 'TPL-1';
+let traineeFilter = { q: '', group: '', status: '', teacher: '' };
+
+// ================= Navigation & Render =================
+function nav(page) {
+  currentPage = page;
+  document.querySelectorAll('.menu-item[data-page]').forEach(el => {
+    el.classList.toggle('active', el.dataset.page === page);
+  });
+  render();
+}
+
+function updateBadges() {
+  const alertCnt = trainees.filter(t => t.status === '在训' && (t.stuckDays >= 2 || t.dayCount > 10)).length;
+  const acceptCnt = trainees.filter(t => t.status === '待验收').length;
+  const b1 = document.getElementById('badge-alert');
+  const b2 = document.getElementById('badge-accept');
+  if (b1) { b1.textContent = alertCnt; b1.style.display = alertCnt ? 'inline-block' : 'none'; }
+  if (b2) { b2.textContent = acceptCnt; b2.style.display = acceptCnt ? 'inline-block' : 'none'; }
+}
+
+function render() {
+  updateBadges();
+  const root = document.getElementById('app-content');
+  if (currentPage === 'overview') root.innerHTML = renderOverview();
+  else if (currentPage === 'trainees') root.innerHTML = renderTrainees();
+  else if (currentPage === 'standards') root.innerHTML = renderStandards();
+  else if (currentPage === 'daily') root.innerHTML = renderDaily();
+  else if (currentPage === 'acceptance') root.innerHTML = renderAcceptance();
+}
+
+// 1. 培训总览
+function renderOverview() {
+  const inSchool = trainees.filter(t => t.status === '在训' || t.status === '待验收');
+  const waitAccept = trainees.filter(t => t.status === '待验收');
+  const graduated = trainees.filter(t => t.status === '已毕业待下店' || t.syncedToStaff);
+  const left = trainees.filter(t => t.status === '已离校');
+  const leftVol = left.filter(t => t.leaveType === '自行离开').length;
+  const leftElim = left.filter(t => t.leaveType === '主动淘汰').length;
+  const totalGap = STORES.reduce((s, x) => s + x.gap, 0);
+  const stuckList = trainees.filter(t => t.status === '在训' && (t.stuckDays >= 2 || t.dayCount > 10));
+
+  return `
+    <div class="page-header">
+      <div class="page-title">培训总览</div>
+      <div class="header-actions">
+        <button class="btn" onclick="nav('standards')">维护考核模板</button>
+        <button class="btn btn-primary" onclick="openTrialModal()">+ 新建面试试手法</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">当月门店缺编合计（含新店）</div>
+        <div class="kpi-val">${totalGap} <span style="font-size:13px;font-weight:400;color:var(--text-3);">人</span></div>
+        <div class="kpi-sub">数据联动自「编制情况」</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">当前在校在训</div>
+        <div class="kpi-val">${inSchool.length} <span style="font-size:13px;font-weight:400;color:var(--text-3);">人</span></div>
+        <div class="kpi-sub">社招 ${inSchool.filter(x=>x.group==='社招熟手').length} · 校招 ${inSchool.filter(x=>x.group==='校招新人').length}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">待主管/交叉验收</div>
+        <div class="kpi-val" style="color:var(--primary);">${waitAccept.length} <span style="font-size:13px;font-weight:400;color:var(--text-3);">人</span></div>
+        <div class="kpi-sub"><button class="btn-link" onclick="nav('acceptance')">去安排验收 →</button></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">近 30 天平均出师周期</div>
+        <div class="kpi-val">8.6 <span style="font-size:13px;font-weight:400;color:var(--text-3);">天</span></div>
+        <div class="kpi-sub"><span class="tag tag-green">较原 12 天缩短 3.4 天</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">本期离校流失拆分</div>
+        <div class="kpi-val">${left.length} <span style="font-size:13px;font-weight:400;color:var(--text-3);">人</span></div>
+        <div class="kpi-sub">主动淘汰 ${leftElim} · 自行离开 ${leftVol}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>在校交付阶段分布</span>
+        <span style="font-size:12px;font-weight:400;color:var(--text-3);">点击阶段卡片筛选对应学员</span>
+      </div>
+      <div class="funnel-row">
+        ${[
+          { name: '在校第 1–3 天', cnt: trainees.filter(t=>t.stage==='在校第1-3天').length, note: '重点看报到适应与线上课', status: '在训' },
+          { name: '在校第 4–7 天', cnt: trainees.filter(t=>t.stage==='在校第4-7天').length, note: '重点盯手法发力卡点', status: '在训' },
+          { name: '超期预警 (>10天)', cnt: trainees.filter(t=>t.stage==='超期预警(>10天)').length, note: '需主管介入评估', status: '在训', danger: true },
+          { name: '待毕业验收', cnt: waitAccept.length, note: '模考已过，待完整体验验收', status: '待验收' },
+          { name: '已毕业待下店', cnt: graduated.filter(t=>!t.syncedToStaff).length, note: '可一键同步芳疗师管理', status: '已毕业待下店' },
+          { name: '已离校（复盘）', cnt: left.length, note: `主动淘汰${leftElim} / 自行离开${leftVol}`, status: '已离校' }
+        ].map(s => `
+          <div class="funnel-step" onclick="traineeFilter.status='${s.status}';nav('trainees')">
+            <div class="funnel-step-name">${s.name}</div>
+            <div class="funnel-step-num" style="${s.danger && s.cnt>0 ? 'color:var(--danger);' : ''}">${s.cnt}</div>
+            <div class="funnel-step-note">${s.note}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>门店缺编与新店开业倒排</span>
+          <span class="tag tag-brand">按缺口降序</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>门店名称</th><th>需求类型</th><th>编制 / 在岗</th><th>缺口</th><th>定向在训</th><th>开业 / 交付节点</th></tr>
+            </thead>
+            <tbody>
+              ${STORES.map(st => `
+                <tr>
+                  <td style="font-weight:500;">${st.name}</td>
+                  <td><span class="tag ${st.type.includes('新店')?'tag-amber':'tag-gray'}">${st.type}</span></td>
+                  <td>${st.target} / ${st.onDuty}</td>
+                  <td><strong style="color:${st.gap>=3?'var(--danger)':'var(--primary)'};">-${st.gap}</strong></td>
+                  <td>${st.inTraining} 人</td>
+                  <td style="color:var(--text-2);">${st.openDate}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>需立即干预的异常待办</span>
+          <span class="tag tag-red">${stuckList.length + waitAccept.length} 项</span>
+        </div>
+        ${stuckList.map(t => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-light);gap:10px;">
+            <div>
+              <div style="font-weight:600;">${t.name} <span class="tag tag-red" style="margin-left:4px;">${t.dayCount>10?'在校超期 '+t.dayCount+'天':'连卡 '+t.stuckDays+'天'}</span></div>
+              <div style="font-size:12.5px;color:var(--text-2);margin-top:2px;">${t.teacher} · ${t.stuckPoint}</div>
+            </div>
+            <button class="btn btn-sm" onclick="openTraineeDrawer('${t.id}')">查看档案</button>
+          </div>
+        `).join('')}
+        ${waitAccept.map(t => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-light);gap:10px;">
+            <div>
+              <div style="font-weight:600;">${t.name} <span class="tag tag-brand" style="margin-left:4px;">待毕业验收</span></div>
+              <div style="font-size:12.5px;color:var(--text-2);margin-top:2px;">${t.group} · 意向门店：${t.targetStore}</div>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="openAcceptModal('${t.id}')">去验收</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// 2. 试手法与学员档案
+function renderTrainees() {
+  const list = trainees.filter(t => {
+    if (traineeFilter.q && !(t.name.includes(traineeFilter.q) || t.phone.includes(traineeFilter.q) || t.targetStore.includes(traineeFilter.q))) return false;
+    if (traineeFilter.group && t.group !== traineeFilter.group) return false;
+    if (traineeFilter.status && t.status !== traineeFilter.status) return false;
+    if (traineeFilter.teacher && t.teacher !== traineeFilter.teacher) return false;
+    return true;
+  });
+
+  return `
+    <div class="page-header">
+      <div class="page-title">试手法与学员档案</div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="openTrialModal()">+ 新建面试试手法</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="filter-bar">
+        <input class="input" style="width:210px;" placeholder="搜索学员姓名 / 手机号 / 意向门店" value="${traineeFilter.q}" oninput="traineeFilter.q=this.value;render()" />
+        <select class="select" onchange="traineeFilter.group=this.value;render()">
+          <option value="">全部分组</option>
+          <option value="社招熟手" ${traineeFilter.group==='社招熟手'?'selected':''}>社招熟手</option>
+          <option value="校招新人" ${traineeFilter.group==='校招新人'?'selected':''}>校招新人</option>
+        </select>
+        <select class="select" onchange="traineeFilter.status=this.value;render()">
+          <option value="">全部状态</option>
+          <option value="在训" ${traineeFilter.status==='在训'?'selected':''}>在训</option>
+          <option value="待验收" ${traineeFilter.status==='待验收'?'selected':''}>待验收</option>
+          <option value="已毕业待下店" ${traineeFilter.status==='已毕业待下店'?'selected':''}>已毕业待下店</option>
+          <option value="已离校" ${traineeFilter.status==='已离校'?'selected':''}>已离校</option>
+        </select>
+        <select class="select" onchange="traineeFilter.teacher=this.value;render()">
+          <option value="">全部带教老师</option>
+          ${TEACHERS.map(tc => `<option value="${tc}" ${traineeFilter.teacher===tc?'selected':''}>${tc}</option>`).join('')}
+        </select>
+        ${(traineeFilter.q||traineeFilter.group||traineeFilter.status||traineeFilter.teacher) ? `<button class="btn btn-sm" onclick="traineeFilter={q:'',group:'',status:'',teacher:''};render()">重置</button>` : ''}
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>学员</th><th>分组</th><th>带教老师</th><th>意向门店</th><th>在校 / 预估</th>
+              <th>线上前置学考</th><th>当前卡点与状态</th><th>阶段状态</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.length ? list.map(t => `
+              <tr>
+                <td>
+                  <div style="font-weight:600;">${t.name}</div>
+                  <div style="font-size:12px;color:var(--text-3);">${t.phone}</div>
+                </td>
+                <td><span class="tag ${t.group==='社招熟手'?'tag-brand':'tag-blue'}">${t.group}</span></td>
+                <td>${t.teacher}</td>
+                <td>${t.targetStore}</td>
+                <td>
+                  <span style="${t.dayCount>t.estDays?'color:var(--danger);font-weight:600;':''}">第 ${t.dayCount} 天</span>
+                  <span style="color:var(--text-3);"> / 预估 ${t.estDays} 天</span>
+                </td>
+                <td>
+                  <div style="width:110px;">
+                    <div style="font-size:12px;display:flex;justify-content:space-between;"><span>微课 ${t.onlinePct}%</span><span>${t.theoryScore?t.theoryScore+'分':'未考'}</span></div>
+                    <div class="bar-track" style="margin-top:3px;"><div class="bar-fill ${t.onlinePct===100?'green':''}" style="width:${t.onlinePct}%;"></div></div>
+                  </div>
+                </td>
+                <td style="max-width:210px;">
+                  ${t.status==='已离校'
+                    ? `<span class="tag ${t.leaveType==='主动淘汰'?'tag-amber':'tag-red'}">${t.leaveType}</span> <span style="font-size:12px;color:var(--text-2);">${t.leaveReason||''}</span>`
+                    : (t.stuckDays>=2
+                        ? `<span class="tag tag-red">连卡${t.stuckDays}天</span> <span style="font-size:12.5px;">${t.stuckPoint}</span>`
+                        : `<span style="color:var(--text-2);">${t.stuckPoint}</span>`)
+                  }
+                </td>
+                <td>${renderStatusTag(t)}</td>
+                <td style="white-space:nowrap;">
+                  <button class="btn-link" onclick="openTraineeDrawer('${t.id}')">全周期档案</button>
+                  ${t.status==='待验收' ? `<button class="btn-link" onclick="openAcceptModal('${t.id}')">验收</button>` : ''}
+                  ${t.status==='已毕业待下店' && !t.syncedToStaff ? `<button class="btn-link" onclick="syncToStaff('${t.id}')">同步建档</button>` : ''}
+                </td>
+              </tr>
+            `).join('') : `<tr><td colspan="9"><div class="empty-state">当前筛选条件下暂无学员</div></td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderStatusTag(t) {
+  if (t.syncedToStaff) return `<span class="tag tag-green">已下店建档</span>`;
+  if (t.status === '已毕业待下店') return `<span class="tag tag-green">已毕业待下店</span>`;
+  if (t.status === '待验收') return `<span class="tag tag-brand">待毕业验收</span>`;
+  if (t.status === '已离校') return `<span class="tag tag-gray">已离校</span>`;
+  return `<span class="tag tag-blue">在训</span>`;
+}
+
+// 3. 可迭代标准库
+function renderStandards() {
+  const tpl = checkTemplates.find(x => x.id === selectedTplId) || checkTemplates[0];
+  const parts = [...new Set(tpl.items.map(i => i.part))];
+  const redCount = tpl.items.filter(i => i.enabled && i.level === '红线').length;
+  const coreCount = tpl.items.filter(i => i.enabled && i.level === '核心必做').length;
+  const optCount = tpl.items.filter(i => i.enabled && i.level === '了解项').length;
+
+  return `
+    <div class="page-header">
+      <div class="page-title">可迭代标准库</div>
+      <div class="header-actions">
+        ${stdTab === 'templates'
+          ? `<button class="btn btn-primary" onclick="openAddCheckItemModal()">+ 新增考项</button>`
+          : `<button class="btn btn-primary" onclick="openAddCourseModal()">+ 新增线上微课</button>`}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <div class="tab ${stdTab==='templates'?'active':''}" onclick="stdTab='templates';render()">分层实操考核模板</div>
+        <div class="tab ${stdTab==='courses'?'active':''}" onclick="stdTab='courses';render()">线上前置微课与题库</div>
+      </div>
+
+      ${stdTab === 'templates' ? `
+        <div class="filter-bar" style="justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <select class="select" onchange="selectedTplId=this.value;render()">
+              ${checkTemplates.map(x => `<option value="${x.id}" ${x.id===tpl.id?'selected':''}>${x.project}（当前 ${x.version}）</option>`).join('')}
+            </select>
+            <span class="tag tag-red">红线（一票否决） ${redCount} 项</span>
+            <span class="tag tag-brand">核心必做 ${coreCount} 项</span>
+            <span class="tag tag-gray">了解项 ${optCount} 项</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-3);">
+            放行规则：${tpl.passRule} · 修改即时生效，历史考核保留提交时快照
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th style="width:140px;">服务环节 / 部位</th><th>实操考项内容</th><th style="width:130px;">考项层级</th><th style="width:90px;">启停状态</th><th style="width:110px;">操作</th></tr>
+            </thead>
+            <tbody>
+              ${parts.map(part => tpl.items.filter(i => i.part === part).map((item, idx) => `
+                <tr style="${!item.enabled?'opacity:0.5;':''}">
+                  <td>${idx===0 ? `<strong>${part}</strong>` : `<span style="color:var(--text-3);">${part}</span>`}</td>
+                  <td>${item.name}</td>
+                  <td>
+                    <select class="select" style="height:28px;font-size:12px;" onchange="changeItemLevel('${tpl.id}','${item.id}',this.value)">
+                      <option value="红线" ${item.level==='红线'?'selected':''}>红线（一票否决）</option>
+                      <option value="核心必做" ${item.level==='核心必做'?'selected':''}>核心必做</option>
+                      <option value="了解项" ${item.level==='了解项'?'selected':''}>了解项</option>
+                    </select>
+                  </td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" ${item.enabled?'checked':''} onchange="toggleCheckItem('${tpl.id}','${item.id}',this.checked)" />
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                  <td>
+                    <button class="btn-link" onclick="deleteCheckItem('${tpl.id}','${item.id}')" style="color:var(--danger);">删除</button>
+                  </td>
+                </tr>
+              `).join('')).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>微课名称</th><th>分类</th><th>形式 / 时长</th><th>配套抽测题</th><th>是否入校必学</th><th>更新时间</th><th>状态</th></tr>
+            </thead>
+            <tbody>
+              ${microCourses.map(c => `
+                <tr>
+                  <td style="font-weight:500;">${c.title}</td>
+                  <td><span class="tag tag-brand">${c.cat}</span></td>
+                  <td>${c.type}</td>
+                  <td>${c.questions} 题</td>
+                  <td>${c.required?'<span class="tag tag-green">必学</span>':'选学'}</td>
+                  <td style="color:var(--text-3);">${c.updatedAt}</td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" ${c.status==='已启用'?'checked':''} onchange="toggleCourse('${c.id}',this.checked)" />
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+// 4. 带教日报与卡点
+function renderDaily() {
+  const rows = [];
+  trainees.forEach(t => {
+    t.logs.forEach(l => rows.push({ traineeId: t.id, trainee: t.name, group: t.group, dayCount: t.dayCount, stuckDays: t.stuckDays, ...l }));
+  });
+  return `
+    <div class="page-header">
+      <div class="page-title">带教日报与卡点</div>
+      <div class="header-actions">
+        <span style="font-size:12.5px;color:var(--text-3);">数据实时汇总自老师移动端 30 秒打点</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>日期</th><th>学员</th><th>分组 / 天数</th><th>练习部位</th><th>当日判定</th><th>具体卡点记录</th><th>情绪状态</th><th>记录人</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td style="color:var(--text-3);">${r.date}</td>
+                <td style="font-weight:600;">${r.trainee}</td>
+                <td>${r.group} · 第${r.dayCount}天</td>
+                <td>${r.part}</td>
+                <td><span class="tag ${r.result==='需单练'?'tag-red':(r.result==='过关'||r.result==='通过'?'tag-green':'tag-blue')}">${r.result}</span></td>
+                <td>${r.issue}</td>
+                <td><span class="tag ${r.mood.includes('波动')?'tag-amber':'tag-gray'}">${r.mood}</span></td>
+                <td>${r.by}</td>
+                <td><button class="btn-link" onclick="openTraineeDrawer('${r.traineeId}')">查看档案</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// 5. 毕业验收与下店
+function renderAcceptance() {
+  const wait = trainees.filter(t => t.status === '待验收');
+  const ready = trainees.filter(t => t.status === '已毕业待下店');
+  return `
+    <div class="page-header">
+      <div class="page-title">毕业验收与下店</div>
+      <div class="header-actions">
+        <span class="tag tag-brand">当前验收规则：培训主管 / 交叉老师现场体验验收</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">待毕业验收（模考已通过）</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>学员</th><th>分组</th><th>带教老师</th><th>在校天数</th><th>线上理论</th><th>意向门店</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            ${wait.length ? wait.map(t => `
+              <tr>
+                <td style="font-weight:600;">${t.name}</td>
+                <td>${t.group}</td>
+                <td>${t.teacher}</td>
+                <td>第 ${t.dayCount} 天（预估 ${t.estDays} 天）</td>
+                <td>${t.theoryScore} 分</td>
+                <td>${t.targetStore}</td>
+                <td>
+                  <button class="btn btn-sm btn-primary" onclick="openAcceptModal('${t.id}')">开始毕业验收</button>
+                  <button class="btn btn-sm" onclick="openTraineeDrawer('${t.id}')">看日报与模考</button>
+                </td>
+              </tr>
+            `).join('') : `<tr><td colspan="7"><div class="empty-state">暂无待毕业验收学员</div></td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">已毕业待下店交付（一键同步至「芳疗师管理」）</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>学员</th><th>出师天数</th><th>验收人</th><th>通过项目</th><th>拟分配门店</th><th>建档状态</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            ${ready.length ? ready.map(t => `
+              <tr>
+                <td style="font-weight:600;">${t.name}</td>
+                <td>${t.dayCount} 天</td>
+                <td>${(t.assessments[0]&&t.assessments[0].evaluator)||'张主管'}</td>
+                <td><span class="tag tag-brand">桂语山茶 · 90分钟</span></td>
+                <td>
+                  <select class="select" style="height:28px;font-size:12px;" onchange="changeStore('${t.id}',this.value)" ${t.syncedToStaff?'disabled':''}>
+                    ${STORES.map(s => `<option value="${s.name}" ${t.targetStore===s.name?'selected':''}>${s.name}</option>`).join('')}
+                  </select>
+                </td>
+                <td>${t.syncedToStaff ? '<span class="tag tag-green">已同步至芳疗师管理</span>' : '<span class="tag tag-amber">待同步建档</span>'}</td>
+                <td>
+                  ${t.syncedToStaff
+                    ? `<button class="btn-link" onclick="openTraineeDrawer('${t.id}')">查看档案</button>`
+                    : `<button class="btn btn-sm btn-primary" onclick="syncToStaff('${t.id}')">确认下店并同步建档</button>`}
+                </td>
+              </tr>
+            `).join('') : `<tr><td colspan="7"><div class="empty-state">暂无已毕业待下店学员</div></td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ================= Drawers & Modals =================
+function openTraineeDrawer(id) {
+  const t = trainees.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('drawer-title').innerHTML = `${t.name} · 全周期成长档案 <span style="margin-left:8px;">${renderStatusTag(t)}</span>`;
+  document.getElementById('drawer-body').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;background:#faf8f6;padding:12px;border-radius:8px;border:1px solid var(--border);">
+      <div><div style="font-size:12px;color:var(--text-3);">分组 / 带教老师</div><div style="font-weight:600;margin-top:2px;">${t.group} · ${t.teacher}</div></div>
+      <div><div style="font-size:12px;color:var(--text-3);">在校天数 / 预估周期</div><div style="font-weight:600;margin-top:2px;">第 ${t.dayCount} 天 / ${t.estDays} 天</div></div>
+      <div><div style="font-size:12px;color:var(--text-3);">意向门店</div><div style="font-weight:600;margin-top:2px;">${t.targetStore}</div></div>
+    </div>
+
+    <div style="font-weight:600;margin-bottom:8px;">一、面试试手法交接记录（${t.trial.date}）</div>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:16px;font-size:13px;">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:6px;">
+        <span>掌推抖动：<strong>${t.trial.palmShake}</strong></span>
+        <span>直推力度：<strong>${t.trial.pushPower}</strong></span>
+        <span>节奏感：<strong>${t.trial.rhythm}</strong></span>
+        <span>话术沟通：<strong>${t.trial.speech}</strong></span>
+        <span>可纠正性：<strong>${t.trial.correctable}</strong></span>
+      </div>
+      <div style="color:var(--text-2);">评估备注：${t.trial.note}</div>
+    </div>
+
+    <div style="font-weight:600;margin-bottom:8px;">二、当前过关部位与待单练短板</div>
+    <div style="margin-bottom:16px;">
+      <div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;">
+        ${t.passedParts.length ? t.passedParts.map(p => `<span class="tag tag-green">✓ ${p}</span>`).join('') : '<span style="color:var(--text-3);font-size:12.5px;">暂无已过关部位</span>'}
+      </div>
+      ${t.unpassedItems.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${t.unpassedItems.map(u => `<span class="tag tag-red">待单练：${u}</span>`).join('')}</div>` : ''}
+    </div>
+
+    <div style="font-weight:600;margin-bottom:8px;">三、考核快照记录</div>
+    ${t.assessments.length ? t.assessments.map(a => `
+      <div style="border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:10px;font-size:13px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <strong>${a.type} · ${a.project}</strong>
+          <span class="tag ${a.result.includes('通过')?'tag-green':'tag-red'}">${a.result}</span>
+        </div>
+        <div style="color:var(--text-3);font-size:12px;margin-bottom:4px;">${a.date} · 验收人：${a.evaluator} · 模板快照：${a.templateVer} · 红线失误 ${a.redFail} 项 · 核心达标 ${a.corePass}/${a.coreTotal}</div>
+        ${a.failedItems.length ? `<div style="color:var(--danger);font-size:12.5px;">未过项：${a.failedItems.join('；')}</div>` : ''}
+      </div>
+    `).join('') : '<div style="color:var(--text-3);font-size:13px;margin-bottom:16px;">暂无考核记录</div>'}
+
+    <div style="font-weight:600;margin:14px 0 8px;">四、每日带教日报轨迹</div>
+    <div class="timeline">
+      ${t.logs.length ? t.logs.map(l => `
+        <div class="tl-item">
+          <div style="font-size:12px;color:var(--text-3);">${l.date} · ${l.by} · 情绪：${l.mood}</div>
+          <div style="margin-top:2px;"><strong>${l.part}</strong> <span class="tag ${l.result==='需单练'?'tag-red':'tag-green'}" style="margin-left:4px;">${l.result}</span></div>
+          <div style="font-size:12.5px;color:var(--text-2);margin-top:2px;">${l.issue}</div>
+        </div>
+      `).join('') : '<div style="color:var(--text-3);font-size:13px;">暂无日报记录</div>'}
+    </div>
+  `;
+  document.getElementById('drawer-foot').innerHTML = `
+    ${t.status==='在训' ? `<button class="btn btn-danger" onclick="openLeaveModal('${t.id}')">登记离校 / 淘汰</button>` : ''}
+    ${t.status==='待验收' ? `<button class="btn btn-primary" onclick="closeDrawer();openAcceptModal('${t.id}')">开始毕业验收</button>` : ''}
+    ${t.status==='已毕业待下店' && !t.syncedToStaff ? `<button class="btn btn-primary" onclick="syncToStaff('${t.id}');closeDrawer()">确认下店并同步建档</button>` : ''}
+    <button class="btn" onclick="closeDrawer()">关闭</button>
+  `;
+  document.getElementById('drawer-overlay').classList.add('open');
+}
+
+function closeDrawer() { document.getElementById('drawer-overlay').classList.remove('open'); }
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+function openTrialModal() {
+  document.getElementById('modal-title').textContent = '新建面试试手法评估（通过即入校建档）';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-grid">
+      <div class="form-item"><label>候选人姓名 *</label><input class="input" id="f-name" placeholder="请输入姓名" /></div>
+      <div class="form-item"><label>手机号 *</label><input class="input" id="f-phone" placeholder="138xxxx0000" /></div>
+      <div class="form-item"><label>学员分组</label>
+        <select class="select" id="f-group"><option value="社招熟手">社招熟手</option><option value="校招新人">校招新人</option></select>
+      </div>
+      <div class="form-item"><label>指派带教老师</label>
+        <select class="select" id="f-teacher">${TEACHERS.map(t=>`<option value="${t}">${t}</option>`).join('')}</select>
+      </div>
+      <div class="form-item"><label>意向分配门店</label>
+        <select class="select" id="f-store">${STORES.map(s=>`<option value="${s.name}">${s.name}</option>`).join('')}</select>
+      </div>
+      <div class="form-item"><label>预估培训天数</label><input class="input" type="number" id="f-days" value="8" min="5" max="20" /></div>
+      <div class="form-item"><label>掌推手抖情况</label>
+        <select class="select" id="f-shake"><option>稳定不抖</option><option>轻微抖动</option><option>明显抖动</option></select>
+      </div>
+      <div class="form-item"><label>直推力度上限</label>
+        <select class="select" id="f-power"><option>充足</option><option>中等偏轻</option><option>偏弱</option></select>
+      </div>
+      <div class="form-item full"><label>试手法评估备注（交接给带教老师）</label>
+        <textarea class="textarea" id="f-note" rows="2" placeholder="记录节奏感、可纠正性与入校后重点纠偏方向"></textarea>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-foot').innerHTML = `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="saveTrial()">确认通过并入校建档</button>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function saveTrial() {
+  const name = document.getElementById('f-name').value.trim();
+  const phone = document.getElementById('f-phone').value.trim() || '138****0000';
+  if (!name) { toast('请填写候选人姓名'); return; }
+  const estDays = Number(document.getElementById('f-days').value) || 8;
+  trainees.unshift({
+    id: 'T' + (100 + trainees.length + 1),
+    name, phone,
+    group: document.getElementById('f-group').value,
+    teacher: document.getElementById('f-teacher').value,
+    targetStore: document.getElementById('f-store').value,
+    dayCount: 1, estDays, stage: '在校第1-3天',
+    onlinePct: 0, theoryScore: 0, stuckDays: 0, stuckPoint: '刚入校，待完成线上前置微课',
+    mood: '正常', status: '在训', syncedToStaff: false,
+    trial: {
+      date: '2026-12-11',
+      palmShake: document.getElementById('f-shake').value,
+      pushPower: document.getElementById('f-power').value,
+      rhythm: '待观察', speech: '正常', correctable: '高', estDays,
+      note: document.getElementById('f-note').value.trim() || '试手法通过，已转入校带教。'
+    },
+    passedParts: [], unpassedItems: [], logs: [], assessments: []
+  });
+  closeModal();
+  nav('trainees');
+  toast(`已完成「${name}」试手法建档，并推送线上前置课`);
+}
+
+function openLeaveModal(id) {
+  const t = trainees.find(x => x.id === id);
+  document.getElementById('modal-title').textContent = `登记离校 / 淘汰 · ${t.name}（在校第 ${t.dayCount} 天）`;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-item"><label>离校口径 *</label>
+      <select class="select" id="l-type"><option value="主动淘汰">主动淘汰（公司评估不合适）</option><option value="自行离开">自行离开（学员主动放弃）</option></select>
+    </div>
+    <div class="form-item"><label>具体原因 *</label>
+      <textarea class="textarea" id="l-reason" rows="3" placeholder="例如：第3天对比待遇后放弃 / 连续5天手法发力无法达标"></textarea>
+    </div>
+  `;
+  document.getElementById('modal-foot').innerHTML = `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-danger" onclick="confirmLeave('${id}')">确认登记</button>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function confirmLeave(id) {
+  const t = trainees.find(x => x.id === id);
+  const reason = document.getElementById('l-reason').value.trim();
+  if (!reason) { toast('请填写具体离校原因'); return; }
+  t.status = '已离校';
+  t.stage = '已离校';
+  t.leaveType = document.getElementById('l-type').value;
+  t.leaveReason = reason;
+  closeModal();
+  closeDrawer();
+  render();
+  toast(`已记录「${t.name}」为${t.leaveType}`);
+}
+
+function openAcceptModal(id) {
+  const t = trainees.find(x => x.id === id);
+  const tpl = checkTemplates[0];
+  document.getElementById('modal-title').textContent = `毕业体验验收 · ${t.name}（${tpl.project} ${tpl.version}）`;
+  document.getElementById('modal-body').innerHTML = `
+    <div style="font-size:12.5px;color:var(--text-2);margin-bottom:10px;">
+      规则：红线项 0 失误 + 核心必做 ≥ 80% 方可通过；勾选未达标项将自动退回定向补练。
+    </div>
+    <div style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;padding:8px 12px;">
+      ${tpl.items.filter(i=>i.enabled).map(item => `
+        <label style="display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--border-light);cursor:pointer;">
+          <input type="checkbox" class="acc-fail-cb" data-level="${item.level}" data-name="${item.name}" style="margin-top:3px;" />
+          <span style="flex:1;font-size:13px;">
+            <span class="tag ${item.level==='红线'?'tag-red':(item.level==='核心必做'?'tag-brand':'tag-gray')}" style="margin-right:4px;">${item.level}</span>
+            ${item.name}
+          </span>
+          <span style="font-size:11.5px;color:var(--text-3);">勾选=不达标</span>
+        </label>
+      `).join('')}
+    </div>
+    <div class="form-item" style="margin-top:12px;">
+      <label>验收人</label>
+      <select class="select" id="acc-eval"><option>张主管（培训主管）</option><option>陈老师（交叉验收）</option><option>王老师（交叉验收）</option></select>
+    </div>
+  `;
+  document.getElementById('modal-foot').innerHTML = `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="submitAcceptance('${id}')">提交验收结论</button>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function submitAcceptance(id) {
+  const t = trainees.find(x => x.id === id);
+  const tpl = checkTemplates[0];
+  const checked = [...document.querySelectorAll('.acc-fail-cb:checked')];
+  const redFails = checked.filter(c => c.dataset.level === '红线');
+  const coreTotal = tpl.items.filter(i => i.enabled && i.level === '核心必做').length;
+  const coreFails = checked.filter(c => c.dataset.level === '核心必做');
+  const corePass = coreTotal - coreFails.length;
+  const passRate = coreTotal ? corePass / coreTotal : 1;
+  const evaluator = document.getElementById('acc-eval').value;
+  const passed = redFails.length === 0 && passRate >= 0.8;
+
+  t.assessments.unshift({
+    id: 'A' + Date.now().toString().slice(-4),
+    date: '2026-12-11', type: '毕业体验验收', project: tpl.project,
+    templateVer: `${tpl.version}（快照）`, evaluator,
+    redFail: redFails.length, corePass, coreTotal,
+    result: passed ? '毕业通过' : '未通过（退回补训）',
+    failedItems: checked.map(c => `${c.dataset.name}（${c.dataset.level}）`)
+  });
+
+  if (passed) {
+    t.status = '已毕业待下店';
+    t.stage = '已毕业待下店';
+    t.unpassedItems = [];
+    toast(`「${t.name}」毕业验收通过，可前往一键同步至芳疗师管理`);
+  } else {
+    t.status = '在训';
+    t.stage = t.dayCount > 10 ? '超期预警(>10天)' : '在校第4-7天';
+    t.unpassedItems = checked.map(c => c.dataset.name);
+    t.stuckPoint = `验收退回 ${checked.length} 项待补练`;
+    toast(`已退回补训（红线失误 ${redFails.length} 项，核心达标 ${Math.round(passRate*100)}%），已生成补练清单`);
+  }
+  closeModal();
+  render();
+}
+
+function syncToStaff(id) {
+  const t = trainees.find(x => x.id === id);
+  if (!t) return;
+  t.syncedToStaff = true;
+  render();
+  toast(`已将「${t.name}」同步至「芳疗师管理」并分配至 ${t.targetStore}`);
+}
+
+function changeStore(id, storeName) {
+  const t = trainees.find(x => x.id === id);
+  if (t) t.targetStore = storeName;
+}
+
+// Standards actions
+function changeItemLevel(tplId, itemId, level) {
+  const tpl = checkTemplates.find(x => x.id === tplId);
+  const it = tpl.items.find(i => i.id === itemId);
+  if (it) { it.level = level; tpl.updatedAt = '2026-12-11'; render(); toast('已更新考项层级，仅对后续新发起考核生效'); }
+}
+function toggleCheckItem(tplId, itemId, checked) {
+  const tpl = checkTemplates.find(x => x.id === tplId);
+  const it = tpl.items.find(i => i.id === itemId);
+  if (it) { it.enabled = checked; render(); toast(checked ? '考项已启用' : '考项已停用（历史考核快照不受影响）'); }
+}
+function deleteCheckItem(tplId, itemId) {
+  const tpl = checkTemplates.find(x => x.id === tplId);
+  tpl.items = tpl.items.filter(i => i.id !== itemId);
+  render();
+  toast('已删除考项（历史快照已保留）');
+}
+function openAddCheckItemModal() {
+  document.getElementById('modal-title').textContent = '新增实操考项（随时迭代）';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-item"><label>所属服务环节 / 部位</label>
+      <select class="select" id="ci-part"><option>准备房与迎宾</option><option>暖足理</option><option>背部与肩颈</option><option>腿部手法</option><option>退房与收尾</option></select>
+    </div>
+    <div class="form-item"><label>考项层级</label>
+      <select class="select" id="ci-level"><option value="红线">红线（一票否决）</option><option value="核心必做" selected>核心必做</option><option value="了解项">了解项</option></select>
+    </div>
+    <div class="form-item"><label>具体动作与验收标准 *</label>
+      <textarea class="textarea" id="ci-name" rows="2" placeholder="例如：腹部热石放置前需在手腕内侧试温并提醒顾客"></textarea>
+    </div>
+  `;
+  document.getElementById('modal-foot').innerHTML = `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="saveCheckItem()">保存考项</button>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function saveCheckItem() {
+  const name = document.getElementById('ci-name').value.trim();
+  if (!name) { toast('请填写考项内容'); return; }
+  const tpl = checkTemplates.find(x => x.id === selectedTplId);
+  tpl.items.push({ id: 'I' + Date.now(), part: document.getElementById('ci-part').value, name, level: document.getElementById('ci-level').value, enabled: true });
+  closeModal();
+  render();
+  toast('考项已新增并即时生效');
+}
+function openAddCourseModal() {
+  document.getElementById('modal-title').textContent = '新增线上前置微课';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-item"><label>微课标题 *</label><input class="input" id="mc-title" placeholder="例如：奥斯汀玫瑰精油功效与顾客问答" /></div>
+    <div class="form-grid">
+      <div class="form-item"><label>分类</label><select class="select" id="mc-cat"><option>产品与精油</option><option>服务红线</option><option>项目流程</option><option>入校答疑</option></select></div>
+      <div class="form-item"><label>时长说明</label><input class="input" id="mc-type" value="短视频 5分钟" /></div>
+    </div>
+  `;
+  document.getElementById('modal-foot').innerHTML = `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="saveCourse()">发布微课</button>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function saveCourse() {
+  const title = document.getElementById('mc-title').value.trim();
+  if (!title) { toast('请填写微课标题'); return; }
+  microCourses.unshift({ id: 'C' + Date.now(), title, cat: document.getElementById('mc-cat').value, type: document.getElementById('mc-type').value, required: true, questions: 6, status: '已启用', updatedAt: '2026-12-11' });
+  closeModal();
+  render();
+  toast('微课已发布，已学完其他课的学员进度不受影响');
+}
+function toggleCourse(id, checked) {
+  const c = microCourses.find(x => x.id === id);
+  if (c) { c.status = checked ? '已启用' : '已停用'; toast(checked ? '微课已启用' : '微课已停用'); }
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+render();
+</script>
+</body>
+</html>
