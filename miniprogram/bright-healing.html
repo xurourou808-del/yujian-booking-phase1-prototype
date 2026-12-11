@@ -5866,8 +5866,13 @@
       `;
     }
 
-    /* ================= 前置第 1 步：基于线上小程序 packageA/store/index.vue + StoreItem.vue 改造的门店列表 ================= */
+    /* ================= 前置第 1 步：复用线上 StoreItem.vue 卡片结构 + 保留搜索与最早可约时间 ================= */
     function renderSelectStorePage() {
+      const kw = (state.storeSearchKw || '').trim();
+      const filteredStores = kw
+        ? STORES.filter((s) => s.name.includes(kw) || s.address.includes(kw))
+        : STORES;
+
       return `
         <div class="orig-store-list-page">
           <header class="topbar" style="background:#ffffff">
@@ -5876,47 +5881,63 @@
             <span style="width:48px"></span>
           </header>
 
-          <div class="orig-store-list">
-            ${STORES.map(
-              (s) => `
-              <article
-                class="orig-store-item ${s.id === state.storeId ? 'selected' : ''}"
-                onclick="pickStoreAndGoCustomize('${s.id}')"
-              >
-                <div class="orig-store-wrap">
-                  <img class="orig-store-face" src="${s.coverImg || './assets/goods-banner-1.jpg'}" alt="${s.name}" />
-                  <div class="orig-store-sub">
-                    <div class="orig-store-name-wrap">
-                      <div style="display:flex;align-items:center;gap:6px;min-width:0">
-                        <span class="orig-store-name">${s.name}</span>
-                        ${
-                          s.lastVisited
-                            ? '<span style="font-size:10px;padding:1px 5px;border-radius:2px;background:#f7efe7;color:#9c6640;flex-shrink:0">常去</span>'
-                            : ''
-                        }
-                      </div>
-                      <span class="orig-store-distance">${s.distance}</span>
-                    </div>
-                    <div class="orig-store-addr">${s.address}</div>
-                    <div class="orig-store-time">营业时间 ${s.hours}</div>
-                  </div>
-                </div>
+          <div class="ss-search-bar" style="margin:12px 12px 0;border-radius:4px;border-color:#e9e8ec">
+            <span style="font-weight:500;white-space:nowrap;font-size:12.5px">杭州市 ▾</span>
+            <span style="color:#e5e4ea">|</span>
+            <input
+              type="text"
+              class="ss-search-input"
+              placeholder="搜索门店或商圈"
+              value="${state.storeSearchKw || ''}"
+              oninput="state.storeSearchKw=this.value;render()"
+            />
+          </div>
 
-                <div class="orig-store-btns">
-                  <button
-                    type="button"
-                    class="orig-store-btn-ghost"
-                    onclick="event.stopPropagation();showToast('已打开地图导航：${s.name}')"
-                  >导航</button>
-                  <button
-                    type="button"
-                    class="orig-store-btn-primary"
-                    onclick="event.stopPropagation();pickStoreAndGoCustomize('${s.id}')"
-                  >预约</button>
-                </div>
-              </article>
-            `
-            ).join('')}
+          <div class="orig-store-list">
+            ${filteredStores
+              .map((s) => {
+                const shortEarliest = (s.earliestHint || '今日可约').replace('今日最快', '最早');
+                return `
+                  <article
+                    class="orig-store-item ${s.id === state.storeId ? 'selected' : ''}"
+                    onclick="pickStoreAndGoCustomize('${s.id}')"
+                  >
+                    <div class="orig-store-wrap">
+                      <img class="orig-store-face" src="${s.coverImg || './assets/goods-banner-1.jpg'}" alt="${s.name}" />
+                      <div class="orig-store-sub">
+                        <div class="orig-store-name-wrap">
+                          <div style="display:flex;align-items:center;gap:5px;min-width:0">
+                            <span class="orig-store-name">${s.name}</span>
+                            ${
+                              s.lastVisited
+                                ? '<span style="font-size:10px;padding:1px 5px;border-radius:2px;background:#f7efe7;color:#9c6640;flex-shrink:0">上次去过</span>'
+                                : ''
+                            }
+                            ${
+                              s.isNearest
+                                ? '<span style="font-size:10px;padding:1px 5px;border-radius:2px;background:#f2f3f7;color:#6e6c78;flex-shrink:0">最近</span>'
+                                : ''
+                            }
+                          </div>
+                          <span class="orig-store-distance">${s.distance}</span>
+                        </div>
+                        <div class="orig-store-addr">${s.address}</div>
+                        <div class="orig-store-time">营业时间 ${s.hours}</div>
+                      </div>
+                    </div>
+
+                    <div class="orig-store-btns" style="justify-content:space-between;padding-top:10px;border-top:1px solid #f4f3f6">
+                      <span style="font-size:12px;font-weight:500;color:#4c8c64">● ${shortEarliest}</span>
+                      <button
+                        type="button"
+                        class="orig-store-btn-primary"
+                        onclick="event.stopPropagation();pickStoreAndGoCustomize('${s.id}')"
+                      >去预约</button>
+                    </div>
+                  </article>
+                `;
+              })
+              .join('')}
           </div>
         </div>
       `;
