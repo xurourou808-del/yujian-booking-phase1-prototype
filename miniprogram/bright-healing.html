@@ -5356,6 +5356,7 @@
       homeCat: 'all', // 'all' | 'seasonal' | 'aroma' | 'local'
       therapistFilter: 'all', // 'all' | 'history' | 'star'
       expandedTherapistId: 'yingzi',
+      viewingTherapistId: 'yingzi',
       customizeFrom: 'home', // 'home' | 'therapists' | 'productDetail'
       lockedTherapistId: '',
       showCustomizeThPicker: false,
@@ -5813,6 +5814,7 @@
       const roster = getStoreTherapists(storeId, false);
       if (roster.length > 0) {
         state.expandedTherapistId = roster[0].id;
+        state.viewingTherapistId = roster[0].id;
       }
       if (changed && state.bookingBag.length > 0) {
         const validIds = roster.map((t) => t.id);
@@ -5930,7 +5932,10 @@
         state.showBookingBagDrawer = false;
         state.showDetailPriceDrawer = false;
         if (state.tab === 'pickTime' || state.tab === 'confirm') {
-          state.tab = state.customizeFrom === 'therapists' ? 'therapists' : 'home';
+          state.tab =
+            state.customizeFrom === 'therapistDetail' || state.customizeFrom === 'therapists'
+              ? 'therapists'
+              : 'home';
         }
       } else {
         ensureValidPureSlot();
@@ -6015,7 +6020,12 @@
         return;
       }
       showToast(`已加入预约袋（共 ${state.bookingBag.length} 项）`);
-      state.tab = state.customizeFrom === 'therapists' ? 'therapists' : 'home';
+      state.tab =
+        state.customizeFrom === 'therapistDetail'
+          ? 'therapistDetail'
+          : state.customizeFrom === 'therapists'
+          ? 'therapists'
+          : 'home';
       window.scrollTo(0, 0);
       render();
     }
@@ -6033,10 +6043,19 @@
       render();
     }
 
+    function openTherapistDetailPage(therapistId) {
+      state.viewingTherapistId = therapistId || 'yingzi';
+      state.showBookingBagDrawer = false;
+      state.tab = 'therapistDetail';
+      window.scrollTo(0, 0);
+      render();
+    }
+
     function openCustomizeFromTherapist(therapistId, detailProjId) {
       const proj = DETAIL_PROJECTS.find((p) => p.id === detailProjId) || DETAIL_PROJECTS[0];
       state.storeConfirmed = true;
-      openCustomizeWithOil(proj.oilId, proj.id, 'therapists', therapistId);
+      state.viewingTherapistId = therapistId;
+      openCustomizeWithOil(proj.oilId, proj.id, 'therapistDetail', therapistId);
     }
 
     function openCustomizeWithOil(oilId, detailProjOverride, fromTab = 'home', preboundTherapistId = '') {
@@ -6679,7 +6698,7 @@
       `;
     }
 
-    /* ================= Tab 2：芳疗师（基于芳疗师去选服务项目加入预约袋） ================= */
+    /* ================= Tab 2：芳疗师列表页（仅纯净展示芳疗师卡片，点击进入芳疗师详情页再去预约） ================= */
     function renderTherapistsTab() {
       const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
       let roster = getStoreTherapists(state.storeId, false);
@@ -6725,7 +6744,6 @@
               ? `<div style="padding:48px 20px;text-align:center;font-size:13px;color:#9a948e">该筛选下暂无芳疗师</div>`
               : roster
                   .map((th) => {
-                    const isExp = state.expandedTherapistId === th.id;
                     const inBagItem = state.bookingBag.find((b) => b.therapistId === th.id);
                     const sampleDraft = { detailProjId: 'proj_crystal_90', freeIds: [], paidIds: ['paid_crystal'] };
                     const firstFree = DETAIL_ALL_SLOTS.find((sl) => {
@@ -6736,11 +6754,11 @@
                     const availLabel = firstFree ? `今日 ${firstFree} 可约` : '明日可约';
 
                     return `
-                      <section class="th2-card-box ${isExp ? 'expanded' : ''}">
+                      <section class="th2-card-box">
                         <button
                           type="button"
                           class="th2-head-btn"
-                          onclick="state.expandedTherapistId=(state.expandedTherapistId==='${th.id}'?'':'${th.id}');render()"
+                          onclick="openTherapistDetailPage('${th.id}')"
                         >
                           <div class="th-pro-avatar-wrap">
                             <img class="th-pro-avatar" src="${th.avatar || './assets/therapist-yingzi.jpg'}" alt="${th.name}" />
@@ -6763,48 +6781,147 @@
                             </div>
                           </div>
 
-                          <div class="th-pro-right" style="gap:6px">
+                          <div class="th-pro-right" style="gap:7px">
                             <span class="th-pro-status" style="font-size:11.5px">${
                               inBagItem ? '已在预约袋' : availLabel
                             }</span>
-                            <span style="font-size:11.5px;font-weight:600;color:#8f5c38;background:#fbf3ea;padding:3px 9px;border-radius:999px">
-                              ${isExp ? '收起项目 ▴' : '选项目 ▾'}
+                            <span style="height:27px;padding:0 12px;border-radius:999px;background:#a47149;color:#ffffff;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center">
+                              去预约
                             </span>
                           </div>
                         </button>
-
-                        ${
-                          isExp
-                            ? `<div class="th2-proj-panel">
-                                ${SERVICE_SERIES_CATALOG.map(
-                                  (svc) => `
-                                  <div class="th2-proj-row">
-                                    <div style="display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer" onclick="openPureProductDetail('${svc.oilId}','${svc.defaultProjId}','therapists')">
-                                      <img src="${svc.thumbImg}" alt="${svc.title}" style="width:44px;height:44px;border-radius:6px;object-fit:cover;flex-shrink:0" />
-                                      <div style="min-width:0">
-                                        <div style="font-size:13px;font-weight:600;color:#222225;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${svc.title}</div>
-                                        <div style="font-size:11px;color:#8c8074;margin-top:2px">${svc.tags[0]} · <strong style="color:#261e1a">¥${svc.priceStart}</strong>起</div>
-                                      </div>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      class="th-add-btn"
-                                      style="border:0;cursor:pointer"
-                                      aria-label="选 ${th.name} 预约 ${svc.title}"
-                                      onclick="openCustomizeFromTherapist('${th.id}', '${svc.defaultProjId}')"
-                                    >+</button>
-                                  </div>
-                                `
-                                ).join('')}
-                              </div>`
-                            : ''
-                        }
                       </section>
                     `;
                   })
                   .join('')
           }
         </main>
+      `;
+    }
+
+    /* ================= 芳疗师详情页（查看芳疗师档案、评分口碑与可约项目 → 选项目预约） ================= */
+    function renderTherapistDetailPage() {
+      const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
+      const roster = getStoreTherapists(state.storeId, false);
+      const th =
+        THERAPISTS.find((t) => t.id === state.viewingTherapistId && t.storeId === state.storeId) ||
+        roster[0] ||
+        THERAPISTS[1];
+      const hasBag = state.bookingBag && state.bookingBag.length > 0;
+      const inBagThisTh = state.bookingBag.some((b) => b.therapistId === th.id);
+      const sampleDraft = { detailProjId: 'proj_crystal_90', freeIds: [], paidIds: ['paid_crystal'] };
+      const firstFree = DETAIL_ALL_SLOTS.find((sl) => {
+        const slIdx = ALL_30M_SLOTS.indexOf(sl);
+        if (slIdx < 7) return false;
+        return isSingleTherapistFreeAtDetailSlot(th, sampleDraft, 0, sl);
+      });
+      const availLabel = firstFree ? `今日最早 ${firstFree} 可约` : '明日可约';
+      const repeatVal = (th.repeatRate || '回头率 35%').replace('回头率 ', '');
+
+      return `
+        <div class="th2-page" style="padding-bottom:calc(${hasBag ? '90px' : '28px'} + env(safe-area-inset-bottom, 0px))">
+          <header class="topbar" style="background:#ffffff">
+            <button type="button" class="icon-back" onclick="state.tab='therapists';window.scrollTo(0,0);render()">← 返回</button>
+            <span class="topbar-title">芳疗师详情</span>
+            <span style="font-size:11.5px;color:#8f5c38">${(store.shortName || store.name).replace('隅间', '')}</span>
+          </header>
+
+          <!-- 1. 芳疗师个人档案卡 -->
+          <section style="margin:12px;padding:16px 15px;border-radius:14px;background:#ffffff;border:1px solid #ece6de">
+            <div style="display:flex;align-items:center;gap:14px">
+              <div class="th-pro-avatar-wrap" style="width:68px;height:68px">
+                <img class="th-pro-avatar" style="width:68px;height:68px" src="${th.avatar || './assets/therapist-yingzi.jpg'}" alt="${th.name}" />
+                ${
+                  th.avatarBadge
+                    ? `<span class="th-pro-avatar-badge ${th.history ? '' : 'soft'}">${th.avatarBadge}</span>`
+                    : ''
+                }
+              </div>
+
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+                    <strong style="font-size:18px;color:#222225">${th.name}</strong>
+                    <span class="th-pro-lv ${th.isStar ? 'star' : ''}">${th.level || '认证芳疗师'}</span>
+                  </div>
+                  <span style="font-size:11.5px;font-weight:600;color:#4c8c64">● ${inBagThisTh ? '已在预约袋' : availLabel}</span>
+                </div>
+                <p style="font-size:12px;color:#8a8077;margin-top:6px;line-height:1.45">
+                  📍 ${store.name} · 专注植物精油芳疗与深层肌群舒压
+                </p>
+              </div>
+            </div>
+
+            <!-- 3列核心指标 -->
+            <div style="margin-top:14px;padding:10px 0;border-radius:10px;background:#faf7f3;display:grid;grid-template-columns:repeat(3,1fr);text-align:center">
+              <div>
+                <div style="font-size:15.5px;font-weight:700;color:#261e1a">${(th.rating || '5.0分').replace('分', '')}</div>
+                <div style="font-size:11px;color:#8c8074;margin-top:2px">顾客评分</div>
+              </div>
+              <div style="border-left:1px solid #ece4da;border-right:1px solid #ece4da">
+                <div style="font-size:15.5px;font-weight:700;color:#261e1a">${th.served || 500}+</div>
+                <div style="font-size:11px;color:#8c8074;margin-top:2px">累计服务</div>
+              </div>
+              <div>
+                <div style="font-size:15.5px;font-weight:700;color:#261e1a">${repeatVal}</div>
+                <div style="font-size:11px;color:#8c8074;margin-top:2px">回头率</div>
+              </div>
+            </div>
+
+            <!-- 手法与顾客真实评价标签 -->
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">
+              ${(th.shortTags || [])
+                .map((tg) => `<span style="font-size:11px;padding:3px 8px;border-radius:5px;background:#f7f1ea;color:#8f5c38;font-weight:500">${tg}</span>`)
+                .join('')}
+              ${(th.tags || [])
+                .map((tg) => `<span style="font-size:11px;padding:3px 8px;border-radius:5px;background:#f4f4f6;color:#686470">${tg}</span>`)
+                .join('')}
+            </div>
+          </section>
+
+          <!-- 2. Ta 的可约服务项目 -->
+          <section style="margin:12px">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 9px">
+              <strong style="font-size:14.5px;color:#222225">可约项目</strong>
+              <span style="font-size:11.5px;color:#9a948e">可选 60 / 90 分钟</span>
+            </div>
+
+            <div class="hm2-svc-list">
+              ${SERVICE_SERIES_CATALOG.map((svc) => {
+                const inBagThisProj = state.bookingBag.some(
+                  (b) => b.therapistId === th.id && b.seriesKey === svc.seriesKey
+                );
+                return `
+                  <article
+                    class="hm2-svc-card"
+                    onclick="openPureProductDetail('${svc.oilId}', '${svc.defaultProjId}', 'therapistDetail')"
+                  >
+                    <img class="hm2-svc-thumb" src="${svc.thumbImg}" alt="${svc.title}" />
+                    <div class="hm2-svc-body">
+                      <div>
+                        <div class="hm2-svc-title">${svc.title}</div>
+                        <div class="hm2-svc-sub">${svc.sub}</div>
+                        <div class="hm2-svc-tags">
+                          ${svc.tags.map((t) => `<span class="hm2-svc-tag">${t}</span>`).join('')}
+                        </div>
+                      </div>
+                      <div class="hm2-svc-foot">
+                        <span class="hm2-svc-price">¥${svc.priceStart}<small>起</small></span>
+                        <button
+                          type="button"
+                          class="hm2-svc-btn"
+                          onclick="event.stopPropagation();openCustomizeFromTherapist('${th.id}', '${svc.defaultProjId}')"
+                        >
+                          <span>${inBagThisProj ? '已加袋' : '预约'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
       `;
     }
 
@@ -6944,10 +7061,12 @@
       `;
     }
 
-    /* ================= 全局悬浮「预约袋」（首页 & 芳疗师 Tab 共用 · 独立于商城购物车） ================= */
+    /* ================= 全局悬浮「预约袋」（首页 / 芳疗师列表 / 芳疗师详情页共用 · 独立于商城购物车） ================= */
     function renderGlobalBookingBagDock() {
-      if (!['home', 'therapists'].includes(state.tab)) return '';
+      if (!['home', 'therapists', 'therapistDetail'].includes(state.tab)) return '';
       if (!state.bookingBag || state.bookingBag.length === 0) return '';
+      const dockBottom = state.tab === 'therapistDetail' ? '14px' : '66px';
+      const drawerBottom = state.tab === 'therapistDetail' ? '74px' : '124px';
 
       const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
       const infos = state.bookingBag.map((g) => calcDetailGuestInfo(g));
@@ -6963,7 +7082,7 @@
           state.showBookingBagDrawer
             ? `
             <div class="od-drawer-mask" style="z-index:41" onclick="state.showBookingBagDrawer=false;render()"></div>
-            <section class="gbag-drawer" aria-label="预约袋明细">
+            <section class="gbag-drawer" style="bottom:calc(${drawerBottom} + env(safe-area-inset-bottom, 0px))" aria-label="预约袋明细">
               <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid #f2ede6">
                 <div>
                   <strong style="font-size:13.5px">预约袋（${state.bookingBag.length} 项）</strong>
@@ -7012,7 +7131,7 @@
             : ''
         }
 
-        <div class="gbag-dock" aria-label="全局预约袋">
+        <div class="gbag-dock" style="bottom:calc(${dockBottom} + env(safe-area-inset-bottom, 0px))" aria-label="全局预约袋">
           <button
             type="button"
             class="gbag-dock__left"
@@ -7126,7 +7245,14 @@
       const displayPrice = hasDefaultCrystal ? proj.price + 20 : proj.price;
       const displayOrigin = hasDefaultCrystal ? proj.originPrice + 50 : proj.originPrice;
       const comboText = hasDefaultCrystal ? proj.comboWithCrystal : proj.comboBase;
-      const backTarget = state.prevDetailFrom === 'customize' ? 'customize' : 'home';
+      const backTarget =
+        state.prevDetailFrom === 'customize'
+          ? 'customize'
+          : state.prevDetailFrom === 'therapistDetail'
+          ? 'therapistDetail'
+          : state.prevDetailFrom === 'therapists'
+          ? 'therapists'
+          : 'home';
 
       return `
         <div class="od-page" style="background:#ffffff;padding-bottom:84px">
@@ -7217,7 +7343,9 @@
       const itemQty = chosenIds.length;
       const subtotal = draftInfo.totalPrice * itemQty;
       const backTab =
-        state.customizeFrom === 'therapists'
+        state.customizeFrom === 'therapistDetail'
+          ? 'therapistDetail'
+          : state.customizeFrom === 'therapists'
           ? 'therapists'
           : state.customizeFrom === 'productDetail'
           ? 'productDetail'
@@ -7461,7 +7589,7 @@
       return `
         <div class="od-page" style="background:#f8f6f2;min-height:100vh;padding-bottom:92px">
           <header class="topbar" style="background:#ffffff">
-            <button type="button" class="icon-back" onclick="state.tab=(state.customizeFrom==='therapists'?'therapists':'home');window.scrollTo(0,0);render()">← 返回</button>
+            <button type="button" class="icon-back" onclick="state.tab=(state.customizeFrom==='therapistDetail'?'therapistDetail':state.customizeFrom==='therapists'?'therapists':'home');window.scrollTo(0,0);render()">← 返回</button>
             <span class="topbar-title">选择到店时间</span>
             <button
               type="button"
@@ -9662,6 +9790,7 @@
       let screen = '';
       if (state.tab === 'home') screen = renderHome();
       else if (state.tab === 'therapists') screen = renderTherapistsTab();
+      else if (state.tab === 'therapistDetail') screen = renderTherapistDetailPage();
       else if (state.tab === 'mall' || state.tab === 'goods') screen = renderMallTab();
       else if (state.tab === 'gift') screen = renderGiftTab();
       else if (state.tab === 'giftShare') screen = renderGiftSharePage();
@@ -9719,6 +9848,7 @@
     function applyHashRoute() {
       const h = location.hash;
       if (h === '#/therapists') state.tab = 'therapists';
+      else if (h === '#/therapist-detail') state.tab = 'therapistDetail';
       else if (h === '#/mall' || h === '#/goods') state.tab = 'mall';
       else if (h === '#/gift') state.tab = 'gift';
       else if (h === '#/mine') state.tab = 'mine';
