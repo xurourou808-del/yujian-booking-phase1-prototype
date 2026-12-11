@@ -3923,7 +3923,113 @@
       justify-content: center;
     }
 
-    /* 前置第一步：拾意之径式独立「选择预约门店」页 */
+    /* 1:1 复用线上小程序 packageA/store/index.vue + StoreItem.vue 门店列表样式 */
+    .orig-store-list-page {
+      min-height: 100vh;
+      background: #f5f6fa;
+      padding-bottom: 28px;
+    }
+    .orig-store-list {
+      padding: 12px;
+    }
+    .orig-store-item {
+      padding: 12px;
+      background: #ffffff;
+      margin-bottom: 12px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .orig-store-item.selected {
+      border-color: #e7cdbb;
+    }
+    .orig-store-wrap {
+      display: flex;
+    }
+    .orig-store-face {
+      width: 70px;
+      height: 70px;
+      border-radius: 2px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #eee9e2;
+    }
+    .orig-store-sub {
+      margin-top: 2px;
+      margin-left: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+    .orig-store-name-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .orig-store-name {
+      font-weight: 500;
+      font-size: 14px;
+      color: #1a1a1a;
+      line-height: 1.25;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .orig-store-distance {
+      font-size: 12px;
+      color: #a7aab6;
+      flex-shrink: 0;
+    }
+    .orig-store-addr {
+      font-size: 12px;
+      color: #aba7b6;
+      line-height: 1.35;
+      margin-top: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .orig-store-time {
+      font-size: 12px;
+      color: #aba7b6;
+      line-height: 1.2;
+      margin-top: 8px;
+    }
+    .orig-store-btns {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 12px;
+      gap: 10px;
+    }
+    .orig-store-btn-ghost {
+      width: 74px;
+      height: 28px;
+      border-radius: 2px;
+      border: 1px solid #e9e8ec;
+      background: #ffffff;
+      color: #1a1a1a;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .orig-store-btn-primary {
+      width: 74px;
+      height: 28px;
+      border-radius: 2px;
+      border: 0;
+      background: #b57950;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
     .ss-page {
       min-height: 100vh;
       background: #f8f6f3;
@@ -4130,9 +4236,9 @@
         isNearest: true,
         earliestHint: '今日最快 13:30 可约',
         rosterText: '在岗芳疗师：颖子、莹莹等 4 位',
-        coverImg: './assets/official-camellia-bg.jpg',
-        distance: '距您 620m',
-        hours: '11:00–23:00',
+        coverImg: './assets/goods-banner-1.jpg',
+        distance: '620m',
+        hours: '11:00 - 23:00',
         address: '滨江区江南大道 228 号星光国际广场 2 幢 302',
         guide: '地铁 1/6 号线江陵路站 B 口步行 450m；商场地下 B2 停至 C 区直达客梯上 3 楼出梯右转即达。',
         maxCapacity: 5
@@ -4145,9 +4251,9 @@
         isNearest: false,
         earliestHint: '今日最快 14:30 可约',
         rosterText: '在岗芳疗师：林溪、沐沐等 3 位',
-        coverImg: './assets/official-osmanthus-crystal-bg.jpg',
-        distance: '距您 2.8km',
-        hours: '11:00–23:00',
+        coverImg: './assets/goods-banner-2.jpg',
+        distance: '2.8km',
+        hours: '11:00 - 23:00',
         address: '滨江区滨盛路 3867 号宝龙城 A 区 3F-029',
         guide: '地铁 6 号线诚业路站 C 口出，商场 2 号门扶梯直上 3 楼西侧静谧走廊。',
         maxCapacity: 5
@@ -4160,9 +4266,9 @@
         isNearest: false,
         earliestHint: '今日最快 14:00 可约',
         rosterText: '在岗芳疗师：苏苏、安安等 3 位',
-        coverImg: './assets/official-wanfeng-bg.jpg',
-        distance: '距您 4.2km',
-        hours: '11:00–23:00',
+        coverImg: './assets/my-header.jpg',
+        distance: '4.2km',
+        hours: '11:00 - 23:00',
         address: '西湖区余杭塘路 1001 号龙湖西溪天街 B 馆 4F-18',
         guide: '地铁 5 号线蒋村站 E 口直通商场，乘 3 号客梯至 4 楼空中花园旁。',
         maxCapacity: 6
@@ -5760,80 +5866,58 @@
       `;
     }
 
-    /* ================= 前置第 1 步：拾意之径式「选择预约门店」页 ================= */
+    /* ================= 前置第 1 步：基于线上小程序 packageA/store/index.vue + StoreItem.vue 改造的门店列表 ================= */
     function renderSelectStorePage() {
-      const targetProj =
-        DETAIL_PROJECTS.find((p) => p.id === state.pendingDetailProjId) || DETAIL_PROJECTS[0];
-      const kw = (state.storeSearchKw || '').trim();
-      const filteredStores = kw
-        ? STORES.filter((s) => s.name.includes(kw) || s.address.includes(kw))
-        : STORES;
-
       return `
-        <div class="ss-page">
+        <div class="orig-store-list-page">
           <header class="topbar" style="background:#ffffff">
             <button type="button" class="icon-back" onclick="state.tab=(state.prevStoreFrom||'home');window.scrollTo(0,0);render()">← 返回</button>
-            <span class="topbar-title">选择预约门店</span>
+            <span class="topbar-title">选择门店</span>
             <span style="width:48px"></span>
           </header>
 
-          <div class="ss-search-bar">
-            <span style="font-weight:500;white-space:nowrap">杭州市 ▾</span>
-            <span style="color:#e0dad3">|</span>
-            <input
-              type="text"
-              class="ss-search-input"
-              placeholder="搜索门店或商圈"
-              value="${state.storeSearchKw || ''}"
-              oninput="state.storeSearchKw=this.value;render()"
-            />
-          </div>
-
-          <div class="ss-context-tip">
-            <span>已选：${targetProj.titleWithCrystal}</span>
-            <span>第 1 步：先定门店</span>
-          </div>
-
-          ${filteredStores
-            .map(
+          <div class="orig-store-list">
+            ${STORES.map(
               (s) => `
-            <article
-              class="ss-store-card ${s.id === state.storeId ? 'is-current' : ''}"
-              onclick="pickStoreAndGoCustomize('${s.id}')"
-            >
-              <div class="ss-store-cover">
-                <img src="${s.coverImg || './assets/official-camellia-bg.jpg'}" alt="${s.name}" />
-                <div class="ss-store-cover__mask"></div>
-                <div class="ss-store-badges">
-                  ${s.lastVisited ? '<span class="ss-badge-visited">上次去过</span>' : ''}
-                  ${s.isNearest ? '<span class="ss-badge-near">距您最近</span>' : ''}
-                </div>
-                <div class="ss-store-cover__title">
-                  <strong style="font-size:15.5px;letter-spacing:0.3px">${s.name}</strong>
-                  <span style="font-size:12px;opacity:0.94">${s.distance}</span>
-                </div>
-              </div>
-
-              <div class="ss-store-body">
-                <div style="font-size:11.5px;color:#7a7482;line-height:1.5">
-                  营业时间 ${s.hours} · ${s.address}
-                </div>
-                <div class="ss-store-foot">
-                  <div>
-                    <div style="font-size:12px;font-weight:600;color:#5b8c67">● ${s.earliestHint || '今日可约'}</div>
-                    <div style="font-size:11px;color:#9a928a;margin-top:2px">${s.rosterText || ''}</div>
+              <article
+                class="orig-store-item ${s.id === state.storeId ? 'selected' : ''}"
+                onclick="pickStoreAndGoCustomize('${s.id}')"
+              >
+                <div class="orig-store-wrap">
+                  <img class="orig-store-face" src="${s.coverImg || './assets/goods-banner-1.jpg'}" alt="${s.name}" />
+                  <div class="orig-store-sub">
+                    <div class="orig-store-name-wrap">
+                      <div style="display:flex;align-items:center;gap:6px;min-width:0">
+                        <span class="orig-store-name">${s.name}</span>
+                        ${
+                          s.lastVisited
+                            ? '<span style="font-size:10px;padding:1px 5px;border-radius:2px;background:#f7efe7;color:#9c6640;flex-shrink:0">常去</span>'
+                            : ''
+                        }
+                      </div>
+                      <span class="orig-store-distance">${s.distance}</span>
+                    </div>
+                    <div class="orig-store-addr">${s.address}</div>
+                    <div class="orig-store-time">营业时间 ${s.hours}</div>
                   </div>
+                </div>
+
+                <div class="orig-store-btns">
                   <button
                     type="button"
-                    class="ss-go-btn"
+                    class="orig-store-btn-ghost"
+                    onclick="event.stopPropagation();showToast('已打开地图导航：${s.name}')"
+                  >导航</button>
+                  <button
+                    type="button"
+                    class="orig-store-btn-primary"
                     onclick="event.stopPropagation();pickStoreAndGoCustomize('${s.id}')"
-                  >选这家店</button>
+                  >预约</button>
                 </div>
-              </div>
-            </article>
-          `
-            )
-            .join('')}
+              </article>
+            `
+            ).join('')}
+          </div>
         </div>
       `;
     }
@@ -6056,7 +6140,6 @@
             <div class="od-min-row" style="margin-top:20px">
               <div class="od-min-label">
                 <span>付费小项</span>
-                <span style="font-weight:400;font-size:11.5px;color:#9e9aa8">套餐默认勾选，点击可取消</span>
               </div>
               <div class="od-pill-wrap" style="gap:10px">
                 ${DETAIL_PAID_ITEMS.map((pi) => {
@@ -6082,17 +6165,15 @@
             <div class="od-bottom-split">
               <div class="od-bottom-left">
                 <div class="od-bottom-price-line">
-                  <span style="font-size:11.5px;color:#7b7885">${isAddingCompanion ? `第 ${pb.companions.length + 1} 位` : '单份小计'}</span>
-                  <span class="od-bottom-price-val">¥ ${draftInfo.totalPrice.toFixed(2)}</span>
+                  <span class="od-bottom-price-val">¥ ${draftInfo.totalPrice.toFixed(0)}</span>
                 </div>
-                <span style="font-size:11px;color:#8e8a98">共 ${draftInfo.totalMin} 分钟 · 支持次卡抵扣</span>
               </div>
               <button
                 type="button"
                 class="od-submit-btn"
-                style="width:196px;flex-shrink:0"
+                style="width:168px;flex-shrink:0"
                 onclick="goToPickTimePage()"
-              >${isAddingCompanion ? `选好了，挑第 ${pb.companions.length + 1} 位芳疗师` : '下一步：选时间与芳疗师'}</button>
+              >${isAddingCompanion ? '去选芳疗师' : '选时间与芳疗师'}</button>
             </div>
           </footer>
         </div>
@@ -6449,18 +6530,18 @@
       return `
         <div class="cf-page">
           <header class="topbar" style="background:#ffffff">
-            <button type="button" class="icon-back" onclick="clearInterval(window.__confirmLockTimer);state.tab='pickTime';render()">← 返回修改</button>
+            <button type="button" class="icon-back" onclick="clearInterval(window.__confirmLockTimer);state.tab='pickTime';render()">← 返回</button>
             <span class="topbar-title">确认预约</span>
-            <span style="width:64px"></span>
+            <span style="width:48px"></span>
           </header>
 
-          <!-- 1. 锁位倒计时条（借鉴常乐防并发占坑） -->
+          <!-- 1. 锁位倒计时条 -->
           <div class="cf-lock-banner">
-            <span>已为您临时锁定 ${day.subLabel} ${state.selectedStartSlot} 芳疗师排钟（共 ${combined.length} 位）</span>
-            <span>锁位剩余 <strong id="confirmLockClock">${mm}:${ss}</strong></span>
+            <span>已锁定 ${day.subLabel} ${state.selectedStartSlot}</span>
+            <span>剩余 <strong id="confirmLockClock">${mm}:${ss}</strong></span>
           </div>
 
-          <!-- 2. 到店门店与履约提醒（借鉴泰合玺+厘舍） -->
+          <!-- 2. 到店门店 -->
           <section class="cf-card">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
               <div>
@@ -6469,15 +6550,15 @@
               </div>
               <button type="button" style="border:1px solid #e6ddd3;background:#faf7f3;color:#8c5a3c;border-radius:4px;padding:5px 9px;font-size:11.5px;white-space:nowrap;cursor:pointer" onclick="showToast('已拉起地图导航：${store.name}')">导航</button>
             </div>
-            <div style="margin-top:10px;padding-top:9px;border-top:1px dashed #efeae4;font-size:11.5px;color:#9c6b46;line-height:1.5">
-              建议您在 ${day.fullLabel}（${day.subLabel}）<strong>${state.selectedStartSlot} 前提前 10 分钟</strong>到店闻香静心，超时未到将影响实际护理时长。
+            <div style="margin-top:9px;padding-top:8px;border-top:1px dashed #efeae4;font-size:11.5px;color:#9c6b46">
+              建议提前 10 分钟到店，迟到将影响实际护理时长
             </div>
           </section>
 
-          <!-- 3. 预约项目与费用结算方式（次卡抵主项目 + 微信补小项差价） -->
+          <!-- 3. 预约明细与结算方式 -->
           <section class="cf-card">
             <div class="cf-card-title">
-              <span>预约明细（共 ${combined.length} 位）</span>
+              <span>预约明细</span>
               <span style="font-size:12px;font-weight:500;color:#aa7650">${day.fullLabel} ${state.selectedStartSlot}–${endSlotLabel}</span>
             </div>
 
@@ -6485,20 +6566,19 @@
               .map((inf, idx) => {
                 const g = combined[idx];
                 const th = THERAPISTS.find((t) => t.id === g.therapistId) || THERAPISTS[1];
-                const thText = `${th.name}（${g.isNamedPoint ? '点名指定' : '时段推荐'}）`;
                 const addonList = [
-                  ...inf.paidItems.map((p) => `${p.name} +¥${p.price}`),
-                  ...inf.freeItems.map((f) => `${f.name}(免费)`)
+                  ...inf.paidItems.map((p) => `${p.name}`),
+                  ...inf.freeItems.map((f) => `${f.name}`)
                 ];
                 return `
                   <div style="padding:9px 0;border-bottom:1px solid #f4f1ed">
                     <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px">
-                      <strong style="color:#2a2a2d">${combined.length > 1 ? `第${idx + 1}位：` : ''}${inf.displayTitle}</strong>
-                      <strong style="color:#2a2a2d">¥${inf.totalPrice.toFixed(2)}</strong>
+                      <strong style="color:#2a2a2d">${inf.displayTitle}</strong>
+                      <strong style="color:#2a2a2d">¥${inf.totalPrice.toFixed(0)}</strong>
                     </div>
-                    <div style="margin-top:4px;font-size:11.5px;color:#8a8694;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                      <span>芳疗师：${thText}</span>
-                      <span>${addonList.length ? addonList.join(' · ') : '纯精油标准护理'}</span>
+                    <div style="margin-top:4px;font-size:11.5px;color:#8a8694;display:flex;justify-content:space-between;gap:8px">
+                      <span>芳疗师：${th.name}</span>
+                      <span>${addonList.length ? addonList.join(' · ') : '标准护理'}</span>
                     </div>
                   </div>
                 `;
@@ -6506,14 +6586,14 @@
               .join('')}
 
             <div style="margin-top:11px">
-              <div style="font-size:12px;color:#8a8694;margin-bottom:8px">选择结算方式</div>
+              <div style="font-size:12px;color:#8a8694;margin-bottom:8px">结算方式</div>
               <div
                 style="padding:10px 11px;border-radius:6px;border:1.5px solid ${state.payMode === 'card_mix' ? '#aa7650' : '#ece9e4'};background:${state.payMode === 'card_mix' ? '#fbf5ef' : '#faf9f7'};display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;margin-bottom:8px"
                 onclick="state.payMode='card_mix';render()"
               >
                 <div>
-                  <strong style="font-size:12.5px;color:#2a2a2d">隅间次卡抵扣主项目（账户余 ${state.cardRemaining} 次）</strong>
-                  <p style="font-size:11px;color:#8a7f75;margin-top:2px">抵扣主项目 -¥${deductBase}，付费小项微信补差价 ¥${mixDiff}</p>
+                  <strong style="font-size:12.5px;color:#2a2a2d">次卡抵扣（余 ${state.cardRemaining} 次）</strong>
+                  <p style="font-size:11px;color:#8a7f75;margin-top:2px">抵扣主项目 -¥${deductBase}</p>
                 </div>
                 <span style="font-size:13px;font-weight:700;color:#aa7650">补 ¥${mixDiff}</span>
               </div>
@@ -6522,20 +6602,17 @@
                 style="padding:10px 11px;border-radius:6px;border:1.5px solid ${state.payMode === 'wechat' ? '#aa7650' : '#ece9e4'};background:${state.payMode === 'wechat' ? '#fbf5ef' : '#faf9f7'};display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer"
                 onclick="state.payMode='wechat';render()"
               >
-                <div>
-                  <strong style="font-size:12.5px;color:#2a2a2d">微信直接支付</strong>
-                  <p style="font-size:11px;color:#8a7f75;margin-top:2px">不使用账户次卡，全额微信支付锁定预约</p>
-                </div>
+                <strong style="font-size:12.5px;color:#2a2a2d">微信支付</strong>
                 <span style="font-size:13px;font-weight:700;color:#2a2a2d">¥${fullTotal}</span>
               </div>
             </div>
           </section>
 
-          <!-- 4. 管家式备注与本次偏好（选购后选填 · 不预填历史偏好 · 常乐式暖心引导词） -->
+          <!-- 4. 偏好与备注 -->
           <section class="cf-card">
             <div class="cf-card-title">
-              <span>护理偏好与管家备注</span>
-              <span style="font-size:11px;font-weight:400;color:#9e9aa8">选填 · 直达芳疗师端</span>
+              <span>偏好与备注</span>
+              <span style="font-size:11px;font-weight:400;color:#9e9aa8">选填</span>
             </div>
             <div class="od-pill-wrap" style="margin-bottom:10px;gap:7px">
               ${['轻柔', '适中', '受力']
@@ -6559,19 +6636,19 @@
             </div>
             <textarea
               class="cf-remark-box"
-              placeholder="您对茶水、房间温度或护理部位是否有特殊需求，我们将提前为您做好准备"
+              placeholder="茶水、室温或重点部位需求，我们将提前准备"
               oninput="state.confirmPref.remark=this.value"
             >${cp.remark || ''}</textarea>
           </section>
 
-          <!-- 5. 安心退改说明（借鉴常乐15分钟反悔保护 + 隅间开钟前1小时自助退改） -->
+          <!-- 5. 退改说明 -->
           <section class="cf-card">
             <div class="cf-card-title" style="margin-bottom:6px">
               <span>退改说明</span>
             </div>
             <div style="font-size:11.5px;color:#7a7582;line-height:1.7">
-              <p>• 下单 15 分钟内拍错，或距开钟时间 ≥ 1 小时，支持小程序免费自助取消/改期，次卡与实付金额 100% 原路退回。</p>
-              <p>• 距开钟不足 1 小时如需临时调整，请联系门店管家协助安排。</p>
+              <p>• 下单 15 分钟内或开钟前 1 小时可免费退改</p>
+              <p>• 距开钟不足 1 小时请联系门店协助</p>
             </div>
           </section>
 
