@@ -2884,6 +2884,7 @@
       margin-left: 2px;
     }
     .ed-single-card__cta {
+      position: relative;
       height: 32px;
       padding: 0 15px;
       border-radius: 999px;
@@ -2893,6 +2894,23 @@
       font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
+    }
+    .ed-card-rail {
+      margin: 0 -20px;
+      padding: 4px 20px 6px;
+      display: flex;
+      gap: 11px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .ed-card-rail::-webkit-scrollbar {
+      display: none;
+    }
+    .ed-card-rail .ed-single-card {
+      flex: 0 0 calc(100% - 24px);
+      scroll-snap-align: start;
     }
     .ed-dots {
       display: flex;
@@ -4878,20 +4896,22 @@
 
     const HOME_EDITORIAL_SLIDES = [
       {
+        seriesKey: 'camellia',
         oilId: 'camellia',
-        detailProjId: 'proj_crystal_90',
+        detailProjId: 'proj_camellia_90',
         greeting: 'Hi, 是春天呀',
         bgImg: './assets/official-camellia-bg.jpg',
         vTag: '温润上新',
         vTitle: '桂与山茶',
         vSub: '植物香气·舒压SPA',
         thumbImg: './assets/gauze-hero-camellia.jpg',
-        cardTitle: '桂与山茶 · 舒压 SPA',
-        cardSub: '90min · 全身精油（可选粉晶盐石热疗）',
+        cardTitle: '「桂与山茶」植物精油舒压SPA',
+        cardSub: '60 / 90min · 山茶籽润泽基底全身舒压',
         priceStart: 158
       },
       {
-        oilId: 'crystal_camellia',
+        seriesKey: 'crystal',
+        oilId: 'camellia',
         detailProjId: 'proj_crystal_90',
         greeting: 'Hi, 暖意正好',
         bgImg: './assets/official-osmanthus-crystal-bg.jpg',
@@ -4900,10 +4920,11 @@
         vSub: '桂与山茶·盐石SPA',
         thumbImg: './assets/osmanthus-crystal-rock-card.jpg',
         cardTitle: '「桂与山茶」粉晶盐石舒压SPA',
-        cardSub: '90min · 桂与山茶精油+粉晶盐石热疗组合',
+        cardSub: '60 / 90min · 桂与山茶精油+粉晶盐石热疗',
         priceStart: 178
       },
       {
+        seriesKey: 'wanfeng',
         oilId: 'wanfeng',
         detailProjId: 'proj_wanfeng_90',
         greeting: 'Hi, 晚风微凉',
@@ -4913,7 +4934,35 @@
         vSub: '草本凉感·舒压SPA',
         thumbImg: './assets/gauze-oil-wanfeng.jpg',
         cardTitle: '「晚风」白栀子凉感精油SPA',
-        cardSub: '90min · 白栀子精油+自研清润身体霜',
+        cardSub: '60 / 90min · 白栀子精油+自研清润身体霜',
+        priceStart: 158
+      },
+      {
+        seriesKey: 'chunxu',
+        oilId: 'chunxu',
+        detailProjId: 'proj_chunxu_90',
+        greeting: 'Hi, 晨露清透',
+        bgImg: './assets/clean-chunxu.jpg',
+        vTag: '森系白茶',
+        vTitle: '春序白茶',
+        vSub: '嫩芽鲜萃·焕活SPA',
+        thumbImg: './assets/gauze-oil-rainbow.jpg',
+        cardTitle: '「春序」白茶晨露全身SPA',
+        cardSub: '60 / 90min · 嫩芽白茶鲜萃清透焕活',
+        priceStart: 148
+      },
+      {
+        seriesKey: 'lullaby',
+        oilId: 'lullaby',
+        detailProjId: 'proj_lullaby_90',
+        greeting: 'Hi, 今晚好眠',
+        bgImg: './assets/clean-xuesong.jpg',
+        vTag: '深睡安抚',
+        vTitle: '大地摇篮',
+        vSub: '岩兰草香·助眠SPA',
+        thumbImg: './assets/gauze-oil-rose.jpg',
+        cardTitle: '「大地摇篮曲」深睡安抚SPA',
+        cardSub: '60 / 90min · 岩兰草与洋甘菊头肩安神',
         priceStart: 158
       }
     ];
@@ -4978,18 +5027,6 @@
         tags: ['60 / 90min', '深睡推荐'],
         thumbImg: './assets/gauze-oil-rose.jpg',
         priceStart: 158
-      },
-      {
-        seriesKey: 'neck_local',
-        catKey: 'local',
-        catName: '局部舒缓专享',
-        oilId: 'camellia',
-        defaultProjId: 'proj_neck_45',
-        title: '肩颈腰背 · 植物精油集中释压',
-        sub: '针对久坐斜方肌与腰背酸胀精准松解',
-        tags: ['45min', '午休快充'],
-        thumbImg: './assets/goods-thumb-1.jpg',
-        priceStart: 118
       }
     ];
 
@@ -6478,158 +6515,165 @@
       render();
     }
 
-    /* ================= Tab 1：首页（顶部疗愈氛围主视觉 + 下方全量分类服务项目列表） ================= */
+    function jumpHomeCardTo(idx) {
+      state.homeSlideIdx = idx;
+      const sl = HOME_EDITORIAL_SLIDES[idx] || HOME_EDITORIAL_SLIDES[0];
+      state.activeOilId = sl.oilId;
+      const rail = document.getElementById('homeCardRail');
+      if (rail && rail.children[idx]) {
+        const card = rail.children[idx];
+        rail.scrollTo({ left: card.offsetLeft - 20, behavior: 'smooth' });
+      } else {
+        render();
+      }
+    }
+
+    function bindHomeCardRailSync() {
+      const rail = document.getElementById('homeCardRail');
+      if (!rail) return;
+      let timer = null;
+      rail.addEventListener(
+        'scroll',
+        () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const firstCard = rail.children[0];
+            const step = firstCard ? firstCard.offsetWidth + 11 : 320;
+            const idx = Math.max(0, Math.min(HOME_EDITORIAL_SLIDES.length - 1, Math.round(rail.scrollLeft / step)));
+            if (idx !== state.homeSlideIdx) {
+              state.homeSlideIdx = idx;
+              const sl = HOME_EDITORIAL_SLIDES[idx];
+              if (sl) {
+                state.activeOilId = sl.oilId;
+                const rootEl = document.getElementById('edHomeRoot');
+                const greetEl = document.getElementById('edHomeGreet');
+                const tagEl = document.getElementById('edVTag');
+                const titleEl = document.getElementById('edVTitleBody');
+                const subEl = document.getElementById('edVSub');
+                if (rootEl) rootEl.style.backgroundImage = `url('${sl.bgImg}')`;
+                if (greetEl) greetEl.textContent = sl.greeting;
+                if (tagEl) tagEl.textContent = sl.vTag;
+                if (titleEl) titleEl.textContent = sl.vTitle;
+                if (subEl) subEl.textContent = sl.vSub;
+                document.querySelectorAll('#edHomeDots .ed-dot').forEach((d, dIdx) => {
+                  d.classList.toggle('active', dIdx === idx);
+                });
+                if (state.audioPlaying) playAmbientChord();
+              }
+            }
+          }, 60);
+        },
+        { passive: true }
+      );
+    }
+
+    /* ================= Tab 1：全屏东方竖排疗愈首页 + 底部左右横滑 5 款服务卡片 ================= */
     function renderHome() {
       const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
       const slide = HOME_EDITORIAL_SLIDES[state.homeSlideIdx] || HOME_EDITORIAL_SLIDES[0];
-      const cats = [
-        { key: 'all', label: '全部服务' },
-        { key: 'seasonal', label: '当季主推' },
-        { key: 'aroma', label: '植物精油SPA' },
-        { key: 'local', label: '局部舒缓' }
-      ];
-      const filteredList =
-        state.homeCat === 'all'
-          ? SERVICE_SERIES_CATALOG
-          : SERVICE_SERIES_CATALOG.filter((s) => s.catKey === state.homeCat);
-
-      const groups = [];
-      filteredList.forEach((item) => {
-        let g = groups.find((x) => x.catName === item.catName);
-        if (!g) {
-          g = { catName: item.catName, items: [] };
-          groups.push(g);
-        }
-        g.items.push(item);
-      });
+      const hasBag = state.bookingBag && state.bookingBag.length > 0;
 
       return `
-        <main class="hm2-page">
-          <section class="hm2-hero" style="background-image:url('${slide.bgImg}')">
-            <div class="hm2-hero__fade-top"></div>
-            <div class="hm2-hero__fade-bot"></div>
+        <main
+          id="edHomeRoot"
+          class="ed-home"
+          style="background-image:url('${slide.bgImg}');padding-bottom:calc(${hasBag ? '132px' : '74px'} + env(safe-area-inset-bottom, 0px))"
+        >
+          <div class="ed-home__top-fade"></div>
+          <div class="ed-home__bot-fade"></div>
 
-            <header class="ed-home__header" style="margin-top:2px">
-              <div>
-                <h1 class="ed-home__greet">${slide.greeting}</h1>
-                <button type="button" class="ed-home__store" onclick="openStoreSwitcherOnly('home')">
-                  <span>📍 ${store.name} · ${store.distance}</span>
-                  <span style="font-size:10px">▾</span>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                class="ed-home__music-btn ${state.audioPlaying ? 'playing' : ''}"
-                aria-label="疗愈音乐开关"
-                onclick="toggleHealingAudio()"
-              >
-                <span class="wave-bar" style="height:6px;background:#7d6352"></span>
-                <span class="wave-bar" style="height:13px;background:#7d6352"></span>
-                <span class="wave-bar" style="height:9px;background:#7d6352"></span>
-                <span class="wave-bar" style="height:16px;background:#7d6352"></span>
-                <span class="wave-bar" style="height:7px;background:#7d6352"></span>
+          <header class="ed-home__header">
+            <div>
+              <h1 id="edHomeGreet" class="ed-home__greet">${slide.greeting}</h1>
+              <button type="button" class="ed-home__store" onclick="openStoreSwitcherOnly('home')">
+                <span>📍 ${store.name} · ${store.distance}</span>
+                <span style="font-size:10px">▾</span>
               </button>
-            </header>
-
-            <div class="ed-home__vertical" style="margin:12px 6px auto 0">
-              <div class="ed-v-tag">${slide.vTag}</div>
-              <div class="ed-v-title" style="font-size:26px;letter-spacing:6px">
-                <span class="ed-v-quote-top">「</span>
-                ${slide.vTitle}
-                <span class="ed-v-quote-bot">」</span>
-              </div>
-              <div class="ed-v-sub" style="margin-top:64px">${slide.vSub}</div>
             </div>
 
-            <div style="position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px">
-              <div class="ed-whisper-bar" style="margin-bottom:0">
-                ${
-                  state.orders.length > 0
-                    ? `<button type="button" class="ed-whisper-chip" onclick="openSubpage('orders','home')">
-                        <span style="color:#aa7650">●</span>
-                        <span>${state.orders[0].dateLabel.split('（')[0]} ${state.orders[0].startTime} 待到店 &gt;</span>
-                      </button>`
-                    : ''
-                }
-                <button type="button" class="ed-whisper-chip" onclick="state.unreadNote=false;openSubpage('notes','home')">
-                  <span style="color:#aa7650">✉</span>
-                  <span>${state.unreadNote ? '3 张护理便签 &gt;' : '芳疗便签 &gt;'}</span>
-                </button>
-              </div>
+            <button
+              type="button"
+              class="ed-home__music-btn ${state.audioPlaying ? 'playing' : ''}"
+              aria-label="疗愈音乐开关"
+              onclick="toggleHealingAudio()"
+            >
+              <span class="wave-bar" style="height:6px;background:#7d6352"></span>
+              <span class="wave-bar" style="height:13px;background:#7d6352"></span>
+              <span class="wave-bar" style="height:9px;background:#7d6352"></span>
+              <span class="wave-bar" style="height:16px;background:#7d6352"></span>
+              <span class="wave-bar" style="height:7px;background:#7d6352"></span>
+            </button>
+          </header>
 
-              <div class="ed-dots" style="margin-top:0">
-                ${HOME_EDITORIAL_SLIDES.map(
-                  (sl, idx) => `
-                  <button
-                    type="button"
-                    class="ed-dot ${state.homeSlideIdx === idx ? 'active' : ''}"
-                    aria-label="切换主推香型 ${idx + 1}"
-                    onclick="state.homeSlideIdx=${idx};state.activeOilId='${sl.oilId}';render()"
-                  ></button>
-                `
-                ).join('')}
-              </div>
+          <div class="ed-home__vertical">
+            <div id="edVTag" class="ed-v-tag">${slide.vTag}</div>
+            <div class="ed-v-title">
+              <span class="ed-v-quote-top">「</span>
+              <span id="edVTitleBody">${slide.vTitle}</span>
+              <span class="ed-v-quote-bot">」</span>
             </div>
-          </section>
+            <div id="edVSub" class="ed-v-sub">${slide.vSub}</div>
+          </div>
 
-          <section class="hm2-menu-sheet">
-            <div class="hm2-cat-tabs" role="tablist">
-              ${cats
-                .map(
-                  (c) => `
+          <section class="ed-home__bottom">
+            <div class="ed-whisper-bar">
+              ${
+                state.orders.length > 0
+                  ? `<button type="button" class="ed-whisper-chip" onclick="openSubpage('orders','home')">
+                      <span style="color:#aa7650">●</span>
+                      <span>${state.orders[0].dateLabel.split('（')[0]} ${state.orders[0].startTime} 待到店 · 核销码 &gt;</span>
+                    </button>`
+                  : ''
+              }
+              <button type="button" class="ed-whisper-chip" onclick="state.unreadNote=false;openSubpage('notes','home')">
+                <span style="color:#aa7650">✉</span>
+                <span>${state.unreadNote ? '颖子留了 3 张护理便签 &gt;' : '芳疗便签 &gt;'}</span>
+              </button>
+            </div>
+
+            <div id="homeCardRail" class="ed-card-rail" aria-label="左右滑动选择服务项目">
+              ${HOME_EDITORIAL_SLIDES.map((sl) => {
+                const inBagCnt = state.bookingBag.filter((b) => b.seriesKey === sl.seriesKey).length;
+                return `
+                  <article
+                    class="ed-single-card"
+                    onclick="openPureProductDetail('${sl.oilId}', '${sl.detailProjId}', 'home')"
+                  >
+                    <img class="ed-single-card__thumb" src="${sl.thumbImg}" alt="${sl.cardTitle}" />
+                    <div class="ed-single-card__body">
+                      <div>
+                        <div class="ed-single-card__title">${sl.cardTitle}</div>
+                        <div class="ed-single-card__sub">${sl.cardSub}</div>
+                      </div>
+                      <div class="ed-single-card__foot">
+                        <span class="ed-single-card__price">¥${sl.priceStart}<small>起</small></span>
+                        <button
+                          type="button"
+                          class="ed-single-card__cta"
+                          onclick="event.stopPropagation();openSelectStoreForBooking('${sl.oilId}', '${sl.detailProjId}', 'home')"
+                        >
+                          <span>立即预约</span>
+                          ${inBagCnt > 0 ? `<span class="hm2-svc-badge">${inBagCnt}</span>` : ''}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+
+            <div id="edHomeDots" class="ed-dots">
+              ${HOME_EDITORIAL_SLIDES.map(
+                (sl, idx) => `
                 <button
                   type="button"
-                  class="hm2-cat-pill ${state.homeCat === c.key ? 'active' : ''}"
-                  onclick="state.homeCat='${c.key}';render()"
-                >${c.label}</button>
+                  class="ed-dot ${state.homeSlideIdx === idx ? 'active' : ''}"
+                  aria-label="切换服务项目 ${idx + 1}"
+                  onclick="jumpHomeCardTo(${idx})"
+                ></button>
               `
-                )
-                .join('')}
+              ).join('')}
             </div>
-
-            ${groups
-              .map(
-                (grp) => `
-              <div class="hm2-sec-title">${grp.catName}</div>
-              <div class="hm2-svc-list">
-                ${grp.items
-                  .map((svc) => {
-                    const inBagCnt = state.bookingBag.filter((b) => b.seriesKey === svc.seriesKey).length;
-                    return `
-                      <article
-                        class="hm2-svc-card"
-                        onclick="openPureProductDetail('${svc.oilId}', '${svc.defaultProjId}', 'home')"
-                      >
-                        <img class="hm2-svc-thumb" src="${svc.thumbImg}" alt="${svc.title}" />
-                        <div class="hm2-svc-body">
-                          <div>
-                            <div class="hm2-svc-title">${svc.title}</div>
-                            <div class="hm2-svc-sub">${svc.sub}</div>
-                            <div class="hm2-svc-tags">
-                              ${svc.tags.map((t) => `<span class="hm2-svc-tag">${t}</span>`).join('')}
-                            </div>
-                          </div>
-                          <div class="hm2-svc-foot">
-                            <span class="hm2-svc-price">¥${svc.priceStart}<small>起</small></span>
-                            <button
-                              type="button"
-                              class="hm2-svc-btn"
-                              onclick="event.stopPropagation();openSelectStoreForBooking('${svc.oilId}', '${svc.defaultProjId}', 'home')"
-                            >
-                              <span>选规格</span>
-                              ${inBagCnt > 0 ? `<span class="hm2-svc-badge">${inBagCnt}</span>` : ''}
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    `;
-                  })
-                  .join('')}
-              </div>
-            `
-              )
-              .join('')}
           </section>
         </main>
       `;
@@ -9645,9 +9689,11 @@
         (state.toast ? `<div class="toast-tip">${state.toast}</div>` : '');
 
       if (state.tab === 'home') {
-        const oc = document.getElementById('oilCarousel');
-        if (oc && prevOilScroll > 0) oc.scrollLeft = prevOilScroll;
-        bindCarouselScrollSync();
+        const rail = document.getElementById('homeCardRail');
+        if (rail && state.homeSlideIdx > 0 && rail.children[state.homeSlideIdx]) {
+          rail.scrollLeft = rail.children[state.homeSlideIdx].offsetLeft - 20;
+        }
+        bindHomeCardRailSync();
       }
       if (state.tab === 'customize') {
         const mini = document.getElementById('heyteaStickyMini');
