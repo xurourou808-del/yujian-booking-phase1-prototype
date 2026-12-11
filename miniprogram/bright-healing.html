@@ -4888,7 +4888,7 @@
     }
 
     const DETAIL_DAY_SLOTS = ['12:00', '13:00', '13:30', '14:00', '14:30', '15:30', '16:30', '17:00'];
-    const DETAIL_NIGHT_SLOTS = ['17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'];
+    const DETAIL_NIGHT_SLOTS = ['17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '21:00'];
     const DETAIL_ALL_SLOTS = [...DETAIL_DAY_SLOTS, ...DETAIL_NIGHT_SLOTS];
 
     function syncDetailPeriodBySlot(slotStr) {
@@ -6125,18 +6125,6 @@
           <div class="od-min-row" style="margin-top:0">
             <div class="od-min-label" style="align-items:center">
               <span style="font-size:14px;color:#222225">选择时间</span>
-              <div class="pk-mini-period">
-                <button
-                  type="button"
-                  class="${state.detailTimePeriod !== 'night' ? 'active' : ''}"
-                  onclick="state.detailTimePeriod='day';render()"
-                >日间</button>
-                <button
-                  type="button"
-                  class="${state.detailTimePeriod === 'night' ? 'active' : ''}"
-                  onclick="state.detailTimePeriod='night';render()"
-                >晚间</button>
-              </div>
             </div>
 
             <div class="pk-date-grid">
@@ -6167,21 +6155,20 @@
                 ? `<div style="margin-top:10px;padding:12px;border-radius:8px;background:#faf9f7;font-size:12px;color:#9a948e;text-align:center">
                     先选上方芳疗师
                   </div>`
-                : `<div class="od-min-times" style="margin-top:10px">
-                    ${(state.detailTimePeriod === 'night' ? DETAIL_NIGHT_SLOTS : DETAIL_DAY_SLOTS)
-                      .map((slot) => {
-                        const selectable = isPureBookingSlotValid(slot, pb.mode === 'by_time');
-                        const isSelected = state.selectedStartSlot === slot && selectable;
-                        return `
-                          <button
-                            type="button"
-                            class="od-min-time ${isSelected ? 'selected' : ''}"
-                            ${!selectable ? 'disabled' : ''}
-                            onclick="${selectable ? `selectPureTimeSlot('${slot}')` : ''}"
-                          >${slot}</button>
-                        `;
-                      })
-                      .join('')}
+                : `<div class="od-min-times" style="margin-top:10px;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px">
+                    ${DETAIL_ALL_SLOTS.map((slot) => {
+                      const selectable = isPureBookingSlotValid(slot, pb.mode === 'by_time');
+                      const isSelected = state.selectedStartSlot === slot && selectable;
+                      return `
+                        <button
+                          type="button"
+                          class="od-min-time ${isSelected ? 'selected' : ''}"
+                          style="height:36px;font-size:12.5px"
+                          ${!selectable ? 'disabled' : ''}
+                          onclick="${selectable ? `selectPureTimeSlot('${slot}')` : ''}"
+                        >${slot}</button>
+                      `;
+                    }).join('')}
                   </div>`
             }
           </div>
