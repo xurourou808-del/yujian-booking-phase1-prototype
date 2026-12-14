@@ -4662,6 +4662,366 @@
       color: #222225;
     }
 
+    /* ====== 精油详情页：% Arabica 极简结构 + 鸡尾酒式左右滑瓶 + 双图层背景滞后 1.2s 丝滑切换 ====== */
+    .ad-page {
+      position: relative;
+      min-height: 100vh;
+      background: #ffffff;
+      color: #261f1a;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      overflow-x: hidden;
+    }
+
+    /* 独立背景图层：与前景精油瓶完全分离，滞后 1.2s 后以 1.1s 丝滑交叉淡入 */
+    .ad-bg-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 520px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ad-bg-layer {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 35%;
+      opacity: 0;
+      transform: scale(1.06);
+      transition: opacity 1150ms cubic-bezier(0.22, 1, 0.36, 1), transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ad-bg-layer.is-visible {
+      opacity: 0.34;
+      transform: scale(1);
+    }
+
+    .ad-bg-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(255, 255, 255, 0.45) 36%,
+        rgba(255, 255, 255, 0.52) 68%,
+        rgba(255, 255, 255, 1) 100%
+      );
+    }
+
+    .ad-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .ad-topbar {
+      height: 50px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ad-back-btn {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      background: transparent;
+      color: #261f1a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ad-head {
+      text-align: center;
+      padding: 4px 28px 0;
+    }
+
+    .ad-en {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: #9e968d;
+      text-transform: uppercase;
+      transition: opacity 240ms ease;
+    }
+
+    .ad-cn {
+      margin-top: 4px;
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #1f1916;
+      transition: opacity 240ms ease;
+    }
+
+    .ad-desc {
+      margin-top: 10px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: #8c847c;
+    }
+
+    .ad-expand-btn {
+      margin-top: 6px;
+      border: 0;
+      background: transparent;
+      color: #b5845a;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .ad-extra-info {
+      margin: 10px 24px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(250, 246, 241, 0.9);
+      border: 1px solid #efe7de;
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.75;
+      color: #6b5d52;
+      display: none;
+    }
+
+    .ad-extra-info.open {
+      display: block;
+    }
+
+    /* 前景鸡尾酒式左右滑瓶舞台 */
+    .ad-stage {
+      position: relative;
+      height: 236px;
+      margin: 6px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+      user-select: none;
+      cursor: grab;
+      overflow: hidden;
+    }
+
+    .ad-stage:active {
+      cursor: grabbing;
+    }
+
+    .ad-bottle-card {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      width: 170px;
+      height: 186px;
+      margin-left: -85px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease, filter 380ms ease;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    .ad-bottle-card.is-prev,
+    .ad-bottle-card.is-next {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .ad-bottle-card img {
+      height: 162px;
+      width: auto;
+      max-width: 176px;
+      object-fit: contain;
+      object-position: bottom center;
+      filter: drop-shadow(0 18px 22px rgba(46, 33, 24, 0.16));
+      pointer-events: none;
+    }
+
+    .ad-bottle-card.is-dragging {
+      transition: none;
+    }
+
+    .ad-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .ad-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 99px;
+      border: 0;
+      padding: 0;
+      background: #dfd7ce;
+      cursor: pointer;
+      transition: width 240ms ease, background 240ms ease;
+    }
+
+    .ad-dot.active {
+      width: 16px;
+      background: #8c5a3c;
+    }
+
+    /* % Arabica 同款三列极简柔光风味卡 */
+    .ad-flavor-card {
+      margin: 0 20px;
+      padding: 20px 14px 14px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(246, 243, 239, 0.88) 0%, rgba(252, 250, 247, 0.96) 100%);
+      border: 1px solid rgba(235, 227, 218, 0.72);
+      text-align: center;
+    }
+
+    .ad-flavor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .ad-flavor-tier {
+      font-size: 11px;
+      color: #a39a91;
+      letter-spacing: 0.08em;
+    }
+
+    .ad-flavor-val {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #261f1a;
+    }
+
+    .ad-mol-toggle {
+      margin-top: 14px;
+      border: 0;
+      background: transparent;
+      color: #8c5a3c;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .ad-mol-area {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #e6dcd1;
+      display: none;
+    }
+
+    .ad-mol-area.open {
+      display: block;
+    }
+
+    /* 下方 % Arabica 同款数量 + 规格区 */
+    .ad-spec-sec {
+      padding: 20px 20px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .ad-qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ad-spec-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #261f1a;
+    }
+
+    .ad-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .ad-step-btn {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      color: #8c5a3c;
+      font-size: 20px;
+      font-weight: 300;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ad-pill-row {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ad-spec-pill {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid #ebe3da;
+      background: #faf8f5;
+      color: #6f5f53;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+
+    .ad-spec-pill.active {
+      border-color: #c59b76;
+      background: linear-gradient(180deg, #f8efe6 0%, #f3e4d5 100%);
+      color: #5d3a22;
+      font-weight: 600;
+    }
+
+    /* 底部固定预约栏（致敬 % Arabica 暖沙金大胶囊按钮） */
+    .ad-bottom-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid #f0eae2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 60;
+    }
+
+    .ad-cta-btn {
+      min-width: 162px;
+      height: 46px;
+      border-radius: 999px;
+      border: 0;
+      background: #c79f79;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(199, 159, 121, 0.32);
+    }
+
     /* ====== 蓝瓶极简杂志风 × 隅间暖棕芳疗视觉体系 ====== */
     .bb-splash {
       position: fixed;
@@ -8488,168 +8848,338 @@
     }
 
     /* ================= 纯商品详情页（点击首页卡片进入 · 仅展示图文海报与购买须知 · 底部「立即预约」） ================= */
+    /* ================= 精油详情页：% Arabica 极简结构 + 鸡尾酒式左右滑瓶 + 背景滞后 1.2s 丝滑切换 ================= */
+    let _aromaBgTimer = null;
+    let _aromaBgActiveSlot = 'A';
+
+    function switchDetailOilSmooth(nextIdx) {
+      const total = COCREATE_HOME_OILS.length;
+      const safeIdx = ((nextIdx % total) + total) % total;
+      const oil = COCREATE_HOME_OILS[safeIdx];
+      state.activeOilId = oil.id;
+      state.pendingBookingOilId = oil.id;
+      state.showMolecules = false;
+      state.activeMoleculeIdx = -1;
+      if (state.audioPlaying) playAmbientChord();
+
+      // 1. 立即平滑更新前景瓶弧线位置（不整页重绘）
+      updateAromaBottlePositions(safeIdx, 0);
+
+      // 2. 立即更新顶部标题、描述、三列香调与底部摘要
+      const enEl = document.getElementById('adEn');
+      const cnEl = document.getElementById('adCn');
+      const descEl = document.getElementById('adDesc');
+      const extraEl = document.getElementById('adExtraInfo');
+      const topEl = document.getElementById('adTopNote');
+      const midEl = document.getElementById('adMidNote');
+      const baseEl = document.getElementById('adBaseNote');
+      const molListEl = document.getElementById('adMolList');
+      const molAreaEl = document.getElementById('adMolArea');
+      const sumEl = document.getElementById('adSummaryText');
+      if (enEl) enEl.textContent = oil.en;
+      if (cnEl) cnEl.textContent = oil.name;
+      if (descEl) descEl.textContent = `${oil.impression} ${oil.bodyEffect}，${oil.mindEffect}。`;
+      if (extraEl) {
+        extraEl.innerHTML = `
+          <div><strong style="color:#261f1a">生理功效：</strong>${oil.bodyEffect}</div>
+          <div><strong style="color:#261f1a">心理功效：</strong>${oil.mindEffect}</div>
+          <div><strong style="color:#261f1a">产地基底：</strong>${oil.origin}</div>
+          <div><strong style="color:#261f1a">专属配乐：</strong>♪ ${oil.track}</div>
+        `;
+      }
+      if (topEl) topEl.textContent = oil.top;
+      if (midEl) midEl.textContent = oil.mid;
+      if (baseEl) baseEl.textContent = oil.base;
+      if (molAreaEl) molAreaEl.classList.remove('open');
+      if (molListEl) {
+        molListEl.innerHTML = oil.molecules
+          .map(
+            (m, i) => `
+          <button type="button" class="co-mol-chip" style="animation-delay:${i * 70}ms" onclick="showAdMoleculeDesc('${oil.id}',${i},this)">${m.name}</button>
+        `
+          )
+          .join('');
+      }
+      const molDescEl = document.getElementById('adMolDesc');
+      if (molDescEl) molDescEl.style.display = 'none';
+
+      document.querySelectorAll('#adDots .ad-dot').forEach((d, idx) => {
+        d.classList.toggle('active', idx === safeIdx);
+      });
+      if (sumEl) {
+        const pb = state.pureBooking;
+        const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
+        const qty = Math.max(1, Number(pb.guestCount || 1));
+        const hasStone = pb.paidIds.includes('paid_crystal');
+        sumEl.textContent = `${oil.name}、${proj.min}分钟、${qty}人${hasStone ? '、粉晶盐石' : ''}`;
+      }
+
+      // 3. 核心动效：背景图层滞后 1.2 秒后，以 1.15 秒丝滑交叉淡入切换
+      clearTimeout(_aromaBgTimer);
+      _aromaBgTimer = setTimeout(() => {
+        const layerA = document.getElementById('adBgA');
+        const layerB = document.getElementById('adBgB');
+        if (!layerA || !layerB) return;
+        const incoming = _aromaBgActiveSlot === 'A' ? layerB : layerA;
+        const outgoing = _aromaBgActiveSlot === 'A' ? layerA : layerB;
+        incoming.style.backgroundImage = `url('${oil.bgImg}')`;
+        // 强制触发 reflow 后丝滑淡入
+        void incoming.offsetWidth;
+        incoming.classList.add('is-visible');
+        outgoing.classList.remove('is-visible');
+        _aromaBgActiveSlot = _aromaBgActiveSlot === 'A' ? 'B' : 'A';
+      }, 1200);
+    }
+
+    function showAdMoleculeDesc(oilId, idx, btnEl) {
+      const oil = COCREATE_HOME_OILS.find((o) => o.id === oilId) || COCREATE_HOME_OILS[0];
+      const m = oil.molecules[idx];
+      if (!m) return;
+      document.querySelectorAll('#adMolList .co-mol-chip').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      const desc = document.getElementById('adMolDesc');
+      if (desc) {
+        desc.innerHTML = `<strong>${m.name}：</strong>${m.desc}`;
+        desc.style.display = 'block';
+      }
+    }
+
+    function updateAromaBottlePositions(activeIdx, dragDx = 0, isDragging = false) {
+      const total = COCREATE_HOME_OILS.length;
+      const cards = document.querySelectorAll('#adBottleStage .ad-bottle-card');
+      cards.forEach((card, idx) => {
+        let diff = idx - activeIdx;
+        if (diff > total / 2) diff -= total;
+        if (diff < -total / 2) diff += total;
+
+        card.classList.toggle('is-dragging', isDragging);
+        card.classList.toggle('is-prev', diff === -1);
+        card.classList.toggle('is-next', diff === 1);
+
+        const baseOffset = diff * 168 + dragDx * 0.72;
+        const distNorm = Math.min(2, Math.abs(baseOffset) / 168);
+        const scale = Math.max(0.58, 1 - distNorm * 0.28);
+        const arcY = distNorm * distNorm * 22;
+        const rot = Math.max(-14, Math.min(14, (baseOffset / 168) * 7.5));
+        const opacity = Math.abs(diff) <= 1 ? Math.max(0.24, 1 - distNorm * 0.66) : 0;
+
+        card.style.transform = `translate3d(${baseOffset.toFixed(1)}px, ${arcY.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+        card.style.opacity = opacity.toFixed(2);
+        card.style.zIndex = diff === 0 ? '4' : Math.abs(diff) === 1 ? '2' : '1';
+      });
+    }
+
+    function bindAromaDetailSwipe() {
+      const stage = document.getElementById('adBottleStage');
+      if (!stage) return;
+      let startX = 0;
+      let dx = 0;
+      let dragging = false;
+
+      const getIdx = () => Math.max(0, COCREATE_HOME_OILS.findIndex((o) => o.id === state.activeOilId));
+      updateAromaBottlePositions(getIdx(), 0, false);
+
+      stage.onpointerdown = (e) => {
+        if (e.target.closest('.is-prev') || e.target.closest('.is-next')) return;
+        dragging = true;
+        startX = e.clientX;
+        dx = 0;
+        stage.setPointerCapture(e.pointerId);
+      };
+      stage.onpointermove = (e) => {
+        if (!dragging) return;
+        dx = e.clientX - startX;
+        updateAromaBottlePositions(getIdx(), dx, true);
+      };
+      const finish = () => {
+        if (!dragging) return;
+        dragging = false;
+        const cur = getIdx();
+        if (dx < -42) switchDetailOilSmooth(cur + 1);
+        else if (dx > 42) switchDetailOilSmooth(cur - 1);
+        else updateAromaBottlePositions(cur, 0, false);
+      };
+      stage.onpointerup = finish;
+      stage.onpointercancel = finish;
+    }
+
+    function detailQuickUpdateSpec(fn) {
+      fn(state.pureBooking);
+      render();
+    }
+
+    function startBookingFromAromaDetail() {
+      const pb = state.pureBooking;
+      state.pendingBookingOilId = state.activeOilId || 'camellia';
+      state.pendingDetailProjId = pb.detailProjId || 'proj_camellia_90';
+      if (state.storeConfirmed || state.bookingBag.length > 0) {
+        addCustomizeToBookingBag(true);
+        return;
+      }
+      state.prevStoreFrom = 'productDetail';
+      state.storeSwitchOnly = false;
+      state.storeSearchKw = '';
+      state.tab = 'selectStore';
+      window.scrollTo(0, 0);
+      render();
+    }
+
     function renderPureProductDetailPage() {
-      const proj =
-        DETAIL_PROJECTS.find((p) => p.id === state.pendingDetailProjId) || DETAIL_PROJECTS[0];
-      const hasDefaultCrystal = !!proj.defaultCrystal;
-      const displayTitle = hasDefaultCrystal ? proj.titleWithCrystal : proj.titleBase;
-      const displayPrice = hasDefaultCrystal ? proj.price + 20 : proj.price;
-      const displayOrigin = hasDefaultCrystal ? proj.originPrice + 50 : proj.originPrice;
-      const comboText = hasDefaultCrystal ? proj.comboWithCrystal : proj.comboBase;
-      const backTarget =
-        state.prevDetailFrom === 'customize'
-          ? 'customize'
-          : state.prevDetailFrom === 'therapistDetail'
-          ? 'therapistDetail'
-          : state.prevDetailFrom === 'therapists'
-          ? 'therapists'
-          : 'home';
+      const pb = state.pureBooking;
+      const activeIdx = Math.max(0, COCREATE_HOME_OILS.findIndex((o) => o.id === state.activeOilId));
+      const oil = COCREATE_HOME_OILS[activeIdx] || COCREATE_HOME_OILS[0];
+      const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
+      const qty = Math.max(1, Number(pb.guestCount || 1));
+      const hasStone = pb.paidIds.includes('paid_crystal');
+      const unitPrice = (proj.min === 60 ? 158 : 188) + (hasStone ? 39.9 : 0);
+      const totalPrice = Number((unitPrice * qty).toFixed(1));
+      const backTarget = state.prevDetailFrom === 'goods' ? 'goods' : state.prevDetailFrom === 'mine' ? 'mine' : 'home';
+      _aromaBgActiveSlot = 'A';
 
       return `
-        <div class="od-page" style="background:#ffffff;padding-bottom:84px">
-          <div class="od-hero" style="height:264px">
-            <button
-              type="button"
-              class="od-back-btn"
-              aria-label="返回"
-              onclick="state.tab='${backTarget}';state.prevDetailFrom='';window.scrollTo(0,0);render()"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <img src="${proj.bannerImg}" alt="${displayTitle}" />
+        <div class="ad-page" id="aromaDetailRoot">
+          <!-- 图层 1：独立氛围背景层（与精油瓶分离，滞后 1.2s 丝滑交叉淡入） -->
+          <div class="ad-bg-stage">
+            <div id="adBgA" class="ad-bg-layer is-visible" style="background-image:url('${oil.bgImg}')"></div>
+            <div id="adBgB" class="ad-bg-layer"></div>
+            <div class="ad-bg-fade"></div>
           </div>
 
-          <section class="od-main-sheet" style="padding-bottom:14px">
-            <h1 class="od-title">${displayTitle}</h1>
-            <div class="od-price-row" style="justify-content:space-between;align-items:baseline">
-              <div>
-                <span class="od-price-now">¥ ${displayPrice.toFixed(2)}</span>
-                <span class="od-price-old">¥ ${displayOrigin.toFixed(2)}</span>
-              </div>
-              <span style="font-size:11.5px;color:#8e8a98">可选 60 / 90 分钟 · 支持次卡抵扣</span>
+          <div class="ad-content">
+            <header class="ad-topbar">
+              <button
+                type="button"
+                class="ad-back-btn"
+                aria-label="返回"
+                onclick="clearTimeout(_aromaBgTimer);state.tab='${backTarget}';state.prevDetailFrom='';window.scrollTo(0,0);render()"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <span style="font-size:11px;color:#9e968d;letter-spacing:0.1em">左右滑动切换精油</span>
+              <span style="width:36px"></span>
+            </header>
+
+            <!-- 顶部居中极简标题区（致敬 % Arabica） -->
+            <div class="ad-head">
+              <div id="adEn" class="ad-en">${oil.en}</div>
+              <h1 id="adCn" class="ad-cn">${oil.name}</h1>
+              <p id="adDesc" class="ad-desc">${oil.impression} ${oil.bodyEffect}，${oil.mindEffect}。</p>
+              <button
+                type="button"
+                class="ad-expand-btn"
+                onclick="const el=document.getElementById('adExtraInfo');el.classList.toggle('open');this.textContent=el.classList.contains('open')?'收起 ⌃':'展开 ⌄'"
+              >展开 ⌄</button>
             </div>
-            <div class="od-spec-summary" style="justify-content:flex-start">
-              <span>${proj.regionText}　${comboText}</span>
+
+            <div id="adExtraInfo" class="ad-extra-info">
+              <div><strong style="color:#261f1a">生理功效：</strong>${oil.bodyEffect}</div>
+              <div><strong style="color:#261f1a">心理功效：</strong>${oil.mindEffect}</div>
+              <div><strong style="color:#261f1a">产地基底：</strong>${oil.origin}</div>
+              <div><strong style="color:#261f1a">专属配乐：</strong>♪ ${oil.track}</div>
             </div>
-          </section>
 
-          ${(() => {
-            const coOil = COCREATE_HOME_OILS.find((o) => o.id === state.activeOilId) || COCREATE_HOME_OILS[0];
-            const activeMol = state.activeMoleculeIdx >= 0 ? coOil.molecules[state.activeMoleculeIdx] : null;
-            return `
-              <section class="co-aroma-panel">
-                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
-                  <div>
-                    <div style="font-size:15px;font-weight:700;color:#2e231c">${coOil.name}</div>
-                    <div style="font-size:10.5px;color:#9e8f83;letter-spacing:0.12em;margin-top:2px">${coOil.en}</div>
-                  </div>
-                  <span style="font-size:11px;color:#8c5a3c">♪ ${coOil.track}</span>
+            <!-- 图层 2：前景鸡尾酒式左右滑动精油瓶舞台 -->
+            <div id="adBottleStage" class="ad-stage" aria-label="左右滑动切换植物精油">
+              ${COCREATE_HOME_OILS.map(
+                (item, idx) => `
+                <div
+                  class="ad-bottle-card"
+                  onclick="if(this.classList.contains('is-prev')||this.classList.contains('is-next'))switchDetailOilSmooth(${idx})"
+                >
+                  <img src="${item.bottleImg}" alt="${item.name}" />
                 </div>
-                <div style="margin-top:8px;font-size:12.5px;color:#5f4e42;line-height:1.6">「${coOil.impression}」</div>
+              `
+              ).join('')}
+            </div>
 
-                <div class="co-notes-3">
-                  <div class="co-note-cell">
-                    <div style="font-size:10.5px;color:#9e8f83">前调</div>
-                    <div style="font-size:13px;font-weight:600;color:#2e231c;margin-top:3px">${coOil.top}</div>
-                  </div>
-                  <div class="co-note-cell">
-                    <div style="font-size:10.5px;color:#9e8f83">中调</div>
-                    <div style="font-size:13px;font-weight:600;color:#2e231c;margin-top:3px">${coOil.mid}</div>
-                  </div>
-                  <div class="co-note-cell">
-                    <div style="font-size:10.5px;color:#9e8f83">后调</div>
-                    <div style="font-size:13px;font-weight:600;color:#2e231c;margin-top:3px">${coOil.base}</div>
-                  </div>
-                </div>
-
-                <div style="margin-top:11px;font-size:12px;color:#5f4e42;line-height:1.75">
-                  <div><span style="color:#9e8f83;margin-right:8px">生理功效</span>${coOil.bodyEffect}</div>
-                  <div><span style="color:#9e8f83;margin-right:8px">心理功效</span>${coOil.mindEffect}</div>
-                  <div><span style="color:#9e8f83;margin-right:8px">产地基底</span>${coOil.origin}</div>
-                </div>
-
+            <div id="adDots" class="ad-dots">
+              ${COCREATE_HOME_OILS.map(
+                (_, idx) => `
                 <button
                   type="button"
-                  class="co-mol-btn"
-                  onclick="state.showMolecules=!state.showMolecules;if(!state.showMolecules)state.activeMoleculeIdx=-1;render()"
-                >
-                  <span>${state.showMolecules ? '香气分子 · 再点一下收起' : '香气分子 · 点一下飘出来'}</span>
-                  <span>✦</span>
-                </button>
+                  class="ad-dot ${idx === activeIdx ? 'active' : ''}"
+                  aria-label="切换精油 ${idx + 1}"
+                  onclick="switchDetailOilSmooth(${idx})"
+                ></button>
+              `
+              ).join('')}
+            </div>
 
-                ${
-                  state.showMolecules
-                    ? `
-                  <div class="co-mol-cloud">
-                    ${coOil.molecules
-                      .map(
-                        (m, idx) => `
-                      <button
-                        type="button"
-                        class="co-mol-chip ${state.activeMoleculeIdx === idx ? 'active' : ''}"
-                        style="animation-delay:${idx * 80}ms"
-                        onclick="state.activeMoleculeIdx=${idx};render()"
-                      >${m.name}</button>
-                    `
-                      )
-                      .join('')}
-                  </div>
-                  ${
-                    activeMol
-                      ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#ffffff;font-size:12px;color:#6f5f53;line-height:1.55"><strong>${activeMol.name}：</strong>${activeMol.desc}</div>`
-                      : ''
-                  }
-                `
-                    : ''
-                }
-              </section>
-            `;
-          })()}
-
-          <nav class="od-anchor-tabs" aria-label="详情内容切换">
-            <button
-              type="button"
-              class="od-anchor-tab ${state.pureDetailTab !== 'notice' ? 'active' : ''}"
-              onclick="state.pureDetailTab='graphic';render()"
-            >图文详情</button>
-            <button
-              type="button"
-              class="od-anchor-tab ${state.pureDetailTab === 'notice' ? 'active' : ''}"
-              onclick="state.pureDetailTab='notice';render()"
-            >购买须知</button>
-          </nav>
-
-          ${
-            state.pureDetailTab === 'notice'
-              ? `
-              <section class="od-poster-sec" style="margin-top:0;padding:16px">
-                <div style="font-size:13px;color:#5f5b68;line-height:1.85">
-                  <p>1. <strong>适用门店</strong>：杭州中心店、滨江宝龙店、西溪天街店通用，点击下方「立即预约」先选定门店再锁定芳疗师与时段。</p>
-                  <p style="margin-top:10px">2. <strong>安心退改</strong>：下单 15 分钟内拍错，或距开钟时间 ≥ 1 小时，支持在小程序免费自助取消或改期（100% 原路退回）。</p>
-                  <p style="margin-top:10px">3. <strong>到店提醒</strong>：建议提前 10 分钟到店闻香静心，超时未到将影响实际护理时长；报预约手机号或出示 8 位数字核销码均可开单。</p>
-                  <p style="margin-top:10px">4. <strong>结算与同行</strong>：支持单人或多人同行预约（同款可直接多选芳疗师，不同时长/小项可加入预约车一并提交）；支持隅间自有次卡抵扣主项目。</p>
+            <!-- % Arabica 同款三列柔光风味卡（前/中/后调 + 香气分子气泡） -->
+            <section class="ad-flavor-card">
+              <div class="ad-flavor-grid">
+                <div>
+                  <div class="ad-flavor-tier">— 前调 —</div>
+                  <div id="adTopNote" class="ad-flavor-val">${oil.top}</div>
                 </div>
-              </section>
-            `
-              : `
-              <section class="od-poster-sec" style="margin-top:0">
-                <img class="od-poster-img" src="./assets/poster-osmanthus-camellia.jpg" alt="温润上新 · 桂与山茶" />
-                <img class="od-poster-img" src="./assets/poster-crystal-camellia.jpg" alt="喜马拉雅粉晶盐石" style="margin-bottom:0" />
-              </section>
-            `
-          }
+                <div>
+                  <div class="ad-flavor-tier">— 中调 —</div>
+                  <div id="adMidNote" class="ad-flavor-val">${oil.mid}</div>
+                </div>
+                <div>
+                  <div class="ad-flavor-tier">— 后调 —</div>
+                  <div id="adBaseNote" class="ad-flavor-val">${oil.base}</div>
+                </div>
+              </div>
 
-          <footer class="od-bottom-bar" style="padding:10px 14px calc(10px + env(safe-area-inset-bottom, 0px))">
-            <button
-              type="button"
-              class="od-submit-btn"
-              style="width:100%;height:44px;font-size:15px"
-              onclick="${
-                backTarget === 'customize'
-                  ? "state.tab='customize';state.prevDetailFrom='';window.scrollTo(0,0);render()"
-                  : `openSelectStoreForBooking('${proj.oilId}', '${proj.id}')`
-              }"
-            >${backTarget === 'customize' ? '返回继续预约' : '立即预约'}</button>
+              <button
+                type="button"
+                class="ad-mol-toggle"
+                onclick="document.getElementById('adMolArea').classList.toggle('open')"
+              >
+                <span>香气分子详情</span>
+                <span>›</span>
+              </button>
+
+              <div id="adMolArea" class="ad-mol-area">
+                <div id="adMolList" class="co-mol-cloud" style="justify-content:center;margin-top:0">
+                  ${oil.molecules
+                    .map(
+                      (m, i) => `
+                    <button type="button" class="co-mol-chip" style="animation-delay:${i * 70}ms" onclick="showAdMoleculeDesc('${oil.id}',${i},this)">${m.name}</button>
+                  `
+                    )
+                    .join('')}
+                </div>
+                <div id="adMolDesc" style="display:none;margin-top:9px;padding:8px 10px;border-radius:8px;background:#ffffff;font-size:12px;color:#6f5f53;text-align:left;line-height:1.55"></div>
+              </div>
+            </section>
+
+            <!-- 下方极简数量与规格选择（衔接完整预约流程） -->
+            <section class="ad-spec-sec">
+              <div class="ad-qty-row">
+                <span class="ad-spec-label">预约人数</span>
+                <div class="ad-stepper">
+                  <button type="button" class="ad-step-btn" onclick="detailQuickUpdateSpec(d=>{d.guestCount=Math.max(1,(d.guestCount||1)-1)})">−</button>
+                  <span style="font-size:15px;font-weight:500;min-width:16px;text-align:center">${qty}</span>
+                  <button type="button" class="ad-step-btn" onclick="detailQuickUpdateSpec(d=>{d.guestCount=Math.min(3,(d.guestCount||1)+1)})">+</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="ad-spec-label">服务时长</div>
+                <div class="ad-pill-row">
+                  <button type="button" class="ad-spec-pill ${proj.min === 90 ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.detailProjId='proj_camellia_90'})">90 分钟 · ¥188</button>
+                  <button type="button" class="ad-spec-pill ${proj.min === 60 ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.detailProjId='proj_camellia_60'})">60 分钟 · ¥158</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="ad-spec-label">叠加体验</div>
+                <div class="ad-pill-row">
+                  <button type="button" class="ad-spec-pill ${!hasStone ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.paidIds=d.paidIds.filter(x=>x!=='paid_crystal')})">不加</button>
+                  <button type="button" class="ad-spec-pill ${hasStone ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{if(!d.paidIds.includes('paid_crystal'))d.paidIds.push('paid_crystal')})">喜马拉雅粉晶盐石 +¥39.9</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <footer class="ad-bottom-bar">
+            <div>
+              <div style="font-size:21px;font-weight:600;color:#1f1916">¥ ${totalPrice}</div>
+              <div id="adSummaryText" style="font-size:11.5px;color:#9e968d;margin-top:2px">${oil.name}、${proj.min}分钟、${qty}人${hasStone ? '、粉晶盐石' : ''}</div>
+            </div>
+            <button type="button" class="ad-cta-btn" onclick="startBookingFromAromaDetail()">立即预约</button>
           </footer>
         </div>
       `;
@@ -11289,6 +11819,9 @@
         }
         bindHomeCardRailSync();
       }
+      if (state.tab === 'productDetail') {
+        bindAromaDetailSwipe();
+      }
       if (state.tab === 'customize') {
         const mini = document.getElementById('heyteaStickyMini');
         if (mini) mini.classList.toggle('is-stuck', window.scrollY > 190);
@@ -11302,7 +11835,10 @@
     window.addEventListener(
       'scroll',
       () => {
-        if (state.tab === 'customize') {
+        if (state.tab === 'productDetail') {
+        bindAromaDetailSwipe();
+      }
+      if (state.tab === 'customize') {
           const mini = document.getElementById('heyteaStickyMini');
           if (mini) mini.classList.toggle('is-stuck', window.scrollY > 190);
         }
