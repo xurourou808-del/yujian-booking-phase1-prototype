@@ -5311,7 +5311,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 9px;
+      gap: 11px;
       cursor: pointer;
       scroll-snap-align: start;
       transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
@@ -5319,14 +5319,14 @@
     }
 
     .co-bottle-item.active {
-      transform: translateY(-4px);
+      transform: translateY(-2px);
       opacity: 1;
     }
 
     .co-bottle-fig {
       position: relative;
       width: 76px;
-      height: 68px;
+      height: 66px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -5337,12 +5337,13 @@
       height: 100%;
       object-fit: contain;
       object-position: bottom center;
+      transform-origin: bottom center;
       filter: drop-shadow(0 6px 8px rgba(46, 33, 24, 0.12));
       transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease;
     }
 
     .co-bottle-item.active .co-bottle-img {
-      transform: scale(1.1);
+      transform: scale(1.08);
       filter: drop-shadow(0 10px 14px rgba(46, 33, 24, 0.2));
     }
 
@@ -5529,7 +5530,7 @@
       <div class="bb-splash-title">用香气<br/>开启松弛</div>
     </div>
     <div class="bb-splash-foot">
-      <div class="bb-splash-sub">桂雨山茶 陪你入冬</div>
+      <div class="bb-splash-sub">桂与山茶 陪你入冬</div>
       <div class="bb-splash-en">YUJIAN BOTANICAL AROMA SPA</div>
       <button type="button" class="bb-splash-skip" onclick="document.getElementById('bbSplash').classList.add('hidden')">跳过</button>
     </div>
@@ -7514,7 +7515,7 @@
     const COCREATE_HOME_OILS = [
       {
         id: 'camellia',
-        name: '桂雨山茶',
+        name: '桂与山茶',
         en: 'OSMANTHUS × CAMELLIA',
         impression: '温润花香，像雨后的桂花巷。',
         track: '山茶序曲',
@@ -7537,19 +7538,19 @@
       {
         id: 'mugwort',
         name: '艾草与姜',
-        en: 'WORMWOOD × GINGER',
+        en: 'MUGWORT × GINGER',
         impression: '草木辛香，暖而不燥。',
         track: '田埂晚风',
-        bgImg: './assets/bg-chunxu.jpg',
+        bgImg: './assets/ambient-mugwort-ed.jpg',
         bottleImg: './assets/nobg-mugwort.png',
         tint: 'linear-gradient(180deg,#d8e4be,#9ab279)',
         detailProjId: 'proj_camellia_90',
-        top: '姜',
-        mid: '艾草',
+        top: '鲜姜',
+        mid: '陈艾',
         base: '草木根',
         bodyEffect: '温暖局部、驱散湿冷',
-        mindEffect: '安定、慢慢回神',
-        origin: '艾草 · 当季采收',
+        mindEffect: '安定思绪、慢慢回神',
+        origin: '蕲春陈艾 · 高山小黄姜',
         molecules: [
           { name: '姜烯', desc: '温和持久暖感，舒缓久坐僵硬。' },
           { name: 'β-石竹烯', desc: '深层舒缓肌肉酸胀。' }
@@ -7557,46 +7558,24 @@
         collected: true
       },
       {
-        id: 'wanfeng',
-        name: '晚风',
-        en: 'EVENING BREEZE',
-        impression: '凉感草本，晚风拂面。',
-        track: '晚风曲',
-        bgImg: './assets/official-wanfeng-bg.jpg',
-        bottleImg: './assets/nobg-wanfeng.png',
-        tint: 'linear-gradient(180deg,#cde5e1,#86b6b0)',
-        detailProjId: 'proj_wanfeng_90',
-        top: '凉感',
-        mid: '草本',
-        base: '木质',
-        bodyEffect: '凉感修护、晒后舒缓',
-        mindEffect: '退散热意、平静',
-        origin: '草本复方 · 凉感修护',
-        molecules: [
-          { name: '薄荷醇', desc: '温和清凉触感，退散闷热疲惫。' },
-          { name: 'α-蒎烯', desc: '森林针叶气息，帮助清空杂念。' }
-        ],
-        collected: false
-      },
-      {
-        id: 'rose',
-        name: '花语',
-        en: 'THE LANGUAGE OF FLOWERS',
-        impression: '在爱与接纳中生出勇敢。',
-        track: '花语曲',
-        bgImg: './assets/ambient-rose.jpg',
-        bottleImg: './assets/nobg-rose.png',
-        tint: 'linear-gradient(180deg,#f1d4dc,#cf95a8)',
+        id: 'lullaby',
+        name: '大地摇篮曲',
+        en: 'EARTH LULLABY',
+        impression: '洋甘菊与岩兰草，陪你沉入深睡。',
+        track: '大地夜曲',
+        bgImg: './assets/ambient-lullaby-ed.jpg',
+        bottleImg: './assets/nobg-lullaby.png',
+        tint: 'linear-gradient(180deg,#e7dbc8,#bfa688)',
         detailProjId: 'proj_camellia_90',
-        top: '花香',
-        mid: '花蜜',
-        base: '木质',
-        bodyEffect: '温柔滋养肌肤',
-        mindEffect: '勇气与接纳',
-        origin: '花语复方精油',
+        top: '罗马洋甘菊',
+        mid: '薰衣草',
+        base: '岩兰草木',
+        bodyEffect: '舒缓神经紧绷、深层助眠',
+        mindEffect: '抚平思虑，安心入眠',
+        origin: '罗马洋甘菊 · 爪哇岩兰草',
         molecules: [
-          { name: '香茅醇', desc: '玫瑰核心柔美分子，舒缓紧绷情绪。' },
-          { name: '香叶醇', desc: '细腻花蜜甜韵，提升自我疗愈感。' }
+          { name: '乙酸芳樟酯', desc: '温和镇静分子，放缓夜间呼吸节律。' },
+          { name: '岩兰草醇', desc: '沉稳泥土木质底蕴，带来深层安定感。' }
         ],
         collected: false
       },
@@ -7604,21 +7583,43 @@
         id: 'rainbow',
         name: '遇见彩虹',
         en: 'MEET THE RAINBOW',
-        impression: '它可以缓解焦虑。',
+        impression: '穿过水雾的柑橘晨光，缓解焦虑。',
         track: '彩虹白噪',
         bgImg: './assets/ambient-rainbow.jpg',
         bottleImg: './assets/nobg-rainbow.png',
         tint: 'linear-gradient(180deg,#d7e4f9,#c9b4e8)',
         detailProjId: 'proj_camellia_90',
-        top: '柑橘',
-        mid: '花香',
+        top: '佛手柑',
+        mid: '甜橙花',
         base: '白麝香',
-        bodyEffect: '放松身体',
-        mindEffect: '缓解焦虑',
-        origin: '复方情绪舒缓精油',
+        bodyEffect: '放松肌群、轻盈焕活',
+        mindEffect: '缓解焦虑、点亮情绪',
+        origin: '意大利佛手柑 · 复方情绪精油',
         molecules: [
           { name: '右旋柠檬烯', desc: '明亮柑橘分子，缓解沉闷焦虑。' },
           { name: '芳樟醇', desc: '平衡愉悦节奏，温和舒压。' }
+        ],
+        collected: false
+      },
+      {
+        id: 'wanfeng',
+        name: '晚风',
+        en: 'EVENING BREEZE',
+        impression: '凉感草本，像傍晚拂面的晚风。',
+        track: '晚风曲',
+        bgImg: './assets/official-wanfeng-bg.jpg',
+        bottleImg: './assets/nobg-wanfeng.png',
+        tint: 'linear-gradient(180deg,#cde5e1,#86b6b0)',
+        detailProjId: 'proj_wanfeng_90',
+        top: '绿薄荷',
+        mid: '草本',
+        base: '冷杉白木',
+        bodyEffect: '凉感修护、晒后舒缓',
+        mindEffect: '退散热意、回归平静',
+        origin: '隅间自研 · 凉感草本复方',
+        molecules: [
+          { name: '薄荷醇', desc: '温和清凉触感，退散闷热疲惫。' },
+          { name: 'α-蒎烯', desc: '森林针叶气息，帮助清空杂念。' }
         ],
         collected: false
       }
@@ -7764,7 +7765,7 @@
                 <img class="bb-mag-thumb" src="./assets/realbottle-oil-camellia.jpg" alt="桂雨山茶" />
                 <div class="bb-mag-body">
                   <div>
-                    <div class="bb-mag-title">桂雨山茶 · 舒压芳疗</div>
+                    <div class="bb-mag-title">桂与山茶 · 舒压芳疗</div>
                     <div class="bb-mag-en">OSMANTHUS × CAMELLIA SPA</div>
                   </div>
                   <div class="bb-mag-foot">
