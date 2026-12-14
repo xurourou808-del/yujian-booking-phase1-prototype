@@ -879,7 +879,7 @@
 
           <div class="inspection-header__right">
             <button id="btnSort" class="sort-pill" type="button" aria-label="切换留存率排序方向">
-              <span id="sortLabel">留存率从低到高</span>
+              <span id="sortLabel">留存率从高到低</span>
               <svg id="sortIcon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M5 3v10M5 13l-2.5-2.5M5 13l2.5-2.5M11 13V3M11 3L8.5 5.5M11 3l2.5 2.5"/>
               </svg>
@@ -954,7 +954,7 @@
       <div class="dialog__body">
         <h3 class="dialog__title">稽查说明</h3>
         <div class="dialog__content">
-          <p><strong>排序规则：</strong>芳疗师默认按新客留存率从低到高排序（支持点击切换从高到低），暂无留存率数据的人员及前台排在后方。</p>
+          <p><strong>排序规则：</strong>芳疗师默认按新客留存率从高到低排序（支持点击切换从低到高），暂无留存率数据的人员及前台排在后方。</p>
           <p><strong>新客留存率明细：</strong>点击卡片中的「新客留存率」可查看近 3 个月合计及逐月服务新客数（分母）与复购新客数（分子）。</p>
           <p><strong>点钟与评价：</strong>统计所选月份内该芳疗师主服务单对应的点钟数、好评数、差评数及线下客诉数。</p>
         </div>
@@ -1223,7 +1223,7 @@
     const state = {
       monthKey: '2026-12',
       roleFilter: 'ALL',
-      sortOrder: 'ASC' // 'ASC' 从低到高 | 'DESC' 从高到低
+      sortOrder: 'DESC' // 'DESC' 从高到低 | 'ASC' 从低到高
     };
 
     const $ = (id) => document.getElementById(id);
