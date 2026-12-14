@@ -5180,6 +5180,24 @@
       100% { opacity: 0; transform: translateY(-68px) scale(1.1); }
     }
 
+    .ad-tap-ripple {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
+      margin-top: -12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      background: radial-gradient(circle, rgba(255, 252, 245, 0.45) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+      animation: tapRippleOut 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes tapRippleOut {
+      0% { opacity: 0.9; transform: scale(0.4); }
+      100% { opacity: 0; transform: scale(4.8); }
+    }
+
     .ad-content {
       position: relative;
       z-index: 2;
@@ -9209,51 +9227,55 @@
       state.activeMoleculeIdx = -1;
       const layer = document.getElementById('adBubbleLayer');
       if (layer) layer.innerHTML = '';
-      const btnText = document.getElementById('adMolToggleText');
-      if (btnText) btnText.textContent = '释放香气分子';
     }
 
-    function toggleScentBubblesOnHero() {
+    function spawnScentBubblesAtTap(clientX, clientY) {
+      const hero = document.getElementById('adHeroImmersive');
       const layer = document.getElementById('adBubbleLayer');
-      if (!layer) return;
-      if (state.showMolecules) {
-        clearScentBubblesOnHero();
-        return;
-      }
+      if (!hero || !layer) return;
+
+      const rect = hero.getBoundingClientRect();
+      const tapX = Math.max(28, Math.min(rect.width - 28, clientX - rect.left));
+      const tapY = Math.max(76, Math.min(rect.height - 96, clientY - rect.top));
+
       state.showMolecules = true;
       const oil = COCREATE_HOME_OILS.find((o) => o.id === state.activeOilId) || COCREATE_HOME_OILS[0];
-      const btnText = document.getElementById('adMolToggleText');
-      if (btnText) btnText.textContent = '收起香气泡泡';
 
-      // 错落有致的香泡泡位置（浮在沉浸式背景花朵与精油瓶上方）
-      const slots = [
-        { left: '54%', top: '34%', size: 84, delay: 0 },
-        { left: '24%', top: '47%', size: 78, delay: 140 },
-        { left: '62%', top: '57%', size: 72, delay: 260 }
+      // 围绕点击位置错落散开的香泡泡坐标（自动防越界，避免挡住返回键与左下角小瓶）
+      const offsets = [
+        { dx: -54, dy: -66, size: 84, delay: 0 },
+        { dx: 36, dy: -38, size: 78, delay: 110 },
+        { dx: -14, dy: 28, size: 72, delay: 220 }
       ];
+      const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
       const micros = [
-        { left: '16%', top: '72%', size: 12, delay: 0 },
-        { left: '22%', top: '66%', size: 8, delay: 0.45 },
-        { left: '46%', top: '58%', size: 10, delay: 0.9 },
-        { left: '76%', top: '46%', size: 14, delay: 0.25 },
-        { left: '38%', top: '38%', size: 9, delay: 1.2 }
+        { dx: -26, dy: -10, size: 12, delay: 0 },
+        { dx: 18, dy: -22, size: 9, delay: 0.2 },
+        { dx: -6, dy: 14, size: 10, delay: 0.45 },
+        { dx: 38, dy: 6, size: 13, delay: 0.12 },
+        { dx: -44, dy: 18, size: 8, delay: 0.6 }
       ];
 
       layer.innerHTML =
+        `<span class="ad-tap-ripple" style="left:${tapX}px;top:${tapY}px"></span>` +
         micros
-          .map(
-            (mb) =>
-              `<span class="ad-micro-bubble" style="left:${mb.left};top:${mb.top};width:${mb.size}px;height:${mb.size}px;animation-delay:${mb.delay}s"></span>`
-          )
+          .map((mb) => {
+            const mx = clamp(tapX + mb.dx, 16, rect.width - 24);
+            const my = clamp(tapY + mb.dy, 64, rect.height - 84);
+            return `<span class="ad-micro-bubble" style="left:${mx}px;top:${my}px;width:${mb.size}px;height:${mb.size}px;animation-delay:${mb.delay}s"></span>`;
+          })
           .join('') +
         oil.molecules
           .map((m, idx) => {
-            const p = slots[idx % slots.length];
+            const o = offsets[idx % offsets.length];
+            const bx = clamp(tapX + o.dx - o.size / 2, 16, rect.width - o.size - 16);
+            const by = clamp(tapY + o.dy - o.size / 2, 74, rect.height - o.size - 96);
             return `
               <button
                 type="button"
                 class="ad-scent-bubble"
-                style="left:${p.left};top:${p.top};width:${p.size}px;height:${p.size}px;animation-delay:${p.delay}ms,${p.delay + 720}ms"
+                style="left:${bx}px;top:${by}px;width:${o.size}px;height:${o.size}px;animation-delay:${o.delay}ms,${o.delay + 720}ms"
                 onclick="event.stopPropagation();selectHeroScentBubble('${oil.id}',${idx},this)"
               >
                 <span class="ad-scent-bubble__name">${m.name}</span>
@@ -9284,7 +9306,9 @@
       if (!hero || !track) return;
 
       let startX = 0;
+      let startY = 0;
       let dx = 0;
+      let dy = 0;
       let dragging = false;
       const getIdx = () => Math.max(0, COCREATE_HOME_OILS.findIndex((o) => o.id === state.activeOilId));
 
@@ -9294,29 +9318,39 @@
         if (e.target.closest('button')) return;
         dragging = true;
         startX = e.clientX;
+        startY = e.clientY;
         dx = 0;
+        dy = 0;
         track.classList.add('is-dragging');
         hero.setPointerCapture(e.pointerId);
       };
       hero.onpointermove = (e) => {
         if (!dragging) return;
         dx = e.clientX - startX;
-        const cur = getIdx();
-        const pct = -cur * 100 + (dx / hero.clientWidth) * 100;
-        track.style.transform = `translate3d(${pct}%, 0, 0)`;
+        dy = e.clientY - startY;
+        if (Math.abs(dx) > 6) {
+          const cur = getIdx();
+          const pct = -cur * 100 + (dx / hero.clientWidth) * 100;
+          track.style.transform = `translate3d(${pct}%, 0, 0)`;
+        }
       };
-      const finish = () => {
+      const finish = (e) => {
         if (!dragging) return;
         dragging = false;
         track.classList.remove('is-dragging');
         const cur = getIdx();
         const total = COCREATE_HOME_OILS.length;
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && e && typeof e.clientX === 'number') {
+          track.style.transform = `translate3d(${-cur * 100}%, 0, 0)`;
+          spawnScentBubblesAtTap(e.clientX, e.clientY);
+          return;
+        }
         if (dx < -45 && cur < total - 1) switchDetailOilSmooth(cur + 1);
         else if (dx > 45 && cur > 0) switchDetailOilSmooth(cur - 1);
         else track.style.transform = `translate3d(${-cur * 100}%, 0, 0)`;
       };
       hero.onpointerup = finish;
-      hero.onpointercancel = finish;
+      hero.onpointercancel = () => finish(null);
     }
 
     function detailQuickUpdateSpec(fn) {
@@ -9369,7 +9403,7 @@
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
               </button>
-              <span style="font-size:11px;color:#6f5f53;letter-spacing:0.08em">左右滑动切换香气</span>
+              <span style="font-size:11px;color:#6f5f53;letter-spacing:0.06em">左右滑动切换 · 轻触画面释放香气</span>
               <span style="width:34px"></span>
             </header>
 
@@ -9432,15 +9466,6 @@
                   <div id="adBaseNote" class="ad-flavor-val">${oil.base}</div>
                 </div>
               </div>
-
-              <button
-                type="button"
-                class="ad-mol-toggle"
-                onclick="toggleScentBubblesOnHero()"
-              >
-                <span id="adMolToggleText">释放香气分子</span>
-                <span>✦</span>
-              </button>
             </section>
 
             <!-- 下方极简数量与规格选择 -->
