@@ -4662,7 +4662,7 @@
       color: #222225;
     }
 
-    /* ====== 精油详情页：% Arabica 极简结构 + 鸡尾酒式左右滑瓶 + 双图层背景滞后 1.2s 丝滑切换 ====== */
+    /* ====== 精油详情页：沉浸式全幅背景氛围图（渐隐切换）+ 顶部名称说明（左右滑切）+ 左下角精油瓶（左右滑切） ====== */
     .ad-page {
       position: relative;
       min-height: 100vh;
@@ -4672,87 +4672,71 @@
       overflow-x: hidden;
     }
 
-    /* 独立底层背景：清晰的「植物香气背景图 + 氛围大文字」，滞后 1.2s 丝滑切换 */
-    .ad-bg-stage {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 468px;
+    /* 上半屏整幅沉浸式滑动舞台（支持任意位置左右滑动切换 6 款精油） */
+    .ad-hero-immersive {
+      position: relative;
+      height: 496px;
+      width: 100%;
       overflow: hidden;
-      pointer-events: none;
-      z-index: 0;
+      background: #f6f2ec;
+      touch-action: pan-y;
+      user-select: none;
+      cursor: grab;
     }
 
+    .ad-hero-immersive:active {
+      cursor: grabbing;
+    }
+
+    /* 底层：整张沉浸式背景氛围图（旧图渐隐消失，新图渐显出现） */
     .ad-bg-layer {
       position: absolute;
       inset: 0;
       background-size: cover;
       background-position: center 32%;
       opacity: 0;
-      transform: scale(1.06);
-      transition: opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1), transform 1350ms cubic-bezier(0.22, 1, 0.36, 1);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding-top: 112px;
+      transition: opacity 950ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+      pointer-events: none;
     }
 
     .ad-bg-layer.is-visible {
       opacity: 1;
-      transform: scale(1);
     }
 
-    .ad-bg-watermark-en {
-      font-size: 11px;
-      letter-spacing: 0.34em;
-      text-transform: uppercase;
-      color: rgba(46, 33, 24, 0.34);
-    }
-
-    .ad-bg-watermark-cn {
-      margin-top: 6px;
-      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
-      font-size: 46px;
-      font-weight: 600;
-      letter-spacing: 0.22em;
-      text-indent: 0.22em;
-      color: rgba(46, 33, 24, 0.14);
-      white-space: nowrap;
-    }
-
-    .ad-bg-fade {
+    /* 极轻上下柔光保护，确保文字清晰但不遮挡沉浸画面 */
+    .ad-bg-soft-scrim {
       position: absolute;
       inset: 0;
+      z-index: 2;
+      pointer-events: none;
       background: linear-gradient(
         180deg,
         rgba(255, 255, 255, 0.42) 0%,
-        rgba(255, 255, 255, 0.12) 34%,
-        rgba(255, 255, 255, 0.24) 68%,
-        rgba(255, 255, 255, 0.96) 94%,
-        rgba(255, 255, 255, 1) 100%
+        rgba(255, 255, 255, 0.04) 28%,
+        rgba(255, 255, 255, 0.02) 64%,
+        rgba(255, 255, 255, 0.76) 90%,
+        rgba(255, 255, 255, 0.96) 100%
       );
     }
 
-    .ad-content {
-      position: relative;
-      z-index: 2;
-    }
-
     .ad-topbar {
+      position: relative;
+      z-index: 6;
       height: 50px;
-      padding: 0 16px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
     .ad-back-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
       border: 0;
-      background: transparent;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(8px);
       color: #261f1a;
       display: inline-flex;
       align-items: center;
@@ -4760,139 +4744,114 @@
       cursor: pointer;
     }
 
-    .ad-head {
-      text-align: center;
-      padding: 4px 28px 0;
-    }
-
-    .ad-en {
-      font-size: 12px;
-      letter-spacing: 0.14em;
-      color: #9e968d;
-      text-transform: uppercase;
-      transition: opacity 240ms ease;
-    }
-
-    .ad-cn {
-      margin-top: 4px;
-      font-size: 25px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      color: #1f1916;
-      transition: opacity 240ms ease;
-    }
-
-    .ad-desc {
-      margin-top: 10px;
-      font-size: 12.5px;
-      line-height: 1.7;
-      color: #8c847c;
-    }
-
-    .ad-expand-btn {
-      margin-top: 6px;
-      border: 0;
-      background: transparent;
-      color: #b5845a;
-      font-size: 12px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .ad-extra-info {
-      margin: 10px 24px 0;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: rgba(250, 246, 241, 0.9);
-      border: 1px solid #efe7de;
-      text-align: left;
-      font-size: 12px;
-      line-height: 1.75;
-      color: #6b5d52;
-      display: none;
-    }
-
-    .ad-extra-info.open {
-      display: block;
-    }
-
-    /* 顶层前景：无框透明「精油瓶 + 对应花材元素」左右滑动舞台（参考鸡尾酒单分层） */
-    .ad-stage {
-      position: relative;
-      height: 230px;
-      margin: 14px 0 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: pan-y;
-      user-select: none;
-      cursor: grab;
-      overflow: hidden;
-    }
-
-    .ad-stage:active {
-      cursor: grabbing;
-    }
-
-    .ad-bottle-card {
+    /* 前景滑动层：承载「上方精油名称+说明」与「左下角精油瓶」，随滑动左右切换 */
+    .ad-fg-track {
       position: absolute;
-      bottom: 18px;
-      left: 50%;
-      width: 210px;
-      height: 196px;
-      margin-left: -105px;
+      inset: 0;
+      z-index: 4;
       display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease;
-      will-change: transform, opacity;
-      pointer-events: none;
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
-    .ad-bottle-card.is-prev,
-    .ad-bottle-card.is-next {
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    .ad-bottle-card img {
-      height: 172px;
-      width: auto;
-      max-width: 224px;
-      object-fit: contain;
-      object-position: bottom center;
-      filter: drop-shadow(0 18px 22px rgba(46, 33, 24, 0.22));
-      pointer-events: none;
-    }
-
-    .ad-bottle-card.is-dragging {
+    .ad-fg-track.is-dragging {
       transition: none;
     }
 
-    .ad-dots {
+    .ad-fg-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      padding: 62px 22px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* 上方红框区：精油名称 + 简短说明 */
+    .ad-fg-head {
+      max-width: 82%;
+    }
+
+    .ad-fg-en {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: #7c6d60;
+      text-transform: uppercase;
+    }
+
+    .ad-fg-cn {
+      margin-top: 4px;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #221b17;
+      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.65);
+    }
+
+    .ad-fg-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #54463c;
+      text-shadow: 0 1px 8px rgba(255, 255, 255, 0.7);
+    }
+
+    /* 左下角红框区：精油瓶 + 两行极简气味特征 */
+    .ad-fg-bottle-dock {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ad-fg-bottle-box {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 7px;
-      margin-bottom: 14px;
+      gap: 12px;
     }
 
-    .ad-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 99px;
+    .ad-fg-bottle-img {
+      height: 68px;
+      width: auto;
+      max-width: 82px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 14px rgba(46, 33, 24, 0.2));
+    }
+
+    .ad-fg-bottle-lines {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #3a2e26;
+    }
+
+    /* 底部极简横条进度指示（致敬喜茶底栏细线进度） */
+    .ad-progress-bar {
+      display: flex;
+      gap: 6px;
+      padding: 12px 22px 6px;
+    }
+
+    .ad-progress-seg {
+      flex: 1;
+      height: 2px;
+      border-radius: 2px;
       border: 0;
       padding: 0;
-      background: #dfd7ce;
+      background: #e8e1d9;
       cursor: pointer;
-      transition: width 240ms ease, background 240ms ease;
+      transition: background 240ms ease;
     }
 
-    .ad-dot.active {
-      width: 16px;
-      background: #8c5a3c;
+    .ad-progress-seg.active {
+      background: #261f1a;
+    }
+
+    .ad-content {
+      position: relative;
+      z-index: 2;
+      background: #ffffff;
     }
 
     /* % Arabica 同款三列极简柔光风味卡 */
@@ -8872,13 +8831,13 @@
     }
 
     /* ================= 纯商品详情页（点击首页卡片进入 · 仅展示图文海报与购买须知 · 底部「立即预约」） ================= */
-    /* ================= 精油详情页：% Arabica 极简结构 + 鸡尾酒式左右滑瓶 + 背景滞后 1.2s 丝滑切换 ================= */
+    /* ================= 精油详情页：沉浸式背景图渐隐切换 + 前景名称与左下角精油瓶左右滑切 ================= */
     let _aromaBgTimer = null;
     let _aromaBgActiveSlot = 'A';
 
     function switchDetailOilSmooth(nextIdx) {
       const total = COCREATE_HOME_OILS.length;
-      const safeIdx = ((nextIdx % total) + total) % total;
+      const safeIdx = Math.max(0, Math.min(total - 1, nextIdx));
       const oil = COCREATE_HOME_OILS[safeIdx];
       state.activeOilId = oil.id;
       state.pendingBookingOilId = oil.id;
@@ -8886,35 +8845,29 @@
       state.activeMoleculeIdx = -1;
       if (state.audioPlaying) playAmbientChord();
 
-      // 1. 立即平滑更新前景瓶弧线位置（不整页重绘）
-      updateAromaBottlePositions(safeIdx, 0);
+      // 1. 前景层（上方名称说明 + 左下角精油瓶）横向丝滑切换
+      const track = document.getElementById('adFgTrack');
+      if (track) {
+        track.classList.remove('is-dragging');
+        track.style.transform = `translate3d(${-safeIdx * 100}%, 0, 0)`;
+      }
 
-      // 2. 立即更新顶部标题、描述、三列香调与底部摘要
-      const enEl = document.getElementById('adEn');
-      const cnEl = document.getElementById('adCn');
-      const descEl = document.getElementById('adDesc');
-      const extraEl = document.getElementById('adExtraInfo');
+      // 2. 更新进度条、下方香调与分子、底部摘要
+      document.querySelectorAll('#adProgressBar .ad-progress-seg').forEach((seg, idx) => {
+        seg.classList.toggle('active', idx === safeIdx);
+      });
       const topEl = document.getElementById('adTopNote');
       const midEl = document.getElementById('adMidNote');
       const baseEl = document.getElementById('adBaseNote');
       const molListEl = document.getElementById('adMolList');
       const molAreaEl = document.getElementById('adMolArea');
+      const molDescEl = document.getElementById('adMolDesc');
       const sumEl = document.getElementById('adSummaryText');
-      if (enEl) enEl.textContent = oil.en;
-      if (cnEl) cnEl.textContent = oil.name;
-      if (descEl) descEl.textContent = `${oil.impression} ${oil.bodyEffect}，${oil.mindEffect}。`;
-      if (extraEl) {
-        extraEl.innerHTML = `
-          <div><strong style="color:#261f1a">生理功效：</strong>${oil.bodyEffect}</div>
-          <div><strong style="color:#261f1a">心理功效：</strong>${oil.mindEffect}</div>
-          <div><strong style="color:#261f1a">产地基底：</strong>${oil.origin}</div>
-          <div><strong style="color:#261f1a">专属配乐：</strong>♪ ${oil.track}</div>
-        `;
-      }
       if (topEl) topEl.textContent = oil.top;
       if (midEl) midEl.textContent = oil.mid;
       if (baseEl) baseEl.textContent = oil.base;
       if (molAreaEl) molAreaEl.classList.remove('open');
+      if (molDescEl) molDescEl.style.display = 'none';
       if (molListEl) {
         molListEl.innerHTML = oil.molecules
           .map(
@@ -8924,18 +8877,6 @@
           )
           .join('');
       }
-      const molDescEl = document.getElementById('adMolDesc');
-      if (molDescEl) molDescEl.style.display = 'none';
-      const miniImg = document.getElementById('adMiniBottleImg');
-      const miniL1 = document.getElementById('adMiniLine1');
-      const miniL2 = document.getElementById('adMiniLine2');
-      if (miniImg) miniImg.src = oil.bottleImg;
-      if (miniL1) miniL1.textContent = `${oil.name} · 15ml 植物复方`;
-      if (miniL2) miniL2.textContent = oil.origin;
-
-      document.querySelectorAll('#adDots .ad-dot').forEach((d, idx) => {
-        d.classList.toggle('active', idx === safeIdx);
-      });
       if (sumEl) {
         const pb = state.pureBooking;
         const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
@@ -8944,7 +8885,7 @@
         sumEl.textContent = `${oil.name}、${proj.min}分钟、${qty}人${hasStone ? '、粉晶盐石' : ''}`;
       }
 
-      // 3. 核心动效：底层「对应香气背景图 + 背景大文字」滞后 1.2 秒后，以 1.1 秒丝滑交叉淡入切换
+      // 3. 沉浸式背景大图：随滑动切换，旧背景渐隐消失、新背景渐显出现
       clearTimeout(_aromaBgTimer);
       _aromaBgTimer = setTimeout(() => {
         const layerA = document.getElementById('adBgA');
@@ -8953,15 +8894,11 @@
         const incoming = _aromaBgActiveSlot === 'A' ? layerB : layerA;
         const outgoing = _aromaBgActiveSlot === 'A' ? layerA : layerB;
         incoming.style.backgroundImage = `url('${oil.bgImg}')`;
-        incoming.innerHTML = `
-          <div class="ad-bg-watermark-en">${oil.en}</div>
-          <div class="ad-bg-watermark-cn">${oil.name}</div>
-        `;
         void incoming.offsetWidth;
         incoming.classList.add('is-visible');
         outgoing.classList.remove('is-visible');
         _aromaBgActiveSlot = _aromaBgActiveSlot === 'A' ? 'B' : 'A';
-      }, 1200);
+      }, 280);
     }
 
     function showAdMoleculeDesc(oilId, idx, btnEl) {
@@ -8977,62 +8914,45 @@
       }
     }
 
-    function updateAromaBottlePositions(activeIdx, dragDx = 0, isDragging = false) {
-      const total = COCREATE_HOME_OILS.length;
-      const cards = document.querySelectorAll('#adBottleStage .ad-bottle-card');
-      cards.forEach((card, idx) => {
-        let diff = idx - activeIdx;
-        if (diff > total / 2) diff -= total;
-        if (diff < -total / 2) diff += total;
-
-        card.classList.toggle('is-dragging', isDragging);
-        card.classList.toggle('is-prev', diff === -1);
-        card.classList.toggle('is-next', diff === 1);
-
-        const baseOffset = diff * 192 + dragDx * 0.78;
-        const distNorm = Math.min(2, Math.abs(baseOffset) / 192);
-        const scale = Math.max(0.62, 1 - distNorm * 0.28);
-        const arcY = distNorm * distNorm * 18;
-        const opacity = Math.abs(diff) <= 1 ? Math.max(0.32, 1 - distNorm * 0.56) : 0;
-
-        card.style.transform = `translate3d(${baseOffset.toFixed(1)}px, ${arcY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-        card.style.opacity = opacity.toFixed(2);
-        card.style.zIndex = diff === 0 ? '4' : Math.abs(diff) === 1 ? '2' : '1';
-      });
-    }
-
     function bindAromaDetailSwipe() {
-      const stage = document.getElementById('adBottleStage');
-      if (!stage) return;
+      const hero = document.getElementById('adHeroImmersive');
+      const track = document.getElementById('adFgTrack');
+      if (!hero || !track) return;
+
       let startX = 0;
       let dx = 0;
       let dragging = false;
-
       const getIdx = () => Math.max(0, COCREATE_HOME_OILS.findIndex((o) => o.id === state.activeOilId));
-      updateAromaBottlePositions(getIdx(), 0, false);
 
-      stage.onpointerdown = (e) => {
-        if (e.target.closest('.is-prev') || e.target.closest('.is-next')) return;
+      track.style.transform = `translate3d(${-getIdx() * 100}%, 0, 0)`;
+
+      hero.onpointerdown = (e) => {
+        if (e.target.closest('button')) return;
         dragging = true;
         startX = e.clientX;
         dx = 0;
-        stage.setPointerCapture(e.pointerId);
+        track.classList.add('is-dragging');
+        hero.setPointerCapture(e.pointerId);
       };
-      stage.onpointermove = (e) => {
+      hero.onpointermove = (e) => {
         if (!dragging) return;
         dx = e.clientX - startX;
-        updateAromaBottlePositions(getIdx(), dx, true);
+        const cur = getIdx();
+        const pct = -cur * 100 + (dx / hero.clientWidth) * 100;
+        track.style.transform = `translate3d(${pct}%, 0, 0)`;
       };
       const finish = () => {
         if (!dragging) return;
         dragging = false;
+        track.classList.remove('is-dragging');
         const cur = getIdx();
-        if (dx < -42) switchDetailOilSmooth(cur + 1);
-        else if (dx > 42) switchDetailOilSmooth(cur - 1);
-        else updateAromaBottlePositions(cur, 0, false);
+        const total = COCREATE_HOME_OILS.length;
+        if (dx < -45 && cur < total - 1) switchDetailOilSmooth(cur + 1);
+        else if (dx > 45 && cur > 0) switchDetailOilSmooth(cur - 1);
+        else track.style.transform = `translate3d(${-cur * 100}%, 0, 0)`;
       };
-      stage.onpointerup = finish;
-      stage.onpointercancel = finish;
+      hero.onpointerup = finish;
+      hero.onpointercancel = finish;
     }
 
     function detailQuickUpdateSpec(fn) {
@@ -9070,17 +8990,12 @@
 
       return `
         <div class="ad-page" id="aromaDetailRoot">
-          <!-- 图层 1（底层）：清晰的对应植物香气背景图 + 背景氛围大字（滞后 1.2s 丝滑切换） -->
-          <div class="ad-bg-stage">
-            <div id="adBgA" class="ad-bg-layer is-visible" style="background-image:url('${oil.bgImg}')">
-              <div class="ad-bg-watermark-en">${oil.en}</div>
-              <div class="ad-bg-watermark-cn">${oil.name}</div>
-            </div>
+          <!-- 上半屏：整幅沉浸式背景氛围图（渐隐切换）+ 前景名称说明与左下角精油瓶（左右滑切） -->
+          <section id="adHeroImmersive" class="ad-hero-immersive" aria-label="左右滑动切换植物精油">
+            <div id="adBgA" class="ad-bg-layer is-visible" style="background-image:url('${oil.bgImg}')"></div>
             <div id="adBgB" class="ad-bg-layer"></div>
-            <div class="ad-bg-fade"></div>
-          </div>
+            <div class="ad-bg-soft-scrim"></div>
 
-          <div class="ad-content">
             <header class="ad-topbar">
               <button
                 type="button"
@@ -9088,51 +9003,46 @@
                 aria-label="返回"
                 onclick="clearTimeout(_aromaBgTimer);state.tab='${backTarget}';state.prevDetailFrom='';window.scrollTo(0,0);render()"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
               </button>
-              <span style="font-size:11px;color:#9e968d;letter-spacing:0.1em">左右滑动切换精油</span>
-              <span style="width:36px"></span>
+              <span style="font-size:11px;color:#6f5f53;letter-spacing:0.08em">左右滑动切换香气</span>
+              <span style="width:34px"></span>
             </header>
 
-            <!-- 顶部居中极简标题区（致敬 % Arabica） -->
-            <div class="ad-head">
-              <div id="adEn" class="ad-en">${oil.en}</div>
-              <h1 id="adCn" class="ad-cn">${oil.name}</h1>
-              <p id="adDesc" class="ad-desc">${oil.impression} ${oil.bodyEffect}，${oil.mindEffect}。</p>
-              <button
-                type="button"
-                class="ad-expand-btn"
-                onclick="const el=document.getElementById('adExtraInfo');el.classList.toggle('open');this.textContent=el.classList.contains('open')?'收起 ⌃':'展开 ⌄'"
-              >展开 ⌄</button>
-            </div>
-
-            <div id="adExtraInfo" class="ad-extra-info">
-              <div><strong style="color:#261f1a">生理功效：</strong>${oil.bodyEffect}</div>
-              <div><strong style="color:#261f1a">心理功效：</strong>${oil.mindEffect}</div>
-              <div><strong style="color:#261f1a">产地基底：</strong>${oil.origin}</div>
-              <div><strong style="color:#261f1a">专属配乐：</strong>♪ ${oil.track}</div>
-            </div>
-
-            <!-- 图层 2（顶层）：无框透明「精油瓶 + 对应植物花材元素」左右滑动舞台 -->
-            <div id="adBottleStage" class="ad-stage" aria-label="左右滑动切换植物精油">
+            <!-- 前景滑动层：随滑动左右切换「上方名称+说明」与「左下角精油瓶」 -->
+            <div id="adFgTrack" class="ad-fg-track">
               ${COCREATE_HOME_OILS.map(
-                (item, idx) => `
-                <div
-                  class="ad-bottle-card"
-                  onclick="if(this.classList.contains('is-prev')||this.classList.contains('is-next'))switchDetailOilSmooth(${idx})"
-                >
-                  <img src="${item.bottleImg}" alt="${item.name}" />
+                (item) => `
+                <div class="ad-fg-slide">
+                  <div class="ad-fg-head">
+                    <div class="ad-fg-en">${item.en}</div>
+                    <h1 class="ad-fg-cn">${item.name}</h1>
+                    <p class="ad-fg-sub">${item.impression}</p>
+                  </div>
+
+                  <div class="ad-fg-bottle-dock">
+                    <div class="ad-fg-bottle-box">
+                      <img class="ad-fg-bottle-img" src="${item.bottleImg}" alt="${item.name}" />
+                      <div class="ad-fg-bottle-lines">
+                        <div style="font-weight:600;color:#221b17">${item.top} · ${item.mid}</div>
+                        <div style="color:#6f5f53">${item.bodyEffect}</div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               `
               ).join('')}
             </div>
+          </section>
 
-            <div id="adDots" class="ad-dots">
+          <div class="ad-content">
+            <!-- 底部极简横条进度指示（可点击切换 6 款） -->
+            <div id="adProgressBar" class="ad-progress-bar">
               ${COCREATE_HOME_OILS.map(
                 (_, idx) => `
                 <button
                   type="button"
-                  class="ad-dot ${idx === activeIdx ? 'active' : ''}"
+                  class="ad-progress-seg ${idx === activeIdx ? 'active' : ''}"
                   aria-label="切换精油 ${idx + 1}"
                   onclick="switchDetailOilSmooth(${idx})"
                 ></button>
@@ -9140,8 +9050,8 @@
               ).join('')}
             </div>
 
-            <!-- % Arabica 同款三列柔光风味卡（前/中/后调 + 香气分子气泡） -->
-            <section class="ad-flavor-card">
+            <!-- 三列柔光风味卡（前/中/后调 + 香气分子气泡） -->
+            <section class="ad-flavor-card" style="margin-top:10px">
               <div class="ad-flavor-grid">
                 <div>
                   <div class="ad-flavor-tier">— 前调 —</div>
@@ -9180,7 +9090,7 @@
               </div>
             </section>
 
-            <!-- 下方极简数量与规格选择（衔接完整预约流程） -->
+            <!-- 下方极简数量与规格选择 -->
             <section class="ad-spec-sec">
               <div class="ad-qty-row">
                 <span class="ad-spec-label">预约人数</span>
