@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隅间前台看板 · 房间详情弹窗底部按钮优化原型（方案A · 非生产演示）</title>
+  <style>
+    :root {
+      --brand-orange: #FF8500;
+      --brand-orange-hover: #E67600;
+      --brand-orange-light: #FFF7EB;
+      --brand-orange-border: #FFD4A3;
+      --text-primary: #1F2329;
+      --text-secondary: #646A73;
+      --text-muted: #8F959E;
+      --bg-page: #EEF1F5;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F4F6F9;
+      --bg-btn-sec: #F2F4F7;
+      --bg-btn-sec-hover: #E6EAF0;
+      --border-light: #EAECEF;
+      --border-medium: #DDE1E7;
+      --green-bg: #EDFAF2;
+      --green-text: #00A870;
+      --green-border: #A8E6CF;
+      --purple-bg: #F3F0FF;
+      --purple-text: #7C5CFC;
+      --purple-border: #D3C7FF;
+      --pink-bg: #FFF0F3;
+      --pink-text: #F04F76;
+      --red-bg: #FFF2F0;
+      --red-text: #F54A45;
+      --red-border: #FFCCC7;
+      --radius-modal: 16px;
+      --radius-card: 12px;
+      --radius-inner: 10px;
+      --radius-btn: 8px;
+      --shadow-modal: 0 18px 48px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
+      --shadow-popover: 0 8px 24px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 顶部房态切换栏（便于快速预览 6 个房态） */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 12px;
+      border-right: 1px solid var(--border-light);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--brand-orange);
+    }
+
+    .state-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .state-tab {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .state-tab:hover {
+      background: #E8ECF2;
+      color: var(--text-primary);
+    }
+
+    .state-tab.active {
+      background: var(--brand-orange-light);
+      color: var(--brand-orange);
+      border-color: var(--brand-orange-border);
+      font-weight: 600;
+    }
+
+    .state-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(31, 35, 41, 0.06);
+      color: var(--text-secondary);
+    }
+
+    .state-tab.active .state-count {
+      background: rgba(255, 133, 0, 0.14);
+      color: var(--brand-orange);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      accent-color: var(--brand-orange);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* 背景看板画布 + 居中弹窗 */
+    .stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 36px 16px 64px;
+      background-image:
+        linear-gradient(to right, rgba(31, 35, 41, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(31, 35, 41, 0.035) 1px, transparent 1px);
+      background-size: 96px 72px;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.14);
+      pointer-events: none;
+    }
+
+    /* 房间详情弹窗：严格对齐线上 800px 宽（内宽 752px） */
+    .modal {
+      position: relative;
+      z-index: 10;
+      width: 800px;
+      max-width: 100%;
+      background: var(--bg-card);
+      border-radius: var(--radius-modal);
+      box-shadow: var(--shadow-modal);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: modalIn 0.18s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 弹窗头部 */
+    .modal-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .room-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.2px;
+    }
+
+    .room-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .room-badge.booked {
+      background: var(--brand-orange-light);
+      color: var(--brand-orange);
+      border-color: var(--brand-orange-border);
+    }
+    .room-badge.opened, .room-badge.serving {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+    .room-badge.resting {
+      background: var(--purple-bg);
+      color: var(--purple-text);
+      border-color: var(--purple-border);
+      padding: 0;
+      overflow: hidden;
+    }
+    .room-badge.resting span {
+      padding: 0 9px;
+      line-height: 24px;
+    }
+    .room-badge.resting .divider {
+      padding: 0;
+      width: 1px;
+      height: 14px;
+      border-left: 1px dashed #B6A4FF;
+    }
+    .room-badge.dirty {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+    .room-badge.finished {
+      background: #F2F3F5;
+      color: var(--text-secondary);
+      border-color: #DCDFE6;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+
+    .close-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .remark-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .remark-label {
+      color: var(--text-muted);
+    }
+
+    .remark-text {
+      color: var(--text-primary);
+    }
+
+    .remark-edit-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 4px;
+    }
+
+    .remark-edit-btn:hover {
+      color: var(--brand-orange);
+      background: var(--brand-orange-light);
+    }
+
+    .meta-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 顾客卡片列表区 */
+    .guests-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .guest-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      padding: 18px 20px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .guest-card:hover {
+      border-color: #DCE1E8;
+    }
+
+    .guest-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .guest-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .guest-index {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--brand-orange);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .guest-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .gender-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .gender-icon.female {
+      background: #FFE8EE;
+      color: #F04F76;
+    }
+
+    .gender-icon.male {
+      background: #E8F2FF;
+      color: #3370FF;
+    }
+
+    .guest-phone {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .edit-link {
+      border: none;
+      background: transparent;
+      color: var(--brand-orange);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .edit-link:hover {
+      background: var(--brand-orange-light);
+    }
+
+    .remove-guest-link {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .remove-guest-link:hover {
+      color: var(--red-text);
+      background: var(--red-bg);
+    }
+
+    .guest-status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-status {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill-verify-pending {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid var(--green-border);
+    }
+
+    .pill-verify-done {
+      background: #EDFAF2;
+      color: #00A870;
+      border: 1px solid #A8E6CF;
+    }
+
+    .pill-pay-pending {
+      background: #F2F4F7;
+      color: var(--text-secondary);
+    }
+
+    .pill-clock-active {
+      background: #00B578;
+      color: #FFFFFF;
+    }
+
+    .pill-clock-done {
+      background: #F2F4F7;
+      color: var(--text-secondary);
+    }
+
+    /* 客户画像标签行 */
+    .profile-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-chip {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .tag-chip.new-guest {
+      background: var(--pink-bg);
+      color: var(--pink-text);
+      font-weight: 500;
+    }
+
+    .tag-chip.return-guest {
+      background: var(--purple-bg);
+      color: var(--purple-text);
+      font-weight: 500;
+    }
+
+    /* 服务信息灰卡 */
+    .service-box {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-inner);
+      padding: 15px 18px;
+      display: grid;
+      grid-template-columns: 2fr 1.1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .service-box.cols-3 {
+      grid-template-columns: 2fr 1.2fr 1fr;
+    }
+
+    .service-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .service-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .service-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .service-val.muted {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* 顾客卡片内操作行 */
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .card-btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 6px;
+      border: none;
+      background: var(--bg-btn-sec);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .card-btn:hover {
+      background: var(--bg-btn-sec-hover);
+    }
+
+    .card-btn.primary {
+      background: var(--brand-orange);
+      color: #FFFFFF;
+      min-width: 74px;
+    }
+
+    .card-btn.primary:hover {
+      background: var(--brand-orange-hover);
+    }
+
+    .card-btn.visited {
+      background: #F2F4F7;
+      color: var(--text-secondary);
+    }
+
+    /* 方案 A 核心：顾客卡片下方的「+ 添加同行客户」轻量入口 */
+    .add-guest-bar {
+      width: 100%;
+      height: 48px;
+      border-radius: var(--radius-card);
+      border: 1.5px dashed var(--brand-orange-border);
+      background: #FFFBF5;
+      color: var(--brand-orange);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .add-guest-bar:hover {
+      background: #FFF3E0;
+      border-color: var(--brand-orange);
+    }
+
+    .add-guest-cap {
+      font-size: 12px;
+      font-weight: 500;
+      color: #B86B14;
+      background: rgba(255, 133, 0, 0.1);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* 弹窗底部操作栏（严格单行不折行） */
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .btn-footer {
+      height: 44px;
+      min-width: 96px;
+      padding: 0 18px;
+      border-radius: var(--radius-btn);
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .btn-footer.secondary {
+      background: var(--bg-btn-sec);
+      color: var(--text-primary);
+    }
+
+    .btn-footer.secondary:hover {
+      background: var(--bg-btn-sec-hover);
+    }
+
+    .btn-footer.primary {
+      background: var(--brand-orange);
+      color: #FFFFFF;
+      font-weight: 600;
+      min-width: 112px;
+    }
+
+    .btn-footer.primary:hover {
+      background: var(--brand-orange-hover);
+    }
+
+    .btn-coupon {
+      background: var(--brand-orange);
+      color: #FFFFFF;
+      font-weight: 600;
+      min-width: 108px;
+      padding: 0 18px;
+    }
+
+    .btn-coupon:hover {
+      background: var(--brand-orange-hover);
+    }
+
+    /* 向上展开的轻量下拉菜单（用于「核销 ▾」「添加评价 ▾」） */
+    .dropdown-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      right: 0;
+      min-width: 164px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      box-shadow: var(--shadow-popover);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 30;
+    }
+
+    .dropdown-wrap.open .dropdown-menu {
+      display: flex;
+      animation: popUp 0.12s ease-out;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dropdown-item {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .menu-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--brand-orange-light);
+      color: var(--brand-orange);
+      font-weight: 600;
+    }
+
+    .dot-good {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #00A870;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .dot-bad {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #F54A45;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .chevron {
+      transition: transform 0.15s ease;
+    }
+
+    .dropdown-wrap.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    /* 轻提示 Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(31, 35, 41, 0.92);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 780px) {
+      .modal {
+        padding: 18px;
+      }
+      .service-box, .service-box.cols-3 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .modal-footer {
+        flex-wrap: wrap;
+      }
+      .footer-right {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部房态切换（模拟在看板上点开不同状态的房间） -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark">
+        <span class="brand-dot"></span>
+        <span>隅间前台看板 · 房间详情</span>
+      </div>
+      <nav class="state-tabs" id="stateTabs" aria-label="房态切换"></nav>
+    </div>
+    <div class="topbar-controls">
+      <label class="toggle-label">
+        <input type="checkbox" id="toggleUnverified" checked />
+        <span>存在未核销项目</span>
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="toggleSecondGuest" />
+        <span>房间已满员（2/2人）</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="modal" id="modalRoot" aria-label="房间详情弹窗"></section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STATES = [
+      { key: 'booked',   label: '已预约', badgeText: '已预约', badgeClass: 'booked',   footerCount: 4 },
+      { key: 'opened',   label: '已开房', badgeText: '已开房', badgeClass: 'opened',   footerCount: 5 },
+      { key: 'serving',  label: '服务中', badgeText: '服务中', badgeClass: 'serving',  footerCount: 4 },
+      { key: 'resting',  label: '休息中', badgeText: '休息中', badgeClass: 'resting',  footerCount: 4 },
+      { key: 'dirty',    label: '脏房中', badgeText: '脏房中', badgeClass: 'dirty',    footerCount: 4 },
+      { key: 'finished', label: '已结束', badgeText: '已结束', badgeClass: 'finished', footerCount: 4 }
+    ];
+
+    const appState = {
+      current: 'opened',
+      hasUnverified: true,
+      guests: [
+        {
+          id: 1,
+          name: '陈女士',
+          gender: 'female',
+          phone: '15266666666',
+          tagType: 'new',
+          tagText: '新客·首次服务',
+          profiles: ['女·30-35岁', '手法：受力', '加强：肩颈', '冥想：需要', '备注：不按肚子、斜方肌'],
+          project: '「新店特惠」植物香气舒压 SPA·90min',
+          time: '16:40-18:10',
+          therapist: '轮钟·天天',
+          oil: '大地摇篮曲',
+          verified: false,
+          visited: false
+        }
+      ],
+      remark: '没有休息时间',
+      openDropdown: null
+    };
+
+    const SECOND_GUEST_TEMPLATE = {
+      id: 2,
+      name: '同行客户',
+      gender: 'male',
+      phone: '13888886666',
+      tagType: 'return',
+      tagText: '回头客·服务6次',
+      profiles: ['男·30-35岁', '手法：适中', '加强：肩颈', '冥想：需要'],
+      project: '小隐90min+30min',
+      time: '16:40-18:10',
+      therapist: '轮钟·晴晴',
+      oil: '晚风',
+      verified: true,
+      visited: true
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function syncCheckboxes() {
+      document.getElementById('toggleUnverified').checked = appState.hasUnverified;
+      document.getElementById('toggleSecondGuest').checked = appState.guests.length >= 2;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('stateTabs');
+      container.innerHTML = STATES.map(st => `
+        <button
+          type="button"
+          class="state-tab ${appState.current === st.key ? 'active' : ''}"
+          data-state="${st.key}"
+        >
+          <span>${st.label}</span>
+          <span class="state-count">${st.footerCount}键</span>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.state-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.current = btn.dataset.state;
+          appState.openDropdown = null;
+          render();
+        });
+      });
+    }
+
+    function getStatusPills(guest, stateKey) {
+      if (stateKey === 'booked') {
+        return `<span class="pill-status pill-pay-pending">待支付</span>`;
+      }
+      const isPendingVerify = appState.hasUnverified && !guest.verified;
+      const verifyHtml = isPendingVerify
+        ? `<span class="pill-status pill-verify-pending">待核销</span>`
+        : `<span class="pill-status pill-verify-done">已核销</span>`;
+
+      let clockHtml = '';
+      if (stateKey === 'opened') {
+        clockHtml = `<span class="pill-status pill-clock-active">${clockSvg()} 待上钟</span>`;
+      } else if (stateKey === 'serving') {
+        clockHtml = `<span class="pill-status pill-clock-active">${clockSvg()} 服务中</span>`;
+      } else {
+        clockHtml = `<span class="pill-status pill-clock-done">${clockSvg()} 已下钟</span>`;
+      }
+      return verifyHtml + clockHtml;
+    }
+
+    function getCardActions(guest, stateKey) {
+      if (stateKey === 'booked') return '';
+      if (stateKey === 'opened') {
+        return `
+          <div class="card-actions">
+            <button type="button" class="card-btn" data-action="退项目（${guest.name}）">退项目</button>
+            <button type="button" class="card-btn" data-action="换项目（${guest.name}）">换项目</button>
+            <button type="button" class="card-btn" data-action="换技师（${guest.name}）">换技师</button>
+            <button type="button" class="card-btn" data-action="加钟（${guest.name}）">加钟</button>
+            <button type="button" class="card-btn primary" data-action="为 ${guest.name} 上钟">上钟</button>
+          </div>
+        `;
+      }
+      if (stateKey === 'serving') {
+        return `
+          <div class="card-actions">
+            <button type="button" class="card-btn" data-action="换技师（${guest.name}）">换技师</button>
+            <button type="button" class="card-btn" data-action="加钟（${guest.name}）">加钟</button>
+            <button type="button" class="card-btn primary" data-action="为 ${guest.name} 下钟">下钟</button>
+          </div>
+        `;
+      }
+      if (stateKey === 'resting' || stateKey === 'dirty' || stateKey === 'finished') {
+        return `
+          <div class="card-actions">
+            ${guest.visited
+              ? `<button type="button" class="card-btn visited" data-action="查看 ${guest.name} 的回访记录">已回访</button>`
+              : `<button type="button" class="card-btn primary" data-action="发起 ${guest.name} 满意度回访">用户回访</button>`
+            }
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function renderVerifyButton() {
+      const pendingCount = appState.hasUnverified
+        ? appState.guests.filter(g => !g.verified).length || 1
+        : 0;
+
+      if (!appState.hasUnverified) {
+        return `<button type="button" class="btn-footer secondary" data-action="打开核销商品弹窗（当前无待核销项目，一步直达）">核销商品</button>`;
+      }
+
+      const isOpen = appState.openDropdown === 'verify';
+      return `
+        <div class="dropdown-wrap ${isOpen ? 'open' : ''}" data-dropdown="verify">
+          <button type="button" class="btn-footer secondary" data-toggle-dropdown="verify">
+            <span>核销</span>
+            ${chevronSvg()}
+          </button>
+          <div class="dropdown-menu">
+            <button type="button" class="dropdown-item" data-verify-project="true">
+              <span>核销项目</span>
+              <span class="menu-badge">${pendingCount}项待核销</span>
+            </button>
+            <button type="button" class="dropdown-item" data-action="打开核销商品弹窗">
+              <span>核销商品</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReviewButton() {
+      const isOpen = appState.openDropdown === 'review';
+      return `
+        <div class="dropdown-wrap ${isOpen ? 'open' : ''}" data-dropdown="review">
+          <button type="button" class="btn-footer secondary" data-toggle-dropdown="review">
+            <span>添加评价</span>
+            ${chevronSvg()}
+          </button>
+          <div class="dropdown-menu">
+            <button type="button" class="dropdown-item" data-action="打开「添加好评」弹窗">
+              <span><i class="dot-good"></i>添加好评</span>
+            </button>
+            <button type="button" class="dropdown-item" data-action="打开「添加差评」弹窗">
+              <span><i class="dot-bad"></i>添加差评</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFooterRight(stateKey) {
+      switch (stateKey) {
+        case 'booked':
+          return `
+            <button type="button" class="btn-footer secondary" data-action="取消预约">取消预约</button>
+            <button type="button" class="btn-footer secondary" data-action="修改预约">修改预约</button>
+            <button type="button" class="btn-footer primary" data-action="开房下单">开房下单</button>
+          `;
+        case 'opened':
+          return `
+            <button type="button" class="btn-footer secondary" data-action="取消服务">取消服务</button>
+            <button type="button" class="btn-footer secondary" data-action="更换房间">更换房间</button>
+            ${renderVerifyButton()}
+            <button type="button" class="btn-footer primary" data-action="查看房间订单">房间订单</button>
+          `;
+        case 'serving':
+          return `
+            <button type="button" class="btn-footer secondary" data-action="更换房间">更换房间</button>
+            ${renderVerifyButton()}
+            <button type="button" class="btn-footer primary" data-action="查看房间订单">房间订单</button>
+          `;
+        case 'resting':
+          return `
+            ${renderVerifyButton()}
+            <button type="button" class="btn-footer secondary" data-action="查看房间订单">房间订单</button>
+            <button type="button" class="btn-footer primary" data-action="已将房间设置为脏房">设置脏房</button>
+          `;
+        case 'dirty':
+          return `
+            ${renderVerifyButton()}
+            <button type="button" class="btn-footer secondary" data-action="查看房间订单">房间订单</button>
+            <button type="button" class="btn-footer primary" data-action="已将房间设置为空房">设置空房</button>
+          `;
+        case 'finished':
+          return `
+            ${renderVerifyButton()}
+            ${renderReviewButton()}
+            <button type="button" class="btn-footer primary" data-action="查看房间订单">房间订单</button>
+          `;
+      }
+      return '';
+    }
+
+    function renderBadge(st) {
+      if (st.key === 'resting') {
+        return `
+          <span class="room-badge resting">
+            <span>休息中</span>
+            <span class="divider"></span>
+            <span>已休12min</span>
+          </span>
+        `;
+      }
+      return `<span class="room-badge ${st.badgeClass}">${st.badgeText}</span>`;
+    }
+
+    function render() {
+      syncCheckboxes();
+      renderTabs();
+
+      const st = STATES.find(s => s.key === appState.current);
+      const canAddGuest = (appState.current === 'opened' || appState.current === 'serving') && appState.guests.length < 2;
+      const isBooked = appState.current === 'booked';
+
+      const guestsHtml = appState.guests.map((g, idx) => `
+        <article class="guest-card">
+          <div class="guest-top">
+            <div class="guest-identity">
+              <span class="guest-index">${idx + 1}</span>
+              <span class="guest-name">${g.name}</span>
+              <span class="gender-icon ${g.gender}">${g.gender === 'female' ? '♀' : '♂'}</span>
+              <span class="guest-phone">${g.phone}</span>
+              <button type="button" class="edit-link" data-action="编辑 ${g.name} 资料">编辑</button>
+              ${idx > 0 ? `<button type="button" class="remove-guest-link" data-remove-guest="${g.id}">移除</button>` : ''}
+            </div>
+            <div class="guest-status-group">
+              ${getStatusPills(g, appState.current)}
+            </div>
+          </div>
+
+          <div class="profile-tags">
+            <span class="tag-chip ${g.tagType === 'new' ? 'new-guest' : 'return-guest'}">${g.tagText}</span>
+            ${g.profiles.map(p => `<span class="tag-chip">${p}</span>`).join('')}
+          </div>
+
+          <div class="service-box ${isBooked ? 'cols-3' : ''}">
+            <div class="service-col">
+              <span class="service-label">项目</span>
+              <span class="service-val">${g.project}</span>
+            </div>
+            <div class="service-col">
+              <span class="service-label">服务时间</span>
+              <span class="service-val">${g.time}</span>
+            </div>
+            <div class="service-col">
+              <span class="service-label">芳疗师</span>
+              <span class="service-val ${isBooked && idx > 0 ? 'muted' : ''}">${isBooked && idx > 0 ? '暂未分配' : g.therapist}</span>
+            </div>
+            ${!isBooked ? `
+              <div class="service-col">
+                <span class="service-label">精油</span>
+                <span class="service-val">${g.oil}</span>
+              </div>
+            ` : ''}
+          </div>
+
+          ${getCardActions(g, appState.current)}
+        </article>
+      `).join('');
+
+      const addGuestBarHtml = canAddGuest ? `
+        <button type="button" class="add-guest-bar" id="btnAddGuest">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 3.2V12.8M3.2 8H12.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span>添加同行客户</span>
+          <span class="add-guest-cap">当前 ${appState.guests.length}/2 人 · 还可加 ${2 - appState.guests.length} 人</span>
+        </button>
+      ` : '';
+
+      const modal = document.getElementById('modalRoot');
+      modal.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <div class="modal-title-left">
+              <h1 class="room-title">豆蔻·双人间</h1>
+              ${renderBadge(st)}
+            </div>
+            <button type="button" class="close-btn" aria-label="关闭弹窗" data-action="关闭房间详情弹窗">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M4.5 4.5L13.5 13.5M13.5 4.5L4.5 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="meta-row">
+            <div class="remark-wrap">
+              <span class="remark-label">备注</span>
+              <span class="remark-text">${appState.remark}</span>
+              <button type="button" class="remark-edit-btn" aria-label="编辑备注" data-action="编辑客户备注">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path d="M11.6 2.4L13.6 4.4L5.4 12.6H3.4V10.6L11.6 2.4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="meta-right">
+              <span>2026-12-14 16:40-18:10</span>
+              <span>预约人数 ${appState.guests.length}人</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="guests-list">
+          ${guestsHtml}
+          ${addGuestBarHtml}
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-footer btn-coupon" data-action="打开优惠券核销/发放">
+            ${couponSvg()}
+            <span>优惠券</span>
+          </button>
+          <div class="footer-right">
+            ${renderFooterRight(appState.current)}
+          </div>
+        </footer>
+      `;
+
+      bindModalEvents();
+    }
+
+    function bindModalEvents() {
+      const modal = document.getElementById('modalRoot');
+
+      const addBtn = modal.querySelector('#btnAddGuest');
+      if (addBtn) {
+        addBtn.addEventListener('click', () => {
+          if (appState.guests.length < 2) {
+            appState.guests.push({ ...SECOND_GUEST_TEMPLATE });
+            showToast('已添加第 2 位同行客户（当前 2/2 人）');
+            render();
+          }
+        });
+      }
+
+      modal.querySelectorAll('[data-remove-guest]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.removeGuest);
+          appState.guests = appState.guests.filter(g => g.id !== id);
+          showToast('已移除同行客户，房间可继续加人');
+          render();
+        });
+      });
+
+      modal.querySelectorAll('[data-toggle-dropdown]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const key = btn.dataset.toggleDropdown;
+          appState.openDropdown = appState.openDropdown === key ? null : key;
+          render();
+        });
+      });
+
+      modal.querySelectorAll('[data-verify-project]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.guests.forEach(g => { g.verified = true; });
+          appState.hasUnverified = false;
+          appState.openDropdown = null;
+          showToast('项目已核销完成，底部「核销」自动切换为直达「核销商品」');
+          render();
+        });
+      });
+
+      modal.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.openDropdown = null;
+          showToast(btn.dataset.action);
+          render();
+        });
+      });
+    }
+
+    function couponSvg() {
+      return `
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="4.5" width="16" height="11" rx="2.2" fill="#FFFFFF"/>
+          <circle cx="2" cy="10" r="1.8" fill="#FF8500"/>
+          <circle cx="18" cy="10" r="1.8" fill="#FF8500"/>
+          <path d="M7.6 7.3L10 10.1L12.4 7.3M10 10.1V13.2M8 10.7H12M8 12.1H12" stroke="#FF8500" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    function clockSvg() {
+      return `
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 4.8V8.2L10.3 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    function chevronSvg() {
+      return `
+        <svg class="chevron" width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M4.2 6.2L8 10L11.8 6.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    document.getElementById('toggleUnverified').addEventListener('change', (e) => {
+      appState.hasUnverified = e.target.checked;
+      appState.guests[0].verified = !e.target.checked;
+      appState.openDropdown = null;
+      render();
+    });
+
+    document.getElementById('toggleSecondGuest').addEventListener('change', (e) => {
+      if (e.target.checked && appState.guests.length < 2) {
+        appState.guests.push({ ...SECOND_GUEST_TEMPLATE });
+      } else if (!e.target.checked && appState.guests.length > 1) {
+        appState.guests = [appState.guests[0]];
+      }
+      render();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (appState.openDropdown && !e.target.closest('.dropdown-wrap')) {
+        appState.openDropdown = null;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
