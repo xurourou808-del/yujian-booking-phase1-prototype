@@ -4974,7 +4974,7 @@
       position: relative;
       background: linear-gradient(180deg, #2b221c 0%, #3a2d24 100%);
       color: #ffffff;
-      padding: 16px 18px 82px;
+      padding: 18px 18px 86px;
     }
 
     .bb-goods-hero-top {
@@ -5023,15 +5023,16 @@
     .bb-ops-banner-wrap {
       position: relative;
       z-index: 5;
-      margin-top: -66px;
-      padding: 0 0 14px;
+      margin-top: -62px;
+      padding: 0 0 18px;
     }
 
     .bb-ops-rail {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       overflow-x: auto;
       scroll-snap-type: x proximity;
+      scroll-padding-left: 18px;
       padding: 0 18px;
       scrollbar-width: none;
     }
@@ -5040,18 +5041,22 @@
       display: none;
     }
 
+    .bb-ops-rail::after {
+      content: "";
+      flex: 0 0 6px;
+    }
+
     .bb-ops-card {
-      flex: 0 0 calc((100% - 14px) / 2.18);
+      flex: 0 0 168px;
       aspect-ratio: 0.76;
-      border-radius: 3px;
+      border-radius: 4px;
       overflow: hidden;
       position: relative;
       background: #ece5dc;
-      box-shadow: 0 8px 20px rgba(38, 31, 26, 0.1);
+      box-shadow: 0 8px 20px rgba(38, 31, 26, 0.08);
       scroll-snap-align: start;
       border: 0;
       padding: 0;
-      text-align: left;
       cursor: pointer;
     }
 
@@ -5060,39 +5065,6 @@
       height: 100%;
       object-fit: cover;
       display: block;
-    }
-
-    .bb-ops-card__scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(34, 25, 19, 0.36) 0%, rgba(34, 25, 19, 0.04) 45%, rgba(34, 25, 19, 0.68) 100%);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      color: #ffffff;
-    }
-
-    .bb-ops-card__kicker {
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      opacity: 0.88;
-    }
-
-    .bb-ops-card__title {
-      margin-top: 3px;
-      font-size: 15px;
-      font-weight: 500;
-      line-height: 1.3;
-      letter-spacing: 0.04em;
-    }
-
-    .bb-ops-card__foot {
-      font-size: 10.5px;
-      opacity: 0.88;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
     /* 货架 Tab：蓝瓶极简商品列表（致敬图 3） */
@@ -10081,49 +10053,19 @@
             </div>
           </div>
 
-          <!-- 跨层悬浮运营广告位横滑海报（2 张主展 + 第 3 张露边） -->
+          <!-- 跨层悬浮运营广告位横滑海报（纯海报图，无叠加字，左右 18px 对齐留白） -->
           <div class="bb-ops-banner-wrap">
             <div class="bb-ops-rail" aria-label="当季运营推荐">
               <button type="button" class="bb-ops-card" onclick="openPureProductDetail('camellia','proj_camellia_90','goods')">
                 <img src="./assets/poster-osmanthus-camellia.jpg" alt="桂与山茶 过冬指南" />
-                <div class="bb-ops-card__scrim">
-                  <div>
-                    <div class="bb-ops-card__kicker">WINTER EDIT</div>
-                    <div class="bb-ops-card__title">过冬指南<br/>桂与山茶上新</div>
-                  </div>
-                  <div class="bb-ops-card__foot">
-                    <span>温润花香 · 舒压</span>
-                    <span>→</span>
-                  </div>
-                </div>
               </button>
 
               <button type="button" class="bb-ops-card" onclick="openPureProductDetail('camellia','proj_crystal_90','goods')">
                 <img src="./assets/poster-crystal-camellia.jpg" alt="粉晶热石 暖身加乘" />
-                <div class="bb-ops-card__scrim">
-                  <div>
-                    <div class="bb-ops-card__kicker">LIMITED ADD-ON</div>
-                    <div class="bb-ops-card__title">粉晶热石<br/>暖愈加乘</div>
-                  </div>
-                  <div class="bb-ops-card__foot">
-                    <span>搭配不计入时长</span>
-                    <span>→</span>
-                  </div>
-                </div>
               </button>
 
               <button type="button" class="bb-ops-card" onclick="state.tab='gift';window.scrollTo(0,0);render()">
                 <img src="./assets/card-face-aroma.jpg" alt="隅间轻松卡" />
-                <div class="bb-ops-card__scrim">
-                  <div>
-                    <div class="bb-ops-card__kicker">GIFT CARD</div>
-                    <div class="bb-ops-card__title">送轻松<br/>植物香气礼遇</div>
-                  </div>
-                  <div class="bb-ops-card__foot">
-                    <span>3次卡 ¥520 起</span>
-                    <span>→</span>
-                  </div>
-                </div>
               </button>
             </div>
           </div>
