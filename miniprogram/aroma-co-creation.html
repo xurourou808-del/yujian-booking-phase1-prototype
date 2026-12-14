@@ -4662,6 +4662,220 @@
       color: #222225;
     }
 
+    /* ====== 我的服务日历（精油贴纸打卡 + 透明漂流瓶小卷纸寄语） ====== */
+    .cal-page {
+      min-height: 100vh;
+      background: #f8f5f0;
+      color: #261f1a;
+      padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .cal-topbar {
+      height: 52px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8f5f0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .cal-month-head {
+      text-align: center;
+      padding: 6px 20px 14px;
+    }
+
+    .cal-month-title {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #261f1a;
+    }
+
+    .cal-month-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #8f8479;
+      letter-spacing: 0.06em;
+    }
+
+    .cal-board {
+      margin: 0 16px;
+      padding: 16px 12px 18px;
+      border-radius: 22px;
+      background: #ffffff;
+      border: 1px solid #ede5dc;
+      box-shadow: 0 10px 28px rgba(46, 33, 24, 0.05);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      color: #a39a91;
+      margin-bottom: 10px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 0.86;
+      border-radius: 11px;
+      background: #f8f5f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 12px;
+      color: #b0a69d;
+      border: 0;
+      padding: 2px;
+    }
+
+    .cal-cell.is-empty {
+      background: transparent;
+    }
+
+    .cal-cell.has-log {
+      background: #f5ebe0;
+      cursor: pointer;
+      transition: transform 200ms ease, box-shadow 200ms ease;
+    }
+
+    .cal-cell.has-log:active {
+      transform: scale(0.94);
+    }
+
+    .cal-cell.is-today {
+      outline: 1.5px solid #c99668;
+      background: #fcf4ea;
+    }
+
+    .cal-sticker-bottle {
+      height: 38px;
+      width: auto;
+      max-width: 40px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 1.5px #ffffff) drop-shadow(0 0 1.5px #ffffff) drop-shadow(0 4px 6px rgba(46, 33, 24, 0.18));
+      transform: rotate(-4deg);
+    }
+
+    .cal-cell:nth-child(even) .cal-sticker-bottle {
+      transform: rotate(4deg);
+    }
+
+    .cal-cell-day-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 9px;
+      font-weight: 600;
+      color: #8c5a3c;
+      opacity: 0.85;
+    }
+
+    .cal-summary-card {
+      margin: 14px 16px 0;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 1px solid #ede5dc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* 透明精油瓶（漂流瓶）+ 瓶内小卷纸寄语弹层 */
+    .drift-mask {
+      position: fixed;
+      inset: 0;
+      max-width: 430px;
+      margin: 0 auto;
+      background: rgba(34, 25, 19, 0.54);
+      backdrop-filter: blur(8px);
+      z-index: 420;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      animation: fadeInFast 220ms ease;
+    }
+
+    @keyframes fadeInFast {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .drift-stage {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .drift-bottle-btn {
+      position: relative;
+      width: 176px;
+      height: 250px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: driftBob 3.2s ease-in-out infinite;
+    }
+
+    @keyframes driftBob {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-8px) rotate(1.5deg); }
+    }
+
+    .drift-scroll-letter {
+      width: 100%;
+      background: linear-gradient(180deg, #fffdf8 0%, #f8efe3 100%);
+      border-radius: 16px;
+      border: 1px solid #e7d7c4;
+      padding: 24px 22px 20px;
+      color: #261f1a;
+      text-align: left;
+      box-shadow: 0 18px 46px rgba(24, 16, 11, 0.28);
+      animation: unrollPaper 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes unrollPaper {
+      from { opacity: 0; transform: scaleY(0.22) translateY(24px); }
+      to { opacity: 1; transform: scaleY(1) translateY(0); }
+    }
+
+    .cal-entry-card {
+      margin: 12px 0 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fbf6ef 0%, #f4e8da 100%);
+      border: 1px solid #e8d8c6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+    }
+
     /* ====== 精油详情页：沉浸式全幅背景氛围图（渐隐切换）+ 顶部名称说明（左右滑切）+ 左下角精油瓶（左右滑切） ====== */
     .ad-page {
       position: relative;
@@ -6899,6 +7113,8 @@
       showMolecules: false,
       activeMoleculeIdx: -1,
       claimedNoteGifts: { handcream: false, massageoil: false },
+      driftDay: null,
+      driftOpened: false,
       expandStory: false,
       draftQty: 1,
       draftAddedSnapshot: '',
@@ -11121,6 +11337,221 @@
       `;
     }
 
+    /* ================= 我的服务日历（精油贴纸打卡 + 透明漂流瓶小卷纸寄语） ================= */
+    const SERVICE_CALENDAR_LOGS = {
+      3: {
+        dateStr: '2026年12月03日',
+        oilId: 'mugwort',
+        oilName: '艾草与姜',
+        bottleImg: './assets/nobg-mugwort.png?v=2',
+        store: '隅间杭州中心店',
+        duration: '90分钟',
+        therapist: '莹莹',
+        message: '降温天手脚容易偏凉，今天用艾草与姜重点帮你疏通了肩胛骨与腰背寒湿。回去记得穿双暖袜子，泡泡脚再睡哦。'
+      },
+      8: {
+        dateStr: '2026年12月08日',
+        oilId: 'camellia',
+        oilName: '桂与山茶',
+        bottleImg: './assets/nobg-camellia.png?v=2',
+        store: '隅间杭州中心店',
+        duration: '90分钟',
+        therapist: '颖子',
+        message: '好好照顾自己。今天的桂与山茶，帮你把右肩攒了一周的紧绷慢慢揉开了。今晚多喝一杯温水，愿你带着桂花香气入梦。'
+      },
+      12: {
+        dateStr: '2026年12月12日',
+        oilId: 'lullaby',
+        oilName: '大地摇篮曲',
+        bottleImg: './assets/nobg-lullaby.png?v=2',
+        store: '隅间西溪天街店',
+        duration: '90分钟',
+        therapist: '小雪',
+        message: '看你最近睡眠有点浅，今天特意把手法节奏放得很慢很沉，配合洋甘菊与岩兰草，希望今晚能一口气睡到自然醒。'
+      },
+      14: {
+        dateStr: '2026年12月14日',
+        oilId: 'rainbow',
+        oilName: '遇见彩虹',
+        bottleImg: './assets/nobg-rainbow.png?v=2',
+        store: '隅间杭州中心店',
+        duration: '60分钟',
+        therapist: '颖子',
+        message: '辛苦工作一周啦！用明亮的佛手柑柑橘香把沉闷一扫而空，愿你新的一周轻盈又松弛，随时回来充电。'
+      }
+    };
+
+    function openDriftBottle(dayNum) {
+      state.driftDay = dayNum;
+      state.driftOpened = false;
+      render();
+    }
+
+    function closeDriftBottle() {
+      state.driftDay = null;
+      state.driftOpened = false;
+      render();
+    }
+
+    function renderServiceCalendarPage() {
+      // 2026 年 12 月：12 月 1 日是周二（前补 2 格空位），共 31 天
+      const leadingBlanks = 2;
+      const daysInMonth = 31;
+      const loggedDays = Object.values(SERVICE_CALENDAR_LOGS);
+      const activeLog = state.driftDay ? SERVICE_CALENDAR_LOGS[state.driftDay] : null;
+
+      return `
+        <div class="cal-page">
+          <header class="cal-topbar">
+            <button type="button" class="ad-back-btn" style="background:#ffffff;border:1px solid #ece4db" onclick="goBackFromSubpage()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span style="font-size:15px;font-weight:600">我的服务日历</span>
+            <span style="width:34px"></span>
+          </header>
+
+          <div class="cal-month-head">
+            <div class="cal-month-title">2026年 12月</div>
+            <div class="cal-month-sub">点击有小精油瓶的日期，取出芳疗师的漂流瓶寄语</div>
+          </div>
+
+          <section class="cal-board">
+            <div class="cal-weekdays">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="cal-grid">
+              ${Array.from({ length: leadingBlanks }, () => `<div class="cal-cell is-empty"></div>`).join('')}
+              ${Array.from({ length: daysInMonth }, (_, i) => {
+                const day = i + 1;
+                const log = SERVICE_CALENDAR_LOGS[day];
+                const isToday = day === 14;
+                if (log) {
+                  return `
+                    <button
+                      type="button"
+                      class="cal-cell has-log ${isToday ? 'is-today' : ''}"
+                      onclick="openDriftBottle(${day})"
+                    >
+                      <img class="cal-sticker-bottle" src="${log.bottleImg}" alt="${log.oilName}" />
+                      <span class="cal-cell-day-badge">${day}</span>
+                    </button>
+                  `;
+                }
+                return `<div class="cal-cell ${isToday ? 'is-today' : ''}">${day}</div>`;
+              }).join('')}
+            </div>
+          </section>
+
+          <section class="cal-summary-card">
+            <div>
+              <div style="font-size:11px;color:#9e948a;letter-spacing:0.08em">THIS MONTH</div>
+              <div style="margin-top:4px;font-size:22px;font-weight:700;color:#261f1a">${loggedDays.length} <span style="font-size:13px;font-weight:400;color:#6f5f53">次舒压</span></div>
+              <div style="margin-top:2px;font-size:11.5px;color:#8c5a3c">已收藏 ${loggedDays.length} 瓶香气漂流瓶</div>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:2px">
+              ${loggedDays
+                .map(
+                  (l) => `<img src="${l.bottleImg}" alt="${l.oilName}" style="height:44px;width:auto;object-fit:contain;margin-left:-6px;filter:drop-shadow(0 4px 6px rgba(46,33,24,0.16))" />`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          ${
+            activeLog
+              ? `
+            <div class="drift-mask" onclick="if(event.target===this)closeDriftBottle()">
+              <div class="drift-stage">
+                ${
+                  !state.driftOpened
+                    ? `
+                  <!-- 状态 A：透明精油漂流瓶，瓶身内可见系麻绳的小卷纸，轻点打开 -->
+                  <div style="font-size:12px;letter-spacing:0.12em;opacity:0.86;margin-bottom:4px">${activeLog.dateStr} · ${activeLog.oilName}</div>
+                  <button type="button" class="drift-bottle-btn" onclick="state.driftOpened=true;render()" aria-label="打开透明精油瓶取出卷纸寄语">
+                    <svg width="164" height="238" viewBox="0 0 164 238" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="glassBody" x1="28" y1="74" x2="136" y2="218" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46"/>
+                          <stop offset="52%" stop-color="#F6EADF" stop-opacity="0.22"/>
+                          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.38"/>
+                        </linearGradient>
+                        <linearGradient id="scrollPaper" x1="60" y1="110" x2="106" y2="194" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#FFFDF7"/>
+                          <stop offset="100%" stop-color="#EEDCC4"/>
+                        </linearGradient>
+                      </defs>
+                      <!-- 软木瓶塞 -->
+                      <rect x="65" y="18" width="34" height="26" rx="5" fill="#C69A72" stroke="rgba(255,255,255,0.6)" stroke-width="1.4"/>
+                      <line x1="72" y1="26" x2="92" y2="26" stroke="#9C714B" stroke-width="1.2" opacity="0.55"/>
+                      <!-- 透明玻璃瓶颈与圆肩瓶身 -->
+                      <path d="M62 42 L62 60 C42 66, 30 82, 30 102 L30 202 C30 215, 40 224, 54 224 L110 224 C124 224, 134 215, 134 202 L134 102 C134 82, 122 66, 102 60 L102 42 Z" fill="url(#glassBody)" stroke="rgba(255,255,255,0.82)" stroke-width="2"/>
+                      <!-- 瓶底柔光积液 -->
+                      <path d="M34 196 C58 202, 106 202, 130 196 L130 202 C130 212, 122 220, 110 220 L54 220 C42 220, 34 212, 34 202 Z" fill="#D8A776" fill-opacity="0.45"/>
+                      <!-- 瓶内漂浮的小卷纸（微倾漂流瓶感） -->
+                      <g transform="translate(82, 152) rotate(-14)">
+                        <rect x="-19" y="-44" width="38" height="86" rx="7" fill="url(#scrollPaper)" stroke="#C9A882" stroke-width="1.4"/>
+                        <ellipse cx="0" cy="-42" rx="18" ry="4.5" fill="#E6CFAF" stroke="#C9A882" stroke-width="1.2"/>
+                        <ellipse cx="0" cy="-42" rx="9" ry="2.2" fill="#B68B60" opacity="0.5"/>
+                        <!-- 细麻绳蝴蝶结 -->
+                        <rect x="-20" y="-4" width="40" height="5" rx="2.5" fill="#8C5A3C"/>
+                        <path d="M-2 -1 C-10 -9, -15 3, -4 3 M2 -1 C10 -9, 15 3, 4 3" stroke="#8C5A3C" stroke-width="1.6" stroke-linecap="round"/>
+                        <!-- 卷纸上若隐若现的字迹线条 -->
+                        <line x1="-11" y1="-26" x2="11" y2="-26" stroke="#A68868" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+                        <line x1="-11" y1="-17" x2="8" y2="-17" stroke="#A68868" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
+                        <line x1="-11" y1="14" x2="10" y2="14" stroke="#A68868" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+                        <line x1="-11" y1="23" x2="6" y2="23" stroke="#A68868" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+                      </g>
+                      <!-- 玻璃瓶身通透反光高光 -->
+                      <path d="M44 102 L44 192" stroke="rgba(255,255,255,0.72)" stroke-width="4" stroke-linecap="round"/>
+                      <path d="M120 112 L120 146" stroke="rgba(255,255,255,0.42)" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <div style="margin-top:8px;font-size:14.5px;font-weight:500;letter-spacing:0.06em">轻点透明精油瓶，取出小卷纸</div>
+                  <div style="margin-top:6px;font-size:12px;opacity:0.75">里面藏着芳疗师 ${activeLog.therapist} 当天写给你的寄语</div>
+                `
+                    : `
+                  <!-- 状态 B：小卷纸缓缓展开，呈现芳疗师亲笔寄语 -->
+                  <div class="drift-scroll-letter">
+                    <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#9e9286">
+                      <span>${activeLog.dateStr}</span>
+                      <span>${activeLog.oilName} · ${activeLog.duration}</span>
+                    </div>
+                    <div style="height:1px;background:#ece0d2;margin:12px 0 16px"></div>
+                    <div style="font-family:'Songti SC','STSong',Georgia,serif;font-size:15.5px;line-height:1.9;color:#261f1a">
+                      「${activeLog.message}」
+                    </div>
+                    <div style="margin-top:16px;text-align:right;font-size:12.5px;color:#8c5a3c;font-weight:500">
+                      —— 芳疗师 ${activeLog.therapist} · ${activeLog.store}
+                    </div>
+                    <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                      <button
+                        type="button"
+                        style="height:40px;border-radius:999px;border:1px solid #dfd3c6;background:#ffffff;color:#5d4d42;font-size:13px;cursor:pointer"
+                        onclick="state.driftOpened=false;render()"
+                      >合回瓶中</button>
+                      <button
+                        type="button"
+                        style="height:40px;border-radius:999px;border:0;background:#8c5a3c;color:#ffffff;font-size:13px;font-weight:500;cursor:pointer"
+                        onclick="closeDriftBottle();openPureProductDetail('${activeLog.oilId}','proj_camellia_90','mine')"
+                      >再约同款香气</button>
+                    </div>
+                  </div>
+                `
+                }
+                <button
+                  type="button"
+                  style="margin-top:18px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.14);color:#ffffff;font-size:18px;cursor:pointer"
+                  onclick="closeDriftBottle()"
+                >×</button>
+              </div>
+            </div>
+          `
+              : ''
+          }
+        </div>
+      `;
+    }
+
     /* ================= 线上第 4 栏：我的 Tab（1:1 保持线上 pages/my/index.vue 原状） ================= */
     function renderMine() {
       const origMenus = [
@@ -11143,6 +11574,17 @@
                 <div class="orig-my-leading2">与隅间相伴 186 天，共赴 8 次小隐/90min</div>
               </div>
             </div>
+
+            <button type="button" class="cal-entry-card" onclick="openSubpage('serviceCalendar','mine')">
+              <div>
+                <div style="font-size:14.5px;font-weight:600;color:#261f1a">我的服务日历 · 香气漂流瓶</div>
+                <div style="font-size:11.5px;color:#7a6a5e;margin-top:3px">本月已打卡 4 次 · 点小瓶拆开芳疗师卷纸寄语</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+                <img src="./assets/nobg-camellia.png?v=2" alt="" style="height:34px;width:auto;object-fit:contain" />
+                <span style="font-size:14px;color:#8c5a3c">›</span>
+              </div>
+            </button>
 
             <div class="co-mine-shelf">
               <div style="display:flex;justify-content:space-between;align-items:center">
@@ -11880,6 +12322,7 @@
       else if (state.tab === 'confirm') screen = renderConfirmBookingPage();
       else if (state.tab === 'schedule') screen = renderSchedule();
       else if (state.tab === 'orders') screen = renderOrders();
+      else if (state.tab === 'serviceCalendar') screen = renderServiceCalendarPage();
       else if (state.tab === 'notes') screen = renderNotes();
       else if (state.tab === 'myOrders') screen = renderMyOrdersPage();
       else if (state.tab === 'coupons') screen = renderCouponsPage();
