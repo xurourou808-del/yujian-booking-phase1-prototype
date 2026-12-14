@@ -1267,7 +1267,7 @@
       margin: 0 auto;
       z-index: 40;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       height: calc(58px + env(safe-area-inset-bottom, 0px));
       padding: 5px 6px calc(4px + env(safe-area-inset-bottom, 0px));
       border-top: 1px solid #f0eff2;
@@ -2957,7 +2957,7 @@
       background: #faf8f3;
       border-top: 1px solid #efeae0;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       z-index: 40;
     }
     .ed-text-tab {
@@ -9872,7 +9872,7 @@
 
     /* ================= 底部 5 栏主导航：首页保持极简纯文字底栏，其余 Tab 保持线上原版白底图标栏 ================= */
     function renderBottomNav() {
-      const mainTabs = ['home', 'therapists', 'mall', 'gift', 'mine'];
+      const mainTabs = ['home', 'goods', 'gift', 'mine'];
       if (!mainTabs.includes(state.tab)) return '';
 
       const switchMainTab = (t) => `state.showBookingBagDrawer=false;state.showMallCartDrawer=false;state.tab='${t}';window.scrollTo(0,0);render()`;
@@ -9884,12 +9884,8 @@
               <span>首页</span>
               <span class="ed-text-tab__dot"></span>
             </button>
-            <button type="button" class="ed-text-tab" onclick="${switchMainTab('therapists')}">
-              <span>芳疗师</span>
-              <span class="ed-text-tab__dot"></span>
-            </button>
-            <button type="button" class="ed-text-tab" onclick="${switchMainTab('mall')}">
-              <span>商城</span>
+            <button type="button" class="ed-text-tab" onclick="${switchMainTab('goods')}">
+              <span>货架</span>
               <span class="ed-text-tab__dot"></span>
             </button>
             <button type="button" class="ed-text-tab" onclick="${switchMainTab('gift')}">
@@ -9910,15 +9906,9 @@
             <img src="./assets/${state.tab === 'home' ? 'icon-home-selected.png' : 'icon-home.png'}" alt="" />
             <span>首页</span>
           </button>
-          <button type="button" class="${state.tab === 'therapists' ? 'is-active' : ''}" onclick="${switchMainTab('therapists')}">
-            <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="${state.tab === 'therapists' ? '#1a1a1a' : '#9c98a6'}" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-            </svg>
-            <span>芳疗师</span>
-          </button>
-          <button type="button" class="${state.tab === 'mall' ? 'is-active' : ''}" onclick="${switchMainTab('mall')}">
-            <img src="./assets/${state.tab === 'mall' ? 'icon-goods-selected.png' : 'icon-goods.png'}" alt="" />
-            <span>商城</span>
+          <button type="button" class="${state.tab === 'goods' ? 'is-active' : ''}" onclick="${switchMainTab('goods')}">
+            <img src="./assets/${state.tab === 'goods' ? 'icon-goods-selected.png' : 'icon-goods.png'}" alt="" />
+            <span>货架</span>
           </button>
           <button type="button" class="${state.tab === 'gift' ? 'is-active' : ''}" onclick="${switchMainTab('gift')}">
             <img src="./assets/icon-gift.svg" alt="" style="opacity:${state.tab === 'gift' ? '1' : '0.72'}" />
@@ -10464,9 +10454,8 @@
       const prevOilScroll = state.tab === 'home' ? (document.getElementById('oilCarousel')?.scrollLeft || 0) : 0;
       let screen = '';
       if (state.tab === 'home') screen = renderHome();
-      else if (state.tab === 'therapists') screen = renderTherapistsTab();
-      else if (state.tab === 'therapistDetail') screen = renderTherapistDetailPage();
-      else if (state.tab === 'mall' || state.tab === 'goods') screen = renderMallTab();
+      else if (state.tab === 'goods') screen = renderGoodsTab();
+      else if (state.tab === 'mall') screen = renderMallTab();
       else if (state.tab === 'gift') screen = renderGiftTab();
       else if (state.tab === 'giftShare') screen = renderGiftSharePage();
       else if (state.tab === 'myGiftWallet') screen = renderMyGiftWalletPage();
