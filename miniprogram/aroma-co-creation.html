@@ -5689,23 +5689,38 @@
       }
     ];
 
-    /* 现有小程序「商品」Tab 原状数据（按 SPA 小隐 -> SPA_XH 小恍 -> OIL 精油 排序） */
+    /* 真实后台（e.yujianspa.com）在售小程序商品类目与 SKU（无小恍，100% 对齐线上上架中商品） */
     const GOODS_CATEGORIES = [
-      { code: 'SPA', name: '小隐' },
-      { code: 'SPA_XH', name: '小恍' },
-      { code: 'OIL', name: '精油' }
+      { code: 'SEASONAL', name: '当季新品' },
+      { code: 'CLASSIC', name: '经典香气' },
+      { code: 'CARD', name: '超值次卡' },
+      { code: 'UPGRADE', name: '升级体验' }
     ];
 
     const STORE_GOODS = [
-      { id: 'gd_xy90', cat: 'SPA', title: '全身精油SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '正背面全身经络芳疗抚触，含欢迎茶礼与热敷松筋', price: 368, origin: 398, addCardUses: 1 },
-      { id: 'gd_xy60', cat: 'SPA', title: '全身精油SPA', minutes: 60, regionMode: '全身 / 躺式', memo: '背面肩颈腰背核心释压松解', price: 268, origin: 298, addCardUses: 1 },
-      { id: 'gd_xy3c', cat: 'SPA', title: '小隐 · 全身SPA三次卡', minutes: 90, regionMode: '躺式', memo: '90分钟 × 3次 · 全城门店通用', price: 899, origin: 1104, addCardUses: 3 },
-      { id: 'gd_xh60', cat: 'SPA_XH', title: '头肩颈深层舒缓', minutes: 60, regionMode: '头肩颈 / 躺式', memo: '头皮经络 + 肩颈斜方肌精细松解', price: 238, origin: 268, addCardUses: 1 },
-      { id: 'gd_xh45', cat: 'SPA_XH', title: '头部芳香舒压', minutes: 45, regionMode: '头部 / 躺式', memo: '缓解久坐办公头昏眼胀与紧绷感', price: 188, origin: 218, addCardUses: 1 },
-      { id: 'gd_oil1', cat: 'OIL', title: '天然植物复方精油 · 30ml', minutes: 0, regionMode: '', memo: '院线同款调配植物精油，居家扩香与护理皆宜', price: 198, origin: 238, addCardUses: 0 }
+      // 当季新品（均可直接预约）
+      { id: '100126091203', cat: 'SEASONAL', title: '「桂与山茶」粉晶盐石舒压SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '桂与山茶植物精油 + 喜马拉雅粉晶盐石热疗', price: 208, origin: 378, addCardUses: 1, bookable: true, oilId: 'camellia', projId: 'proj_crystal_90', img: './assets/osmanthus-crystal-rock-card.jpg' },
+      { id: '100125815610', cat: 'SEASONAL', title: '「桂与山茶」植物香气舒压SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '温润花香 · 全身植物精油舒压抚触', price: 188, origin: 338, addCardUses: 1, bookable: true, oilId: 'camellia', projId: 'proj_camellia_90', img: './assets/realbottle-oil-camellia.jpg' },
+      { id: '100071767574', cat: 'SEASONAL', title: '「艾草与姜」植物香气舒压SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '草木辛香暖而不燥 · 温通驱寒舒压', price: 188, origin: 338, addCardUses: 1, bookable: true, oilId: 'mugwort', projId: 'proj_camellia_90', img: './assets/realbottle-oil-mugwort.jpg' },
+
+      // 经典香气（均可直接预约）
+      { id: '100023827726', cat: 'CLASSIC', title: '植物香气舒压SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '门店 6 款植物复方精油任选 · 全身深度放松', price: 178, origin: 328, addCardUses: 1, bookable: true, oilId: 'lullaby', projId: 'proj_camellia_90', img: './assets/realbottle-oil-lullaby.jpg' },
+      { id: '100023828856', cat: 'CLASSIC', title: '植物香气舒压SPA', minutes: 60, regionMode: '全身 / 躺式', memo: '核心肩颈腰背植物精油舒压', price: 158, origin: 228, addCardUses: 1, bookable: true, oilId: 'rainbow', projId: 'proj_camellia_60', img: './assets/realbottle-oil-rainbow.jpg' },
+      { id: '100107909825', cat: 'CLASSIC', title: '「新店特惠」植物香气舒压SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '新店专享 · 全身植物香气舒压', price: 168, origin: 328, addCardUses: 1, bookable: true, oilId: 'forest', projId: 'proj_camellia_90', img: './assets/realbottle-oil-forest.jpg' },
+      { id: '100088504209', cat: 'CLASSIC', title: '项目加时券', minutes: 30, regionMode: '全身 / 躺式', memo: '需搭配主服务项目延长 30 分钟', price: 68, origin: 108, addCardUses: 0, bookable: false, img: './assets/realbottle-oil-rose.jpg' },
+
+      // 超值次卡（组合商品，直接选购）
+      { id: '100084469156', cat: 'CARD', title: '三次卡·精油任选', minutes: 90, regionMode: '90min × 3次', memo: '3次 90分钟植物香气舒压SPA · 全国门店通用', price: 520, origin: 984, addCardUses: 3, bookable: false, img: './assets/card-face-classic.jpg' },
+      { id: '100122766891', cat: 'CARD', title: '十次卡·赠2张30分钟加时券', minutes: 90, regionMode: '90min × 10次 + 加时券×2', memo: '10次 90分钟SPA + 2张30分钟加时券', price: 1688, origin: 3280, addCardUses: 10, bookable: false, img: './assets/card-face-aroma.jpg' },
+      { id: '100077159087', cat: 'CARD', title: '十次卡·赠精油礼盒', minutes: 90, regionMode: '90min × 10次 + 精油礼盒', memo: '10次 90分钟植物香气舒压SPA · 赠精油礼盒', price: 1688, origin: 3280, addCardUses: 10, bookable: false, img: './assets/card-face-breeze.jpg' },
+
+      // 升级体验 & 精油礼盒（直接选购）
+      { id: '100126117966', cat: 'UPGRADE', title: '喜马拉雅·粉晶盐石热疗【需叠加项目使用】', minutes: 0, regionMode: '升级体验 · 不计入时长', memo: '搭配主项目使用，喜马拉雅粉晶盐石温热导引', price: 39.9, origin: 68, addCardUses: 0, bookable: false, img: './assets/osmanthus-crystal-rock-card.jpg' },
+      { id: '100078767807', cat: 'UPGRADE', title: '此刻气味·精油礼盒', minutes: 0, regionMode: '居家香氛礼盒', memo: '隅间院线同款植物复方精油礼盒', price: 198, origin: 298, addCardUses: 0, bookable: false, img: './assets/realbottle-oil-camellia.jpg' },
+      { id: '100076824218', cat: 'UPGRADE', title: '精油升级', minutes: 0, regionMode: '当季限定精油升级', memo: '单次服务升级当季限定复方植物精油', price: 9.9, origin: 39.9, addCardUses: 0, bookable: false, img: './assets/realbottle-oil-mugwort.jpg' }
     ];
 
-    /* 现有小程序「轻松卡」Tab 原状数据（对齐 Prototype.tsx & 轻松卡 1.1） */
+    /* 现有小程序「轻松卡」Tab 真实在售数据（对齐 e.yujianspa.com） */
     const GIFT_FACES = [
       { id: 'breeze', name: '晚风', img: './assets/card-face-breeze.jpg' },
       { id: 'classic', name: '隅间经典', img: './assets/card-face-classic.jpg' },
@@ -5713,11 +5728,12 @@
     ];
     const GIFT_GOODS_CATS = ['次卡', '当季新品', '经典香气', '精油'];
     const GIFT_PRODUCTS = [
-      { id: 'gp_3', cat: '次卡', title: '3次卡·精油任选', price: 520, origin: 699, addCardUses: 3, img: './assets/goods-thumb-1.jpg' },
-      { id: 'gp_10', cat: '次卡', title: '10次卡·精油任选', price: 1688, origin: 2380, addCardUses: 10, img: './assets/goods-thumb-1.jpg' },
-      { id: 'gp_new', cat: '当季新品', title: '春序山林·全身SPA 90分钟', price: 368, origin: 408, addCardUses: 1, img: './assets/goods-thumb-2.jpg' },
-      { id: 'gp_classic', cat: '经典香气', title: '小隐·全身精油SPA 90分钟', price: 338, origin: 368, addCardUses: 1, img: './assets/goods-thumb-2.jpg' },
-      { id: 'gp_oil', cat: '精油', title: '隅间植物复方精油礼盒', price: 328, origin: 396, addCardUses: 0, img: './assets/goods-banner-2.jpg' }
+      { id: 'gp_3', cat: '次卡', title: '三次卡·精油任选', price: 520, origin: 984, addCardUses: 3, img: './assets/card-face-classic.jpg' },
+      { id: 'gp_10', cat: '次卡', title: '十次卡·赠2张30分钟加时券', price: 1688, origin: 3280, addCardUses: 10, img: './assets/card-face-aroma.jpg' },
+      { id: 'gp_new1', cat: '当季新品', title: '「桂与山茶」粉晶盐石舒压SPA·90min', price: 208, origin: 378, addCardUses: 1, img: './assets/osmanthus-crystal-rock-card.jpg' },
+      { id: 'gp_new2', cat: '当季新品', title: '「桂与山茶」植物香气舒压SPA·90min', price: 188, origin: 338, addCardUses: 1, img: './assets/realbottle-oil-camellia.jpg' },
+      { id: 'gp_classic', cat: '经典香气', title: '植物香气舒压SPA·90min', price: 178, origin: 328, addCardUses: 1, img: './assets/realbottle-oil-lullaby.jpg' },
+      { id: 'gp_oil', cat: '精油', title: '此刻气味·精油礼盒', price: 198, origin: 298, addCardUses: 0, img: './assets/realbottle-oil-mugwort.jpg' }
     ];
     const GIFT_CITIES = ['杭州市', '上海市', '宁波市', '苏州市'];
     const BLESSING_PRESETS = [
@@ -6357,7 +6373,7 @@
       showBagSheet: false,
       showCitySheet: false,
       giftUseChoiceProductId: '',
-      goodsCat: 'SPA',
+      goodsCat: 'SEASONAL',
       goodsCart: {},
       giftView: 'shop', // 'shop' | 'wallet'
       giftWalletTab: 'received', // 'received' | 'purchased'
@@ -7890,11 +7906,11 @@
                 <img class="bb-mag-thumb" src="./assets/realbottle-oil-camellia.jpg" alt="桂雨山茶" />
                 <div class="bb-mag-body">
                   <div>
-                    <div class="bb-mag-title">桂与山茶 · 舒压芳疗</div>
-                    <div class="bb-mag-en">OSMANTHUS × CAMELLIA SPA</div>
+                    <div class="bb-mag-title">「桂与山茶」植物香气舒压SPA</div>
+                    <div class="bb-mag-en">OSMANTHUS × CAMELLIA · 90MIN</div>
                   </div>
                   <div class="bb-mag-foot">
-                    <span>¥ 258</span>
+                    <span>¥ 188</span>
                     <span style="font-weight:300;color:#8f867d">→</span>
                   </div>
                 </div>
@@ -7918,11 +7934,11 @@
                 <img class="bb-mag-thumb" src="./assets/osmanthus-crystal-rock-card.jpg" alt="粉晶热石" />
                 <div class="bb-mag-body">
                   <div>
-                    <div class="bb-mag-title">粉晶热石 · 冬季限定</div>
-                    <div class="bb-mag-en">ROSE QUARTZ WARM THERAPY</div>
+                    <div class="bb-mag-title">「桂与山茶」粉晶盐石舒压SPA</div>
+                    <div class="bb-mag-en">ROSE QUARTZ WARM THERAPY · 90MIN</div>
                   </div>
                   <div class="bb-mag-foot">
-                    <span>¥ 298</span>
+                    <span>¥ 208</span>
                     <span style="font-weight:300;color:#8f867d">→</span>
                   </div>
                 </div>
@@ -10141,20 +10157,14 @@
                       const qty = state.goodsCart[item.id] || 0;
                       const thumb = item.img || thumbPool[idx % thumbPool.length];
                       const enSub = `${item.minutes ? item.minutes + 'MIN · ' : ''}${item.regionMode || 'YUJIAN BOTANICAL SPA'}`;
-                      const isBookableSpa = (item.cat === 'SPA' || item.cat === 'SPA_XH') && item.id !== 'gd_xy3c';
-                      const mappedProjId =
-                        item.id === 'gd_xy90'
-                          ? 'proj_camellia_90'
-                          : item.id === 'gd_xy60'
-                          ? 'proj_camellia_60'
-                          : item.id === 'gd_xh60'
-                          ? 'proj_wanfeng_60'
-                          : 'proj_wanfeng_90';
+                      const isBookableSpa = !!item.bookable;
+                      const mappedOilId = item.oilId || state.activeOilId || 'camellia';
+                      const mappedProjId = item.projId || 'proj_camellia_90';
                       return `
                         <article
                           class="bb-goods-card"
                           style="cursor:pointer"
-                          onclick="${isBookableSpa ? `openSelectStoreForBooking(state.activeOilId || 'camellia', '${mappedProjId}', 'goods')` : ''}"
+                          onclick="${isBookableSpa ? `openSelectStoreForBooking('${mappedOilId}', '${mappedProjId}', 'goods')` : ''}"
                         >
                           <img class="bb-goods-thumb" src="${thumb}" alt="${item.title}" />
                           <div class="bb-goods-info">
@@ -10167,7 +10177,7 @@
                                   ? `<button
                                       type="button"
                                       style="padding:5px 13px;border-radius:3px;border:1px solid #8c5a3c;background:#ffffff;color:#8c5a3c;font-size:12px;font-weight:500;letter-spacing:0.04em;cursor:pointer"
-                                      onclick="event.stopPropagation();openSelectStoreForBooking(state.activeOilId || 'camellia', '${mappedProjId}', 'goods')"
+                                      onclick="event.stopPropagation();openSelectStoreForBooking('${mappedOilId}', '${mappedProjId}', 'goods')"
                                     >去预约</button>`
                                   : qty > 0
                                   ? `<div style="display:inline-flex;align-items:center;gap:12px" onclick="event.stopPropagation()">
