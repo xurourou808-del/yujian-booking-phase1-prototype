@@ -4662,6 +4662,538 @@
       color: #222225;
     }
 
+    /* ====== 蓝瓶极简杂志风 × 隅间暖棕芳疗视觉体系 ====== */
+    .bb-splash {
+      position: fixed;
+      inset: 0;
+      max-width: 430px;
+      margin: 0 auto;
+      z-index: 999;
+      background: #3a2a20 url('./assets/official-osmanthus-crystal-bg.jpg') center/cover no-repeat;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 58px 26px 42px;
+      color: #ffffff;
+      transition: opacity 520ms ease, visibility 520ms ease;
+    }
+
+    .bb-splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .bb-splash::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(36, 25, 18, 0.42) 0%, rgba(36, 25, 18, 0.08) 45%, rgba(36, 25, 18, 0.52) 100%);
+      pointer-events: none;
+    }
+
+    .bb-splash > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .bb-splash-title {
+      margin-top: 24px;
+      font-size: 27px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0.08em;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .bb-splash-foot {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .bb-splash-sub {
+      font-size: 19px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+    }
+
+    .bb-splash-en {
+      margin-top: 4px;
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      opacity: 0.82;
+    }
+
+    .bb-splash-skip {
+      margin-top: 22px;
+      padding: 7px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: rgba(36, 25, 18, 0.22);
+      backdrop-filter: blur(6px);
+      color: #ffffff;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    /* 首页：全屏下滑画册式翻屏（对标小蓝瓶杂志感） */
+    .bb-home-scroll {
+      height: 100vh;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      background: #f7f4ef;
+    }
+
+    .bb-home-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bb-slide {
+      position: relative;
+      height: 100vh;
+      min-height: 680px;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 54px 24px calc(82px + env(safe-area-inset-bottom, 0px));
+      overflow: hidden;
+    }
+
+    .bb-slide--photo {
+      background-size: cover;
+      background-position: center 30%;
+      transition: background-image 480ms ease;
+    }
+
+    .bb-slide--photo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(247, 243, 237, 0.52) 0%,
+        rgba(247, 243, 237, 0.06) 28%,
+        rgba(247, 243, 237, 0.1) 58%,
+        rgba(247, 243, 237, 0.88) 84%,
+        rgba(247, 243, 237, 0.96) 100%
+      );
+      pointer-events: none;
+    }
+
+    .bb-slide--warm {
+      background-size: cover;
+      background-position: center;
+      color: #ffffff;
+    }
+
+    .bb-slide--warm::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(46, 33, 24, 0.34) 0%,
+        rgba(46, 33, 24, 0.05) 38%,
+        rgba(46, 33, 24, 0.36) 76%,
+        rgba(46, 33, 24, 0.62) 100%
+      );
+      pointer-events: none;
+    }
+
+    .bb-slide--light {
+      background: #f8f6f2;
+      color: #261f1a;
+    }
+
+    .bb-slide > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .bb-top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .bb-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bb-headline {
+      margin-top: 22px;
+      font-size: 27px;
+      font-weight: 400;
+      line-height: 1.48;
+      letter-spacing: 0.06em;
+    }
+
+    .bb-audio-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(46, 35, 28, 0.18);
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .bb-audio-btn.playing .wave-bar:nth-child(1) { animation: soundWave 1s infinite ease-in-out; }
+    .bb-audio-btn.playing .wave-bar:nth-child(2) { animation: soundWave 0.82s infinite ease-in-out 0.16s; }
+    .bb-audio-btn.playing .wave-bar:nth-child(3) { animation: soundWave 1.08s infinite ease-in-out 0.28s; }
+
+    .bb-down-cue {
+      position: absolute;
+      left: 50%;
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 4;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* 首页第 2 屏：极简会员白卡（致敬图 2） */
+    .bb-member-still {
+      position: absolute;
+      right: -18px;
+      top: 26%;
+      width: 240px;
+      height: 240px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      opacity: 0.94;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .bb-white-banner {
+      width: 100%;
+      padding: 20px 22px;
+      border-radius: 3px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(38, 31, 26, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #261f1a;
+      font-size: 14.5px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: 0;
+      text-align: left;
+    }
+
+    /* 首页第 3 屏：底部横滑杂志白卡（致敬图 1） */
+    .bb-card-rail {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 4px 0;
+      scrollbar-width: none;
+    }
+
+    .bb-card-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bb-mag-card {
+      flex: 0 0 88%;
+      scroll-snap-align: start;
+      background: #ffffff;
+      border-radius: 4px;
+      padding: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+      color: #261f1a;
+      box-shadow: 0 10px 28px rgba(38, 31, 26, 0.12);
+      cursor: pointer;
+      border: 0;
+      text-align: left;
+    }
+
+    .bb-mag-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 2px;
+      object-fit: cover;
+      background: #f5f2ed;
+      flex-shrink: 0;
+    }
+
+    .bb-mag-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2px 0;
+    }
+
+    .bb-mag-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: #261f1a;
+    }
+
+    .bb-mag-en {
+      margin-top: 3px;
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: #a39a91;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bb-mag-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #261f1a;
+    }
+
+    /* 货架 Tab：蓝瓶极简商品列表（致敬图 3） */
+    .bb-goods-page {
+      min-height: 100vh;
+      background: #f9f7f4;
+      padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bb-goods-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #ffffff;
+      padding-top: 14px;
+    }
+
+    .bb-store-row {
+      padding: 0 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .bb-store-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #261f1a;
+    }
+
+    .bb-store-dist {
+      font-size: 13px;
+      color: #8f867d;
+    }
+
+    .bb-cat-bar {
+      display: flex;
+      gap: 24px;
+      padding: 0 18px;
+      border-bottom: 1px solid #efebe5;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .bb-cat-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bb-cat-tab {
+      position: relative;
+      padding: 10px 0 12px;
+      border: 0;
+      background: transparent;
+      font-size: 14px;
+      color: #8f867d;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .bb-cat-tab.active {
+      color: #261f1a;
+      font-weight: 600;
+    }
+
+    .bb-cat-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: #8c5a3c;
+    }
+
+    .bb-goods-sec {
+      padding: 20px 18px 4px;
+    }
+
+    .bb-goods-sec-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #261f1a;
+      margin-bottom: 14px;
+    }
+
+    .bb-goods-card {
+      background: #ffffff;
+      border-radius: 4px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .bb-goods-thumb {
+      width: 74px;
+      height: 74px;
+      border-radius: 2px;
+      object-fit: cover;
+      background: #f5f2ed;
+      flex-shrink: 0;
+    }
+
+    .bb-goods-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bb-goods-en {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: #b0a79e;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bb-goods-title {
+      margin-top: 4px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #261f1a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bb-goods-foot {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bb-goods-price {
+      font-size: 15px;
+      font-weight: 500;
+      color: #261f1a;
+    }
+
+    .bb-plus-btn {
+      width: 26px;
+      height: 26px;
+      border: 0;
+      background: transparent;
+      color: #261f1a;
+      font-size: 20px;
+      font-weight: 300;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .bb-cart-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+      width: 100%;
+      max-width: 430px;
+      background: #261f1a;
+      color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 38;
+    }
+
+    /* 超细线透明/白底 4 栏底栏（对标图 1-3） */
+    .bb-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: calc(58px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+      background: #ffffff;
+      border-top: 1px solid #efebe5;
+    }
+
+    .bb-tabbar.is-home {
+      background: linear-gradient(180deg, rgba(247, 243, 237, 0) 0%, rgba(247, 243, 237, 0.78) 45%, rgba(247, 243, 237, 0.94) 100%);
+      border-top: 0;
+    }
+
+    .bb-tab-btn {
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      color: #a39a91;
+      cursor: pointer;
+    }
+
+    .bb-tab-btn.active {
+      color: #261f1a;
+      font-weight: 500;
+    }
+
+    .bb-tab-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 1.45;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     /* ====== 共创修订版增量样式（严格沿用明亮治愈暖棕调性） ====== */
     .co-member-pill {
       display: inline-flex;
@@ -4988,6 +5520,21 @@
   </style>
 </head>
 <body>
+  <div id="bbSplash" class="bb-splash">
+    <div>
+      <svg width="20" height="34" viewBox="0 0 20 34" fill="#d9a87e" aria-hidden="true">
+        <rect x="6" y="1" width="8" height="6" rx="1.5"/>
+        <rect x="7" y="7" width="6" height="3"/>
+        <path d="M4 13a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V13z"/>
+      </svg>
+      <div class="bb-splash-title">用香气<br/>开启松弛</div>
+    </div>
+    <div class="bb-splash-foot">
+      <div class="bb-splash-sub">桂雨山茶 陪你入冬</div>
+      <div class="bb-splash-en">YUJIAN BOTANICAL AROMA SPA</div>
+      <button type="button" class="bb-splash-skip" onclick="document.getElementById('bbSplash').classList.add('hidden')">跳过</button>
+    </div>
+  </div>
   <div id="app"></div>
 
   <script>
@@ -7111,105 +7658,150 @@
       render();
     }
 
-    /* ================= Tab 1：共创版首页（欢迎加入上移 + 中部留白 + 桂雨山茶下移 + 无框精油瓶平铺4款横滑遇见彩虹） ================= */
+    /* ================= Tab 1：蓝瓶杂志极简风 × 隅间植物香气首页（整屏下滑翻页 + 精油瓶选香） ================= */
     function renderHome() {
       const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
       const activeOil = COCREATE_HOME_OILS.find((o) => o.id === state.activeOilId) || COCREATE_HOME_OILS[0];
-      const hasBag = state.bookingBag && state.bookingBag.length > 0;
-      const firstOrderDateShort =
-        state.orders.length > 0
-          ? state.orders[0].dateLabel
-              .split('（')[0]
-              .replace('月', '.')
-              .replace('日', '')
-          : '';
+      const bottleMark = (color) => `
+        <svg width="16" height="28" viewBox="0 0 20 34" fill="${color}" aria-hidden="true">
+          <rect x="6" y="1" width="8" height="6" rx="1.5"/>
+          <rect x="7" y="7" width="6" height="3"/>
+          <path d="M4 13a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V13z"/>
+        </svg>
+      `;
 
       return `
-        <main
-          id="edHomeRoot"
-          class="ed-home"
-          style="background-image:url('${activeOil.bgImg}');padding-bottom:calc(${hasBag ? '138px' : '86px'} + env(safe-area-inset-bottom, 0px))"
-        >
-          <div class="ed-home__top-fade"></div>
-          <div class="ed-home__bot-fade"></div>
-
-          <header class="co-home-top">
-            <div class="co-home-top-row">
-              <button type="button" class="co-member-pill" onclick="state.tab='mine';window.scrollTo(0,0);render()">
-                <span style="width:6px;height:6px;border-radius:50%;background:#e8be8c"></span>
-                <span>欢迎加入隅间会员</span>
-              </button>
-
-              <button
-                type="button"
-                class="ed-home__music-btn ${state.audioPlaying ? 'playing' : ''}"
-                aria-label="疗愈音乐开关"
-                onclick="toggleHealingAudio()"
-              >
-                <span class="wave-bar" style="height:6px;background:#7d6352"></span>
-                <span class="wave-bar" style="height:13px;background:#7d6352"></span>
-                <span class="wave-bar" style="height:9px;background:#7d6352"></span>
-                <span class="wave-bar" style="height:16px;background:#7d6352"></span>
-                <span class="wave-bar" style="height:7px;background:#7d6352"></span>
-              </button>
-            </div>
-
-            <div class="co-home-brand-line">
-              <div>
-                <div class="co-home-brand">隅 间</div>
-                <div class="co-home-sub">植物香气舒压 SPA</div>
-              </div>
-              <button type="button" class="ed-home__store" onclick="openStoreSwitcherOnly('home')">
-                <span>📍 ${store.name} · ${store.distance}</span>
-                <span style="font-size:10px">▾</span>
-              </button>
-            </div>
-          </header>
-
-          <!-- 中部全部留白 -->
-          <div class="co-home-space"></div>
-
-          <section class="ed-home__bottom">
-            <div class="ed-whisper-bar">
-              ${
-                state.orders.length > 0
-                  ? `<button type="button" class="ed-whisper-chip" onclick="openSubpage('orders','home')">
-                      <span style="color:#aa7650">●</span>
-                      <span>${firstOrderDateShort} ${state.orders[0].startTime} 待到店 &gt;</span>
-                    </button>`
-                  : ''
-              }
-              <button type="button" class="ed-whisper-chip" onclick="state.unreadNote=false;openSubpage('notes','home')">
-                <span style="color:#aa7650">✉</span>
-                <span>${state.unreadNote ? '芳疗师的信 · 领香气礼物 &gt;' : '芳疗师的信 &gt;'}</span>
-              </button>
-            </div>
-
-            <!-- 桂雨山茶等标题整体下移至瓶身正上方 -->
-            <div class="co-home-oil-head">
-              <div>
-                <div class="co-home-oil-title">${activeOil.name}</div>
-                <div class="co-home-oil-quote">${activeOil.impression}</div>
-              </div>
-              <span class="co-home-track">♪ ${activeOil.track}</span>
-            </div>
-
-            <!-- 回到无框精油瓶造型：平铺 4 款，横滑出现「遇见彩虹」 -->
-            <div class="co-bottle-rail" aria-label="横向滑动选择植物精油">
-              ${COCREATE_HOME_OILS.map(
-                (oil) => `
+        <main class="bb-home-scroll">
+          <!-- 第 1 屏：极简全屏植物香气选香（点一下切氛围与配乐，再点进详情） -->
+          <section class="bb-slide bb-slide--photo" style="background-image:url('${activeOil.bgImg}')">
+            <div>
+              <div class="bb-top-bar">
+                <div class="bb-mark">${bottleMark('#8c5a3c')}</div>
                 <button
                   type="button"
-                  class="co-bottle-item ${oil.id === activeOil.id ? 'active' : ''}"
-                  onclick="handleCoBottleTap('${oil.id}')"
+                  class="bb-audio-btn ${state.audioPlaying ? 'playing' : ''}"
+                  aria-label="疗愈音乐开关"
+                  onclick="toggleHealingAudio()"
                 >
-                  <div class="co-bottle-fig">
-                    <img class="co-bottle-img" src="${oil.bottleImg}" alt="${oil.name}" />
-                  </div>
-                  <span class="co-bottle-name">${oil.name}</span>
+                  <span class="wave-bar" style="height:6px;background:#6b4f3d"></span>
+                  <span class="wave-bar" style="height:12px;background:#6b4f3d"></span>
+                  <span class="wave-bar" style="height:8px;background:#6b4f3d"></span>
                 </button>
-              `
-              ).join('')}
+              </div>
+              <div class="bb-headline" style="color:#261f1a">撷取<br/>片刻松弛</div>
+            </div>
+
+            <!-- 中部大面积纯净呼吸留白 -->
+            <div style="flex:1"></div>
+
+            <div>
+              <div class="co-home-oil-head" style="padding:0 2px 4px">
+                <div>
+                  <div class="co-home-oil-title" style="font-size:20px;font-weight:500">${activeOil.name}</div>
+                  <div class="co-home-oil-quote" style="font-size:12px;color:#6f5f53">${activeOil.impression}</div>
+                </div>
+                <span style="font-size:11px;color:#8c5a3c;letter-spacing:0.04em">♪ ${activeOil.track}</span>
+              </div>
+
+              <!-- 回到无框真实精油瓶：默认平铺 4 款，横滑出现「遇见彩虹」 -->
+              <div class="co-bottle-rail" aria-label="横向滑动选择植物精油">
+                ${COCREATE_HOME_OILS.map(
+                  (oil) => `
+                  <button
+                    type="button"
+                    class="co-bottle-item ${oil.id === activeOil.id ? 'active' : ''}"
+                    onclick="handleCoBottleTap('${oil.id}')"
+                  >
+                    <div class="co-bottle-fig">
+                      <img class="co-bottle-img" src="${oil.bottleImg}" alt="${oil.name}" />
+                    </div>
+                    <span class="co-bottle-name">${oil.name}</span>
+                  </button>
+                `
+                ).join('')}
+              </div>
+            </div>
+
+            <div class="bb-down-cue">
+              <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="#6f5f53" stroke-width="1.4"><path d="M2 2l6 6 6-6"/></svg>
+            </div>
+          </section>
+
+          <!-- 第 2 屏：极简大留白会员页（致敬蓝瓶图 2） -->
+          <section class="bb-slide bb-slide--light">
+            <div>
+              <div class="bb-mark">${bottleMark('#8c5a3c')}</div>
+              <div class="bb-headline" style="color:#261f1a">欢迎加入<br/>隅间会员</div>
+            </div>
+
+            <img class="bb-member-still" src="./assets/realbottle-oil-camellia.jpg" alt="隅间植物精油" />
+
+            <button type="button" class="bb-white-banner" onclick="state.tab='mine';window.scrollTo(0,0);render()">
+              <span>「成为隅间会员，领取专享香气礼遇」</span>
+              <span style="font-size:18px;font-weight:300;color:#6f5f53">→</span>
+            </button>
+
+            <div class="bb-down-cue">
+              <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="#8f867d" stroke-width="1.4"><path d="M2 2l6 6 6-6"/></svg>
+            </div>
+          </section>
+
+          <!-- 第 3 屏：当季推荐与芳疗师的信杂志白卡（致敬蓝瓶图 1） -->
+          <section class="bb-slide bb-slide--warm" style="background-image:url('./assets/official-osmanthus-crystal-bg.jpg')">
+            <div>
+              <div class="bb-top-bar">
+                <div class="bb-mark">${bottleMark('#e7c39d')}</div>
+                <button
+                  type="button"
+                  style="border:0;background:transparent;color:rgba(255,255,255,0.9);font-size:12px;cursor:pointer"
+                  onclick="openStoreSwitcherOnly('home')"
+                >${store.name} · ${store.distance} ▾</button>
+              </div>
+              <div class="bb-headline" style="color:#ffffff">偏安一隅<br/>静听植物</div>
+            </div>
+
+            <div class="bb-card-rail">
+              <button type="button" class="bb-mag-card" onclick="openPureProductDetail('camellia','proj_camellia_90','home')">
+                <img class="bb-mag-thumb" src="./assets/realbottle-oil-camellia.jpg" alt="桂雨山茶" />
+                <div class="bb-mag-body">
+                  <div>
+                    <div class="bb-mag-title">桂雨山茶 · 舒压芳疗</div>
+                    <div class="bb-mag-en">OSMANTHUS × CAMELLIA SPA</div>
+                  </div>
+                  <div class="bb-mag-foot">
+                    <span>¥ 258</span>
+                    <span style="font-weight:300;color:#8f867d">→</span>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" class="bb-mag-card" onclick="state.unreadNote=false;openSubpage('notes','home')">
+                <img class="bb-mag-thumb" src="./assets/card-face-aroma.jpg" alt="芳疗师的信" />
+                <div class="bb-mag-body">
+                  <div>
+                    <div class="bb-mag-title">一封来自芳疗师的信</div>
+                    <div class="bb-mag-en">AROMA LETTER &amp; GIFT COUPON</div>
+                  </div>
+                  <div class="bb-mag-foot">
+                    <span style="font-size:12.5px;color:#8c5a3c">领同香礼券</span>
+                    <span style="font-weight:300;color:#8f867d">→</span>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" class="bb-mag-card" onclick="openPureProductDetail('camellia','proj_crystal_90','home')">
+                <img class="bb-mag-thumb" src="./assets/osmanthus-crystal-rock-card.jpg" alt="粉晶热石" />
+                <div class="bb-mag-body">
+                  <div>
+                    <div class="bb-mag-title">粉晶热石 · 冬季限定</div>
+                    <div class="bb-mag-en">ROSE QUARTZ WARM THERAPY</div>
+                  </div>
+                  <div class="bb-mag-foot">
+                    <span>¥ 298</span>
+                    <span style="font-weight:300;color:#8f867d">→</span>
+                  </div>
+                </div>
+              </button>
             </div>
           </section>
         </main>
@@ -9301,75 +9893,79 @@
     function renderGoodsTab() {
       const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
       let cartTotal = 0;
-      let cartOrigin = 0;
       let cartCount = 0;
       Object.entries(state.goodsCart).forEach(([gid, qty]) => {
         const g = STORE_GOODS.find((x) => x.id === gid);
         if (g && qty > 0) {
           cartTotal += g.price * qty;
-          cartOrigin += g.origin * qty;
           cartCount += qty;
         }
       });
 
+      const thumbPool = [
+        './assets/realbottle-oil-camellia.jpg',
+        './assets/realbottle-oil-wanfeng.jpg',
+        './assets/realbottle-oil-rose.jpg',
+        './assets/realbottle-oil-rainbow.jpg',
+        './assets/osmanthus-crystal-rock-card.jpg'
+      ];
+
       return `
-        <div class="orig-goods-page">
-          <div class="orig-goods-top-store">
-            <div class="orig-goods-store-bar" onclick="state.showStoreSheet=true;render()">
-              <div class="orig-goods-store-name">
-                <img class="ico-store" src="./assets/icon-store.png" alt="" />
+        <div class="bb-goods-page">
+          <header class="bb-goods-header">
+            <div class="bb-store-row" onclick="state.showStoreSheet=true;render()">
+              <div class="bb-store-name">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#261f1a"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
                 <span>${store.name}</span>
-                <span style="font-size:11px;margin-left:5px;color:#5b5968">▾</span>
+                <span style="font-weight:300;color:#8f867d">&gt;</span>
               </div>
-              <div style="color:#aba7b6;font-size:14px">${store.distance.replace('距您 ', '')}</div>
+              <div class="bb-store-dist">${store.distance.replace('距您 ', '')} ⌄</div>
             </div>
-          </div>
 
-          <div class="orig-goods-cat-tabs">
-            ${GOODS_CATEGORIES.map(
-              (c) => `
-              <button
-                type="button"
-                class="orig-goods-cat-tab ${state.goodsCat === c.code ? 'active' : ''}"
-                onclick="scrollToGoodsCat('${c.code}')"
-              >${c.name}</button>
-            `
-            ).join('')}
-          </div>
+            <div class="bb-cat-bar">
+              ${GOODS_CATEGORIES.map(
+                (c) => `
+                <button
+                  type="button"
+                  class="bb-cat-tab ${state.goodsCat === c.code ? 'active' : ''}"
+                  onclick="scrollToGoodsCat('${c.code}')"
+                >${c.name}</button>
+              `
+              ).join('')}
+            </div>
+          </header>
 
-          <div class="orig-goods-list">
-            ${GOODS_CATEGORIES.map((c, cIdx) => {
+          <div>
+            ${GOODS_CATEGORIES.map((c) => {
               const items = STORE_GOODS.filter((g) => g.cat === c.code);
               return `
-                <section id="orig-cat-${c.code}" class="orig-goods-cat-group ${cIdx < GOODS_CATEGORIES.length - 1 ? 'bordered' : ''}">
-                  <div class="orig-goods-cat-heading">${c.name}</div>
+                <section id="orig-cat-${c.code}" class="bb-goods-sec">
+                  <div class="bb-goods-sec-title">${c.name}</div>
                   ${items
-                    .map((item) => {
+                    .map((item, idx) => {
                       const qty = state.goodsCart[item.id] || 0;
+                      const thumb = item.img || thumbPool[idx % thumbPool.length];
+                      const enSub = `${item.minutes ? item.minutes + 'MIN · ' : ''}${item.regionMode || 'YUJIAN BOTANICAL SPA'}`;
                       return `
-                        <div>
-                          <div class="orig-goods-banner">
-                            <div style="font-size:16px;line-height:21px;font-weight:500">
-                              ${item.title}${item.minutes ? ` <span>· ${item.minutes}min</span>` : ''}
+                        <article class="bb-goods-card">
+                          <img class="bb-goods-thumb" src="${thumb}" alt="${item.title}" onclick="openPureProductDetail('camellia','proj_camellia_90','goods')" />
+                          <div class="bb-goods-info">
+                            <div class="bb-goods-en">${enSub}</div>
+                            <div class="bb-goods-title">${item.title}</div>
+                            <div class="bb-goods-foot">
+                              <span class="bb-goods-price">¥ ${item.price}</span>
+                              ${
+                                qty > 0
+                                  ? `<div style="display:inline-flex;align-items:center;gap:12px">
+                                      <button type="button" class="bb-plus-btn" onclick="changeGoodsQty('${item.id}', -1)">−</button>
+                                      <span style="font-size:13px;color:#261f1a">${qty}</span>
+                                      <button type="button" class="bb-plus-btn" onclick="changeGoodsQty('${item.id}', 1)">+</button>
+                                    </div>`
+                                  : `<button type="button" class="bb-plus-btn" aria-label="加入选购" onclick="changeGoodsQty('${item.id}', 1)">+</button>`
+                              }
                             </div>
-                            ${item.regionMode ? `<div style="font-size:12px;margin-top:5px">${item.regionMode}</div>` : ''}
-                            <div style="font-size:12px;margin-top:5px;color:rgba(26,26,26,0.45)">${item.memo}</div>
                           </div>
-                          <div class="orig-goods-pick-row">
-                            <div style="font-size:20px;color:#1a1a1a">
-                              ¥${item.price}<span style="color:#aba7b6;font-size:12px;margin-left:4px;text-decoration:line-through">¥${item.origin}</span>
-                            </div>
-                            ${
-                              qty > 0
-                                ? `<div class="stepper-row" style="width:95px;justify-content:space-between">
-                                    <button type="button" class="step-btn" style="border-color:#b57950;color:#b57950" onclick="changeGoodsQty('${item.id}', -1)">−</button>
-                                    <span style="font-size:13px;color:#1a1a1a">${qty}</span>
-                                    <button type="button" class="step-btn plus" style="background:#b57950;border-color:#b57950" onclick="changeGoodsQty('${item.id}', 1)">+</button>
-                                  </div>`
-                                : `<button type="button" class="orig-pick-btn" onclick="changeGoodsQty('${item.id}', 1)">选购</button>`
-                            }
-                          </div>
-                        </div>
+                        </article>
                       `;
                     })
                     .join('')}
@@ -9378,17 +9974,23 @@
             }).join('')}
           </div>
 
-          <div class="orig-bottom-confirm">
-            <div style="font-size:24px;color:#1a1a1a">
-              ¥${cartTotal}
-              ${
-                cartOrigin > 0
-                  ? `<span style="color:#aba7b6;font-size:12px;margin-left:4px;text-decoration:line-through">¥${cartOrigin}</span>`
-                  : `<span style="color:#aba7b6;font-size:12px;margin-left:4px">暂未选购</span>`
-              }
+          ${
+            cartCount > 0
+              ? `
+            <div class="bb-cart-bar">
+              <div>
+                <span style="font-size:16px;font-weight:500">¥ ${cartTotal}</span>
+                <span style="font-size:12px;opacity:0.7;margin-left:8px">已选 ${cartCount} 项</span>
+              </div>
+              <button
+                type="button"
+                style="border:0;background:#8c5a3c;color:#ffffff;padding:8px 18px;border-radius:2px;font-size:13px;letter-spacing:0.06em;cursor:pointer"
+                onclick="checkoutGoodsCart()"
+              >去结算 →</button>
             </div>
-            <button type="button" class="orig-confirm-btn" onclick="checkoutGoodsCart()">立即下单</button>
-          </div>
+          `
+              : ''
+          }
         </div>
       `;
     }
@@ -9877,45 +10479,22 @@
 
       const switchMainTab = (t) => `state.showBookingBagDrawer=false;state.showMallCartDrawer=false;state.tab='${t}';window.scrollTo(0,0);render()`;
 
-      if (state.tab === 'home') {
-        return `
-          <nav class="ed-text-tabbar" aria-label="主导航">
-            <button type="button" class="ed-text-tab active" onclick="${switchMainTab('home')}">
-              <span>首页</span>
-              <span class="ed-text-tab__dot"></span>
-            </button>
-            <button type="button" class="ed-text-tab" onclick="${switchMainTab('goods')}">
-              <span>货架</span>
-              <span class="ed-text-tab__dot"></span>
-            </button>
-            <button type="button" class="ed-text-tab" onclick="${switchMainTab('gift')}">
-              <span>轻松卡</span>
-              <span class="ed-text-tab__dot"></span>
-            </button>
-            <button type="button" class="ed-text-tab" onclick="${switchMainTab('mine')}">
-              <span>我的</span>
-              <span class="ed-text-tab__dot"></span>
-            </button>
-          </nav>
-        `;
-      }
-
       return `
-        <nav class="orig-tabbar" aria-label="主导航">
-          <button type="button" class="${state.tab === 'home' ? 'is-active' : ''}" onclick="${switchMainTab('home')}">
-            <img src="./assets/${state.tab === 'home' ? 'icon-home-selected.png' : 'icon-home.png'}" alt="" />
+        <nav class="bb-tabbar ${state.tab === 'home' ? 'is-home' : ''}" aria-label="主导航">
+          <button type="button" class="bb-tab-btn ${state.tab === 'home' ? 'active' : ''}" onclick="${switchMainTab('home')}">
+            <svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9.5z"/><path d="M12 14v4"/></svg>
             <span>首页</span>
           </button>
-          <button type="button" class="${state.tab === 'goods' ? 'is-active' : ''}" onclick="${switchMainTab('goods')}">
-            <img src="./assets/${state.tab === 'goods' ? 'icon-goods-selected.png' : 'icon-goods.png'}" alt="" />
+          <button type="button" class="bb-tab-btn ${state.tab === 'goods' ? 'active' : ''}" onclick="${switchMainTab('goods')}">
+            <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
             <span>货架</span>
           </button>
-          <button type="button" class="${state.tab === 'gift' ? 'is-active' : ''}" onclick="${switchMainTab('gift')}">
-            <img src="./assets/icon-gift.svg" alt="" style="opacity:${state.tab === 'gift' ? '1' : '0.72'}" />
+          <button type="button" class="bb-tab-btn ${state.tab === 'gift' ? 'active' : ''}" onclick="${switchMainTab('gift')}">
+            <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/><path d="M12 8v13"/><path d="M12 8H8.5a2 2 0 1 1 0-4C10.5 4 12 8 12 8z"/><path d="M12 8h3.5a2 2 0 1 0 0-4C13.5 4 12 8 12 8z"/></svg>
             <span>轻松卡</span>
           </button>
-          <button type="button" class="${state.tab === 'mine' ? 'is-active' : ''}" onclick="${switchMainTab('mine')}">
-            <img src="./assets/${state.tab === 'mine' ? 'icon-my-selected.png' : 'icon-my.png'}" alt="" />
+          <button type="button" class="bb-tab-btn ${state.tab === 'mine' ? 'active' : ''}" onclick="${switchMainTab('mine')}">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
             <span>我的</span>
           </button>
         </nav>
@@ -10583,6 +11162,10 @@
 
     window.addEventListener('hashchange', applyHashRoute);
     applyHashRoute();
+    setTimeout(() => {
+      const sp = document.getElementById('bbSplash');
+      if (sp) sp.classList.add('hidden');
+    }, 2200);
   </script>
 </body>
 </html>
