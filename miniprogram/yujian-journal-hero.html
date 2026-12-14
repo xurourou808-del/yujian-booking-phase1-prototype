@@ -7078,6 +7078,137 @@
       font-size: 13px; color: #534f63; font-weight: 500; cursor: pointer;
     }
     .ios-seg-btn.active { background: #ffffff; color: #b57950; font-weight: 600; }
+    /* 芳疗师头像标签卡片（对齐图二布局 + iOS 规范纯白无边框 4px 卡片） */
+    .ios-th-card {
+      background: #ffffff;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      padding: 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .ios-th-card.active {
+      border-color: #b57950;
+      background: #faf1e8;
+    }
+    .ios-th-av-wrap {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+    .ios-th-av {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #f5f6fa;
+    }
+    .ios-th-av-badge {
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      padding: 1px 6px;
+      border-radius: 2px;
+      font-size: 9.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      background: #faf1e8;
+      color: #b57950;
+      border: 0.5px solid rgba(181, 121, 80, 0.25);
+    }
+    .ios-th-av-badge.is-history {
+      background: #b57950;
+      color: #ffffff;
+      border-color: #b57950;
+    }
+    .ios-th-mid {
+      flex: 1;
+      min-width: 0;
+    }
+    .ios-th-row1 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ios-th-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+    .ios-th-score {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #b57950;
+    }
+    .ios-th-lvl {
+      padding: 2px 6px;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: 500;
+      background: #f5f6fa;
+      color: #534f63;
+    }
+    .ios-th-lvl.star {
+      background: #faf1e8;
+      color: #b57950;
+    }
+    .ios-th-row2 {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .ios-th-tag {
+      padding: 2px 6px;
+      border-radius: 2px;
+      font-size: 10.5px;
+      background: #f5f6fa;
+      color: #534f63;
+    }
+    .ios-th-served {
+      font-size: 10.5px;
+      color: #aba7b6;
+      margin-left: 2px;
+    }
+    .ios-th-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .ios-th-status {
+      font-size: 12px;
+      font-weight: 500;
+      color: #b57950;
+    }
+    .ios-th-status.free {
+      color: #3a9668;
+    }
+    .ios-th-plus {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #b57950;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 400;
+    }
     .ios-date-rail {
       display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
     }
@@ -10701,30 +10832,79 @@
       `;
     }
 
+    function renderIosTherapistCard(t, isSelected, curSlot, nextAvailSlot, onClickCode) {
+      const isFree = !(t.busySlots || []).includes(curSlot);
+      const statusText = isFree ? '空闲' : `${nextAvailSlot}可约`;
+      return `
+        <button type="button" class="ios-th-card ${isSelected ? 'active' : ''}" onclick="${onClickCode}">
+          <div class="ios-th-av-wrap">
+            <img class="ios-th-av" src="${t.avatar}" alt="${t.name}" />
+            ${t.avatarBadge ? `<span class="ios-th-av-badge ${t.avatarBadge === '上次约过' ? 'is-history' : ''}">${t.avatarBadge}</span>` : ''}
+          </div>
+          <div class="ios-th-mid">
+            <div class="ios-th-row1">
+              <span class="ios-th-name">${t.name}</span>
+              <span class="ios-th-score ios-tnum">${t.rating || '5.0分'}</span>
+              <span class="ios-th-lvl ${t.isStar ? 'star' : ''}">${t.level || '认证芳疗师'}</span>
+            </div>
+            <div class="ios-th-row2">
+              ${(t.shortTags || []).map((st) => `<span class="ios-th-tag">${st}</span>`).join('')}
+              <span class="ios-th-served ios-tnum">已服务${t.served || 500}+</span>
+            </div>
+          </div>
+          <div class="ios-th-right">
+            <span class="ios-th-status ios-tnum ${isFree ? 'free' : ''}">${statusText}</span>
+            <span class="ios-th-plus" aria-hidden="true">
+              ${isSelected
+                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+                : '+'}
+            </span>
+          </div>
+        </button>
+      `;
+    }
+
     function renderPickTimePage() {
       const pb = state.pureBooking;
+      const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
       const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
       const qty = Math.max(1, Number(pb.guestCount || 1));
       const hasStone = pb.paidIds.includes('paid_crystal');
       const total = Number((((proj.min === 60 ? 158 : 188) + (hasStone ? 39.9 : 0)) * qty).toFixed(1));
       const mode = state.pickTimeMode || 'time';
       const dayObj = getIosDayObj();
-      const roster = THERAPISTS.slice(0, 4);
-      const chosenTId = (pb.selectedTherapistIds && pb.selectedTherapistIds[0]) || (mode === 'therapist' ? (roster[0] && roster[0].id) : 'auto');
 
-      const timeSlots =
+      // 只取真实在岗芳疗师（含头像与标签），绝不混入无头像的「顺位安排」
+      const roster = getStoreTherapists(store.id, false);
+      const validIds = roster.map((r) => r.id);
+      let chosenTId = (pb.selectedTherapistIds && pb.selectedTherapistIds[0]) || '';
+      if (!validIds.includes(chosenTId)) {
+        chosenTId = roster[0] ? roster[0].id : '';
+        state.pureBooking.selectedTherapistIds = chosenTId ? [chosenTId] : [];
+      }
+      const selectedT = roster.find((r) => r.id === chosenTId) || roster[0];
+
+      const baseSlots =
         dayObj.idx === 0
-          ? ['19:00', '19:30', '20:30', '21:30']
-          : ['13:30', '14:30', '15:30', '16:30', '18:00', '19:30', '20:30', '21:30'];
-      const therapistSlots = ['14:00', '15:30', '16:30', '19:00', '20:30'];
-      const slots = mode === 'therapist' ? therapistSlots : timeSlots;
-      const curSlot = slots.includes(state.selectedStartSlot) ? state.selectedStartSlot : slots[0];
+          ? ['13:30', '14:00', '14:30', '15:30', '16:30', '17:00', '18:00', '19:30', '20:30', '21:00']
+          : ['13:30', '14:00', '14:30', '15:30', '16:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'];
+      const slots = mode === 'therapist' && selectedT
+        ? baseSlots.filter((s) => !(selectedT.busySlots || []).includes(s))
+        : baseSlots;
+      const curSlot = slots.includes(state.selectedStartSlot) ? state.selectedStartSlot : (slots[0] || '14:00');
       state.selectedStartSlot = curSlot;
 
-      // 按当前所选时段动态过滤可约芳疗师（展示不同时段的真实可约感）
-      const slotIdx = Math.max(0, slots.indexOf(curSlot));
-      const availTherapists = roster.filter((_, i) => (i + slotIdx + dayObj.idx) % 4 !== 3);
-      const displayTherapists = availTherapists.length ? availTherapists : roster.slice(0, 2);
+      // 按当前所选时段排序：空闲芳疗师排前面
+      const sortedRoster = [...roster].sort((a, b) => {
+        const aFree = !(a.busySlots || []).includes(curSlot) ? 0 : 1;
+        const bFree = !(b.busySlots || []).includes(curSlot) ? 0 : 1;
+        return aFree - bFree;
+      });
+
+      const getNextAvail = (t) => {
+        const found = baseSlots.find((s) => s > curSlot && !(t.busySlots || []).includes(s));
+        return found || '15:30';
+      };
 
       const dateRailHtml = `
         <div class="ios-date-rail">
@@ -10743,38 +10923,37 @@
             <button type="button" class="ios-nav__btn" aria-label="返回" onclick="state.tab='customize';window.scrollTo(0,0);render()">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
-            <span class="ios-nav__title">选择时间与芳疗师</span>
-            <span class="ios-nav__btn"></span>
+            <span class="ios-nav__title">选时间与芳疗师</span>
+            <button type="button" class="ios-nav__btn" style="font-size:12px;color:#b57950;font-weight:500" onclick="openStoreSwitcherOnly('pickTime')">${store.shortName || store.name}</button>
           </header>
 
           <div class="ios-stack">
-            <section class="ios-card" style="padding:12px">
+            <section class="ios-card" style="padding:10px 12px">
               <div class="ios-seg">
-                <button type="button" class="ios-seg-btn ${mode === 'time' ? 'active' : ''}" onclick="state.pickTimeMode='time';render()">按时间预约</button>
-                <button type="button" class="ios-seg-btn ${mode === 'therapist' ? 'active' : ''}" onclick="state.pickTimeMode='therapist';if(!state.pureBooking.selectedTherapistIds.length||state.pureBooking.selectedTherapistIds[0]==='auto'){state.pureBooking.selectedTherapistIds=['${roster[0].id}'];}render()">指定芳疗师预约</button>
+                <button type="button" class="ios-seg-btn ${mode === 'time' ? 'active' : ''}" onclick="state.pickTimeMode='time';render()">按时间</button>
+                <button type="button" class="ios-seg-btn ${mode === 'therapist' ? 'active' : ''}" onclick="state.pickTimeMode='therapist';render()">按芳疗师</button>
               </div>
             </section>
 
             ${mode === 'therapist' ? `
-              <section class="ios-card" style="padding:14px 12px;display:flex;flex-direction:column;gap:8px">
-                <div class="ios-label">选择芳疗师</div>
-                ${roster.map((t) => `
-                  <button type="button" class="ios-chip ${t.id === chosenTId ? 'active' : ''}" style="text-align:left;width:100%;display:flex;justify-content:space-between;align-items:center" onclick="state.pureBooking.selectedTherapistIds=['${t.id}'];render()">
-                    <div>
-                      <div style="font-weight:600">${t.name}</div>
-                      <div style="font-size:11px;opacity:0.8;margin-top:2px">${t.title || '资深芳疗师'} · ${(t.tags && t.tags[0]) || '手法温润舒缓'}</div>
-                    </div>
-                    <span style="font-size:12px">${t.id === chosenTId ? '已选' : '选择'}</span>
-                  </button>
-                `).join('')}
-              </section>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div class="ios-label" style="padding:2px 2px 0">选择芳疗师</div>
+                ${roster.map((t) =>
+                  renderIosTherapistCard(
+                    t,
+                    t.id === chosenTId,
+                    curSlot,
+                    getNextAvail(t),
+                    `state.pureBooking.selectedTherapistIds=['${t.id}'];render()`
+                  )
+                ).join('')}
+              </div>
             ` : ''}
 
             <section class="ios-card" style="padding:14px 12px">
-              <div class="ios-label" style="margin-bottom:10px">选择到店日期（近 7 天）</div>
+              <div class="ios-label" style="margin-bottom:10px">选择时间（近 7 天）</div>
               ${dateRailHtml}
-              <div class="ios-label" style="margin:14px 0 10px">选择到店时间（${dayObj.full}）</div>
-              <div class="ios-slot-grid">
+              <div class="ios-slot-grid" style="margin-top:12px">
                 ${slots.map((s) => `
                   <button type="button" class="ios-slot-btn ios-tnum ${curSlot === s ? 'active' : ''}" onclick="state.selectedStartSlot='${s}';render()">${s}</button>
                 `).join('')}
@@ -10782,33 +10961,29 @@
             </section>
 
             ${mode === 'time' ? `
-              <section class="ios-card" style="padding:14px 12px;display:flex;flex-direction:column;gap:8px">
-                <div style="display:flex;align-items:center;justify-content:space-between">
-                  <span class="ios-label">该时段可约芳疗师</span>
-                  <span class="ios-tnum" style="font-size:11px;color:#aba7b6">${dayObj.shortDate} ${curSlot} · ${displayTherapists.length} 位可约</span>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0">
+                  <span class="ios-label">选择芳疗师</span>
+                  <span class="ios-tnum" style="font-size:11.5px;color:#aba7b6">${dayObj.shortDate} ${curSlot}</span>
                 </div>
-                <button type="button" class="ios-chip ${chosenTId === 'auto' ? 'active' : ''}" style="text-align:left;width:100%;display:flex;justify-content:space-between;align-items:center" onclick="state.pureBooking.selectedTherapistIds=['auto'];render()">
-                  <div>
-                    <div style="font-weight:600">到店顺位安排</div>
-                    <div style="font-size:11px;opacity:0.8;margin-top:2px">不指定芳疗师，到店优先为您安排当前空闲老师</div>
-                  </div>
-                  <span style="font-size:12px">${chosenTId === 'auto' ? '已选' : '选择'}</span>
-                </button>
-                ${displayTherapists.map((t) => `
-                  <button type="button" class="ios-chip ${t.id === chosenTId ? 'active' : ''}" style="text-align:left;width:100%;display:flex;justify-content:space-between;align-items:center" onclick="state.pureBooking.selectedTherapistIds=['${t.id}'];render()">
-                    <div>
-                      <div style="font-weight:600">${t.name}</div>
-                      <div style="font-size:11px;opacity:0.8;margin-top:2px">${t.title || '资深芳疗师'} · ${(t.tags && t.tags[0]) || '手法温润舒缓'}</div>
-                    </div>
-                    <span style="font-size:12px">${t.id === chosenTId ? '已选' : '指定'}</span>
-                  </button>
-                `).join('')}
-              </section>
+                ${sortedRoster.map((t) =>
+                  renderIosTherapistCard(
+                    t,
+                    t.id === chosenTId,
+                    curSlot,
+                    getNextAvail(t),
+                    `state.pureBooking.selectedTherapistIds=['${t.id}'];render()`
+                  )
+                ).join('')}
+              </div>
             ` : ''}
           </div>
 
           <footer class="ios-dock">
-            <div style="font-size:12px;color:#534f63">${dayObj.full} <strong class="ios-tnum" style="color:#1a1a1a">${curSlot}</strong></div>
+            <div style="font-size:12px;color:#534f63">
+              ${dayObj.shortDate} <strong class="ios-tnum" style="color:#1a1a1a">${curSlot}</strong>
+              ${selectedT ? `<span style="margin-left:6px;color:#b57950">${selectedT.name}</span>` : ''}
+            </div>
             <button type="button" class="ios-btn-primary" style="min-width:156px" onclick="iosSubmitDirectBooking()">确认预约 · ¥${total}</button>
           </footer>
         </div>
