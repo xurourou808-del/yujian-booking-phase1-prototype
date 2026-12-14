@@ -12709,9 +12709,9 @@
           id: '20261215',
           storeName: '隅间杭州中心店',
           dateLabel: '2026年12月15日',
-          startTime: '16:30',
+          startTime: '14:00',
           voucherCode: '8294 6103',
-          guests: [{ projectText: '「桂与山茶」90分钟 + 粉晶盐石' }]
+          guests: [{ projectText: '「桂与山茶」90分钟 + 粉晶盐石', therapistName: '颖子' }]
         };
       const storeObj =
         STORES.find((s) => s.name === ord.storeName || s.shortName === ord.storeName) ||
@@ -12722,13 +12722,18 @@
         ord.guests && ord.guests.length
           ? ord.guests[0].projectText
           : '「桂与山茶」90分钟 + 粉晶盐石';
-      const dateClean = (ord.dateLabel || '2026年12月15日').replace(/（.*?）/g, '');
-      const timeFull = `${dateClean} ${ord.startTime || '16:30'}`;
+      const therapistNames =
+        (ord.guests || [])
+          .map((g) => (g.therapistName || '到店顺位安排').replace('（已指定）', ''))
+          .join('、') || '到店顺位安排';
+      const dateClean = (ord.dateLabel || '2026年12月15日').replace(/（.*?）/g, '').replace('2026年', '');
+      const timeFull = `${dateClean} ${ord.startTime || '14:00'}`;
       const printKey = state.receiptPrintKey || 1;
+      const showDetail = !!state.receiptShowDetail;
 
       return `
-        <div class="ios-rcp-page" data-print-key="${printKey}">
-          <header style="width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div class="ios-rcp-page" data-print-key="${printKey}" style="padding-top:10px">
+          <header style="width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
             <button type="button" class="ios-btn-ghost" onclick="state.tab='home';window.scrollTo(0,0);render()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
               <span>返回首页</span>
@@ -12740,79 +12745,87 @@
             </button>
           </header>
 
-          <div class="ios-rcp-printer">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div class="ios-rcp-printer" style="padding:11px 14px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
               <span style="font-size:10px;letter-spacing:0.18em;color:#534f63;font-weight:600">YUJIAN · THERMAL 01</span>
               <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#534f63"><span class="ios-rcp-led"></span>已出单</span>
             </div>
-            <div class="ios-rcp-slot"></div>
+            <div class="ios-rcp-slot" style="height:10px"></div>
           </div>
 
-          <div class="ios-rcp-viewport">
-            <article class="ios-rcp-paper">
-              <div style="text-align:center;padding-bottom:10px;border-bottom:1px dashed #e9e8ec;margin-bottom:10px">
-                <div style="font-size:15px;font-weight:600;letter-spacing:0.2em;padding-left:0.2em;color:#1a1a1a">隅 间 · YUJIAN SPA</div>
+          <div class="ios-rcp-viewport" style="padding-bottom:10px">
+            <article class="ios-rcp-paper" style="padding:16px 15px 12px;line-height:1.58">
+              <div style="text-align:center;padding-bottom:8px;border-bottom:1px dashed #e9e8ec;margin-bottom:8px">
+                <div style="font-size:14.5px;font-weight:600;letter-spacing:0.18em;padding-left:0.18em;color:#1a1a1a">隅 间 · YUJIAN SPA</div>
                 <div class="ios-tnum" style="font-size:10px;color:#aba7b6;margin-top:2px">RESERVATION SLIP · NO.${ord.id}</div>
               </div>
 
-              <div>尊敬的顾客：<br/>您好，感谢您选择 <strong>隅间 SPA</strong>。<br/>您的预定信息确认如下：</div>
+              <div style="font-size:11.5px;color:#534f63;text-align:center;margin-bottom:8px">感谢选择隅间 SPA，您的预约已确认</div>
 
-              <div class="ios-rcp-dashed" style="display:flex;flex-direction:column;gap:5px">
-                <div><span style="color:#aba7b6">门店：</span><strong>${storeObj.name}</strong></div>
-                <div><span style="color:#aba7b6">人数：</span><strong class="ios-tnum">${guestCount} 人</strong></div>
-                <div><span style="color:#aba7b6">芳疗师：</span><strong>${(ord.guests || []).map(g => (g.therapistName || "到店顺位安排").replace("（已指定）","")).join("、") || "到店顺位安排"}</strong></div>
-                <div><span style="color:#aba7b6">项目：</span><strong>${projectSummary}</strong></div>
-                <div><span style="color:#aba7b6">时间：</span><strong class="ios-tnum">${timeFull}</strong>（预约时间会为您保留10分钟，超过需要重新等位噢）</div>
-                <div><span style="color:#aba7b6">地址：</span>${storeObj.address}，我们的定位在这里哦～</div>
+              <div style="border-top:1px dashed #e9e8ec;padding-top:8px;display:flex;flex-direction:column;gap:5px;font-size:12px">
+                <div style="display:flex;justify-content:space-between;gap:8px">
+                  <span style="color:#aba7b6;flex-shrink:0">门店</span>
+                  <strong style="color:#1a1a1a;text-align:right">${storeObj.name}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;gap:8px">
+                  <span style="color:#aba7b6;flex-shrink:0">时间</span>
+                  <strong class="ios-tnum" style="color:#b57950;text-align:right">${timeFull}（保留10分钟）</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;gap:8px">
+                  <span style="color:#aba7b6;flex-shrink:0">项目</span>
+                  <strong style="color:#1a1a1a;text-align:right">${projectSummary}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;gap:8px">
+                  <span style="color:#aba7b6;flex-shrink:0">人数 · 芳疗师</span>
+                  <strong class="ios-tnum" style="color:#1a1a1a;text-align:right">${guestCount} 人 · ${therapistNames}</strong>
+                </div>
               </div>
 
-              <button type="button" class="ios-rcp-surface" onclick="showToast('已打开地图导航：${storeObj.name}')">
-                <div style="display:flex;align-items:center;gap:8px;min-width:0">
-                  <span style="color:#b57950;display:inline-flex">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+              <button type="button" class="ios-rcp-surface" style="margin-top:9px;padding:8px 10px" onclick="showToast('已打开地图导航：${storeObj.name}')">
+                <div style="display:flex;align-items:center;gap:6px;min-width:0">
+                  <span style="color:#b57950;display:inline-flex;flex-shrink:0">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
                   </span>
-                  <div style="min-width:0">
-                    <div style="font-size:12px;font-weight:600;color:#1a1a1a">[位置] ${storeObj.name}</div>
-                    <div style="font-size:11px;color:#aba7b6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${storeObj.address}</div>
-                  </div>
+                  <span style="font-size:11px;color:#534f63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${storeObj.address}</span>
                 </div>
                 <span style="font-size:11px;color:#b57950;font-weight:500;flex-shrink:0">导航</span>
               </button>
 
-              <div class="ios-rcp-dashed">
-                <div style="font-weight:600;color:#1a1a1a;margin-bottom:6px">在您到来之前，温馨提示：</div>
-                <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:11px;color:#534f63;line-height:1.6">
-                  <li>1、所有项目均为纯绿色正规，芳疗师有权拒绝任何形式的擦边服务</li>
-                  <li>2、为保障您及他人有一个安静的体验环境，进店请低声交谈，勿携带宠物</li>
-                  <li>3、项目体验前请勿饮酒，酒后会促进血液循环，可能会造成不适</li>
-                  <li>4、离店请携带您的贵重物品，如有遗失可联系调理师</li>
-                  <li>5、精油含植物香气分子，若您是敏感肌体质请提前告知前台（对花粉或植物过敏体质者建议您使用基础油护理）</li>
-                  <li>6、若您是孕期/哺乳期女士或65岁以上长者请提前告知前台</li>
-                  <li>7、若您有严重骨质疏松或高血压或术后未满6个月者请提前告知前台</li>
-                  <li>8、若您关节存在红肿、破损或严重痘痘请提前告知前台</li>
-                </ol>
-              </div>
+              <button
+                type="button"
+                style="margin-top:8px;width:100%;padding:7px 10px;border-radius:4px;border:0;background:#f9f9fb;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#534f63;cursor:pointer"
+                onclick="state.receiptShowDetail=!state.receiptShowDetail;render()"
+              >
+                <span>到店温馨提示（8条）与路线指引</span>
+                <span style="color:#b57950;font-weight:500">${showDetail ? '收起' : '展开'}</span>
+              </button>
 
-              <div class="ios-rcp-dashed" style="font-size:11.5px;color:#534f63">
-                请您准时到店，若您有任何疑问或行程变动，您可通过微信或致电 <strong class="ios-tnum" style="color:#b57950">13069397271</strong> 联系我们，隅间·植物香气疗愈SPA期待您的光临。
-                <div style="margin-top:6px;color:#2a2a2d">偏安一隅，静听植物，提供一个让您可以身心放松的「隅间」场所。</div>
-              </div>
+              ${showDetail ? `
+                <div style="margin-top:8px;padding:10px;border-radius:4px;background:#f9f9fb;font-size:10.5px;color:#534f63;line-height:1.6">
+                  <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px">
+                    <li>1、所有项目均为纯绿色正规，芳疗师有权拒绝任何形式的擦边服务</li>
+                    <li>2、进店请低声交谈，勿携带宠物，共同维护安静体验环境</li>
+                    <li>3、项目体验前请勿饮酒；离店请随身携带贵重物品</li>
+                    <li>4、敏感肌、花粉/植物过敏、孕期/哺乳期或65岁以上请提前告知前台</li>
+                    <li>5、严重骨质疏松、高血压、术后未满6个月或关节红肿破损请提前告知</li>
+                  </ol>
+                  <div style="margin-top:6px;padding-top:6px;border-top:0.5px solid #e9e8ec">
+                    <strong>到店路线：</strong>${storeObj.guide}<br/>
+                    <strong>行程变动咨询：</strong><span class="ios-tnum" style="color:#b57950">13069397271</span>
+                  </div>
+                </div>
+              ` : ''}
 
-              <div class="ios-rcp-surface" style="display:block">
-                <div style="font-weight:600;color:#1a1a1a;margin-bottom:3px">到店路线如下：</div>
-                <div style="font-size:11px;color:#534f63">${storeObj.guide}</div>
-              </div>
-
-              <div class="ios-rcp-barcode"></div>
-              <div class="ios-tnum" style="text-align:center;font-size:10px;color:#aba7b6">核销码 ${ord.voucherCode || '8294 6103'} · YUJIAN SPA</div>
+              <div class="ios-rcp-barcode" style="margin:10px auto 3px;height:22px"></div>
+              <div class="ios-tnum" style="text-align:center;font-size:10px;color:#aba7b6">核销码 ${ord.voucherCode || '8294 6103'} · 偏安一隅 静听植物</div>
             </article>
 
-            <svg style="display:block;width:100%;height:10px;margin-top:-1px" viewBox="0 0 320 10" preserveAspectRatio="none">
+            <svg style="display:block;width:100%;height:9px;margin-top:-1px" viewBox="0 0 320 10" preserveAspectRatio="none">
               <polygon fill="#ffffff" points="0,0 320,0 320,10 310,2 300,10 290,2 280,10 270,2 260,10 250,2 240,10 230,2 220,10 210,2 200,10 190,2 180,10 170,2 160,10 150,2 140,10 130,2 120,10 110,2 100,10 90,2 80,10 70,2 60,10 50,2 40,10 30,2 20,10 10,2 0,10"/>
             </svg>
           </div>
 
-          <div style="width:100%;max-width:344px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">
+          <div style="width:100%;max-width:344px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px">
             <button type="button" class="ios-btn-secondary" onclick="showToast('已保存预约小票至相册')">保存小票</button>
             <button type="button" class="ios-btn-primary" onclick="state.tab='orders';window.scrollTo(0,0);render()">查看预约凭证</button>
           </div>
