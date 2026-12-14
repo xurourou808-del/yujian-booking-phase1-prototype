@@ -6398,6 +6398,7 @@
       detailAnchor: 'book', // 'book' | 'graphic' | 'notice'
       pureBooking: {
         mode: 'by_time', // 'by_time' | 'by_therapist'
+        guestCount: 1,
         seriesKey: 'crystal',
         detailProjId: 'proj_crystal_90',
         freeIds: [],
@@ -6977,9 +6978,10 @@
     function addCustomizeToBookingBag(goPickTimeAfter = false) {
       const pb = state.pureBooking;
       const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
-      const chosenIds = pb.selectedTherapistIds.length > 0 ? pb.selectedTherapistIds : ['auto'];
+      const count = Math.max(1, Number(pb.guestCount || 1));
+      const chosenIds = Array.from({ length: count }, () => 'auto');
       if (state.bookingBag.length + chosenIds.length > store.maxCapacity) {
-        showToast(`单笔预约袋最多容纳 ${store.maxCapacity} 项`);
+        showToast(`单笔预约袋最多容纳 ${store.maxCapacity} 人`);
         return;
       }
       for (const thId of chosenIds) {
@@ -8644,7 +8646,7 @@
       const storeRoster = getStoreTherapists(state.storeId, false);
       const chosenIds = pb.selectedTherapistIds.length > 0 ? pb.selectedTherapistIds : ['auto'];
       const isAutoSelected = chosenIds.includes('auto');
-      const itemQty = chosenIds.length;
+      const itemQty = Math.max(1, Number(pb.guestCount || 1));
       const subtotal = draftInfo.totalPrice * itemQty;
       const backTab =
         state.customizeFrom === 'therapistDetail'
@@ -8703,6 +8705,30 @@
 
           <section class="od-min-form" style="padding-top:16px">
             <div class="od-min-row" style="margin-top:0">
+              <div class="od-min-label" style="display:flex;align-items:center;justify-content:space-between">
+                <span>预约人数</span>
+                <span style="font-size:11.5px;color:#9a948e;font-weight:400">同款多人可同约，不同时长分次入袋</span>
+              </div>
+              <div class="od-pill-wrap" style="gap:10px">
+                ${[1, 2, 3]
+                  .map((cnt) => {
+                    const sel = itemQty === cnt;
+                    return `
+                      <button
+                        type="button"
+                        class="od-flat-pill ${sel ? 'selected' : ''}"
+                        style="height:38px;padding:0 18px"
+                        onclick="updatePureDraft(d => { d.guestCount = ${cnt}; })"
+                      >
+                        <span>${cnt} 人</span>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="od-min-row" style="margin-top:18px">
               <div class="od-min-label"><span>项目时长</span></div>
               <div class="od-pill-wrap" style="gap:10px">
                 ${DETAIL_PROJECTS.filter((p) => p.seriesKey === (pb.seriesKey || 'crystal'))
@@ -8771,6 +8797,7 @@
                 <div class="od-bottom-price-line">
                   <span class="od-bottom-price-val">¥ ${subtotal.toFixed(0)}</span>
                 </div>
+                ${itemQty > 1 ? `<div style="font-size:11px;color:#8f5c38">已选 ${itemQty} 人同行</div>` : ''}
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
                 <button
