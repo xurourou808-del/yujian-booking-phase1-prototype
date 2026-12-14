@@ -4876,6 +4876,348 @@
       text-align: left;
     }
 
+    /* ====== 调香师手记（植物手账拼贴风） ====== */
+    .ad-note-entry {
+      margin: 12px 16px 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f4efe6;
+      background-image: radial-gradient(rgba(112, 74, 52, 0.08) 1px, transparent 0);
+      background-size: 14px 14px;
+      border: 1px solid #e7ddd0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: calc(100% - 32px);
+      text-align: left;
+      cursor: pointer;
+    }
+    .ad-note-entry__polaroid {
+      width: 48px;
+      height: 54px;
+      padding: 3px 3px 9px;
+      background: #ffffff;
+      box-shadow: 0 3px 10px rgba(46, 33, 24, 0.14);
+      transform: rotate(-4deg);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .ad-note-entry__polaroid::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #8a4b2e;
+      transform: translateX(-50%);
+    }
+    .ad-note-entry__polaroid img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ad-note-entry__title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #4f3728;
+      letter-spacing: 0.04em;
+    }
+    .ad-note-entry__sub {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: #826e60;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .pn-page {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      background: #23201b;
+      color: #f6f1ea;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 18px calc(26px + env(safe-area-inset-bottom, 0px));
+    }
+    .pn-bg {
+      position: absolute;
+      inset: -24px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(7px) brightness(0.56) saturate(0.88);
+      transform: scale(1.08);
+      z-index: 0;
+      transition: background-image 420ms ease;
+    }
+    .pn-bg-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, rgba(28, 22, 17, 0.16) 0%, rgba(16, 13, 10, 0.62) 100%);
+      z-index: 1;
+    }
+    .pn-topbar {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pn-back {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(24, 19, 15, 0.36);
+      backdrop-filter: blur(8px);
+      color: #f8f4ee;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pn-brand {
+      text-align: center;
+      line-height: 1.2;
+    }
+    .pn-brand-cn {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+      font-size: 17px;
+      letter-spacing: 0.2em;
+      color: rgba(255, 252, 247, 0.94);
+      padding-left: 0.2em;
+    }
+    .pn-brand-en {
+      margin-top: 2px;
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: rgba(245, 236, 224, 0.78);
+    }
+
+    .pn-paper {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 346px;
+      margin-top: 20px;
+      padding: 26px 20px 24px;
+      background-color: #ece6dc;
+      background-image:
+        radial-gradient(rgba(116, 86, 62, 0.13) 0.9px, transparent 0.9px),
+        radial-gradient(rgba(162, 128, 96, 0.09) 0.7px, transparent 0.7px),
+        linear-gradient(160deg, rgba(255, 252, 247, 0.45) 0%, rgba(226, 216, 200, 0.28) 100%);
+      background-size: 22px 22px, 13px 13px, 100% 100%;
+      background-position: 0 0, 6px 8px, 0 0;
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.18);
+      color: #4b382c;
+    }
+    .pn-tape {
+      position: absolute;
+      top: 6px;
+      left: -18px;
+      width: 82px;
+      height: 24px;
+      background: linear-gradient(90deg, rgba(203, 173, 128, 0.88), rgba(190, 157, 111, 0.92));
+      transform: rotate(-38deg);
+      box-shadow: 0 2px 6px rgba(45, 32, 20, 0.16);
+      border-left: 1px dashed rgba(255, 248, 236, 0.35);
+      border-right: 1px dashed rgba(255, 248, 236, 0.35);
+      pointer-events: none;
+    }
+    .pn-polaroid {
+      position: absolute;
+      top: -18px;
+      right: -12px;
+      width: 162px;
+      padding: 10px 10px 14px;
+      background: #fdfbf8;
+      box-shadow: 0 12px 26px rgba(32, 22, 14, 0.24);
+      transform: rotate(6deg);
+      z-index: 3;
+    }
+    .pn-pin-dot {
+      position: absolute;
+      top: -9px;
+      left: 52%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #87482d;
+      transform: translateX(-50%);
+      box-shadow: 0 2px 5px rgba(42, 20, 10, 0.28);
+    }
+    .pn-polaroid-img {
+      width: 100%;
+      height: 132px;
+      object-fit: cover;
+      display: block;
+      background: #d8d0c4;
+    }
+    .pn-polaroid-cap {
+      margin-top: 8px;
+      text-align: center;
+      font-family: "Bradley Hand", "Snell Roundhand", "Segoe Script", "Georgia", cursive;
+      font-size: 15px;
+      color: #7c4c34;
+      letter-spacing: 0.03em;
+    }
+
+    .pn-eyebrow {
+      margin-top: 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #6b4a36;
+      letter-spacing: 0.12em;
+    }
+    .pn-title-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 48px 48px;
+      row-gap: 4px;
+      column-gap: 2px;
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
+      font-size: 46px;
+      line-height: 1.08;
+      color: #6f4832;
+      position: relative;
+      z-index: 2;
+    }
+    .pn-title-accent {
+      color: #eb962e;
+    }
+    .pn-doodle {
+      position: absolute;
+      top: 18px;
+      left: 112px;
+      width: 68px;
+      height: 72px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .pn-squiggle {
+      margin: 8px 0 6px 104px;
+      width: 78px;
+      height: 44px;
+      display: block;
+    }
+
+    .pn-bottom-row {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+    .pn-circled-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pn-circled {
+      position: relative;
+      display: inline-block;
+      padding: 4px 14px;
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: 20px;
+      color: #6f4832;
+      letter-spacing: 0.08em;
+    }
+    .pn-circled svg {
+      position: absolute;
+      inset: -4px -4px;
+      width: calc(100% + 8px);
+      height: calc(100% + 8px);
+      pointer-events: none;
+    }
+    .pn-hand-line {
+      margin-top: 7px;
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: 13.5px;
+      color: #6c4935;
+      line-height: 1.3;
+    }
+    .pn-hand-wave {
+      display: block;
+      width: 100%;
+      height: 7px;
+      margin-top: 2px;
+    }
+    .pn-poem {
+      text-align: right;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+      font-size: 11.5px;
+      line-height: 1.95;
+      color: #4f4137;
+      white-space: pre-line;
+      letter-spacing: 0.04em;
+    }
+
+    .pn-motto {
+      position: relative;
+      z-index: 4;
+      margin-top: 18px;
+      text-align: center;
+      font-family: "Georgia", serif;
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      line-height: 1.55;
+      color: rgba(242, 232, 218, 0.72);
+    }
+    .pn-oil-pills {
+      position: relative;
+      z-index: 4;
+      margin-top: 14px;
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scrollbar-width: none;
+    }
+    .pn-oil-pills::-webkit-scrollbar { display: none; }
+    .pn-oil-pill {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 248, 238, 0.25);
+      background: rgba(26, 20, 16, 0.42);
+      backdrop-filter: blur(8px);
+      color: rgba(246, 238, 228, 0.86);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .pn-oil-pill.active {
+      background: #ece6dc;
+      color: #4f3728;
+      border-color: #ece6dc;
+      font-weight: 600;
+    }
+    .pn-book-btn {
+      position: relative;
+      z-index: 4;
+      margin-top: 10px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 248, 238, 0.35);
+      background: rgba(236, 230, 220, 0.16);
+      backdrop-filter: blur(10px);
+      color: #fff9f2;
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
     /* ====== 精油详情页：沉浸式全幅背景氛围图（渐隐切换）+ 顶部名称说明（左右滑切）+ 左下角精油瓶（左右滑切） ====== */
     .ad-page {
       position: relative;
@@ -8579,6 +8921,20 @@
             </div>
 
             <div class="bb-card-rail">
+              <button type="button" class="bb-mag-card" onclick="openPerfumerNote(state.activeOilId || 'forest', 'home')">
+                <img class="bb-mag-thumb" src="./assets/ambient-forest-ed.jpg" alt="调香师手记" />
+                <div class="bb-mag-body">
+                  <div>
+                    <div class="bb-mag-title">「调香师手记」一味香气 · 认识一株植物</div>
+                    <div class="bb-mag-en">PERFUMER'S BOTANICAL JOURNAL</div>
+                  </div>
+                  <div class="bb-mag-foot">
+                    <span style="font-size:12.5px;color:#8c5a3c">翻阅手记</span>
+                    <span style="font-weight:300;color:#8f867d">→</span>
+                  </div>
+                </div>
+              </button>
+
               <button type="button" class="bb-mag-card" onclick="openPureProductDetail('camellia','proj_camellia_90','home')">
                 <img class="bb-mag-thumb" src="./assets/realbottle-oil-camellia.jpg" alt="桂雨山茶" />
                 <div class="bb-mag-body">
@@ -9197,6 +9553,13 @@
       if (topEl) topEl.textContent = oil.top;
       if (midEl) midEl.textContent = oil.mid;
       if (baseEl) baseEl.textContent = oil.base;
+      const pNote = PERFUMER_NOTES[oil.id] || PERFUMER_NOTES.camellia;
+      const ntThumb = document.getElementById('adNoteThumb');
+      const ntTitle = document.getElementById('adNoteTitle');
+      const ntSub = document.getElementById('adNoteSub');
+      if (ntThumb) ntThumb.src = oil.bgImg;
+      if (ntTitle) ntTitle.textContent = `调香师手记 · ${pNote.titleTop}${pNote.titleBotL}${pNote.titleBotAccent}`;
+      if (ntSub) ntSub.textContent = pNote.teaser;
       clearScentBubblesOnHero();
       if (sumEl) {
         const pb = state.pureBooking;
@@ -9450,7 +9813,7 @@
               ).join('')}
             </div>
 
-            <!-- 三列柔光风味卡（前/中/后调 + 香气分子气泡） -->
+            <!-- 三列柔光风味卡（前/中/后调） -->
             <section class="ad-flavor-card" style="margin-top:10px">
               <div class="ad-flavor-grid">
                 <div>
@@ -9467,6 +9830,25 @@
                 </div>
               </div>
             </section>
+
+            <!-- 调香师手记入口卡（点击进入完整手账拼贴页） -->
+            ${(() => {
+              const pNote = PERFUMER_NOTES[oil.id] || PERFUMER_NOTES.camellia;
+              return `
+                <button type="button" class="ad-note-entry" onclick="openPerfumerNote('${oil.id}','productDetail')">
+                  <div style="display:flex;align-items:center;gap:12px;min-width:0">
+                    <div class="ad-note-entry__polaroid">
+                      <img id="adNoteThumb" src="${oil.bgImg}" alt="${oil.name}" />
+                    </div>
+                    <div style="min-width:0">
+                      <div id="adNoteTitle" class="ad-note-entry__title">调香师手记 · ${pNote.titleTop}${pNote.titleBotL}${pNote.titleBotAccent}</div>
+                      <div id="adNoteSub" class="ad-note-entry__sub">${pNote.teaser}</div>
+                    </div>
+                  </div>
+                  <span style="font-size:12px;color:#8c5a3c;font-weight:500;flex-shrink:0">翻阅 ›</span>
+                </button>
+              `;
+            })()}
 
             <!-- 下方极简数量与规格选择 -->
             <section class="ad-spec-sec">
@@ -11418,6 +11800,198 @@
       render();
     }
 
+    const PERFUMER_NOTES = {
+      camellia: {
+        titleTop: '秋分',
+        titleBotL: '有',
+        titleBotAccent: '桂',
+        polaroidEn: 'Osmanthus',
+        circled: '桂花',
+        subtitle: '一个节气 · 认识一株植物',
+        latin: '学名：银桂 · 山茶',
+        teaser: '把一整季的秋光，悄悄揉进紧绷的肩颈。',
+        poem: '杭州的秋分总爱落雨\n风一吹满街都是甜香\n花瓣落进石板缝里\n山茶籽压出温润的油\n把一整季的秋光\n悄悄揉进紧绷的肩颈'
+      },
+      mugwort: {
+        titleTop: '霜降',
+        titleBotL: '暖',
+        titleBotAccent: '艾',
+        polaroidEn: 'Mugwort',
+        circled: '艾草',
+        subtitle: '一个节气 · 认识一株植物',
+        latin: '学名：陈艾 · 生姜',
+        teaser: '不烈，却像炭火慢煨，替身体留住一团暖意。',
+        poem: '霜降后的夜风有了凉意\n手指尖总是先觉出冷\n晒足三年的陈艾配老姜\n不烈，却像炭火慢煨\n从脊背一点点散开\n替身体留住一团暖意'
+      },
+      lullaby: {
+        titleTop: '深秋',
+        titleBotL: '归',
+        titleBotAccent: '土',
+        polaroidEn: 'Vetiver',
+        circled: '岩兰草',
+        subtitle: '一味香气 · 认识一株植物',
+        latin: '学名：岩兰草 · 檀香',
+        teaser: '岩兰草的根扎在深土里，轻轻把浮躁接住。',
+        poem: '白天走了太多路\n思绪浮在半空落不下来\n岩兰草的根扎在深土里\n带着雨后泥土与暖木\n轻轻把人接住\n像听见大地的摇篮曲'
+      },
+      rainbow: {
+        titleTop: '骤雨',
+        titleBotL: '见',
+        titleBotAccent: '虹',
+        polaroidEn: 'Bergamot',
+        circled: '佛手柑',
+        subtitle: '一味香气 · 认识一株植物',
+        latin: '学名：佛手柑 · 橙花',
+        teaser: '乌云散开的那一秒，呼吸也跟着亮了起来。',
+        poem: '午后的阵雨来得急\n乌云压低了半边屋檐\n捏开一颗刚摘的佛手柑\n清亮柑橘混着微甜橙花\n乌云散开的那一秒\n呼吸也跟着亮了起来'
+      },
+      forest: {
+        titleTop: '大雪',
+        titleBotL: '有',
+        titleBotAccent: '松',
+        polaroidEn: 'Pine needle',
+        circled: '松针',
+        subtitle: '一个节气 · 认识一株植物',
+        latin: '学名：樟子松 · 雪松',
+        teaser: '木叶尽脱，松针还青着，像替冬天留着一口气。',
+        poem: '南方的冬日没有雪\n湿冷一天深过一天\n木叶尽脱，山色发灰\n松树不管这些\n针叶还青着\n像替整个冬天，留着一口气'
+      },
+      rose: {
+        titleTop: '清晨',
+        titleBotL: '拾',
+        titleBotAccent: '玫',
+        polaroidEn: 'Austin Rose',
+        circled: '玫瑰',
+        subtitle: '一味香气 · 认识一株植物',
+        latin: '学名：大马士革玫瑰',
+        teaser: '露水还停在花瓣折痕里，像放进温热掌心。',
+        poem: '天刚微亮的花园\n露水还停在花瓣折痕里\n不腻人，带着一点青绿\n和天竺葵的柔软尾调\n像把刚剪下的鲜花\n轻轻放进温热掌心'
+      }
+    };
+
+    function openPerfumerNote(oilId, fromTab) {
+      state.activeOilId = oilId || state.activeOilId || 'forest';
+      state.subReturnTab = fromTab || state.tab || 'home';
+      state.tab = 'perfumerNote';
+      window.scrollTo(0, 0);
+      render();
+    }
+
+    function renderPerfumerNotePage() {
+      const oil = COCREATE_HOME_OILS.find((o) => o.id === state.activeOilId) || COCREATE_HOME_OILS[0];
+      const note = PERFUMER_NOTES[oil.id] || PERFUMER_NOTES.camellia;
+      const backTab = state.subReturnTab || 'home';
+
+      return `
+        <div class="pn-page">
+          <div class="pn-bg" style="background-image:url('${oil.bgImg}')"></div>
+          <div class="pn-bg-vignette"></div>
+
+          <header class="pn-topbar">
+            <button type="button" class="pn-back" aria-label="返回" onclick="state.tab='${backTab}';window.scrollTo(0,0);render()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="pn-brand">
+              <div class="pn-brand-cn">隅 间</div>
+              <div class="pn-brand-en">Ode to Spa</div>
+            </div>
+            <span style="width:34px"></span>
+          </header>
+
+          <article class="pn-paper">
+            <div class="pn-tape"></div>
+
+            <!-- 右上角倾斜拍立得 + 陶土圆贴纸 -->
+            <div class="pn-polaroid">
+              <div class="pn-pin-dot"></div>
+              <img class="pn-polaroid-img" src="${oil.bgImg}" alt="${oil.name}" />
+              <div class="pn-polaroid-cap">${note.polaroidEn}</div>
+            </div>
+
+            <!-- 手绘暖橙植物小涂鸦 -->
+            <svg class="pn-doodle" viewBox="0 0 80 86" fill="none" aria-hidden="true">
+              <path d="M22 52 C14 34, 18 16, 26 24 C30 10, 42 8, 42 22 C52 12, 62 22, 54 38 C64 42, 58 60, 44 62 C34 64, 26 60, 22 52 Z" fill="#F29F33"/>
+              <path d="M36 48 C42 40, 56 36, 60 44 C64 52, 52 64, 42 62 Z" fill="#F5D34B"/>
+              <path d="M46 58 L62 72" stroke="#E5B935" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="38" cy="28" r="2.2" fill="#D46624"/>
+              <circle cx="46" cy="26" r="2.2" fill="#D46624"/>
+              <circle cx="42" cy="36" r="2.2" fill="#D46624"/>
+              <circle cx="34" cy="38" r="2" fill="#D46624"/>
+              <circle cx="50" cy="34" r="2" fill="#D46624"/>
+            </svg>
+
+            <div class="pn-eyebrow">「调香师手记」</div>
+
+            <div class="pn-title-grid">
+              <span>${note.titleTop[0]}</span>
+              <span>${note.titleTop[1]}</span>
+              <span>${note.titleBotL}</span>
+              <span class="pn-title-accent">${note.titleBotAccent}</span>
+            </div>
+
+            <!-- 虚线香气飘带涂鸦 -->
+            <svg class="pn-squiggle" viewBox="0 0 90 50" fill="none" aria-hidden="true">
+              <path d="M6 6 C14 18, 28 8, 36 22 C44 36, 58 24, 70 36" stroke="#EB962E" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 5"/>
+              <path d="M12 20 C24 32, 34 24, 44 36 C54 46, 68 38, 80 46" stroke="#B59784" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 5"/>
+            </svg>
+
+            <div class="pn-bottom-row">
+              <div>
+                <div class="pn-circled-wrap">
+                  <span class="pn-circled">
+                    ${note.circled}
+                    <svg viewBox="0 0 110 46" fill="none" preserveAspectRatio="none">
+                      <path d="M12 10 C38 2, 92 4, 102 18 C110 30, 88 42, 48 42 C18 42, 4 32, 8 18 C10 12, 20 8, 36 7" stroke="#EB962E" stroke-width="2.4" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <span style="font-size:15px;color:#7a543c;font-weight:500">×</span>
+                </div>
+
+                <div class="pn-hand-line">
+                  <div>${note.subtitle}</div>
+                  <svg class="pn-hand-wave" viewBox="0 0 150 8" fill="none" preserveAspectRatio="none">
+                    <path d="M2 5 Q18 1 36 5 T72 5 T108 5 T148 4" stroke="#EB962E" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                </div>
+
+                <div class="pn-hand-line">
+                  <div>${note.latin}</div>
+                  <svg class="pn-hand-wave" viewBox="0 0 130 8" fill="none" preserveAspectRatio="none">
+                    <path d="M2 4 Q22 7 44 4 T88 4 T128 5" stroke="#EB962E" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="pn-poem">${note.poem}</div>
+            </div>
+          </article>
+
+          <div class="pn-motto">
+            YUJIAN NURTURES ALL<br/>
+            HEALING REVEALS TRUTH
+          </div>
+
+          <div class="pn-oil-pills">
+            ${COCREATE_HOME_OILS.map(
+              (item) => `
+              <button
+                type="button"
+                class="pn-oil-pill ${item.id === oil.id ? 'active' : ''}"
+                onclick="state.activeOilId='${item.id}';render()"
+              >${item.name}</button>
+            `
+            ).join('')}
+          </div>
+
+          <button
+            type="button"
+            class="pn-book-btn"
+            onclick="openPureProductDetail('${oil.id}','proj_camellia_90','home')"
+          >感受「${oil.name}」并预约 →</button>
+        </div>
+      `;
+    }
+
     function renderServiceCalendarPage() {
       // 2026 年 12 月：12 月 1 日是周二（前补 2 格空位），共 31 天
       const leadingBlanks = 2;
@@ -12348,6 +12922,7 @@
       else if (state.tab === 'schedule') screen = renderSchedule();
       else if (state.tab === 'orders') screen = renderOrders();
       else if (state.tab === 'serviceCalendar') screen = renderServiceCalendarPage();
+      else if (state.tab === 'perfumerNote') screen = renderPerfumerNotePage();
       else if (state.tab === 'notes') screen = renderNotes();
       else if (state.tab === 'myOrders') screen = renderMyOrdersPage();
       else if (state.tab === 'coupons') screen = renderCouponsPage();
