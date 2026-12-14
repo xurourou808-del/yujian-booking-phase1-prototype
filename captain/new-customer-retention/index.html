@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>人员管理 - 隅间主理人端</title>
+  <style>
+    :root {
+      --captain-theme-color: #5856ef;
+      --captain-theme-grad-start: #736fff;
+      --captain-theme-pale-color: #ebeaff;
+      --captain-theme-soft-color: #dbd9ff;
+      --captain-theme-border-color: #f6f5ff;
+      --bg-page: #f5f6fa;
+      --bg-card: #ffffff;
+      --text-primary: #2a2a2d;
+      --text-secondary: #534f63;
+      --text-muted: #9893a6;
+      --text-light: #aba7b6;
+      --border-light: #ececf4;
+      --danger: #e5484d;
+      --warning: #d97706;
+      --success: #16a34a;
+      --radius-card: 10px;
+      --radius-box: 12px;
+      --radius-sm: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e9ebf2;
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font: inherit;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 414px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-page);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 40px rgba(28, 25, 58, 0.12);
+    }
+
+    @media (max-width: 480px) {
+      html, body {
+        background: var(--bg-page);
+      }
+      .app-shell {
+        max-width: 100%;
+        box-shadow: none;
+      }
+    }
+
+    /* 顶部导航栏 */
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .nav-bar__top {
+      height: 46px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-bar__title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-bar__store {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* 版本对比切换（极简分段控件） */
+    .mode-switch {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 999px;
+      background: #f0eff8;
+    }
+
+    .mode-switch__btn {
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.16s ease;
+    }
+
+    .mode-switch__btn--active {
+      background: var(--captain-theme-color);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(88, 86, 239, 0.25);
+    }
+
+    /* 筛选头部 */
+    .inspection-filter {
+      padding: 10px 14px 12px;
+      background: #ffffff;
+    }
+
+    .inspection-filter__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .inspection-month {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .inspection-month__arrow {
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .inspection-help {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .inspection-help__icon {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1px solid #b9b5c7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .inspection-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .inspection-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .inspection-tab {
+      flex: 0 0 auto;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .inspection-tab--active {
+      background: var(--captain-theme-pale-color);
+      color: var(--captain-theme-color);
+      font-weight: 600;
+    }
+
+    /* 数据截止提示条（仅按需出现） */
+    .calc-notice {
+      margin: 10px 12px 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f0effd;
+      color: #5b5784;
+      font-size: 11px;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .calc-notice__dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--captain-theme-color);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .calc-notice__link {
+      flex: 0 0 auto;
+      color: var(--captain-theme-color);
+      font-weight: 500;
+    }
+
+    /* 列表区域 */
+    .inspection-content {
+      flex: 1;
+      padding: 12px 12px 76px;
+    }
+
+    .inspection-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 人员卡片 */
+    .inspection-card {
+      padding: 16px 12px;
+      border-radius: var(--radius-card);
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+
+    .inspection-card__profile {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      min-height: 48px;
+      padding-right: 66px;
+    }
+
+    .inspection-avatar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 48px;
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--captain-theme-grad-start) 0%, var(--captain-theme-color) 100%);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .inspection-profile {
+      margin-left: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .inspection-profile__name {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      line-height: 20px;
+    }
+
+    .inspection-profile__name strong {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .inspection-profile__name span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .inspection-profile p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 16px;
+    }
+
+    .inspection-profile__entry-date {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-light);
+    }
+
+    .inspection-badge {
+      position: absolute;
+      top: 1px;
+      right: 0;
+      min-width: 44px;
+      height: 20px;
+      padding: 0 8px;
+      border: 1px solid rgba(88, 86, 239, 0.35);
+      border-radius: 10px;
+      background: rgba(88, 86, 239, 0.06);
+      color: var(--captain-theme-color);
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 18px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .inspection-badge--resigned {
+      border-color: #e6e7ee;
+      background: #f5f6fa;
+      color: #8a8697;
+    }
+
+    /* 指标汇总区 - 新版两行分组 */
+    .inspection-summary-new {
+      margin-top: 12px;
+      border: 1px solid var(--captain-theme-soft-color);
+      border-radius: 10px;
+      background: var(--captain-theme-border-color);
+      overflow: hidden;
+    }
+
+    .summary-row {
+      display: grid;
+      padding: 10px 10px 9px;
+      gap: 4px;
+    }
+
+    .summary-row--retention {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: rgba(88, 86, 239, 0.04);
+      border-bottom: 1px dashed #e1dfff;
+    }
+
+    .summary-row--service {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* 指标汇总区 - 旧版单行5列 */
+    .inspection-summary-old {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      margin-top: 12px;
+      padding: 10px 8px 9px;
+      gap: 4px;
+      border: 1px solid var(--captain-theme-soft-color);
+      border-radius: 10px;
+      background: var(--captain-theme-border-color);
+    }
+
+    .inspection-summary__item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+    }
+
+    .inspection-summary__item--link {
+      cursor: pointer;
+      position: relative;
+    }
+
+    .inspection-summary__item--link:active {
+      opacity: 0.7;
+    }
+
+    .inspection-summary__label {
+      color: #8f8aa0;
+      font-size: 11px;
+      line-height: 15px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .inspection-summary__label--link::after {
+      content: "›";
+      font-size: 12px;
+      color: #b4b0c2;
+      line-height: 1;
+    }
+
+    .inspection-summary__value {
+      margin-top: 4px;
+      color: var(--text-primary);
+      font-family: "DIN Alternate", "DINPro", -apple-system, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 19px;
+      white-space: nowrap;
+    }
+
+    .inspection-summary__value--accent {
+      color: var(--captain-theme-color);
+    }
+
+    .inspection-summary__value--zero {
+      color: #9e9aad;
+      font-weight: 600;
+    }
+
+    .inspection-summary__value--warn {
+      color: var(--danger);
+    }
+
+    /* 稽查模板统计横向滑动区 */
+    .inspection-stats {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .inspection-stats::-webkit-scrollbar {
+      display: none;
+    }
+
+    .inspection-stat {
+      flex: 0 0 88px;
+      height: 56px;
+      padding: 10px 10px 0;
+      border: 1px solid var(--captain-theme-soft-color);
+      border-radius: 8px;
+      background: var(--captain-theme-border-color);
+    }
+
+    .inspection-stat span {
+      display: block;
+      color: #9893a6;
+      font-size: 11px;
+      line-height: 15px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .inspection-stat strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--captain-theme-color);
+      font-family: "DIN Alternate", "DINPro", -apple-system, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 16px;
+    }
+
+    /* 操作按钮区 */
+    .inspection-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .inspection-action {
+      height: 28px;
+      padding: 0 14px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 28px;
+      text-align: center;
+    }
+
+    .inspection-action--secondary {
+      background: var(--captain-theme-pale-color);
+      color: var(--captain-theme-color);
+    }
+
+    .inspection-action--primary {
+      background: var(--captain-theme-color);
+      color: #ffffff;
+    }
+
+    /* 离职态 */
+    .inspection-card--disabled .inspection-avatar {
+      background: #b8b6c3;
+    }
+
+    .inspection-card--disabled .inspection-summary-new,
+    .inspection-card--disabled .inspection-summary-old,
+    .inspection-card--disabled .inspection-stat {
+      border-color: #e6e7ee;
+      background: #f5f6fa;
+    }
+
+    .inspection-card--disabled .summary-row--retention {
+      background: #efeff5;
+      border-bottom-color: #e2e2eb;
+    }
+
+    .inspection-card--disabled .inspection-stat strong,
+    .inspection-card--disabled .inspection-summary__value--accent {
+      color: #7c798b;
+    }
+
+    /* 底部导航栏 */
+    .bottom-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 414px;
+      height: 56px;
+      background: #ffffff;
+      border-top: 1px solid var(--border-light);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 25;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .tabbar-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .tabbar-item--active {
+      color: var(--captain-theme-color);
+      font-weight: 600;
+    }
+
+    .tabbar-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* 空态 */
+    .empty-state {
+      padding: 64px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* 弹窗与底部抽屉 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 36, 0.48);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .overlay--open {
+      display: flex;
+    }
+
+    .overlay--center {
+      align-items: center;
+      padding: 20px;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 414px;
+      background: #ffffff;
+      border-radius: 14px 14px 0 0;
+      overflow: hidden;
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet__header {
+      position: relative;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .sheet__title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sheet__close {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--text-muted);
+    }
+
+    .sheet__list {
+      max-height: 56vh;
+      overflow-y: auto;
+      padding: 6px 0 18px;
+    }
+
+    .sheet__option {
+      width: 100%;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid #f7f7fb;
+    }
+
+    .sheet__option:active {
+      background: var(--bg-page);
+    }
+
+    .sheet__option--active {
+      color: var(--captain-theme-color);
+      font-weight: 600;
+      background: #f9f8ff;
+    }
+
+    .sheet__option-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* 居中对话框 */
+    .dialog {
+      width: 100%;
+      max-width: 320px;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      animation: fadeScale 0.16s ease-out;
+    }
+
+    @keyframes fadeScale {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .dialog__body {
+      padding: 18px 18px 14px;
+    }
+
+    .dialog__title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-primary);
+    }
+
+    .dialog__content {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .dialog__content p {
+      margin: 0 0 8px;
+    }
+
+    .dialog__content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .dialog__footer {
+      border-top: 1px solid var(--border-light);
+    }
+
+    .dialog__btn {
+      width: 100%;
+      height: 44px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--captain-theme-color);
+    }
+
+    /* 评价/稽查明细项 */
+    .detail-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .detail-item:last-child {
+      border-bottom: 0;
+    }
+
+    .detail-item__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .detail-item__tag {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--captain-theme-pale-color);
+      color: var(--captain-theme-color);
+      font-size: 11px;
+    }
+
+    .detail-item__text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-primary);
+    }
+
+    /* 轻提示 Toast */
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 9px 16px;
+      border-radius: 8px;
+      background: rgba(30, 28, 45, 0.86);
+      color: #ffffff;
+      font-size: 13px;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .toast--show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="nav-bar">
+      <div class="nav-bar__top">
+        <div class="nav-bar__title">
+          <span>人员管理</span>
+          <span class="nav-bar__store">· 万象城店</span>
+        </div>
+        <div class="mode-switch" role="tablist" aria-label="视图切换">
+          <button id="btnModeNew" class="mode-switch__btn mode-switch__btn--active" type="button" role="tab" aria-selected="true">新版数据</button>
+          <button id="btnModeOld" class="mode-switch__btn" type="button" role="tab" aria-selected="false">旧版留存率</button>
+        </div>
+      </div>
+
+      <div class="inspection-filter">
+        <div class="inspection-filter__header">
+          <button id="btnMonthPicker" class="inspection-month" type="button" aria-label="选择统计月份">
+            <span id="monthLabel">2026年10月</span>
+            <span class="inspection-month__arrow" aria-hidden="true"></span>
+          </button>
+          <button id="btnHelp" class="inspection-help" type="button">
+            <span>统计与稽查说明</span>
+            <span class="inspection-help__icon">!</span>
+          </button>
+        </div>
+
+        <div id="roleTabs" class="inspection-tabs" aria-label="筛选人员角色">
+          <button class="inspection-tab inspection-tab--active" data-role="ALL" type="button">全部</button>
+          <button class="inspection-tab" data-role="ARTISAN" type="button">芳疗师</button>
+          <button class="inspection-tab" data-role="RECEPTIONIST" type="button">前台</button>
+          <button class="inspection-tab" data-role="RESIGNED" type="button">已离职</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 观察期/数据截止动态提示条 -->
+    <div id="calcNotice" class="calc-notice" style="display: none;">
+      <span id="calcNoticeText"></span>
+      <button id="btnNoticeDetail" class="calc-notice__link" type="button">口径</button>
+    </div>
+
+    <!-- 人员卡片列表 -->
+    <main class="inspection-content">
+      <div id="cardList" class="inspection-list"></div>
+    </main>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-tabbar" aria-label="主理人端导航">
+      <button class="tabbar-item" type="button" data-nav="工作台">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>工作台</span>
+      </button>
+      <button class="tabbar-item" type="button" data-nav="经营分析">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/></svg>
+        <span>经营</span>
+      </button>
+      <button class="tabbar-item tabbar-item--active" type="button" data-nav="人员">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14c2.3.3 4.5 1.8 4.5 4.5"/></svg>
+        <span>人员</span>
+      </button>
+      <button class="tabbar-item" type="button" data-nav="我的">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
+        <span>我的</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 月份选择底部抽屉 -->
+  <div id="monthOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="选择月份">
+    <div class="sheet">
+      <div class="sheet__header">
+        <h3 class="sheet__title">选择月份</h3>
+        <button class="sheet__close" data-close="monthOverlay" type="button" aria-label="关闭">×</button>
+      </div>
+      <div id="monthOptions" class="sheet__list"></div>
+    </div>
+  </div>
+
+  <!-- 口径说明弹窗 -->
+  <div id="helpOverlay" class="overlay overlay--center" role="dialog" aria-modal="true" aria-label="统计与稽查说明">
+    <div class="dialog">
+      <div class="dialog__body">
+        <h3 class="dialog__title">统计与稽查说明</h3>
+        <div class="dialog__content" id="helpContent"></div>
+      </div>
+      <div class="dialog__footer">
+        <button class="dialog__btn" data-close="helpOverlay" type="button">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 评价/稽查抽屉 -->
+  <div id="detailOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="明细">
+    <div class="sheet">
+      <div class="sheet__header">
+        <h3 id="detailTitle" class="sheet__title">明细</h3>
+        <button class="sheet__close" data-close="detailOverlay" type="button" aria-label="关闭">×</button>
+      </div>
+      <div id="detailList" class="sheet__list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const MONTHS = [
+      {
+        key: '2026-12',
+        label: '2026年12月',
+        tag: '当月（动态更新中）',
+        calcDate: '2026-12-13',
+        notice: '当月新客观察期未满，T+30/T+60 回头数据截至昨日（12-13）'
+      },
+      {
+        key: '2026-11',
+        label: '2026年11月',
+        tag: '上月（T+60 增长中）',
+        calcDate: '2026-12-13',
+        notice: '上月 T+60 观察期未满，回头数据截至昨日（12-13）'
+      },
+      {
+        key: '2026-10',
+        label: '2026年10月',
+        tag: 'T+60 窗口已满',
+        calcDate: '2026-12-13',
+        notice: ''
+      },
+      {
+        key: '2026-09',
+        label: '2026年09月',
+        tag: '历史月份',
+        calcDate: '2026-12-13',
+        notice: ''
+      }
+    ];
+
+    const TARGETS_BY_MONTH = {
+      '2026-10': [
+        {
+          id: 101,
+          role: 'ARTISAN',
+          alias: '安琪',
+          name: '林安琪',
+          code: 'YJ1024',
+          level: '资深芳疗师',
+          entryDate: '2025-03-18',
+          supporting: false,
+          resigned: false,
+          newCustomerCount: 28,
+          t30RepurchaseCount: 9,
+          t60RepurchaseCount: 14,
+          oldRetentionRate: 0.428,
+          pointOrderCount: 34,
+          goodCount: 26,
+          badCount: 0,
+          complaintCount: 0,
+          stats: [
+            { name: '手法稽查', count: 2 },
+            { name: '仪容仪表', count: 3 },
+            { name: '房间标准', count: 2 }
+          ]
+        },
+        {
+          id: 102,
+          role: 'ARTISAN',
+          alias: '米拉',
+          name: '陈思语',
+          code: 'YJ1089',
+          level: '高级芳疗师',
+          entryDate: '2025-07-02',
+          supporting: false,
+          resigned: false,
+          newCustomerCount: 24,
+          t30RepurchaseCount: 1,
+          t60RepurchaseCount: 2,
+          oldRetentionRate: 0.145,
+          pointOrderCount: 11,
+          goodCount: 9,
+          badCount: 2,
+          complaintCount: 1,
+          stats: [
+            { name: '手法稽查', count: 1 },
+            { name: '仪容仪表', count: 2 },
+            { name: '房间标准', count: 1 }
+          ]
+        },
+        {
+          id: 103,
+          role: 'ARTISAN',
+          alias: '清欢',
+          name: '周清欢',
+          code: 'YJ1105',
+          level: '中级芳疗师',
+          entryDate: '2026-01-10',
+          supporting: true,
+          resigned: false,
+          newCustomerCount: 19,
+          t30RepurchaseCount: 5,
+          t60RepurchaseCount: 7,
+          oldRetentionRate: 0.312,
+          pointOrderCount: 18,
+          goodCount: 14,
+          badCount: 1,
+          complaintCount: 0,
+          stats: [
+            { name: '手法稽查', count: 1 },
+            { name: '仪容仪表', count: 1 }
+          ]
+        },
+        {
+          id: 201,
+          role: 'RECEPTIONIST',
+          alias: '小夏',
+          name: '夏知意',
+          code: 'QT0312',
+          level: '门店前台',
+          entryDate: '2025-09-01',
+          supporting: false,
+          resigned: false,
+          stats: [
+            { name: '接待礼仪', count: 3 },
+            { name: '收银规范', count: 2 }
+          ]
+        },
+        {
+          id: 104,
+          role: 'ARTISAN',
+          alias: '婉儿',
+          name: '许婉儿',
+          code: 'YJ0988',
+          level: '中级芳疗师',
+          entryDate: '2024-11-12',
+          supporting: false,
+          resigned: true,
+          newCustomerCount: 12,
+          t30RepurchaseCount: 2,
+          t60RepurchaseCount: 3,
+          oldRetentionRate: 0.21,
+          pointOrderCount: 6,
+          goodCount: 5,
+          badCount: 0,
+          complaintCount: 0,
+          stats: [
+            { name: '手法稽查', count: 0 },
+            { name: '仪容仪表', count: 1 }
+          ]
+        }
+      ],
+      '2026-11': [
+        {
+          id: 101,
+          role: 'ARTISAN',
+          alias: '安琪',
+          name: '林安琪',
+          code: 'YJ1024',
+          level: '资深芳疗师',
+          entryDate: '2025-03-18',
+          supporting: false,
+          resigned: false,
+          newCustomerCount: 31,
+          t30RepurchaseCount: 10,
+          t60RepurchaseCount: 11,
+          oldRetentionRate: 0.441,
+          pointOrderCount: 38,
+          goodCount: 29,
+          badCount: 0,
+          complaintCount: 0,
+          stats: [
+            { name: '手法稽查', count: 2 },
+            { name: '仪容仪表', count: 2 },
+            { name: '房间标准', count: 2 }
+          ]
+        },
+        {
+          id: 102,
+          role: 'ARTISAN',
+          alias: '米拉',
+          name: '陈思语',
+          code: 'YJ1089',
+          level: '高级芳疗师',
+          entryDate: '2025-07-02',
+          supporting: false,
+          resigned: false,
+          newCustomerCount: 22,
+          t30RepurchaseCount: 2,
+          t60RepurchaseCount: 2,
+          oldRetentionRate: 0.132,
+          pointOrderCount: 9,
+          goodCount: 7,
+          badCount: 3,
+          complaintCount: 1,
+          stats: [
+            { name: '手法稽查', count: 2 },
+            { name: '仪容仪表', count: 1 }
+          ]
+        },
+        {
+          id: 103,
+          role: 'ARTISAN',
+          alias: '清欢',
+          name: '周清欢',
+          code: 'YJ1105',
+          level: '中级芳疗师',
+          entryDate: '2026-01-10',
+          supporting: false,
+          resigned: false,
+          newCustomerCount: 16,
+          t30RepurchaseCount: 4,
+          t60RepurchaseCount: 5,
+          oldRetentionRate: 0.305,
+          pointOrderCount: 15,
+          goodCount: 12,
+          badCount: 0,
+          complaintCount: 0,
+          stats: [
+            { name: '手法稽查', count: 1 },
+            { name: '仪容仪表', count: 2 }
+          ]
+        },
+        {
+          id: 201,
+          role: 'RECEPTIONIST',
+          alias: '小夏',
+          name: '夏知意',
+          code: 'QT0312',
+          level: '门店前台',
+          entryDate: '2025-09-01',
+          supporting: false,
+          resigned: false,
+          stats: [
+            { name: '接待礼仪', count: 2 },
+            { name: '收银规范', count: 2 }
+          ]
+        }
+      ],
+      '2026-12': [
+        {
+          id: 101,
+          role: 'ARTISAN',
+          alias: '安琪',
+          name: '林安琪',
+          code: 'YJ1024',
+          level: '资深芳疗师',
+          entryDate: '2025-03-18',
+          supporting: false,
+          resigned: false,
+          newCustomerCount: 14,
+          t30RepurchaseCount: 3,
+          t60RepurchaseCount: 3,
+          oldRetentionRate: 0.436,
+          pointOrderCount: 16,
+          goodCount: 13,
+          badCount: 0,
+          complaintCount: 0,
+          stats: [
+            { name: '手法稽查', count: 1 },
+            { name: '仪容仪表', count: 1 },
+            { name: '房间标准', count: 1 }
+          ]
+        },
+        {
+          id: 102,
+          role: 'ARTISAN',
+          alias: '米拉',
+          name: '陈思语',
+          code: 'YJ1089',
+          level: '高级芳疗师',
+          entryDate: '2025-07-02',
+          supporting: false,
+          resigned: false,
+          newCustomerCount: 11,
+          t30RepurchaseCount: 0,
+          t60RepurchaseCount: 0,
+          oldRetentionRate: 0.128,
+          pointOrderCount: 4,
+          goodCount: 3,
+          badCount: 1,
+          complaintCount: 1,
+          stats: [
+            { name: '手法稽查', count: 0 },
+            { name: '仪容仪表', count: 1 }
+          ]
+        },
+        {
+          id: 105,
+          role: 'ARTISAN',
+          alias: '知夏',
+          name: '宋知夏',
+          code: 'YJ1218',
+          level: '初级芳疗师',
+          entryDate: '2026-12-10',
+          supporting: false,
+          resigned: false,
+          newCustomerCount: 0,
+          t30RepurchaseCount: 0,
+          t60RepurchaseCount: 0,
+          oldRetentionRate: null,
+          pointOrderCount: 0,
+          goodCount: 1,
+          badCount: 0,
+          complaintCount: 0,
+          stats: [
+            { name: '手法稽查', count: 1 },
+            { name: '仪容仪表', count: 1 }
+          ]
+        },
+        {
+          id: 201,
+          role: 'RECEPTIONIST',
+          alias: '小夏',
+          name: '夏知意',
+          code: 'QT0312',
+          level: '门店前台',
+          entryDate: '2025-09-01',
+          supporting: false,
+          resigned: false,
+          stats: [
+            { name: '接待礼仪', count: 1 },
+            { name: '收银规范', count: 1 }
+          ]
+        }
+      ],
+      '2026-09': [
+        {
+          id: 101,
+          role: 'ARTISAN',
+          alias: '安琪',
+          name: '林安琪',
+          code: 'YJ1024',
+          level: '资深芳疗师',
+          entryDate: '2025-03-18',
+          supporting: false,
+          resigned: false,
+          newCustomerCount: 25,
+          t30RepurchaseCount: 8,
+          t60RepurchaseCount: 13,
+          oldRetentionRate: 0.412,
+          pointOrderCount: 30,
+          goodCount: 24,
+          badCount: 0,
+          complaintCount: 0,
+          stats: [
+            { name: '手法稽查', count: 2 },
+            { name: '仪容仪表', count: 3 }
+          ]
+        },
+        {
+          id: 102,
+          role: 'ARTISAN',
+          alias: '米拉',
+          name: '陈思语',
+          code: 'YJ1089',
+          level: '高级芳疗师',
+          entryDate: '2025-07-02',
+          supporting: false,
+          resigned: false,
+          newCustomerCount: 20,
+          t30RepurchaseCount: 2,
+          t60RepurchaseCount: 3,
+          oldRetentionRate: 0.165,
+          pointOrderCount: 12,
+          goodCount: 10,
+          badCount: 1,
+          complaintCount: 0,
+          stats: [
+            { name: '手法稽查', count: 1 },
+            { name: '仪容仪表', count: 2 }
+          ]
+        }
+      ]
+    };
+
+    const state = {
+      mode: 'new', // 'new' | 'old'
+      monthKey: '2026-10',
+      roleFilter: 'ALL'
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('toast--show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('toast--show'), 1800);
+    }
+
+    function formatPeople(val) {
+      if (val === null || val === undefined) return '--';
+      return `${val}人`;
+    }
+
+    function formatRate(val) {
+      if (val === null || val === undefined) return '--';
+      return `${(val * 100).toFixed(1)}%`;
+    }
+
+    function getCurrentMonthObj() {
+      return MONTHS.find((m) => m.key === state.monthKey) || MONTHS[0];
+    }
+
+    function filterTargets(list) {
+      return list.filter((item) => {
+        if (state.roleFilter === 'ALL') return true;
+        if (state.roleFilter === 'RESIGNED') return item.resigned;
+        if (state.roleFilter === 'ARTISAN') return item.role === 'ARTISAN' && !item.resigned;
+        if (state.roleFilter === 'RECEPTIONIST') return item.role === 'RECEPTIONIST' && !item.resigned;
+        return true;
+      });
+    }
+
+    function renderSummaryHtml(target) {
+      if (target.role !== 'ARTISAN') return '';
+
+      if (state.mode === 'old') {
+        return `
+          <div class="inspection-summary-old">
+            <div class="inspection-summary__item">
+              <span class="inspection-summary__label">新客留存率</span>
+              <strong class="inspection-summary__value">${formatRate(target.oldRetentionRate)}</strong>
+            </div>
+            <div class="inspection-summary__item">
+              <span class="inspection-summary__label">点钟</span>
+              <strong class="inspection-summary__value">${target.pointOrderCount}单</strong>
+            </div>
+            <div class="inspection-summary__item inspection-summary__item--link" data-eval="GOOD" data-id="${target.id}">
+              <span class="inspection-summary__label inspection-summary__label--link">好评</span>
+              <strong class="inspection-summary__value">${target.goodCount}条</strong>
+            </div>
+            <div class="inspection-summary__item inspection-summary__item--link" data-eval="BAD" data-id="${target.id}">
+              <span class="inspection-summary__label inspection-summary__label--link">差评</span>
+              <strong class="inspection-summary__value ${target.badCount > 0 ? 'inspection-summary__value--warn' : ''}">${target.badCount}条</strong>
+            </div>
+            <div class="inspection-summary__item inspection-summary__item--link" data-eval="COMPLAINT" data-id="${target.id}">
+              <span class="inspection-summary__label inspection-summary__label--link">客诉</span>
+              <strong class="inspection-summary__value ${target.complaintCount > 0 ? 'inspection-summary__value--warn' : ''}">${target.complaintCount}条</strong>
+            </div>
+          </div>
+        `;
+      }
+
+      const newCls = target.newCustomerCount === 0 ? 'inspection-summary__value--zero' : '';
+      const t30Cls = target.t30RepurchaseCount === 0 ? 'inspection-summary__value--zero' : 'inspection-summary__value--accent';
+      const t60Cls = target.t60RepurchaseCount === 0 ? 'inspection-summary__value--zero' : 'inspection-summary__value--accent';
+
+      return `
+        <div class="inspection-summary-new">
+          <div class="summary-row summary-row--retention">
+            <div class="inspection-summary__item">
+              <span class="inspection-summary__label">服务新客</span>
+              <strong class="inspection-summary__value ${newCls}">${formatPeople(target.newCustomerCount)}</strong>
+            </div>
+            <div class="inspection-summary__item">
+              <span class="inspection-summary__label">T+30回头</span>
+              <strong class="inspection-summary__value ${t30Cls}">${formatPeople(target.t30RepurchaseCount)}</strong>
+            </div>
+            <div class="inspection-summary__item">
+              <span class="inspection-summary__label">T+60回头</span>
+              <strong class="inspection-summary__value ${t60Cls}">${formatPeople(target.t60RepurchaseCount)}</strong>
+            </div>
+          </div>
+          <div class="summary-row summary-row--service">
+            <div class="inspection-summary__item">
+              <span class="inspection-summary__label">点钟</span>
+              <strong class="inspection-summary__value">${target.pointOrderCount}单</strong>
+            </div>
+            <div class="inspection-summary__item inspection-summary__item--link" data-eval="GOOD" data-id="${target.id}">
+              <span class="inspection-summary__label inspection-summary__label--link">好评</span>
+              <strong class="inspection-summary__value">${target.goodCount}条</strong>
+            </div>
+            <div class="inspection-summary__item inspection-summary__item--link" data-eval="BAD" data-id="${target.id}">
+              <span class="inspection-summary__label inspection-summary__label--link">差评</span>
+              <strong class="inspection-summary__value ${target.badCount > 0 ? 'inspection-summary__value--warn' : ''}">${target.badCount}条</strong>
+            </div>
+            <div class="inspection-summary__item inspection-summary__item--link" data-eval="COMPLAINT" data-id="${target.id}">
+              <span class="inspection-summary__label inspection-summary__label--link">客诉</span>
+              <strong class="inspection-summary__value ${target.complaintCount > 0 ? 'inspection-summary__value--warn' : ''}">${target.complaintCount}条</strong>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNotice() {
+      const m = getCurrentMonthObj();
+      const box = $('calcNotice');
+      if (state.mode === 'new' && m.notice) {
+        $('calcNoticeText').innerHTML = `<span class="calc-notice__dot"></span>${m.notice}`;
+        box.style.display = 'flex';
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function renderList() {
+      const m = getCurrentMonthObj();
+      $('monthLabel').textContent = m.label;
+      renderNotice();
+
+      const rawList = TARGETS_BY_MONTH[state.monthKey] || [];
+      const list = filterTargets(rawList);
+      const container = $('cardList');
+
+      if (!list.length) {
+        container.innerHTML = '<div class="empty-state">该筛选条件下暂无人员数据</div>';
+        return;
+      }
+
+      container.innerHTML = list
+        .map((t) => {
+          const badge = t.resigned
+            ? '<span class="inspection-badge inspection-badge--resigned">已离职</span>'
+            : t.supporting
+            ? '<span class="inspection-badge">支援</span>'
+            : '';
+
+          const statsHtml = (t.stats || [])
+            .map(
+              (s) => `
+              <div class="inspection-stat">
+                <span>${s.name}</span>
+                <strong>${s.count}次</strong>
+              </div>`
+            )
+            .join('');
+
+          const inspectBtn = t.resigned
+            ? ''
+            : `<button class="inspection-action inspection-action--primary" data-action="inspect" data-id="${t.id}" type="button">去稽查</button>`;
+
+          return `
+            <section class="inspection-card ${t.resigned ? 'inspection-card--disabled' : ''}">
+              <div class="inspection-card__profile">
+                <div class="inspection-avatar">${t.alias.slice(-1)}</div>
+                <div class="inspection-profile">
+                  <div class="inspection-profile__name">
+                    <strong>${t.alias}</strong>
+                    <span>${t.name}</span>
+                  </div>
+                  <p>${t.level} · 工号 ${t.code}</p>
+                </div>
+                <p class="inspection-profile__entry-date">入职日期 ${t.entryDate}</p>
+                ${badge}
+              </div>
+
+              ${renderSummaryHtml(t)}
+
+              <div class="inspection-stats">${statsHtml}</div>
+
+              <div class="inspection-actions">
+                <button class="inspection-action inspection-action--secondary" data-action="history" data-id="${t.id}" type="button">历史稽查</button>
+                ${inspectBtn}
+              </div>
+            </section>
+          `;
+        })
+        .join('');
+    }
+
+    function renderMonthOptions() {
+      $('monthOptions').innerHTML = MONTHS.map((m) => {
+        const active = m.key === state.monthKey ? 'sheet__option--active' : '';
+        return `
+          <button class="sheet__option ${active}" data-month="${m.key}" type="button">
+            <span>${m.label}</span>
+            <span class="sheet__option-tag">${m.tag}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openHelpDialog() {
+      const m = getCurrentMonthObj();
+      if (state.mode === 'new') {
+        $('helpContent').innerHTML = `
+          <p><strong>服务新客：</strong>所选月份（${m.label}）内，首单核销且由该芳疗师服务的新客人数（按人去重）。</p>
+          <p><strong>T+30 回头：</strong>上述新客中，首单核销次日起 30 天内再次消费核销的人数。</p>
+          <p><strong>T+60 回头：</strong>上述新客中，首单核销次日起 60 天内再次消费核销的人数（包含 T+30 回头人数）。</p>
+          <p><strong>更新时效：</strong>新客与回头数据每日凌晨更新，当前统计截至 ${m.calcDate}。查看近 2 个月时，随观察期推进回头人数会持续更新。</p>
+        `;
+      } else {
+        $('helpContent').innerHTML = `
+          <p><strong>新客留存率（旧版）：</strong>近 3 个月滚动新客复购率。</p>
+          <p><strong>点钟/评价/客诉：</strong>统计所选月份内该芳疗师主服务单对应的点钟数、好评数、差评数及线下客诉数。</p>
+        `;
+      }
+      $('helpOverlay').classList.add('overlay--open');
+    }
+
+    function openEvaluationDrawer(target, metric) {
+      const map = { GOOD: '好评明细', BAD: '差评明细', COMPLAINT: '客诉明细' };
+      const countMap = { GOOD: target.goodCount, BAD: target.badCount, COMPLAINT: target.complaintCount };
+      const count = countMap[metric] || 0;
+      $('detailTitle').textContent = `${target.alias} · ${map[metric]}（${count}条）`;
+
+      if (count === 0) {
+        $('detailList').innerHTML = '<div class="empty-state">所选月份暂无相关记录</div>';
+      } else {
+        const sampleTexts = {
+          GOOD: ['手法很专业，肩颈放松特别明显，下次还会再来找老师。', '服务细致耐心，精油味道很舒服，整体体验很好。'],
+          BAD: ['力度沟通后还是偏轻，整体节奏稍微有点赶。', '房间温度略低，中途等待时间偏长。'],
+          COMPLAINT: ['顾客反馈预约项目时长与实际体感有偏差，门店已跟进回访。']
+        };
+        const samples = sampleTexts[metric];
+        const items = Array.from({ length: Math.min(count, 3) }, (_, idx) => {
+          const text = samples[idx % samples.length];
+          return `
+            <div class="detail-item">
+              <div class="detail-item__top">
+                <span>${state.monthKey}-${String(24 - idx * 5).padStart(2, '0')} 19:20</span>
+                <span class="detail-item__tag">${idx === 0 ? '新客' : '老客'}</span>
+              </div>
+              <p class="detail-item__text">${text}</p>
+            </div>
+          `;
+        }).join('');
+        $('detailList').innerHTML = items;
+      }
+
+      $('detailOverlay').classList.add('overlay--open');
+    }
+
+    function openActionDrawer(target, action) {
+      if (action === 'history') {
+        $('detailTitle').textContent = `${target.alias} · 历史稽查记录`;
+        $('detailList').innerHTML = `
+          <div class="detail-item">
+            <div class="detail-item__top">
+              <span>${state.monthKey}-18 15:40</span>
+              <span class="detail-item__tag">手法稽查</span>
+            </div>
+            <p class="detail-item__text">流程规范，顾客沟通自然，建议加强离店后体验回访提醒。</p>
+          </div>
+          <div class="detail-item">
+            <div class="detail-item__top">
+              <span>${state.monthKey}-09 11:15</span>
+              <span class="detail-item__tag">仪容仪表</span>
+            </div>
+            <p class="detail-item__text">着装整洁，工牌佩戴规范，全部达标。</p>
+          </div>
+        `;
+      } else {
+        $('detailTitle').textContent = `选择稽查类型 · ${target.alias}`;
+        $('detailList').innerHTML = (target.stats || [])
+          .map(
+            (s) => `
+            <button class="sheet__option" data-pick-template="${s.name}" type="button">
+              <span>${s.name}</span>
+              <span class="sheet__option-tag">本月已查 ${s.count} 次</span>
+            </button>`
+          )
+          .join('');
+      }
+      $('detailOverlay').classList.add('overlay--open');
+    }
+
+    // 事件绑定
+    $('btnModeNew').addEventListener('click', () => {
+      state.mode = 'new';
+      $('btnModeNew').classList.add('mode-switch__btn--active');
+      $('btnModeOld').classList.remove('mode-switch__btn--active');
+      $('btnModeNew').setAttribute('aria-selected', 'true');
+      $('btnModeOld').setAttribute('aria-selected', 'false');
+      renderList();
+    });
+
+    $('btnModeOld').addEventListener('click', () => {
+      state.mode = 'old';
+      $('btnModeOld').classList.add('mode-switch__btn--active');
+      $('btnModeNew').classList.remove('mode-switch__btn--active');
+      $('btnModeOld').setAttribute('aria-selected', 'true');
+      $('btnModeNew').setAttribute('aria-selected', 'false');
+      renderList();
+    });
+
+    $('btnMonthPicker').addEventListener('click', () => {
+      renderMonthOptions();
+      $('monthOverlay').classList.add('overlay--open');
+    });
+
+    $('monthOptions').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-month]');
+      if (!btn) return;
+      state.monthKey = btn.dataset.month;
+      $('monthOverlay').classList.remove('overlay--open');
+      renderList();
+    });
+
+    $('roleTabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-role]');
+      if (!tab) return;
+      state.roleFilter = tab.dataset.role;
+      document.querySelectorAll('#roleTabs .inspection-tab').forEach((el) => {
+        el.classList.toggle('inspection-tab--active', el === tab);
+      });
+      renderList();
+    });
+
+    $('btnHelp').addEventListener('click', openHelpDialog);
+    $('btnNoticeDetail').addEventListener('click', openHelpDialog);
+
+    $('cardList').addEventListener('click', (e) => {
+      const evalEl = e.target.closest('[data-eval]');
+      if (evalEl) {
+        const id = Number(evalEl.dataset.id);
+        const target = (TARGETS_BY_MONTH[state.monthKey] || []).find((t) => t.id === id);
+        if (target) openEvaluationDrawer(target, evalEl.dataset.eval);
+        return;
+      }
+
+      const actionBtn = e.target.closest('[data-action]');
+      if (actionBtn) {
+        const id = Number(actionBtn.dataset.id);
+        const target = (TARGETS_BY_MONTH[state.monthKey] || []).find((t) => t.id === id);
+        if (target) openActionDrawer(target, actionBtn.dataset.action);
+      }
+    });
+
+    $('detailList').addEventListener('click', (e) => {
+      const tpl = e.target.closest('[data-pick-template]');
+      if (!tpl) return;
+      $('detailOverlay').classList.remove('overlay--open');
+      showToast(`已进入「${tpl.dataset.pickTemplate}」填报`);
+    });
+
+    document.querySelectorAll('.overlay').forEach((overlay) => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('overlay--open');
+      });
+    });
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $(btn.dataset.close).classList.remove('overlay--open');
+      });
+    });
+
+    document.querySelectorAll('.tabbar-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.nav !== '人员') {
+          showToast(`当前演示「人员」页（${btn.dataset.nav}未改动）`);
+        }
+      });
+    });
+
+    renderList();
+  </script>
+</body>
+</html>
