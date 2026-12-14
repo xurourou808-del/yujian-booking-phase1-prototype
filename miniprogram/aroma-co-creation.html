@@ -5218,6 +5218,299 @@
       cursor: pointer;
     }
 
+    /* ====== 预约完成页：Dribbble 复古热敏小票打印机 ====== */
+    .rcp-page {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #e9e3da 0%, #f3eee7 36%, #ede7df 100%);
+      color: #2b241f;
+      padding: 14px 18px calc(36px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .rcp-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .rcp-nav-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(110, 92, 76, 0.2);
+      background: rgba(255, 253, 249, 0.78);
+      backdrop-filter: blur(8px);
+      color: #4f4035;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    /* 桌面极简热敏打印机机身 */
+    .rcp-printer-wrap {
+      width: 100%;
+      max-width: 344px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .rcp-printer {
+      width: 100%;
+      border-radius: 20px 20px 14px 14px;
+      background: linear-gradient(180deg, #fbf9f5 0%, #ece5dc 68%, #ded5c8 100%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 14px 30px rgba(48, 36, 26, 0.14),
+        0 2px 6px rgba(48, 36, 26, 0.08),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95);
+      padding: 14px 18px 16px;
+      position: relative;
+      z-index: 4;
+    }
+    .rcp-printer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .rcp-printer-brand {
+      font-family: "SF Mono", "Menlo", monospace;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: #8b7b6c;
+      font-weight: 600;
+    }
+    .rcp-led-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      color: #6d6157;
+    }
+    .rcp-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ea86d;
+      box-shadow: 0 0 8px rgba(78, 168, 109, 0.7);
+      animation: rcpLedBlink 0.36s ease-in-out 7;
+    }
+    @keyframes rcpLedBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .rcp-slot {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #1b1714 0%, #312a25 100%);
+      box-shadow:
+        inset 0 3px 6px rgba(0, 0, 0, 0.72),
+        0 1px 0 rgba(255, 255, 255, 0.75);
+      position: relative;
+    }
+
+    /* 出纸口裁剪视口：让小票从暗槽内部一格一格吐出来 */
+    .rcp-paper-viewport {
+      width: calc(100% - 26px);
+      margin-top: -10px;
+      overflow: hidden;
+      position: relative;
+      z-index: 3;
+      padding: 0 4px 18px;
+    }
+    .rcp-paper {
+      position: relative;
+      width: 100%;
+      background: #fdfcf9;
+      background-image: linear-gradient(180deg, rgba(46, 36, 28, 0.08) 0%, rgba(253, 252, 249, 0) 18px);
+      box-shadow: 0 12px 26px rgba(42, 32, 24, 0.12), 0 1px 3px rgba(42, 32, 24, 0.06);
+      padding: 24px 18px 18px;
+      color: #342c26;
+      font-size: 12px;
+      line-height: 1.72;
+      transform-origin: top center;
+      animation: rcpThermalFeed 2.55s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+    }
+    /* 模拟机械热敏机逐段走纸的微停顿节奏 */
+    @keyframes rcpThermalFeed {
+      0%   { transform: translateY(-94%); }
+      14%  { transform: translateY(-78%); }
+      22%  { transform: translateY(-76%); }
+      38%  { transform: translateY(-54%); }
+      46%  { transform: translateY(-51%); }
+      64%  { transform: translateY(-28%); }
+      72%  { transform: translateY(-25%); }
+      88%  { transform: translateY(-6%); }
+      100% { transform: translateY(0%); }
+    }
+    .rcp-paper-head {
+      text-align: center;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed #d7cdc1;
+      margin-bottom: 12px;
+    }
+    .rcp-paper-logo {
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 16px;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      color: #261f1a;
+      font-weight: 600;
+    }
+    .rcp-paper-meta {
+      margin-top: 3px;
+      font-family: "SF Mono", "Menlo", monospace;
+      font-size: 10px;
+      color: #938679;
+      letter-spacing: 0.06em;
+    }
+    .rcp-greet {
+      color: #342c26;
+      margin-bottom: 10px;
+    }
+    .rcp-kv-list {
+      padding: 10px 0;
+      border-top: 1px dashed #ded5ca;
+      border-bottom: 1px dashed #ded5ca;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rcp-kv {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+    .rcp-kv-k {
+      color: #8c7b6c;
+      flex-shrink: 0;
+      min-width: 40px;
+    }
+    .rcp-kv-v {
+      color: #251f1a;
+      font-weight: 500;
+      word-break: break-all;
+    }
+    .rcp-loc-card {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: #f6f1ea;
+      border: 1px solid #e7ddd1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+    }
+    .rcp-tips {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #ded5ca;
+    }
+    .rcp-tips-title {
+      font-weight: 600;
+      color: #4b3c31;
+      margin-bottom: 6px;
+    }
+    .rcp-tips ol {
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      line-height: 1.62;
+      color: #5e5248;
+    }
+    .rcp-footer-note {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #ded5ca;
+      font-size: 11.5px;
+      line-height: 1.7;
+      color: #4b3f36;
+    }
+    .rcp-route-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: #f8f5f0;
+      border: 1px solid #eae2d7;
+      font-size: 11px;
+      line-height: 1.65;
+      color: #5d5147;
+    }
+    .rcp-barcode {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed #ded5ca;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .rcp-barcode-bars {
+      width: 176px;
+      height: 28px;
+      background: repeating-linear-gradient(
+        90deg,
+        #2b241f 0 2px,
+        transparent 2px 4px,
+        #2b241f 4px 5px,
+        transparent 5px 8px,
+        #2b241f 8px 11px,
+        transparent 11px 13px,
+        #2b241f 13px 14px,
+        transparent 14px 18px
+      );
+      opacity: 0.78;
+    }
+    /* 锯齿撕纸底边 */
+    .rcp-zigzag {
+      display: block;
+      width: 100%;
+      height: 10px;
+      margin-top: -1px;
+    }
+    .rcp-actions {
+      width: 100%;
+      max-width: 344px;
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .rcp-btn-secondary {
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid #d5c7b8;
+      background: #fbf9f6;
+      color: #4f3f33;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .rcp-btn-primary {
+      height: 44px;
+      border-radius: 999px;
+      border: 0;
+      background: #8c5a3c;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
     /* ====== 精油详情页：沉浸式全幅背景氛围图（渐隐切换）+ 顶部名称说明（左右滑切）+ 左下角精油瓶（左右滑切） ====== */
     .ad-page {
       position: relative;
@@ -8464,9 +8757,10 @@
       state.pureBooking.selectedTherapistIds = [];
       clearInterval(window.__confirmLockTimer);
       state.prevTab = 'home';
-      state.tab = 'orders';
+      state.receiptOrderId = newOrderId;
+      state.receiptPrintKey = (state.receiptPrintKey || 0) + 1;
+      state.tab = 'bookingReceipt';
       state.postPrefModal.open = false;
-      showToast('预约成功，已为您锁定房间与排钟');
       window.scrollTo(0, 0);
       render();
     }
@@ -10979,6 +11273,7 @@
               <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
                 <span style="color:var(--ink-muted);font-size:11px">下单15分钟内 / 开钟前 ≥1 小时免费退改</span>
                 <div style="display:flex;gap:8px">
+                  <button type="button" class="btn-secondary" style="height:34px;padding:0 12px;font-size:12px" onclick="openBookingReceipt('${ord.id}')">预约小票</button>
                   <button type="button" class="btn-secondary" style="height:34px;padding:0 14px;font-size:12px" onclick="rescheduleOrder(${idx})">自助改期</button>
                   <button type="button" class="btn-secondary" style="height:34px;padding:0 14px;font-size:12px;border-color:#d6cfc7;background:#fff;color:#6e675f" onclick="cancelOrder(${idx})">取消预约</button>
                 </div>
@@ -12047,6 +12342,166 @@
       `;
     }
 
+    function openBookingReceipt(orderId) {
+      state.receiptOrderId = orderId || (state.orders[0] && state.orders[0].id) || '';
+      state.receiptPrintKey = (state.receiptPrintKey || 0) + 1;
+      state.tab = 'bookingReceipt';
+      window.scrollTo(0, 0);
+      render();
+    }
+
+    function replayReceiptPrint() {
+      state.receiptPrintKey = (state.receiptPrintKey || 0) + 1;
+      render();
+    }
+
+    function renderBookingReceiptPage() {
+      const ord =
+        state.orders.find((o) => o.id === state.receiptOrderId) ||
+        state.orders[0] || {
+          id: 'ORD20261214',
+          storeName: '隅间杭州中心店',
+          dateLabel: '2026年12月15日（明日）',
+          startTime: '16:30',
+          endTime: '18:00',
+          voucherCode: '8294 6103',
+          guests: [{ title: '第 1 位', projectText: '「桂与山茶」植物精油舒压SPA · 90分钟' }]
+        };
+      const storeObj =
+        STORES.find((s) => s.name === ord.storeName || s.shortName === ord.storeName) ||
+        STORES.find((s) => s.id === state.selectedStoreId) ||
+        STORES[0];
+      const guestCount = Math.max(1, (ord.guests && ord.guests.length) || 1);
+      const projectSummary =
+        ord.guests && ord.guests.length
+          ? ord.guests.map((g) => g.projectText).join(' / ')
+          : '「桂与山茶」植物精油舒压SPA · 60分钟';
+      const dateClean = (ord.dateLabel || '2026年12月15日').replace(/（.*?）/g, '');
+      const timeFull = `${dateClean} ${ord.startTime || '16:30'}`;
+      const printKey = state.receiptPrintKey || 1;
+
+      return `
+        <div class="rcp-page" data-print-key="${printKey}">
+          <header class="rcp-topbar">
+            <button type="button" class="rcp-nav-btn" onclick="state.tab='home';window.scrollTo(0,0);render()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              返回首页
+            </button>
+            <span style="font-size:13px;font-weight:600;color:#3d322a;letter-spacing:0.06em">预约已完成</span>
+            <button type="button" class="rcp-nav-btn" onclick="replayReceiptPrint()">
+              重新打印
+            </button>
+          </header>
+
+          <div class="rcp-printer-wrap">
+            <!-- 复古极简热敏打印机机身 -->
+            <div class="rcp-printer">
+              <div class="rcp-printer-head">
+                <span class="rcp-printer-brand">YUJIAN · THERMAL 01</span>
+                <span class="rcp-led-group">
+                  <span class="rcp-led"></span>
+                  <span>打印确认单</span>
+                </span>
+              </div>
+              <div class="rcp-slot"></div>
+            </div>
+
+            <!-- 出纸裁剪区：小票从暗槽内逐段吐出 -->
+            <div class="rcp-paper-viewport">
+              <article class="rcp-paper" id="rcpPaperSheet">
+                <div class="rcp-paper-head">
+                  <div class="rcp-paper-logo">隅 间 · YUJIAN SPA</div>
+                  <div class="rcp-paper-meta">RESERVATION SLIP · NO.${ord.id}</div>
+                </div>
+
+                <div class="rcp-greet">
+                  尊敬的顾客：<br/>
+                  您好，感谢您选择 <strong>隅间 SPA</strong>。<br/>
+                  您的预定信息确认如下：
+                </div>
+
+                <div class="rcp-kv-list">
+                  <div class="rcp-kv">
+                    <span class="rcp-kv-k">门店：</span>
+                    <span class="rcp-kv-v">${storeObj.name}</span>
+                  </div>
+                  <div class="rcp-kv">
+                    <span class="rcp-kv-k">人数：</span>
+                    <span class="rcp-kv-v">${guestCount} 人</span>
+                  </div>
+                  <div class="rcp-kv">
+                    <span class="rcp-kv-k">项目：</span>
+                    <span class="rcp-kv-v">${projectSummary}</span>
+                  </div>
+                  <div class="rcp-kv">
+                    <span class="rcp-kv-k">时间：</span>
+                    <span class="rcp-kv-v">${timeFull}<span style="font-weight:400;color:#7a6a5c">（预约时间会为您保留10分钟，超过需要重新等位噢）</span></span>
+                  </div>
+                  <div class="rcp-kv">
+                    <span class="rcp-kv-k">地址：</span>
+                    <span class="rcp-kv-v">${storeObj.address}，我们的定位在这里哦～</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  class="rcp-loc-card"
+                  onclick="showToast('已打开地图导航：${storeObj.name}')"
+                >
+                  <div style="min-width:0">
+                    <div style="font-size:12px;font-weight:600;color:#3a2e25">📍 [位置] ${storeObj.name}</div>
+                    <div style="font-size:10.5px;color:#877769;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${storeObj.address}</div>
+                  </div>
+                  <span style="font-size:11px;color:#8c5a3c;font-weight:600;flex-shrink:0">导航 ›</span>
+                </button>
+
+                <div class="rcp-tips">
+                  <div class="rcp-tips-title">在您到来之前，温馨提示：</div>
+                  <ol>
+                    <li>1、所有项目均为纯绿色正规，芳疗师有权拒绝任何形式的擦边服务</li>
+                    <li>2、为保障您及他人有一个安静的体验环境，进店请低声交谈，勿携带宠物</li>
+                    <li>3、项目体验前请勿饮酒，酒后会促进血液循环，可能会造成不适</li>
+                    <li>4、离店请携带您的贵重物品，如有遗失可联系芳疗师</li>
+                    <li>5、精油含植物香气分子，若您是敏感肌体质请提前告知前台（对花粉或植物过敏体质者建议您使用基础油护理）</li>
+                    <li>6、若您是孕期/哺乳期女士或65岁以上长者请提前告知前台</li>
+                    <li>7、若您有严重骨质疏松或高血压或术后未满6个月者请提前告知前台</li>
+                    <li>8、若您关节存在红肿、破损或严重痘痘请提前告知前台</li>
+                  </ol>
+                </div>
+
+                <div class="rcp-footer-note">
+                  请您准时到店，若您有任何疑问或行程变动，您可通过微信或致电 <strong style="color:#8c5a3c">13069397271</strong> 联系我们，隅间·植物香气疗愈SPA期待您的光临。
+                  <div style="margin-top:8px;font-family:'Songti SC','STSong',serif;color:#6f5a4a;font-size:11.5px">
+                    偏安一隅，静听植物，提供一个让您可以身心放松的「隅间」场所。
+                  </div>
+                </div>
+
+                <div class="rcp-route-box">
+                  <div style="font-weight:600;color:#4a3b30;margin-bottom:3px">到店路线如下：</div>
+                  <div>${storeObj.guide}</div>
+                </div>
+
+                <div class="rcp-barcode">
+                  <div class="rcp-barcode-bars"></div>
+                  <div class="rcp-paper-meta">核销码 ${ord.voucherCode || '8294 6103'} · YUJIAN SPA</div>
+                </div>
+              </article>
+
+              <!-- 锯齿撕纸边缘 -->
+              <svg class="rcp-zigzag" viewBox="0 0 320 10" preserveAspectRatio="none" aria-hidden="true">
+                <polygon fill="#fdfcf9" points="0,0 320,0 320,10 310,2 300,10 290,2 280,10 270,2 260,10 250,2 240,10 230,2 220,10 210,2 200,10 190,2 180,10 170,2 160,10 150,2 140,10 130,2 120,10 110,2 100,10 90,2 80,10 70,2 60,10 50,2 40,10 30,2 20,10 10,2 0,10"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="rcp-actions">
+            <button type="button" class="rcp-btn-secondary" onclick="showToast('已保存预约小票至手机相册')">保存小票</button>
+            <button type="button" class="rcp-btn-primary" onclick="state.tab='orders';window.scrollTo(0,0);render()">查看预约凭证</button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderServiceCalendarPage() {
       // 2026 年 12 月：12 月 1 日是周二（前补 2 格空位），共 31 天
       const leadingBlanks = 2;
@@ -12976,6 +13431,7 @@
       else if (state.tab === 'confirm') screen = renderConfirmBookingPage();
       else if (state.tab === 'schedule') screen = renderSchedule();
       else if (state.tab === 'orders') screen = renderOrders();
+      else if (state.tab === 'bookingReceipt') screen = renderBookingReceiptPage();
       else if (state.tab === 'serviceCalendar') screen = renderServiceCalendarPage();
       else if (state.tab === 'perfumerNote') screen = renderPerfumerNotePage();
       else if (state.tab === 'notes') screen = renderNotes();
@@ -13091,6 +13547,7 @@
         }
         state.tab = 'schedule';
       } else if (h === '#/orders') state.tab = 'orders';
+      else if (h === '#/receipt') state.tab = 'bookingReceipt';
       else if (h === '#/notes') {
         state.unreadNote = false;
         state.tab = 'notes';
