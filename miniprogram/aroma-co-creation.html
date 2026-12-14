@@ -4672,13 +4672,13 @@
       overflow-x: hidden;
     }
 
-    /* 独立背景图层：与前景香气画幅完全分离，滞后 1.2s 后以 1.15s 丝滑漫开切换色调 */
+    /* 独立底层背景：清晰的「植物香气背景图 + 氛围大文字」，滞后 1.2s 丝滑切换 */
     .ad-bg-stage {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 540px;
+      height: 468px;
       overflow: hidden;
       pointer-events: none;
       z-index: 0;
@@ -4688,16 +4688,38 @@
       position: absolute;
       inset: 0;
       background-size: cover;
-      background-position: center;
-      filter: blur(22px) saturate(1.1);
+      background-position: center 32%;
       opacity: 0;
-      transform: scale(1.12);
-      transition: opacity 1150ms cubic-bezier(0.22, 1, 0.36, 1), transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(1.06);
+      transition: opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1), transform 1350ms cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 112px;
     }
 
     .ad-bg-layer.is-visible {
-      opacity: 0.42;
-      transform: scale(1.04);
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .ad-bg-watermark-en {
+      font-size: 11px;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(46, 33, 24, 0.34);
+    }
+
+    .ad-bg-watermark-cn {
+      margin-top: 6px;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 46px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-indent: 0.22em;
+      color: rgba(46, 33, 24, 0.14);
+      white-space: nowrap;
     }
 
     .ad-bg-fade {
@@ -4705,9 +4727,10 @@
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.52) 0%,
-        rgba(255, 255, 255, 0.28) 42%,
-        rgba(255, 255, 255, 0.72) 78%,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.12) 34%,
+        rgba(255, 255, 255, 0.24) 68%,
+        rgba(255, 255, 255, 0.96) 94%,
         rgba(255, 255, 255, 1) 100%
       );
     }
@@ -4795,11 +4818,11 @@
       display: block;
     }
 
-    /* 前景「香气意象主画幅」左右滑块（突出味道本身，瓶子退居左下角小配角） */
+    /* 顶层前景：无框透明「精油瓶 + 对应花材元素」左右滑动舞台（参考鸡尾酒单分层） */
     .ad-stage {
       position: relative;
-      height: 248px;
-      margin: 12px 0 6px;
+      height: 230px;
+      margin: 14px 0 4px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -4815,15 +4838,14 @@
 
     .ad-bottle-card {
       position: absolute;
-      top: 10px;
+      bottom: 18px;
       left: 50%;
-      width: 226px;
-      height: 226px;
-      margin-left: -113px;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 16px 34px rgba(46, 33, 24, 0.14);
-      background: #f5f0e9;
+      width: 210px;
+      height: 196px;
+      margin-left: -105px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
       transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease;
       will-change: transform, opacity;
       pointer-events: none;
@@ -4836,38 +4858,17 @@
     }
 
     .ad-bottle-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      height: 172px;
+      width: auto;
+      max-width: 224px;
+      object-fit: contain;
+      object-position: bottom center;
+      filter: drop-shadow(0 18px 22px rgba(46, 33, 24, 0.22));
       pointer-events: none;
     }
 
     .ad-bottle-card.is-dragging {
       transition: none;
-    }
-
-    /* 喜茶式左下角小巧精油瓶配角条（不抢主视觉，安静做产品锚点） */
-    .ad-mini-bottle-row {
-      margin: 2px 24px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .ad-mini-bottle-img {
-      height: 46px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 5px 8px rgba(46, 33, 24, 0.14));
-      flex-shrink: 0;
-    }
-
-    .ad-mini-bottle-meta {
-      text-align: left;
-      font-size: 12px;
-      line-height: 1.55;
-      color: #6f5f53;
     }
 
     .ad-dots {
@@ -8943,7 +8944,7 @@
         sumEl.textContent = `${oil.name}、${proj.min}分钟、${qty}人${hasStone ? '、粉晶盐石' : ''}`;
       }
 
-      // 3. 核心动效：背景图层滞后 1.2 秒后，以 1.15 秒丝滑交叉淡入切换
+      // 3. 核心动效：底层「对应香气背景图 + 背景大文字」滞后 1.2 秒后，以 1.1 秒丝滑交叉淡入切换
       clearTimeout(_aromaBgTimer);
       _aromaBgTimer = setTimeout(() => {
         const layerA = document.getElementById('adBgA');
@@ -8952,7 +8953,10 @@
         const incoming = _aromaBgActiveSlot === 'A' ? layerB : layerA;
         const outgoing = _aromaBgActiveSlot === 'A' ? layerA : layerB;
         incoming.style.backgroundImage = `url('${oil.bgImg}')`;
-        // 强制触发 reflow 后丝滑淡入
+        incoming.innerHTML = `
+          <div class="ad-bg-watermark-en">${oil.en}</div>
+          <div class="ad-bg-watermark-cn">${oil.name}</div>
+        `;
         void incoming.offsetWidth;
         incoming.classList.add('is-visible');
         outgoing.classList.remove('is-visible');
@@ -8985,11 +8989,11 @@
         card.classList.toggle('is-prev', diff === -1);
         card.classList.toggle('is-next', diff === 1);
 
-        const baseOffset = diff * 252 + dragDx * 0.78;
-        const distNorm = Math.min(2, Math.abs(baseOffset) / 252);
-        const scale = Math.max(0.76, 1 - distNorm * 0.16);
-        const arcY = distNorm * distNorm * 14;
-        const opacity = Math.abs(diff) <= 1 ? Math.max(0.32, 1 - distNorm * 0.58) : 0;
+        const baseOffset = diff * 192 + dragDx * 0.78;
+        const distNorm = Math.min(2, Math.abs(baseOffset) / 192);
+        const scale = Math.max(0.62, 1 - distNorm * 0.28);
+        const arcY = distNorm * distNorm * 18;
+        const opacity = Math.abs(diff) <= 1 ? Math.max(0.32, 1 - distNorm * 0.56) : 0;
 
         card.style.transform = `translate3d(${baseOffset.toFixed(1)}px, ${arcY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(2);
@@ -9066,9 +9070,12 @@
 
       return `
         <div class="ad-page" id="aromaDetailRoot">
-          <!-- 图层 1：独立氛围背景层（与精油瓶分离，滞后 1.2s 丝滑交叉淡入） -->
+          <!-- 图层 1（底层）：清晰的对应植物香气背景图 + 背景氛围大字（滞后 1.2s 丝滑切换） -->
           <div class="ad-bg-stage">
-            <div id="adBgA" class="ad-bg-layer is-visible" style="background-image:url('${oil.bgImg}')"></div>
+            <div id="adBgA" class="ad-bg-layer is-visible" style="background-image:url('${oil.bgImg}')">
+              <div class="ad-bg-watermark-en">${oil.en}</div>
+              <div class="ad-bg-watermark-cn">${oil.name}</div>
+            </div>
             <div id="adBgB" class="ad-bg-layer"></div>
             <div class="ad-bg-fade"></div>
           </div>
@@ -9106,27 +9113,18 @@
               <div><strong style="color:#261f1a">专属配乐：</strong>♪ ${oil.track}</div>
             </div>
 
-            <!-- 图层 2：前景「植物香气意象主视觉」左右滑动舞台（突出味道本身） -->
-            <div id="adBottleStage" class="ad-stage" aria-label="左右滑动切换植物香气">
+            <!-- 图层 2（顶层）：无框透明「精油瓶 + 对应植物花材元素」左右滑动舞台 -->
+            <div id="adBottleStage" class="ad-stage" aria-label="左右滑动切换植物精油">
               ${COCREATE_HOME_OILS.map(
                 (item, idx) => `
                 <div
                   class="ad-bottle-card"
                   onclick="if(this.classList.contains('is-prev')||this.classList.contains('is-next'))switchDetailOilSmooth(${idx})"
                 >
-                  <img src="${item.bgImg}" alt="${item.name}香气意象" />
+                  <img src="${item.bottleImg}" alt="${item.name}" />
                 </div>
               `
               ).join('')}
-            </div>
-
-            <!-- 喜茶式小巧精油瓶锚点（安静退居配角，不抢香气主视觉） -->
-            <div class="ad-mini-bottle-row">
-              <img id="adMiniBottleImg" class="ad-mini-bottle-img" src="${oil.bottleImg}" alt="${oil.name}" />
-              <div class="ad-mini-bottle-meta">
-                <div id="adMiniLine1" style="color:#261f1a;font-weight:500">${oil.name} · 15ml 植物复方</div>
-                <div id="adMiniLine2">${oil.origin}</div>
-              </div>
             </div>
 
             <div id="adDots" class="ad-dots">
