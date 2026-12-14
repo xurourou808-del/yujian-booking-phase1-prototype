@@ -27,13 +27,13 @@
 
     .drip-loader {
       width: 140px;
-      height: 160px;
+      height: 164px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* 以瓶口滴嘴 (0,0) 为轴心轻轻倾倒微晃 */
+    /* 以滴管尖端 (0,0) 为轴心轻轻倾倒微晃 */
     .oil-bottle-pivot {
       transform-origin: 0px 0px;
       animation: bottleTilt 1.75s ease-in-out infinite;
@@ -45,40 +45,21 @@
       55% { transform: rotate(-34deg); }
     }
 
-    /* 油滴在瓶口 (64, 70) 凝聚 -> 拉长 -> 滴落到香皿 (64, 122) */
+    /* 油滴在滴口 (64, 70) 凝聚 -> 拉长 -> 滴落到下方香皿 (64, 124) */
     .falling-drop {
       transform-origin: 64px 70px;
       animation: oilDrop 1.75s cubic-bezier(0.52, 0.06, 0.72, 0.48) infinite;
     }
 
     @keyframes oilDrop {
-      0% {
-        transform: translateY(0px) scale(0.2);
-        opacity: 0;
-      }
-      18% {
-        transform: translateY(2px) scale(0.78, 0.88);
-        opacity: 1;
-      }
-      38% {
-        transform: translateY(6px) scale(0.95, 1.18);
-        opacity: 1;
-      }
-      72% {
-        transform: translateY(46px) scale(0.86, 1.2);
-        opacity: 1;
-      }
-      78% {
-        transform: translateY(50px) scale(1.25, 0.32);
-        opacity: 0;
-      }
-      100% {
-        transform: translateY(50px) scale(0.2);
-        opacity: 0;
-      }
+      0% { transform: translateY(0px) scale(0.2); opacity: 0; }
+      18% { transform: translateY(2px) scale(0.78, 0.88); opacity: 1; }
+      38% { transform: translateY(6px) scale(0.95, 1.18); opacity: 1; }
+      72% { transform: translateY(46px) scale(0.86, 1.2); opacity: 1; }
+      78% { transform: translateY(50px) scale(1.25, 0.32); opacity: 0; }
+      100% { transform: translateY(50px) scale(0.2); opacity: 0; }
     }
 
-    /* 香皿液面涟漪 */
     .dish-ripple-1 {
       transform-origin: 64px 124px;
       animation: rippleOut 1.75s ease-out infinite;
@@ -91,21 +72,11 @@
     }
 
     @keyframes rippleOut {
-      0%, 70% {
-        transform: scale(0.32);
-        opacity: 0;
-      }
-      76% {
-        transform: scale(0.85);
-        opacity: 0.78;
-      }
-      100% {
-        transform: scale(2.25);
-        opacity: 0;
-      }
+      0%, 70% { transform: scale(0.32); opacity: 0; }
+      76% { transform: scale(0.85); opacity: 0.78; }
+      100% { transform: scale(2.25); opacity: 0; }
     }
 
-    /* 香皿油面轻弹 */
     .dish-oil-surface {
       transform-origin: 64px 124px;
       animation: surfacePulse 1.75s ease-out infinite;
@@ -121,55 +92,78 @@
 <body>
   <main class="phone-stage">
     <div class="drip-loader" aria-label="加载中">
-      <svg width="136" height="156" viewBox="0 0 136 156" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- 倒倾滴油的隅间 15ml 精油瓶：原点 (0,0) 精准钉在滴嘴处 (64, 68) -->
+      <svg width="140" height="160" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- 1:1 对齐隅间官方圆润小精油瓶造型（倒置，滴嘴精准锚定在 (64, 68)） -->
         <g transform="translate(64, 68)">
           <g class="oil-bottle-pivot">
-            <!-- 瓶内晃动的琥珀精油（向瓶口汇集） -->
+            <!-- 瓶内琥珀精油液 -->
             <path
-              d="M-12.5 -18 C-6 -16, 6 -16, 12.5 -18 L12.5 -35 C5 -33.5, -5 -36.5, -12.5 -34 Z"
+              d="M-16.5 -21 C-8 -19, 8 -19, 16.5 -21 L16.5 -35 C7 -33.5, -7 -36.5, -16.5 -34.5 Z"
               fill="#C9925D"
-              fill-opacity="0.88"
+              fill-opacity="0.86"
             />
-            <!-- 精油瓶身极简细线轮廓（倒置：滴嘴在 y=0，瓶底在 y=-56） -->
+            <!-- 1. 顶部细圆胶囊滴头（倒置在 y=0..-9） -->
             <path
-              d="M-3 -2 L-3 -5.5 C-5.5 -6, -7 -7.5, -7 -9.5 L-7 -12 C-11 -13.5, -13.5 -16.5, -13.5 -20.5 L-13.5 -51 C-13.5 -54.5, -10.8 -57, -7.2 -57 L7.2 -57 C10.8 -57, 13.5 -54.5, 13.5 -51 L13.5 -20.5 C13.5 -16.5, 11 -13.5, 7 -12 L7 -9.5 C7 -7.5, 5.5 -6, 3 -5.5 L3 -2 C3 -0.6, 1.8 0, 0 0 C-1.8 0, -3 -0.6, -3 -2 Z"
+              d="M-3.4 -9 L-3.4 -3.4 C-3.4 -1.5, -1.9 0, 0 0 C1.9 0, 3.4 -1.5, 3.4 -3.4 L3.4 -9"
               stroke="#261F1A"
-              stroke-width="1.55"
+              stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
             />
-            <!-- 瓶颈细纹 -->
-            <line x1="-6.5" y1="-9.5" x2="6.5" y2="-9.5" stroke="#261F1A" stroke-width="1.2" opacity="0.65"/>
-            <!-- 瓶身极简纸标 -->
-            <rect x="-10" y="-44" width="20" height="17" rx="1.5" fill="#FAF6F1" stroke="#261F1A" stroke-width="1.15"/>
-            <line x1="-6" y1="-37.5" x2="6" y2="-37.5" stroke="#8C5A3C" stroke-width="1.2" stroke-linecap="round"/>
-            <line x1="-4.5" y1="-33" x2="4.5" y2="-33" stroke="#261F1A" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+            <!-- 2. 中间圆润宽瓶领/盖托（y=-9..-16.5） -->
+            <path
+              d="M-9.5 -16.5 L-9.5 -11.5 C-9.5 -10.1, -8.4 -9, -7 -9 L7 -9 C8.4 -9, 9.5 -10.1, 9.5 -11.5 L9.5 -16.5"
+              stroke="#261F1A"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <!-- 3. 饱满圆肩胖瓶身（y=-16.5..-50，高宽接近官方图标比例） -->
+            <rect
+              x="-17.5"
+              y="-50.5"
+              width="35"
+              height="34"
+              rx="8.5"
+              stroke="#261F1A"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <!-- 4. 瓶身左侧标志性竖向高光短线 -->
+            <line
+              x1="-10.5"
+              y1="-41"
+              x2="-10.5"
+              y2="-26"
+              stroke="#261F1A"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
           </g>
         </g>
 
-        <!-- 从瓶口 (64, 68) 滴落的琥珀金精油滴 -->
+        <!-- 从滴口 (64, 68) 滴落的琥珀金精油滴 -->
         <g class="falling-drop">
           <path
-            d="M64 68.5 C64 68.5, 68.5 74.8, 68.5 78 C68.5 80.5, 66.5 82.5, 64 82.5 C61.5 82.5, 59.5 80.5, 59.5 78 C59.5 74.8, 64 68.5, 64 68.5 Z"
+            d="M64 69 C64 69, 68.4 75.2, 68.4 78.2 C68.4 80.7, 66.4 82.6, 64 82.6 C61.6 82.6, 59.6 80.7, 59.6 78.2 C59.6 75.2, 64 69, 64 69 Z"
             fill="#C9925D"
             stroke="#261F1A"
-            stroke-width="1.35"
+            stroke-width="1.5"
             stroke-linejoin="round"
           />
-          <circle cx="62.5" cy="77.6" r="1.05" fill="#FFFDF9" opacity="0.88"/>
+          <circle cx="62.5" cy="77.8" r="1.05" fill="#FFFDF9" opacity="0.88"/>
         </g>
 
-        <!-- 下方接油的极简芳疗小瓷碟 -->
+        <!-- 下方接油的极简小瓷碟 -->
         <g>
           <ellipse class="dish-oil-surface" cx="64" cy="124" rx="16.5" ry="3.8" fill="#C9925D" fill-opacity="0.72"/>
           <ellipse class="dish-ripple-1" cx="64" cy="124" rx="6.5" ry="1.8" stroke="#8C5A3C" stroke-width="1.2"/>
           <ellipse class="dish-ripple-2" cx="64" cy="124" rx="6.5" ry="1.8" stroke="#B8815B" stroke-width="1"/>
-          <ellipse cx="64" cy="123.5" rx="22" ry="5.2" stroke="#261F1A" stroke-width="1.5"/>
+          <ellipse cx="64" cy="123.5" rx="22" ry="5.2" stroke="#261F1A" stroke-width="1.6"/>
           <path
             d="M42 124 C43.5 134, 51 139, 64 139 C77 139, 84.5 134, 86 124"
             stroke="#261F1A"
-            stroke-width="1.5"
+            stroke-width="1.6"
             stroke-linecap="round"
           />
           <text x="64" y="135.5" text-anchor="middle" font-size="7.5" fill="#261F1A" font-family="Songti SC, serif">隅</text>
