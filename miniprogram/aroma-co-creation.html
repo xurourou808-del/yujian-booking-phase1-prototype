@@ -5723,7 +5723,7 @@
 
     .ad-scent-bubble {
       position: absolute;
-      border-radius: 50%;
+      border-radius: 999px;
       background: radial-gradient(
         circle at 32% 28%,
         rgba(255, 255, 255, 0.34) 0%,
@@ -5748,7 +5748,17 @@
       cursor: pointer;
       pointer-events: auto;
       opacity: 0;
-      transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
+      z-index: 6;
+      transition:
+        width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        left 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        top 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        padding 320ms ease,
+        background 240ms ease,
+        opacity 240ms ease,
+        box-shadow 240ms ease;
       animation:
         bubbleRiseIn 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
         bubbleFloatBob 4.4s ease-in-out 680ms infinite;
@@ -5759,7 +5769,7 @@
       content: "";
       position: absolute;
       inset: -7px;
-      border-radius: 50%;
+      border-radius: inherit;
       border: 0.75px solid rgba(255, 255, 255, 0.42);
       pointer-events: none;
       animation: haloBreath 3.6s ease-in-out infinite;
@@ -5778,30 +5788,59 @@
       padding-left: 0.12em;
       color: #251c16;
       text-shadow: 0 1px 8px rgba(255, 255, 255, 0.85);
+      white-space: nowrap;
     }
 
     .ad-scent-bubble__sub {
-      margin-top: 3px;
+      margin-top: 2px;
       font-family: "Georgia", "Times New Roman", serif;
       font-style: italic;
       font-size: 9px;
       letter-spacing: 0.04em;
       color: rgba(58, 44, 34, 0.7);
       text-shadow: 0 1px 6px rgba(255, 255, 255, 0.8);
+      white-space: nowrap;
     }
 
+    .ad-scent-bubble__desc {
+      display: none;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 0.5px solid rgba(116, 86, 62, 0.18);
+      font-size: 11px;
+      line-height: 1.55;
+      color: #46372c;
+      text-align: center;
+    }
+
+    /* 点击泡泡后原地展开成通透液态玻璃香评胶囊（不遮挡、无额外弹窗） */
     .ad-scent-bubble.active {
-      background: radial-gradient(
-        circle at 32% 28%,
-        rgba(255, 255, 255, 0.56) 0%,
-        rgba(255, 252, 248, 0.26) 60%,
-        rgba(255, 255, 255, 0.42) 100%
-      );
-      border-color: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      padding: 12px 16px;
+      z-index: 9;
+      animation: none;
+      opacity: 1;
+      background: rgba(255, 253, 250, 0.74);
+      backdrop-filter: blur(20px) saturate(1.45);
+      -webkit-backdrop-filter: blur(20px) saturate(1.45);
+      border-color: rgba(255, 255, 255, 0.94);
       box-shadow:
         inset 0 1px 3px rgba(255, 255, 255, 0.98),
-        0 0 0 5px rgba(255, 255, 255, 0.22),
         0 14px 34px rgba(42, 30, 22, 0.14);
+    }
+
+    .ad-scent-bubble.active::after {
+      animation: none;
+      opacity: 0;
+    }
+
+    .ad-scent-bubble.active .ad-scent-bubble__desc {
+      display: block;
+    }
+
+    .ad-scent-bubble.is-dimmed {
+      opacity: 0.45 !important;
+      animation: none;
     }
 
     .ad-micro-bubble {
@@ -9987,29 +10026,59 @@
               <button
                 type="button"
                 class="ad-scent-bubble"
+                data-bx="${p.bx}"
+                data-by="${p.by}"
+                data-size="${p.size}"
                 style="left:${p.bx}px;top:${p.by}px;width:${p.size}px;height:${p.size}px;animation-delay:${p.delay}ms,${p.delay + 680}ms"
                 onclick="event.stopPropagation();selectHeroScentBubble('${oil.id}',${p.idx},this)"
               >
                 <span class="ad-scent-bubble__name">${p.m.name}</span>
                 ${p.m.en ? `<span class="ad-scent-bubble__sub">${p.m.en}</span>` : ''}
+                <span class="ad-scent-bubble__desc">${p.m.desc}</span>
               </button>
             `
           )
-          .join('') +
-        `<div id="adBubbleTip" class="ad-bubble-tip" style="display:none"></div>`;
+          .join('');
     }
 
     function selectHeroScentBubble(oilId, idx, btnEl) {
-      const oil = COCREATE_HOME_OILS.find((o) => o.id === oilId) || COCREATE_HOME_OILS[0];
-      const m = oil.molecules[idx];
-      if (!m) return;
-      document.querySelectorAll('#adBubbleLayer .ad-scent-bubble').forEach((b) => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      const tip = document.getElementById('adBubbleTip');
-      if (tip) {
-        tip.innerHTML = `<strong>${m.name}</strong> · ${m.desc}`;
-        tip.style.display = 'block';
-      }
+      const hero = document.getElementById('adHeroImmersive');
+      const all = Array.from(document.querySelectorAll('#adBubbleLayer .ad-scent-bubble'));
+      if (!hero || !btnEl) return;
+
+      const wasActive = btnEl.classList.contains('active');
+      const rect = hero.getBoundingClientRect();
+
+      // 先将所有泡泡恢复原圆形与原位置
+      all.forEach((b) => {
+        b.classList.remove('active', 'is-dimmed');
+        b.style.left = `${b.dataset.bx}px`;
+        b.style.top = `${b.dataset.by}px`;
+        b.style.width = `${b.dataset.size}px`;
+        b.style.height = `${b.dataset.size}px`;
+      });
+
+      // 再次点击当前已展开的胶囊则收起回圆球
+      if (wasActive) return;
+
+      // 原地展开为通透液态玻璃香评胶囊（自动防出界，绝不遮挡）
+      const cardW = 216;
+      const origX = Number(btnEl.dataset.bx || 0);
+      const origY = Number(btnEl.dataset.by || 0);
+      const origSize = Number(btnEl.dataset.size || 84);
+      const centerX = origX + origSize / 2;
+      const nextLeft = Math.max(16, Math.min(rect.width - cardW - 16, centerX - cardW / 2));
+      const nextTop = Math.max(88, Math.min(rect.height - 196, origY));
+
+      btnEl.classList.add('active');
+      btnEl.style.left = `${nextLeft}px`;
+      btnEl.style.top = `${nextTop}px`;
+      btnEl.style.width = `${cardW}px`;
+      btnEl.style.height = 'auto';
+
+      all.forEach((b) => {
+        if (b !== btnEl) b.classList.add('is-dimmed');
+      });
     }
 
     function bindAromaDetailSwipe() {
