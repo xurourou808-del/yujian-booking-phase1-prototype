@@ -8763,91 +8763,6 @@
                 }).join('')}
               </div>
             </div>
-
-            <div class="od-min-row" style="margin-top:20px">
-              <div class="od-min-label" style="display:flex;align-items:center;justify-content:space-between">
-                <span>选择芳疗师</span>
-                ${
-                  lockedTh && !state.showCustomizeThPicker
-                    ? `<button type="button" style="border:0;background:transparent;color:#8f5c38;font-size:12px;cursor:pointer" onclick="state.showCustomizeThPicker=true;render()">更换芳疗师 ▾</button>`
-                    : `<span style="font-size:11.5px;color:#9a948e;font-weight:400">同款同行可点 + 加多位</span>`
-                }
-              </div>
-
-              ${
-                lockedTh && !state.showCustomizeThPicker
-                  ? `
-                  <div class="th-pro-card selected" style="margin-top:8px;cursor:default">
-                    <div class="th-pro-avatar-wrap">
-                      <img class="th-pro-avatar" src="${lockedTh.avatar}" alt="${lockedTh.name}" />
-                      ${lockedTh.avatarBadge ? `<span class="th-pro-avatar-badge ${lockedTh.history ? '' : 'soft'}">${lockedTh.avatarBadge}</span>` : ''}
-                    </div>
-                    <div class="th-pro-main">
-                      <div class="th-pro-row1">
-                        <span class="th-pro-name">${lockedTh.name}</span>
-                        <span class="th-pro-score">${lockedTh.rating}</span>
-                        <span class="th-pro-lv ${lockedTh.isStar ? 'star' : ''}">${lockedTh.level}</span>
-                      </div>
-                      <div class="th-pro-tags">
-                        ${(lockedTh.shortTags || []).map((tg) => `<span class="th-pro-tag">${tg}</span>`).join('')}
-                      </div>
-                    </div>
-                    <span style="font-size:11.5px;font-weight:600;color:#8f5c38">已指定</span>
-                  </div>
-                `
-                  : `
-                  <div class="th-pro-list" style="margin-top:8px">
-                    <button
-                      type="button"
-                      class="th-pro-card ${isAutoSelected ? 'selected' : ''}"
-                      style="padding:10px 12px"
-                      onclick="toggleCustomizeTherapist('auto')"
-                    >
-                      <div style="width:42px;height:42px;border-radius:50%;background:#f5efe8;color:#8f5c38;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex-shrink:0">顺</div>
-                      <div class="th-pro-main">
-                        <div class="th-pro-name" style="font-size:14px">不指定芳疗师（到店顺位安排）</div>
-                        <div style="font-size:11.5px;color:#8e8a98;margin-top:2px">按所选到店时段匹配空闲在岗芳疗师</div>
-                      </div>
-                      <span class="th-add-btn ${isAutoSelected ? 'is-added' : ''}">${isAutoSelected ? '✓' : '+'}</span>
-                    </button>
-
-                    ${storeRoster
-                      .map((th) => {
-                        const inBagAlready = state.bookingBag.some((b) => b.therapistId === th.id);
-                        const sel = chosenIds.includes(th.id);
-                        return `
-                          <button
-                            type="button"
-                            class="th-pro-card ${sel ? 'selected' : ''}"
-                            style="padding:10px 12px;${inBagAlready ? 'opacity:0.58' : ''}"
-                            onclick="toggleCustomizeTherapist('${th.id}')"
-                          >
-                            <div class="th-pro-avatar-wrap" style="width:46px;height:46px">
-                              <img class="th-pro-avatar" style="width:46px;height:46px" src="${th.avatar}" alt="${th.name}" />
-                              ${th.avatarBadge ? `<span class="th-pro-avatar-badge ${th.history ? '' : 'soft'}">${th.avatarBadge}</span>` : ''}
-                            </div>
-                            <div class="th-pro-main">
-                              <div class="th-pro-row1">
-                                <span class="th-pro-name" style="font-size:14px">${th.name}</span>
-                                <span class="th-pro-score">${th.rating}</span>
-                                <span class="th-pro-lv ${th.isStar ? 'star' : ''}">${th.level}</span>
-                              </div>
-                              <div class="th-pro-tags">
-                                ${(th.shortTags || []).map((tg) => `<span class="th-pro-tag">${tg}</span>`).join('')}
-                              </div>
-                            </div>
-                            <div class="th-pro-right" style="gap:4px">
-                              ${inBagAlready ? `<span style="font-size:10.5px;color:#8f5c38">已在袋中</span>` : ''}
-                              <span class="th-add-btn ${sel ? 'is-added' : inBagAlready ? 'is-disabled' : ''}">${sel ? '−' : '+'}</span>
-                            </div>
-                          </button>
-                        `;
-                      })
-                      .join('')}
-                  </div>
-                `
-              }
-            </div>
           </section>
 
           <footer class="od-bottom-bar" style="padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px))">
@@ -8856,7 +8771,6 @@
                 <div class="od-bottom-price-line">
                   <span class="od-bottom-price-val">¥ ${subtotal.toFixed(0)}</span>
                 </div>
-                ${itemQty > 1 ? `<div style="font-size:11px;color:#8f5c38">已选 ${itemQty} 位同款</div>` : ''}
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
                 <button
@@ -8868,9 +8782,9 @@
                 <button
                   type="button"
                   class="od-submit-btn"
-                  style="width:112px;height:40px;border-radius:999px"
+                  style="padding:0 18px;width:auto;height:40px;border-radius:999px"
                   onclick="addCustomizeToBookingBag(true)"
-                >去选时间</button>
+                >下一步 · 选时间</button>
               </div>
             </div>
           </footer>
@@ -8878,9 +8792,44 @@
       `;
     }
 
-    /* ================= 预约袋结算选时页：为袋内所有已选项目统一选择共同可约时间 ================= */
+    function switchPickTimeMode(mode) {
+      state.pureBooking.mode = mode;
+      const storeRoster = getStoreTherapists(state.storeId, false);
+      if (mode === 'by_time') {
+        state.bookingBag.forEach((b) => {
+          b.therapistId = 'auto';
+          b.isNamedPoint = false;
+        });
+      } else if (mode === 'by_therapist' && storeRoster.length > 0) {
+        const hasNamed = state.bookingBag.some((b) => b.therapistId && b.therapistId !== 'auto');
+        if (!hasNamed && state.bookingBag.length > 0) {
+          state.bookingBag[0].therapistId = storeRoster[0].id;
+          state.bookingBag[0].isNamedPoint = true;
+        }
+      }
+      if (!isBagSlotValid(state.selectedStartSlot)) {
+        state.selectedStartSlot = DETAIL_ALL_SLOTS.find((s) => isBagSlotValid(s)) || '';
+      }
+      render();
+    }
+
+    function selectPickTimeTherapist(thId) {
+      state.pureBooking.mode = 'by_therapist';
+      if (state.bookingBag.length > 0) {
+        state.bookingBag[0].therapistId = thId;
+        state.bookingBag[0].isNamedPoint = thId !== 'auto';
+      }
+      if (!isBagSlotValid(state.selectedStartSlot)) {
+        state.selectedStartSlot = DETAIL_ALL_SLOTS.find((s) => isBagSlotValid(s)) || '';
+      }
+      render();
+    }
+
+    /* ================= 预约袋结算选时页：支持「按时间预约」与「指定芳疗师预约」两种方式 ================= */
     function renderPickTimePage() {
       const store = STORES.find((s) => s.id === state.storeId) || STORES[0];
+      const storeRoster = getStoreTherapists(state.storeId, false);
+      const pickMode = state.pureBooking.mode === 'by_therapist' ? 'by_therapist' : 'by_time';
       const combinedGuests = getCombinedBookingGuests();
       const combinedInfos = combinedGuests.map((g) => calcDetailGuestInfo(g));
       const fullTotal = Number(combinedInfos.reduce((s, d) => s + d.totalPrice, 0).toFixed(1));
@@ -8888,19 +8837,87 @@
       const activeNamedIds = combinedGuests
         .map((g) => g.therapistId)
         .filter((id) => id && id !== "auto");
+      const currentNamedId = activeNamedIds[0] || (storeRoster[0] ? storeRoster[0].id : '');
       const canProceed = combinedGuests.length > 0 && !!state.selectedStartSlot;
 
       return `
         <div class="od-page" style="background:#f8f6f2;min-height:100vh;padding-bottom:92px">
           <header class="topbar" style="background:#ffffff">
-            <button type="button" class="icon-back" onclick="state.tab=(state.customizeFrom==='therapistDetail'?'therapistDetail':state.customizeFrom==='therapists'?'therapists':'home');window.scrollTo(0,0);render()">← 返回</button>
-            <span class="topbar-title">选择到店时间</span>
+            <button type="button" class="icon-back" onclick="state.tab='customize';window.scrollTo(0,0);render()">← 返回</button>
+            <span class="topbar-title">选择预约方式与时间</span>
             <button
               type="button"
               style="border:0;background:transparent;color:#8f5c38;font-size:12px;font-weight:500;cursor:pointer"
               onclick="openStoreSwitcherOnly('pickTime')"
             >${(store.shortName || store.name).replace("隅间", "")} ▾</button>
           </header>
+
+          <!-- 两种预约方式切换：按时间预约 / 指定芳疗师预约 -->
+          <section class="cf-card" style="margin-top:10px;padding:10px 12px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f4efe9;padding:4px;border-radius:10px">
+              <button
+                type="button"
+                style="height:36px;border-radius:8px;border:0;font-size:13px;font-weight:${pickMode === 'by_time' ? '600' : '500'};background:${pickMode === 'by_time' ? '#ffffff' : 'transparent'};color:${pickMode === 'by_time' ? '#261f1a' : '#7a6f66'};box-shadow:${pickMode === 'by_time' ? '0 2px 8px rgba(38,31,26,0.06)' : 'none'};cursor:pointer"
+                onclick="switchPickTimeMode('by_time')"
+              >按时间预约</button>
+              <button
+                type="button"
+                style="height:36px;border-radius:8px;border:0;font-size:13px;font-weight:${pickMode === 'by_therapist' ? '600' : '500'};background:${pickMode === 'by_therapist' ? '#ffffff' : 'transparent'};color:${pickMode === 'by_therapist' ? '#261f1a' : '#7a6f66'};box-shadow:${pickMode === 'by_therapist' ? '0 2px 8px rgba(38,31,26,0.06)' : 'none'};cursor:pointer"
+                onclick="switchPickTimeMode('by_therapist')"
+              >指定芳疗师预约</button>
+            </div>
+            <div style="margin-top:8px;font-size:11.5px;color:#8a8279">
+              ${
+                pickMode === 'by_time'
+                  ? '优先按您方便的到店时间锁定空位，由门店顺位安排专业芳疗师。'
+                  : '先选心仪的芳疗师，系统自动筛选该芳疗师本人的可约日期与时段。'
+              }
+            </div>
+          </section>
+
+          ${
+            pickMode === 'by_therapist'
+              ? `
+            <section class="cf-card" style="margin-top:10px">
+              <div class="cf-card-title" style="margin-bottom:8px">
+                <span>选择芳疗师</span>
+                <span style="font-size:11.5px;font-weight:400;color:#8f5c38">选定后下方时段同步更新</span>
+              </div>
+              <div class="th-pro-list">
+                ${storeRoster
+                  .map((th) => {
+                    const sel = currentNamedId === th.id;
+                    return `
+                      <button
+                        type="button"
+                        class="th-pro-card ${sel ? 'selected' : ''}"
+                        style="padding:10px 12px"
+                        onclick="selectPickTimeTherapist('${th.id}')"
+                      >
+                        <div class="th-pro-avatar-wrap" style="width:46px;height:46px">
+                          <img class="th-pro-avatar" style="width:46px;height:46px" src="${th.avatar}" alt="${th.name}" />
+                          ${th.avatarBadge ? `<span class="th-pro-avatar-badge ${th.history ? '' : 'soft'}">${th.avatarBadge}</span>` : ''}
+                        </div>
+                        <div class="th-pro-main">
+                          <div class="th-pro-row1">
+                            <span class="th-pro-name" style="font-size:14px">${th.name}</span>
+                            <span class="th-pro-score">${th.rating}</span>
+                            <span class="th-pro-lv ${th.isStar ? 'star' : ''}">${th.level}</span>
+                          </div>
+                          <div class="th-pro-tags">
+                            ${(th.shortTags || []).map((tg) => `<span class="th-pro-tag">${tg}</span>`).join('')}
+                          </div>
+                        </div>
+                        <span class="th-add-btn ${sel ? 'is-added' : ''}">${sel ? '✓' : '+'}</span>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </section>
+          `
+              : ''
+          }
 
           <section class="cf-card" style="margin-top:10px">
             <div class="cf-card-title" style="margin-bottom:6px">
