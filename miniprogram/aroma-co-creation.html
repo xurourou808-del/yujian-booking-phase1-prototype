@@ -1,0 +1,3220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <link rel="icon" href="data:," />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>隅间 YUJIAN SPA · 植物香气舒压</title>
+  <style>
+    :root {
+      --ink: #2b211b;
+      --ink-soft: #6f5f53;
+      --ink-muted: #9e8f83;
+      --paper: #faf6f1;
+      --paper-warm: #f4ece3;
+      --card: #ffffff;
+      --brand: #8c5a3c;
+      --brand-deep: #6b4128;
+      --brand-accent: #b8815b;
+      --brand-soft: #f5ebe2;
+      --line: #ebe2d8;
+      --line-soft: #f2ebe3;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-soft: 0 10px 28px rgba(43, 33, 27, 0.06);
+      --serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background: #231b16;
+      font-family: var(--sans);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--paper);
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 18px 54px rgba(0, 0, 0, 0.34);
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* ================= SPLASH: 滴精油开屏动效 ================= */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      max-width: 430px;
+      margin: 0 auto;
+      z-index: 900;
+      background: radial-gradient(circle at 50% 38%, #f8f2ea 0%, #ede2d5 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 550ms ease, visibility 550ms ease;
+    }
+
+    .splash-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .dropper-stage {
+      position: relative;
+      width: 140px;
+      height: 170px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .dropper-tip {
+      width: 18px;
+      height: 46px;
+      border-radius: 9px 9px 7px 7px;
+      background: linear-gradient(180deg, rgba(140, 90, 60, 0.16), rgba(140, 90, 60, 0.36));
+      border: 1px solid rgba(140, 90, 60, 0.28);
+      position: relative;
+    }
+
+    .dropper-tip::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 9px;
+      border-radius: 0 0 4px 4px;
+      background: rgba(140, 90, 60, 0.38);
+    }
+
+    .oil-drop {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      width: 14px;
+      height: 19px;
+      margin-left: -7px;
+      border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+      background: radial-gradient(circle at 38% 35%, #e8be8c 0%, #b8815b 62%, #8c5a3c 100%);
+      box-shadow: 0 6px 14px rgba(140, 90, 60, 0.32);
+      animation: oilDropFall 1.7s cubic-bezier(0.55, 0.08, 0.68, 0.53) infinite;
+    }
+
+    .oil-ripple {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      width: 24px;
+      height: 8px;
+      margin-left: -12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(140, 90, 60, 0.45);
+      opacity: 0;
+      animation: oilRipple 1.7s ease-out infinite;
+    }
+
+    .oil-ripple.r2 {
+      animation-delay: 0.25s;
+    }
+
+    @keyframes oilDropFall {
+      0% { transform: translateY(0) scale(0.55); opacity: 0; }
+      20% { transform: translateY(4px) scale(1); opacity: 1; }
+      72% { transform: translateY(82px) scale(0.95, 1.12); opacity: 1; }
+      82% { transform: translateY(86px) scale(1.25, 0.4); opacity: 0; }
+      100% { transform: translateY(86px) scale(0.2); opacity: 0; }
+    }
+
+    @keyframes oilRipple {
+      0%, 68% { transform: scale(0.5); opacity: 0; }
+      76% { transform: scale(1); opacity: 0.65; }
+      100% { transform: scale(3.4); opacity: 0; }
+    }
+
+    .splash-brand {
+      margin-top: 12px;
+      font-family: var(--serif);
+      font-size: 28px;
+      letter-spacing: 0.34em;
+      text-indent: 0.34em;
+      color: var(--ink);
+    }
+
+    .splash-sub {
+      margin-top: 8px;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: var(--ink-soft);
+    }
+
+    .splash-skip {
+      position: absolute;
+      top: 52px;
+      right: 20px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(43, 33, 27, 0.08);
+      color: var(--ink-soft);
+      font-size: 12px;
+    }
+
+    /* ================= VIEWS & TABBAR ================= */
+    .view {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 66px;
+      padding: 6px 18px env(safe-area-inset-bottom, 6px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(235, 226, 216, 0.72);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      z-index: 200;
+      transition: transform 240ms ease;
+    }
+
+    .tabbar.hidden {
+      transform: translate(-50%, 100%);
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 500;
+      position: relative;
+    }
+
+    .tab-item.active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .tab-icon {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tab-dot {
+      position: absolute;
+      top: 2px;
+      right: calc(50% - 16px);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c86442;
+      display: none;
+    }
+
+    .tab-dot.show {
+      display: block;
+    }
+
+    /* ================= VIEW 1: 首页（品牌氛围 + 精油瓶横滑 + 长页叙事） ================= */
+    .home-hero {
+      position: relative;
+      height: 100vh;
+      min-height: 700px;
+      max-height: 860px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 18px 82px;
+      overflow: hidden;
+      background: #2c221c;
+      color: #ffffff;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 26%;
+      transition: background-image 520ms ease, transform 900ms ease;
+      transform: scale(1.03);
+      z-index: 0;
+    }
+
+    .hero-bg.switching {
+      transform: scale(1.07);
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(28, 21, 16, 0.42) 0%,
+        rgba(28, 21, 16, 0.1) 24%,
+        rgba(28, 21, 16, 0.06) 52%,
+        rgba(28, 21, 16, 0.56) 78%,
+        rgba(28, 21, 16, 0.86) 100%
+      );
+      pointer-events: none;
+    }
+
+    .home-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .home-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .member-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .member-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f0c99d;
+    }
+
+    .home-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .glass-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #ffffff;
+    }
+
+    .wave-bar {
+      width: 1.8px;
+      border-radius: 2px;
+      background: #ffffff;
+      transition: height 200ms ease;
+    }
+    .wave-bar:nth-child(1) { height: 6px; }
+    .wave-bar:nth-child(2) { height: 13px; }
+    .wave-bar:nth-child(3) { height: 9px; }
+    .wave-bar:nth-child(4) { height: 5px; }
+
+    .glass-circle-btn.playing .wave-bar:nth-child(1) { animation: soundWave 0.95s infinite ease-in-out; }
+    .glass-circle-btn.playing .wave-bar:nth-child(2) { animation: soundWave 0.8s infinite ease-in-out 0.15s; }
+    .glass-circle-btn.playing .wave-bar:nth-child(3) { animation: soundWave 1.05s infinite ease-in-out 0.28s; }
+    .glass-circle-btn.playing .wave-bar:nth-child(4) { animation: soundWave 0.9s infinite ease-in-out 0.1s; }
+
+    @keyframes soundWave {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1.25); }
+    }
+
+    .home-brand-block {
+      padding: 2px 2px 0;
+    }
+
+    .home-brand-name {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    .home-brand-meta {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.86);
+      letter-spacing: 0.12em;
+    }
+
+    .store-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+
+    /* 中部纯粹呼吸留白 */
+    .hero-breathing-space {
+      flex: 1;
+    }
+
+    /* 底部精油瓶横滑区（平铺 4 款 + 横滑遇见彩虹） */
+    .hero-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .scent-mood-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 2px;
+    }
+
+    .scent-mood-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .scent-mood-quote {
+      margin-top: 4px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.84);
+      line-height: 1.5;
+    }
+
+    .scent-track-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: nowrap;
+    }
+
+    .bottle-rail {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      padding: 12px 2px 6px;
+      scrollbar-width: none;
+    }
+
+    .bottle-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 严格平铺 4 款，第 5 款遇见彩虹横滑露出 */
+    .bottle-slot {
+      flex: 0 0 calc((100% - 34px) / 4.22);
+      min-width: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      scroll-snap-align: start;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+      opacity: 0.78;
+    }
+
+    .bottle-slot.selected {
+      transform: translateY(-7px);
+      opacity: 1;
+    }
+
+    /* 真实精油瓶造型（无方框） */
+    .oil-bottle {
+      position: relative;
+      width: 48px;
+      height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      filter: drop-shadow(0 10px 16px rgba(15, 10, 7, 0.42));
+      transition: transform 260ms ease, filter 260ms ease;
+    }
+
+    .bottle-slot.selected .oil-bottle {
+      transform: scale(1.06);
+      filter: drop-shadow(0 14px 22px rgba(240, 201, 157, 0.34));
+    }
+
+    .bottle-cap {
+      width: 17px;
+      height: 15px;
+      border-radius: 3px 3px 1px 1px;
+      background: linear-gradient(90deg, #27201b 0%, #4c3e35 42%, #241d18 100%);
+      position: relative;
+      z-index: 3;
+    }
+
+    .bottle-neck {
+      width: 14px;
+      height: 6px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.25));
+      z-index: 2;
+    }
+
+    .bottle-body {
+      width: 44px;
+      height: 66px;
+      border-radius: 14px 14px 9px 9px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+    }
+
+    .bottle-liquid {
+      position: absolute;
+      inset: 10px 2px 2px;
+      border-radius: 9px 9px 7px 7px;
+      opacity: 0.92;
+    }
+
+    .bottle-sheen {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      width: 7px;
+      height: 54px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.06));
+      pointer-events: none;
+    }
+
+    .bottle-label {
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      top: 22px;
+      height: 28px;
+      border-radius: 3px;
+      background: rgba(250, 246, 241, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+    }
+
+    .bottle-label-cn {
+      font-family: var(--serif);
+      font-size: 7.5px;
+      color: #2b211b;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .bottle-label-en {
+      margin-top: 2px;
+      font-size: 5px;
+      color: #8c5a3c;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .bottle-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .bottle-slot.selected .bottle-name {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .bottle-slot.selected::after {
+      content: "";
+      width: 16px;
+      height: 2px;
+      border-radius: 99px;
+      background: #f0c99d;
+      margin-top: -3px;
+    }
+
+    /* 首页下半段：小蓝瓶式品牌叙事长页 */
+    .home-editorial {
+      background: var(--paper);
+      padding: 28px 18px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .editorial-kicker {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--brand);
+      text-transform: uppercase;
+    }
+
+    .editorial-heading {
+      margin-top: 6px;
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .editorial-body {
+      margin-top: 10px;
+      font-size: 13.5px;
+      line-height: 1.8;
+      color: var(--ink-soft);
+    }
+
+    .story-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .story-card-img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+    }
+
+    .story-card-body {
+      padding: 18px;
+    }
+
+    .store-scene-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 1px solid var(--line);
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .store-scene-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .store-scene-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .store-scene-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+
+    .store-scene-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .store-scene-addr {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .letter-banner {
+      background: linear-gradient(135deg, #f6ede4 0%, #efe1d1 100%);
+      border: 1px solid #e4d2bf;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .letter-banner-title {
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .letter-banner-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .letter-banner-cta {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* ================= VIEW 2: 精油详情（% Arabica 先了解后选规格） ================= */
+    .subpage-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      height: 52px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(250, 246, 241, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(235, 226, 216, 0.65);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .subpage-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .detail-hero {
+      position: relative;
+      height: 310px;
+      overflow: hidden;
+      background: #2b211b;
+    }
+
+    .detail-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .detail-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(28, 21, 16, 0.12) 0%, rgba(28, 21, 16, 0.72) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 22px 20px;
+      color: #ffffff;
+    }
+
+    .detail-en {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .detail-cn {
+      margin-top: 6px;
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .detail-impression {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .detail-drop-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-drop-mini {
+      width: 11px;
+      height: 15px;
+      border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+      background: linear-gradient(180deg, #f3d2a6, #b8815b);
+      animation: gentlePulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: translateY(-2px) scale(0.95); opacity: 0.85; }
+      50% { transform: translateY(2px) scale(1.06); opacity: 1; }
+    }
+
+    .detail-body {
+      padding: 18px 18px 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .section-label {
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      color: var(--brand);
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .note-box {
+      background: var(--paper);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      border: 1px solid var(--line-soft);
+    }
+
+    .note-tier {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .note-val {
+      margin-top: 6px;
+      font-family: var(--serif);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .spec-kv-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .spec-kv-row {
+      display: flex;
+      gap: 14px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .spec-kv-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .spec-kv-row:first-child {
+      padding-top: 0;
+    }
+
+    .spec-k {
+      width: 64px;
+      flex-shrink: 0;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+    }
+
+    .spec-v {
+      flex: 1;
+      color: var(--ink);
+    }
+
+    /* 香气分子互动气泡 */
+    .molecule-trigger {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      border: 1px solid #e7d5c5;
+      color: var(--brand-deep);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .molecule-cloud {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 14px;
+    }
+
+    .molecule-cloud.open {
+      display: flex;
+    }
+
+    .molecule-bubble {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fffdf9 0%, #f5ebe2 100%);
+      border: 1px solid #e2cbb6;
+      color: var(--ink);
+      font-size: 12.5px;
+      animation: floatUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .molecule-bubble.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .molecule-desc {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--paper);
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      line-height: 1.6;
+      display: none;
+    }
+
+    .molecule-desc.show {
+      display: block;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .perfumer-note {
+      font-family: var(--serif);
+      font-size: 14px;
+      line-height: 1.85;
+      color: var(--ink-soft);
+    }
+
+    .sticky-cta-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 180ms ease, transform 140ms ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary.warm {
+      background: var(--brand);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      width: 100%;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ================= VIEW 3: 选规格与预约（星巴克明确规格） ================= */
+    .booking-body {
+      padding: 16px 18px 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .selected-oil-bar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .selected-oil-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-swatch {
+      width: 34px;
+      height: 46px;
+      border-radius: 10px 10px 6px 6px;
+      border: 1px solid rgba(43, 33, 27, 0.12);
+      flex-shrink: 0;
+    }
+
+    .change-link {
+      font-size: 12.5px;
+      color: var(--brand);
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 99px;
+      background: var(--brand-soft);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .choice-pill {
+      flex: 1;
+      min-width: 92px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      text-align: center;
+      transition: all 180ms ease;
+    }
+
+    .choice-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .choice-pill-main {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .choice-pill-sub {
+      margin-top: 2px;
+      font-size: 11px;
+      opacity: 0.72;
+    }
+
+    .field-hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .companion-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--paper);
+      border: 1px dashed #dccbb9;
+      display: none;
+    }
+
+    .companion-box.show {
+      display: block;
+    }
+
+    .companion-pills {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .mini-chip.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .therapist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .therapist-card {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 180ms ease;
+    }
+
+    .therapist-card.active {
+      border-color: var(--brand);
+      background: #fdf8f3;
+      box-shadow: 0 4px 14px rgba(140, 90, 60, 0.1);
+    }
+
+    .therapist-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .therapist-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .therapist-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .therapist-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .therapist-years {
+      font-size: 11px;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .therapist-skill {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .therapist-profile-btn {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .time-slot {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .time-slot.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .time-slot.full {
+      opacity: 0.42;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .contraindication-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--card);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      line-height: 1.55;
+      cursor: pointer;
+    }
+
+    .checkbox-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      background: #ffffff;
+      color: #ffffff;
+      font-size: 12px;
+    }
+
+    .checkbox-box.checked {
+      background: var(--brand);
+    }
+
+    .price-summary {
+      flex-shrink: 0;
+    }
+
+    .price-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .price-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* ================= VIEW 4: 货架 Tab（务实成交） ================= */
+    .shelf-page {
+      padding: 18px 18px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .shelf-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-h1 {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .shelf-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .shelf-tab {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+    }
+
+    .shelf-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .shelf-item {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      border: 1px solid var(--line);
+      display: flex;
+      gap: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .shelf-thumb {
+      width: 92px;
+      height: 108px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .shelf-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .shelf-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .shelf-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    .shelf-footer {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .shelf-price {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--brand-deep);
+    }
+
+    .shelf-price small {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      margin-left: 4px;
+    }
+
+    .shelf-buy-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* ================= VIEW 5: 服后来信（复购闭环） ================= */
+    .letter-page {
+      padding: 18px 18px 46px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .letter-envelope-card {
+      background: linear-gradient(180deg, #fffdf9 0%, #f7efe5 100%);
+      border: 1px solid #e6d6c5;
+      border-radius: 22px;
+      padding: 26px 20px 22px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .wax-seal {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #c98f66, #8c5a3c);
+      color: #fff9f2;
+      font-family: var(--serif);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(140, 90, 60, 0.28);
+    }
+
+    .letter-title {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .letter-date {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .letter-quote {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.78);
+      font-family: var(--serif);
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .letter-sign {
+      margin-top: 10px;
+      text-align: right;
+      font-size: 12.5px;
+      color: var(--brand);
+    }
+
+    .gift-coupon-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gift-coupon {
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px dashed #cfa889;
+      background: #fdf9f4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .gift-coupon.claimed {
+      border-style: solid;
+      border-color: #d6cbbd;
+      background: var(--paper);
+    }
+
+    .gift-coupon-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .gift-coupon-desc {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .gift-coupon-btn {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .gift-coupon.claimed .gift-coupon-btn {
+      background: var(--brand-soft);
+      color: var(--brand-deep);
+    }
+
+    .star-row {
+      display: flex;
+      gap: 8px;
+      margin: 6px 0 12px;
+    }
+
+    .star-btn {
+      font-size: 28px;
+      color: #dfd4c8;
+      line-height: 1;
+      transition: transform 140ms ease, color 140ms ease;
+    }
+
+    .star-btn.lit {
+      color: #d59150;
+    }
+
+    .star-btn:active {
+      transform: scale(1.18);
+    }
+
+    .review-input {
+      width: 100%;
+      min-height: 68px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      font-size: 13px;
+      resize: none;
+      margin-bottom: 12px;
+    }
+
+    .therapist-reply-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      line-height: 1.65;
+      display: none;
+    }
+
+    .therapist-reply-box.show {
+      display: block;
+    }
+
+    /* ================= VIEW 6: 我的（护理日记 + 精油货架 6 格） ================= */
+    .mine-page {
+      padding: 18px 18px 94px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .member-card {
+      border-radius: 22px;
+      padding: 20px;
+      background: linear-gradient(135deg, #3a2b22 0%, #6b452c 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(43, 33, 27, 0.22);
+    }
+
+    .member-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .member-card-brand {
+      font-family: var(--serif);
+      font-size: 18px;
+      letter-spacing: 0.16em;
+    }
+
+    .member-card-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 11px;
+    }
+
+    .member-card-sub {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .member-stats {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      margin-top: 2px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    /* 奶茶日记风手账便签 */
+    .diary-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .diary-note {
+      background: #fffcf6;
+      border: 1px solid #eadcc9;
+      border-radius: 16px;
+      padding: 15px 16px;
+      position: relative;
+      box-shadow: 0 6px 18px rgba(140, 90, 60, 0.06);
+    }
+
+    .diary-note::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 3.5px;
+      border-radius: 0 4px 4px 0;
+      background: var(--brand-accent);
+    }
+
+    .diary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .diary-oil {
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .diary-text {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.65;
+    }
+
+    /* 精油货架 6 格收集 */
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .oil-collect-slot {
+      aspect-ratio: 0.88;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .oil-collect-slot.locked {
+      border-style: dashed;
+      border-color: #d9cec2;
+      background: rgba(255, 255, 255, 0.45);
+      color: var(--ink-muted);
+    }
+
+    .collect-mini-bottle {
+      width: 24px;
+      height: 44px;
+      border-radius: 8px 8px 5px 5px;
+      position: relative;
+      border: 1px solid rgba(43, 33, 27, 0.14);
+    }
+
+    .collect-mini-bottle::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 7px;
+      border-radius: 2px;
+      background: #3a2d25;
+    }
+
+    .collect-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .oil-collect-slot.locked .collect-name {
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    /* ================= MODAL / DRAWER / TOAST ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      max-width: 430px;
+      margin: 0 auto;
+      background: rgba(24, 18, 14, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 400;
+      display: none;
+      align-items: flex-end;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-height: 84vh;
+      overflow-y: auto;
+      background: var(--paper);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+      animation: sheetUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(36px); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .close-x {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--paper-warm);
+      color: var(--ink-soft);
+      font-size: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      max-width: 340px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(34, 26, 21, 0.9);
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-size: 12.5px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms ease;
+      z-index: 950;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <!-- 滴精油开屏动效 -->
+  <div class="splash-overlay" id="splashOverlay">
+    <button class="splash-skip" id="skipSplashBtn">跳过</button>
+    <div class="dropper-stage">
+      <div class="dropper-tip"></div>
+      <div class="oil-drop"></div>
+      <div class="oil-ripple"></div>
+      <div class="oil-ripple r2"></div>
+    </div>
+    <div class="splash-brand">隅 间</div>
+    <div class="splash-sub">植物香气舒压 SPA</div>
+  </div>
+
+  <!-- 全局轻提示 -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ================= VIEW 1: 首页 ================= -->
+  <section class="view active" id="view-home">
+    <div class="home-hero">
+      <div class="hero-bg" id="heroBg"></div>
+      <div class="hero-scrim"></div>
+
+      <header class="home-header">
+        <div class="home-top-row">
+          <button class="member-pill" id="homeMemberBtn">
+            <span class="member-pill-dot"></span>
+            <span>欢迎加入隅间会员</span>
+          </button>
+          <div class="home-actions">
+            <button class="glass-circle-btn" id="musicToggleBtn" aria-label="背景配乐">
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="home-brand-block">
+          <div class="home-brand-name">隅 间</div>
+          <div class="home-brand-meta">
+            <span>植物香气舒压 SPA</span>
+            <button class="store-trigger" id="storeSwitchBtn">
+              <span id="currentStoreLabel">杭州湖滨银泰店 · 420m</span>
+              <span>▾</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="hero-breathing-space"></div>
+
+      <div class="hero-bottom">
+        <div class="scent-mood-row">
+          <div>
+            <div class="scent-mood-title" id="heroOilTitle">桂雨山茶</div>
+            <div class="scent-mood-quote" id="heroOilQuote">温润花香，像雨后的桂花巷。</div>
+          </div>
+          <div class="scent-track-chip" id="heroTrackChip">♪ 山茶序曲</div>
+        </div>
+
+        <div class="bottle-rail" id="bottleRail"></div>
+      </div>
+    </div>
+
+    <!-- 长页品牌叙事（小蓝瓶式沉浸下滑） -->
+    <div class="home-editorial">
+      <button class="letter-banner" id="homeLetterBanner">
+        <div>
+          <div class="letter-banner-title">你有一封来自芳疗师的信</div>
+          <div class="letter-banner-sub">周四 · 桂雨山茶护理寄语与香气礼物已送达</div>
+        </div>
+        <span class="letter-banner-cta">拆开看看</span>
+      </button>
+
+      <div>
+        <div class="editorial-kicker">AROMA PHILOSOPHY</div>
+        <h2 class="editorial-heading">先闻见一片植物，<br/>再决定把这一小时交给它</h2>
+        <p class="editorial-body">
+          每一款精油都经过配方调制、香气分子剖析与专属配乐编排。在隅间，香气不是附属品，而是舒压体验的起点。
+        </p>
+      </div>
+
+      <article class="story-card">
+        <img class="story-card-img" src="assets/poster-osmanthus-camellia.jpg" alt="桂雨山茶植物精油" />
+        <div class="story-card-body">
+          <div class="editorial-kicker">SEASONAL CRAFT</div>
+          <h3 class="editorial-heading" style="font-size:18px;">山茶籽冷压基底 × 秋桂初露</h3>
+          <p class="editorial-body">
+            选用有机山茶籽油为基底，温润亲肤不厚重；搭配芳疗师解剖级肩颈舒缓手法，让紧绷的肌群随呼吸慢慢松开。
+          </p>
+        </div>
+      </article>
+
+      <div>
+        <div class="editorial-kicker">ONE STORE · ONE SCENE</div>
+        <h2 class="editorial-heading" style="font-size:19px;">一店一景</h2>
+      </div>
+
+      <div class="store-scene-card" id="storeCardTrigger">
+        <img class="store-scene-thumb" src="assets/official-camellia-bg.jpg" alt="杭州湖滨银泰店" />
+        <div class="store-scene-info">
+          <span class="store-scene-tag">距你 420m · 营业中</span>
+          <div class="store-scene-name" id="editorialStoreName">隅间 · 杭州湖滨银泰店</div>
+          <div class="store-scene-addr">上城区延安路 258 号 · 静谧木质香氛空间</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 2: 精油详情 ================= -->
+  <section class="view" id="view-detail">
+    <header class="subpage-header">
+      <button class="back-btn" id="detailBackBtn">← 返回首页</button>
+      <span class="subpage-title" id="detailHeaderTitle">精油详情</span>
+      <span style="width:60px;"></span>
+    </header>
+
+    <div class="detail-hero">
+      <img class="detail-hero-img" id="detailHeroImg" src="" alt="" />
+      <div class="detail-drop-badge" aria-hidden="true">
+        <div class="detail-drop-mini"></div>
+      </div>
+      <div class="detail-hero-overlay">
+        <div class="detail-en" id="detailEn"></div>
+        <div class="detail-cn" id="detailCn"></div>
+        <div class="detail-impression" id="detailImpression"></div>
+      </div>
+    </div>
+
+    <div class="detail-body">
+      <div class="section-card">
+        <div class="section-label">
+          <span>香调层次</span>
+          <span id="detailTrackLabel" style="font-weight:400;color:var(--ink-muted);">♪ 山茶序曲</span>
+        </div>
+        <div class="notes-grid">
+          <div class="note-box">
+            <div class="note-tier">前调</div>
+            <div class="note-val" id="detailTopNote"></div>
+          </div>
+          <div class="note-box">
+            <div class="note-tier">中调</div>
+            <div class="note-val" id="detailMidNote"></div>
+          </div>
+          <div class="note-box">
+            <div class="note-tier">后调</div>
+            <div class="note-val" id="detailBaseNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label"><span>专业芳疗档案</span></div>
+        <div class="spec-kv-list">
+          <div class="spec-kv-row">
+            <span class="spec-k">生理功效</span>
+            <span class="spec-v" id="detailBodyEffect"></span>
+          </div>
+          <div class="spec-kv-row">
+            <span class="spec-k">心理功效</span>
+            <span class="spec-v" id="detailMindEffect"></span>
+          </div>
+          <div class="spec-kv-row">
+            <span class="spec-k">基底产地</span>
+            <span class="spec-v" id="detailOrigin"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label"><span>香气分子</span></div>
+        <button class="molecule-trigger" id="moleculeToggleBtn">
+          <span id="moleculeBtnText">点一下，让香气分子飘出来</span>
+          <span id="moleculeArrow">✦</span>
+        </button>
+        <div class="molecule-cloud" id="moleculeCloud"></div>
+        <div class="molecule-desc" id="moleculeDesc"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label"><span>调香师手记</span></div>
+        <p class="perfumer-note" id="detailPerfumerNote"></p>
+      </div>
+    </div>
+
+    <div class="sticky-cta-bar">
+      <button class="btn-primary warm" id="goSpecBtn">我了解了，去选规格</button>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 3: 选规格与预约 ================= -->
+  <section class="view" id="view-spec">
+    <header class="subpage-header">
+      <button class="back-btn" id="specBackBtn">← 精油详情</button>
+      <span class="subpage-title">选择预约规格</span>
+      <span style="width:60px;"></span>
+    </header>
+
+    <div class="booking-body">
+      <div class="selected-oil-bar">
+        <div class="selected-oil-left">
+          <div class="mini-swatch" id="specOilSwatch"></div>
+          <div>
+            <div style="font-size:15px;font-weight:600;" id="specOilName">桂雨山茶</div>
+            <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;" id="specOilSub">舒缓紧绷 · 安抚情绪</div>
+          </div>
+        </div>
+        <button class="change-link" id="openOilPickerBtn">换精油</button>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label"><span>服务时长</span></div>
+        <div class="pill-row" id="durationRow"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label"><span>预约人数</span></div>
+        <div class="pill-row" id="guestRow"></div>
+        <p class="field-hint">两人可各选一款精油，时长需保持一致；若时长不同建议分开下单。</p>
+        <div class="companion-box" id="companionBox">
+          <div style="font-size:12.5px;font-weight:600;color:var(--ink);">为同行伙伴挑选精油</div>
+          <div class="companion-pills" id="companionOilPills"></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label"><span>叠加体验</span></div>
+        <div class="pill-row" id="addonRow"></div>
+        <p class="field-hint">搭配组合同步融入护理流程，不额外占用服务时长。</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label">
+          <span>选择芳疗师</span>
+          <span style="font-weight:400;color:var(--ink-muted);">也可到店后安排</span>
+        </div>
+        <div class="therapist-list" id="therapistList"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label">
+          <span>预计到店时段</span>
+          <span style="font-weight:400;color:var(--ink-muted);">今日 · 含 15 分钟净房周转</span>
+        </div>
+        <div class="time-grid" id="timeGrid"></div>
+      </div>
+
+      <div class="contraindication-row" id="contraRow">
+        <div class="checkbox-box" id="contraCheck">✓</div>
+        <div>
+          我已阅读并确认服务禁忌（孕期、严重皮肤破损、刚饮酒或急性发烧期间不建议进行精油 SPA）。
+        </div>
+      </div>
+    </div>
+
+    <div class="sticky-cta-bar">
+      <div class="price-summary">
+        <div class="price-label">预计费用</div>
+        <div class="price-val" id="totalPriceText">¥258</div>
+      </div>
+      <button class="btn-primary warm" id="confirmBookingBtn" style="flex:1;">确认预约</button>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 4: 货架 Tab ================= -->
+  <section class="view" id="view-shelf">
+    <div class="shelf-page">
+      <div class="shelf-top">
+        <h1 class="page-h1">货架</h1>
+        <button class="change-link" id="shelfStoreBtn">湖滨银泰店 ▾</button>
+      </div>
+
+      <div class="shelf-tabs">
+        <button class="shelf-tab active" data-shelf="spa">门店 SPA 服务</button>
+        <button class="shelf-tab" data-shelf="goods">香气衍生好物</button>
+      </div>
+
+      <div id="shelfList" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 5: 服后来信 ================= -->
+  <section class="view" id="view-letter">
+    <header class="subpage-header">
+      <button class="back-btn" id="letterBackBtn">← 返回</button>
+      <span class="subpage-title">服后来信</span>
+      <span style="width:48px;"></span>
+    </header>
+
+    <div class="letter-page">
+      <div class="letter-envelope-card">
+        <div class="wax-seal">隅</div>
+        <div class="letter-title">一封来自芳疗师的信</div>
+        <div class="letter-date" id="letterMeta">周四 20:30 · 桂雨山茶 60 分钟</div>
+        <div class="letter-quote">
+          <div id="letterBodyText">「好好照顾自己。今天的桂雨山茶，帮你把肩颈攒了一周的疲惫卸下来了。回家后记得早点睡。」</div>
+          <div class="letter-sign" id="letterSign">—— 芳疗师 盈盈</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label"><span>护理后注意事项</span></div>
+        <p style="font-size:13.5px;color:var(--ink-soft);line-height:1.7;">
+          今晚多喝一杯温水，帮助代谢放松；2 小时内避免冷水澡与剧烈运动，让山茶籽油的温润滋养在皮肤多停留一会儿。
+        </p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label"><span>本次香气礼物</span></div>
+        <div class="gift-coupon-list" id="giftCouponList"></div>
+        <p class="field-hint">领券后可直接去「货架 · 香气衍生好物」选购同款香气的居家护理品。</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label"><span>评价本次服务</span></div>
+        <div class="star-row" id="starRow">
+          <button class="star-btn" data-star="1">★</button>
+          <button class="star-btn" data-star="2">★</button>
+          <button class="star-btn" data-star="3">★</button>
+          <button class="star-btn" data-star="4">★</button>
+          <button class="star-btn" data-star="5">★</button>
+        </div>
+        <textarea class="review-input" id="reviewInput" placeholder="写下今天的感受，肩颈按透了吗？芳疗师会认真看并回复你…"></textarea>
+        <button class="btn-outline" id="submitReviewBtn">提交评价</button>
+        <div class="therapist-reply-box" id="therapistReplyBox">
+          <strong>芳疗师 盈盈 回复：</strong>谢谢你的认可！下次来我们继续重点放松右肩斜方肌，记得平时工作每小时起来拉伸两分钟哦～
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn-primary warm" id="rebookNextWeekBtn">一键预约下周</button>
+        <button class="btn-outline" id="goDiaryBtn">看看我的护理日记 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 6: 我的 ================= -->
+  <section class="view" id="view-mine">
+    <div class="mine-page">
+      <div class="member-card">
+        <div class="member-card-top">
+          <div class="member-card-brand">隅间会员</div>
+          <span class="member-card-badge">植物香气档案</span>
+        </div>
+        <div class="member-card-sub">每一次放松，都被温柔记录在案</div>
+        <div class="member-stats">
+          <div>
+            <div class="stat-num" id="mineDiaryCount">2</div>
+            <div class="stat-label">护理日记</div>
+          </div>
+          <div>
+            <div class="stat-num" id="mineOilCount">2/6</div>
+            <div class="stat-label">已集精油</div>
+          </div>
+          <div>
+            <div class="stat-num" id="mineCouponCount">0</div>
+            <div class="stat-label">香气礼券</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="letter-banner" id="mineLetterEntry">
+        <div>
+          <div class="letter-banner-title">服后来信 · 桂雨山茶</div>
+          <div class="letter-banner-sub">查看芳疗师寄语、领取同香衍生好物礼券</div>
+        </div>
+        <span class="letter-banner-cta">打开</span>
+      </button>
+
+      <div>
+        <div class="section-label" style="margin-bottom:10px;">
+          <span>护理日记</span>
+          <span style="font-weight:400;color:var(--ink-muted);">打卡便签</span>
+        </div>
+        <div class="diary-stack" id="diaryStack"></div>
+      </div>
+
+      <div>
+        <div class="section-label" style="margin-bottom:10px;">
+          <span>精油货架</span>
+          <span id="shelfProgressText" style="font-weight:400;color:var(--brand);">已集 2/6 · 集齐赠体验</span>
+        </div>
+        <div class="shelf-grid" id="oilCollectGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 底部三栏 TabBar ================= -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab-item active" data-tab="home">
+      <span class="tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 3C8.5 7.5 6 10.7 6 14a6 6 0 0 0 12 0c0-3.3-2.5-6.5-6-11z"/>
+        </svg>
+      </span>
+      <span>首页</span>
+    </button>
+    <button class="tab-item" data-tab="shelf">
+      <span class="tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+        </svg>
+      </span>
+      <span>货架</span>
+    </button>
+    <button class="tab-item" data-tab="mine">
+      <span class="tab-dot show" id="mineTabDot"></span>
+      <span class="tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="8.5" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>
+        </svg>
+      </span>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <!-- ================= 通用底部弹层（换精油 / 芳疗师卡片 / 预约单凭证 / 选门店） ================= -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="sheet" id="modalSheet"></div>
+  </div>
+
+  <script>
+    const OILS = [
+      {
+        id: 'camellia',
+        name: '桂雨山茶',
+        en: 'OSMANTHUS × CAMELLIA',
+        impression: '「温润花香，像雨后的桂花巷。」',
+        track: '山茶序曲',
+        freq: 261.63,
+        bg: 'assets/official-osmanthus-crystal-bg.jpg',
+        hero: 'assets/ambient-camellia.jpg',
+        liquid: 'linear-gradient(180deg, #f3d6b4 0%, #d49d6a 100%)',
+        top: '秋桂花露',
+        mid: '山茶花瓣',
+        base: '雪松暖木',
+        bodyEffect: '舒缓肩颈紧绷，温润滋养干燥肌肤',
+        mindEffect: '安抚紧绷神经，让呼吸慢下来',
+        origin: '浙江有机山茶籽冷压基底油 · 桂林金桂净油',
+        perfumerNote: '落雨后的老巷总有一阵克制的桂花甜，我们用冷压山茶籽油托住这份轻盈，不腻不燥，适合傍晚卸下一整天的疲惫。',
+        molecules: [
+          { name: '芳樟醇', desc: '天然花香主分子，温和安抚焦虑，帮助交感神经放松。' },
+          { name: '紫罗兰酮', desc: '桂花标志性温润尾韵，带来温暖包裹的安全感。' },
+          { name: '油酸甘油酯', desc: '山茶籽油核心滋养成分，亲肤易吸收，护理后不黏腻。' }
+        ],
+        collected: true
+      },
+      {
+        id: 'mugwort',
+        name: '艾草与姜',
+        en: 'WORMWOOD × GINGER',
+        impression: '「草木辛香，暖而不燥，慢慢回神。」',
+        track: '田埂晚风',
+        freq: 220.0,
+        bg: 'assets/bg-chunxu.jpg',
+        hero: 'assets/bg-xuesong.jpg',
+        liquid: 'linear-gradient(180deg, #d7e3be 0%, #99b078 100%)',
+        top: '鲜榨生姜',
+        mid: '端午陈艾',
+        base: '岩兰草根',
+        bodyEffect: '温热驱寒、疏通肩背酸沉与手脚冰凉',
+        mindEffect: '安定思绪，找回扎实的身体落地感',
+        origin: '蕲春当季陈艾叶 · 云南高山小黄姜萃取',
+        perfumerNote: '很多人怕艾草太冲，我们把辛香修剪得圆润，让暖意从后背缓缓铺开，像冬日晒过太阳的棉被。',
+        molecules: [
+          { name: '姜烯', desc: '带来温和持久的循环暖感，缓解久坐僵硬。' },
+          { name: '桉叶油素', desc: '清透草木气息，帮助打开呼吸通道。' },
+          { name: 'β-石竹烯', desc: '深层舒缓肌肉酸胀，带来沉稳草本余韵。' }
+        ],
+        collected: true
+      },
+      {
+        id: 'wanfeng',
+        name: '晚风',
+        en: 'EVENING BREEZE',
+        impression: '「凉感草本，像傍晚拂过林间的微风。」',
+        track: '晚风曲',
+        freq: 293.66,
+        bg: 'assets/official-wanfeng-bg.jpg',
+        hero: 'assets/ambient-wanfeng.jpg',
+        liquid: 'linear-gradient(180deg, #cde5e1 0%, #86b6b0 100%)',
+        top: '绿薄荷',
+        mid: '迷迭草本',
+        base: '冷杉白木',
+        bodyEffect: '凉感修护、晒后舒缓，轻盈代谢身体闷热',
+        mindEffect: '退散焦躁与闷热，恢复清澈平静',
+        origin: '隅间自研复方 · 凉感草本修护配方',
+        perfumerNote: '专为闷热或高强度用脑后的夜晚研发，一抹清凉而不刺骨，像推开窗迎接一阵夏末晚风。',
+        molecules: [
+          { name: '薄荷醇', desc: '温和清凉触感，快速舒缓晒后与闷热疲惫。' },
+          { name: 'α-蒎烯', desc: '森林针叶气息，帮助清空杂念、提神舒压。' },
+          { name: '乙酸芳樟酯', desc: '柔化清凉边角，让收尾回归柔和松弛。' }
+        ],
+        collected: false
+      },
+      {
+        id: 'flowers',
+        name: '花语',
+        en: 'LANGUAGE OF FLOWERS',
+        impression: '「在爱与接纳中生出勇敢。」',
+        track: '花语曲',
+        freq: 329.63,
+        bg: 'assets/ambient-rose.jpg',
+        hero: 'assets/real-oil-rose.jpg',
+        liquid: 'linear-gradient(180deg, #f1d4dc 0%, #cf95a8 100%)',
+        top: '大马士革玫瑰',
+        mid: '橙花蜜',
+        base: '白檀木',
+        bodyEffect: '温柔滋养肌肤，舒缓女性周期前后不适',
+        mindEffect: '抚平自我苛责，在接纳中生出柔软勇气',
+        origin: '保加利亚玫瑰原精 · 摩洛哥苦橙花复方',
+        perfumerNote: '花语不是甜腻的香水，而是给每一个用力生活的人一个拥抱——你可以慢一点，依然被好好接住。',
+        molecules: [
+          { name: '香茅醇', desc: '玫瑰核心柔美分子，舒缓紧绷情绪与疲惫感。' },
+          { name: '香叶醇', desc: '细腻花蜜甜韵，提升愉悦与自我疗愈感。' },
+          { name: '橙花叔醇', desc: '温和安神，陪伴入夜前的深层放松。' }
+        ],
+        collected: false
+      },
+      {
+        id: 'rainbow',
+        name: '遇见彩虹',
+        en: 'MEET THE RAINBOW',
+        impression: '「雨后放晴的柑橘微光，帮你缓解焦虑。」',
+        track: '彩虹白噪',
+        freq: 349.23,
+        bg: 'assets/ambient-rainbow.jpg',
+        hero: 'assets/real-oil-rainbow.jpg',
+        liquid: 'linear-gradient(180deg, #d7e4f9 0%, #c9b4e8 55%, #f3c8be 100%)',
+        top: '佛手柑',
+        mid: '甜橙花',
+        base: '白麝香木',
+        bodyEffect: '放松紧绷肌群，轻盈唤醒身体活力',
+        mindEffect: '显著缓解焦虑与低落，点亮好心情',
+        origin: '意大利佛手柑冷压 · 复方情绪舒缓精油',
+        perfumerNote: '当你觉得心里沉沉的却说不出原因，试试这一瓶。阳光感的柑橘前调像推开云层的一束光。',
+        molecules: [
+          { name: '右旋柠檬烯', desc: '明亮柑橘分子，快速驱散沉闷与焦虑情绪。' },
+          { name: '芳樟醇', desc: '平衡柑橘的轻快，让愉悦保持平和不躁动。' },
+          { name: 'γ-松油烯', desc: '微润草果底蕴，延长身心轻松状态。' }
+        ],
+        collected: false
+      },
+      {
+        id: 'pine',
+        name: '林间雪松',
+        en: 'CEDAR IN MIST',
+        impression: '「深林木质调，献给晚睡的人。」',
+        track: '松林夜雨',
+        freq: 196.0,
+        bg: 'assets/bg-xuesong.jpg',
+        hero: 'assets/bg-xuesong.jpg',
+        liquid: 'linear-gradient(180deg, #d7cfc6 0%, #8c7b6b 100%)',
+        top: '冷杉针叶',
+        mid: '大西洋雪松',
+        base: '乳香树脂',
+        bodyEffect: '深层放松头颈与背部，助眠安神',
+        mindEffect: '沉淀纷乱思绪，进入安静深睡前奏',
+        origin: '摩洛哥大西洋雪松 · 阿曼乳香复方',
+        perfumerNote: '像走进雨后的深山木屋，安静得只听见呼吸声，适合失眠或思虑过重的夜晚。',
+        molecules: [
+          { name: '雪松醇', desc: '沉静木质分子，帮助拉长呼吸节律、助眠安神。' },
+          { name: 'α-蒎烯', desc: '纯净林间气息，舒缓头部沉重感。' }
+        ],
+        collected: false
+      }
+    ];
+
+    const THERAPISTS = [
+      {
+        id: 't1',
+        name: '盈盈',
+        years: '从业 8 年',
+        skill: '擅长肩颈深层放松 · 解剖级筋膜松解',
+        avatar: 'assets/therapist-yingying.jpg',
+        rating: '4.98',
+        certs: ['IFA 国际芳香治疗师认证', '隅间解剖与肩颈手法认证'],
+        reviews: [
+          { user: '林小姐', text: '右肩一直酸痛，盈盈找痛点很准，按完轻了一大截，力度沟通很细致。', reply: '感谢认可，平时用电脑记得把屏幕垫高一点哦～' },
+          { user: '陈先生', text: '节奏稳，全程不推销，配合桂雨山茶真的睡着了。', reply: '放松就是最好的状态，欢迎常来！' }
+        ]
+      },
+      {
+        id: 't2',
+        name: '小雪',
+        years: '从业 5 年',
+        skill: '擅长睡眠舒缓 · 温和节奏芳疗',
+        avatar: 'assets/therapist-xiaoxue.jpg',
+        rating: '4.95',
+        certs: ['NAHA 临床芳疗师认证', '隅间植物香气导引师'],
+        reviews: [
+          { user: '周女士', text: '手法特别温柔细腻，失眠一周来按完当晚睡了整觉。', reply: '听到你睡好觉太开心了，晚安好梦～' }
+        ]
+      },
+      {
+        id: 't0',
+        name: '到店后由门店安排',
+        years: '快速约位',
+        skill: '按所选时段优先匹配最合适在岗芳疗师',
+        avatar: '',
+        rating: '',
+        certs: [],
+        reviews: []
+      }
+    ];
+
+    const STORES = [
+      { id: 's1', name: '杭州湖滨银泰店', dist: '420m', addr: '上城区延安路 258 号 · 静谧木质香氛空间' },
+      { id: 's2', name: '杭州万象城店', dist: '2.1km', addr: '上城区富春路 701 号 · 暖光植物疗愈空间' },
+      { id: 's3', name: '杭州西溪天街店', dist: '5.4km', addr: '余杭区余杭塘路 1001 号 · 湿地松林静室' }
+    ];
+
+    const DURATIONS = [
+      { min: 30, price: 158, desc: '局部肩颈快充' },
+      { min: 60, price: 258, desc: '全身舒压推荐' },
+      { min: 90, price: 368, desc: '深度沉浸放松' }
+    ];
+
+    const TIME_SLOTS = [
+      { t: '14:30', full: false },
+      { t: '15:45', full: false },
+      { t: '17:00', full: true },
+      { t: '18:15', full: false },
+      { t: '19:30', full: false },
+      { t: '20:45', full: false }
+    ];
+
+    const state = {
+      currentView: 'home',
+      prevView: 'home',
+      selectedOilId: 'camellia',
+      musicPlaying: false,
+      storeId: 's1',
+      duration: 60,
+      guests: 1,
+      companionOilId: 'mugwort',
+      addon: 'none',
+      therapistId: 't1',
+      timeSlot: '19:30',
+      contraAgreed: true,
+      shelfTab: 'spa',
+      claimedCoupons: { handcream: false, massageoil: false },
+      reviewStars: 0,
+      reviewSubmitted: false,
+      diaries: [
+        { date: '周四 · 20:30', oil: '桂雨山茶', note: '「好好照顾自己。肩颈攒了一周的疲惫终于卸下来了。」' },
+        { date: '上周 · 19:00', oil: '艾草与姜', note: '降温天手脚冰凉，按完背脊暖融融的，当晚睡得很沉。' }
+      ]
+    };
+
+    // 轻柔 Web Audio 氛围音（不依赖外部音频文件，真实可听）
+    let audioCtx = null;
+    let oscNode = null;
+    let gainNode = null;
+
+    function startAmbientTone(freq) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        stopAmbientTone();
+        oscNode = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+        oscNode.type = 'sine';
+        osc2.type = 'triangle';
+        oscNode.frequency.value = freq;
+        osc2.frequency.value = freq * 1.5;
+        gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.032, audioCtx.currentTime + 0.6);
+        oscNode.connect(gainNode);
+        osc2.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscNode.start();
+        osc2.start();
+        oscNode._osc2 = osc2;
+      } catch (e) {}
+    }
+
+    function stopAmbientTone() {
+      try {
+        if (oscNode) {
+          oscNode.stop();
+          if (oscNode._osc2) oscNode._osc2.stop();
+          oscNode = null;
+        }
+      } catch (e) {}
+    }
+
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+    }
+
+    function getOil(id = state.selectedOilId) {
+      return OILS.find(o => o.id === id) || OILS[0];
+    }
+
+    function getStore() {
+      return STORES.find(s => s.id === state.storeId) || STORES[0];
+    }
+
+    function switchView(viewName) {
+      state.prevView = state.currentView;
+      state.currentView = viewName;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${viewName}`).classList.add('active');
+
+      const tabViews = ['home', 'shelf', 'mine'];
+      const tabbar = document.getElementById('tabbar');
+      if (tabViews.includes(viewName)) {
+        tabbar.classList.remove('hidden');
+        document.querySelectorAll('.tab-item').forEach(t => {
+          t.classList.toggle('active', t.dataset.tab === viewName);
+        });
+      } else {
+        tabbar.classList.add('hidden');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (viewName === 'detail') renderDetail();
+      if (viewName === 'spec') renderSpec();
+      if (viewName === 'shelf') renderShelf();
+      if (viewName === 'letter') renderLetter();
+      if (viewName === 'mine') renderMine();
+    }
+
+    /* ================= 渲染首页 ================= */
+    function renderHome() {
+      const oil = getOil();
+      const store = getStore();
+      const heroBg = document.getElementById('heroBg');
+      heroBg.classList.add('switching');
+      heroBg.style.backgroundImage = `url('${oil.bg}')`;
+      setTimeout(() => heroBg.classList.remove('switching'), 380);
+
+      document.getElementById('heroOilTitle').textContent = oil.name;
+      document.getElementById('heroOilQuote').textContent = oil.impression.replace(/[「」]/g, '');
+      document.getElementById('heroTrackChip').textContent = `♪ ${oil.track}`;
+      document.getElementById('currentStoreLabel').textContent = `${store.name} · ${store.dist}`;
+      document.getElementById('editorialStoreName').textContent = `隅间 · ${store.name}`;
+
+      const rail = document.getElementById('bottleRail');
+      rail.innerHTML = OILS.slice(0, 5).map(item => `
+        <button class="bottle-slot ${item.id === state.selectedOilId ? 'selected' : ''}" data-oil="${item.id}">
+          <div class="oil-bottle">
+            <div class="bottle-cap"></div>
+            <div class="bottle-neck"></div>
+            <div class="bottle-body">
+              <div class="bottle-liquid" style="background:${item.liquid};"></div>
+              <div class="bottle-sheen"></div>
+              <div class="bottle-label">
+                <span class="bottle-label-cn">${item.name}</span>
+                <span class="bottle-label-en">YUJIAN</span>
+              </div>
+            </div>
+          </div>
+          <span class="bottle-name">${item.name}</span>
+        </button>
+      `).join('');
+
+      rail.querySelectorAll('.bottle-slot').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const clickedId = btn.dataset.oil;
+          if (clickedId === state.selectedOilId) {
+            // 再点一下同一瓶 → 直接进入精油详情
+            switchView('detail');
+          } else {
+            // 点一下 → 切换整页氛围与配乐
+            state.selectedOilId = clickedId;
+            const nextOil = getOil(clickedId);
+            if (state.musicPlaying) startAmbientTone(nextOil.freq);
+            renderHome();
+            showToast(`氛围与配乐已切换 · ${nextOil.name}（再点进入详情）`);
+          }
+        });
+      });
+    }
+
+    /* ================= 渲染精油详情 ================= */
+    function renderDetail() {
+      const oil = getOil();
+      document.getElementById('detailHeaderTitle').textContent = oil.name;
+      document.getElementById('detailHeroImg').src = oil.hero;
+      document.getElementById('detailEn').textContent = oil.en;
+      document.getElementById('detailCn').textContent = oil.name;
+      document.getElementById('detailImpression').textContent = oil.impression;
+      document.getElementById('detailTrackLabel').textContent = `♪ ${oil.track}`;
+      document.getElementById('detailTopNote').textContent = oil.top;
+      document.getElementById('detailMidNote').textContent = oil.mid;
+      document.getElementById('detailBaseNote').textContent = oil.base;
+      document.getElementById('detailBodyEffect').textContent = oil.bodyEffect;
+      document.getElementById('detailMindEffect').textContent = oil.mindEffect;
+      document.getElementById('detailOrigin').textContent = oil.origin;
+      document.getElementById('detailPerfumerNote').textContent = oil.perfumerNote;
+
+      const cloud = document.getElementById('moleculeCloud');
+      const desc = document.getElementById('moleculeDesc');
+      cloud.classList.remove('open');
+      desc.classList.remove('show');
+      document.getElementById('moleculeBtnText').textContent = '点一下，让香气分子飘出来';
+
+      cloud.innerHTML = oil.molecules.map((m, idx) => `
+        <button class="molecule-bubble" style="animation-delay:${idx * 90}ms" data-mol="${idx}">${m.name}</button>
+      `).join('');
+
+      cloud.querySelectorAll('.molecule-bubble').forEach(b => {
+        b.addEventListener('click', () => {
+          cloud.querySelectorAll('.molecule-bubble').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          const m = oil.molecules[Number(b.dataset.mol)];
+          desc.innerHTML = `<strong>${m.name}</strong>：${m.desc}`;
+          desc.classList.add('show');
+        });
+      });
+    }
+
+    /* ================= 渲染选规格与预约 ================= */
+    function renderSpec() {
+      const oil = getOil();
+      document.getElementById('specOilSwatch').style.background = oil.liquid;
+      document.getElementById('specOilName').textContent = oil.name;
+      document.getElementById('specOilSub').textContent = oil.bodyEffect;
+
+      // 时长
+      const durRow = document.getElementById('durationRow');
+      durRow.innerHTML = DURATIONS.map(d => `
+        <button class="choice-pill ${state.duration === d.min ? 'active' : ''}" data-min="${d.min}">
+          <div class="choice-pill-main">${d.min} 分钟</div>
+          <div class="choice-pill-sub">¥${d.price}</div>
+        </button>
+      `).join('');
+      durRow.querySelectorAll('.choice-pill').forEach(p => {
+        p.addEventListener('click', () => {
+          state.duration = Number(p.dataset.min);
+          renderSpec();
+        });
+      });
+
+      // 人数
+      const guestRow = document.getElementById('guestRow');
+      guestRow.innerHTML = [1, 2].map(n => `
+        <button class="choice-pill ${state.guests === n ? 'active' : ''}" data-g="${n}">
+          <div class="choice-pill-main">${n} 人</div>
+          <div class="choice-pill-sub">${n === 1 ? '独享静谧时光' : '双人同房 · 可各选精油'}</div>
+        </button>
+      `).join('');
+      guestRow.querySelectorAll('.choice-pill').forEach(p => {
+        p.addEventListener('click', () => {
+          state.guests = Number(p.dataset.g);
+          renderSpec();
+        });
+      });
+
+      const compBox = document.getElementById('companionBox');
+      compBox.classList.toggle('show', state.guests === 2);
+      if (state.guests === 2) {
+        const compPills = document.getElementById('companionOilPills');
+        compPills.innerHTML = OILS.slice(0, 5).map(o => `
+          <button class="mini-chip ${state.companionOilId === o.id ? 'active' : ''}" data-cid="${o.id}">${o.name}</button>
+        `).join('');
+        compPills.querySelectorAll('.mini-chip').forEach(c => {
+          c.addEventListener('click', () => {
+            state.companionOilId = c.dataset.cid;
+            renderSpec();
+          });
+        });
+      }
+
+      // 叠加体验
+      const addonRow = document.getElementById('addonRow');
+      addonRow.innerHTML = [
+        { id: 'none', name: '不加', sub: '纯净精油舒压' },
+        { id: 'stone', name: '粉晶热石（冬季）', sub: '+¥39 · 不计入时长' }
+      ].map(a => `
+        <button class="choice-pill ${state.addon === a.id ? 'active' : ''}" data-addon="${a.id}">
+          <div class="choice-pill-main">${a.name}</div>
+          <div class="choice-pill-sub">${a.sub}</div>
+        </button>
+      `).join('');
+      addonRow.querySelectorAll('.choice-pill').forEach(p => {
+        p.addEventListener('click', () => {
+          state.addon = p.dataset.addon;
+          if (state.addon === 'stone') showToast('粉晶热石为搭配组合，不计入服务时长');
+          renderSpec();
+        });
+      });
+
+      // 芳疗师
+      const tList = document.getElementById('therapistList');
+      tList.innerHTML = THERAPISTS.map(t => `
+        <div class="therapist-card ${state.therapistId === t.id ? 'active' : ''}" data-tid="${t.id}">
+          ${t.avatar
+            ? `<img class="therapist-avatar" src="${t.avatar}" alt="${t.name}" />`
+            : `<div class="therapist-avatar" style="background:var(--brand-soft);display:flex;align-items:center;justify-content:center;color:var(--brand);font-size:18px;">✦</div>`}
+          <div class="therapist-info">
+            <div class="therapist-name-row">
+              <span class="therapist-name">${t.name}</span>
+              <span class="therapist-years">${t.years}</span>
+            </div>
+            <div class="therapist-skill">${t.skill}</div>
+          </div>
+          ${t.certs.length ? `<button class="therapist-profile-btn" data-profile="${t.id}">看卡片</button>` : ''}
+        </div>
+      `).join('');
+
+      tList.querySelectorAll('.therapist-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.therapist-profile-btn')) return;
+          state.therapistId = card.dataset.tid;
+          renderSpec();
+        });
+      });
+      tList.querySelectorAll('.therapist-profile-btn').forEach(btn => {
+        btn.addEventListener('click', () => openTherapistModal(btn.dataset.profile));
+      });
+
+      // 时段
+      const tGrid = document.getElementById('timeGrid');
+      tGrid.innerHTML = TIME_SLOTS.map(s => `
+        <button class="time-slot ${s.full ? 'full' : ''} ${state.timeSlot === s.t ? 'active' : ''}" data-time="${s.t}" ${s.full ? 'disabled' : ''}>
+          ${s.t}
+        </button>
+      `).join('');
+      tGrid.querySelectorAll('.time-slot:not(.full)').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.timeSlot = btn.dataset.time;
+          renderSpec();
+        });
+      });
+
+      // 服务禁忌勾选与总价
+      document.getElementById('contraCheck').classList.toggle('checked', state.contraAgreed);
+      document.getElementById('confirmBookingBtn').disabled = !state.contraAgreed;
+
+      const unitPrice = DURATIONS.find(d => d.min === state.duration).price;
+      const addonPrice = state.addon === 'stone' ? 39 : 0;
+      const total = (unitPrice + addonPrice) * state.guests;
+      document.getElementById('totalPriceText').textContent = `¥${total}`;
+    }
+
+    /* ================= 渲染货架 Tab ================= */
+    function renderShelf() {
+      const store = getStore();
+      document.getElementById('shelfStoreBtn').textContent = `${store.name} ▾`;
+      const container = document.getElementById('shelfList');
+
+      if (state.shelfTab === 'spa') {
+        const spaItems = [
+          { oilId: 'camellia', title: '桂雨山茶 · 60 分钟全身芳疗 SPA', sub: '温润花香 · 舒缓肩颈紧绷与干燥肌肤', price: 258, img: 'assets/card-oil-camellia.jpg', min: 60 },
+          { oilId: 'mugwort', title: '艾草与姜 · 60 分钟暖身草本 SPA', sub: '驱散湿冷 · 疏通肩背酸沉与久坐僵硬', price: 258, img: 'assets/bg-chunxu.jpg', min: 60 },
+          { oilId: 'wanfeng', title: '晚风 · 30 分钟头肩颈快充 SPA', sub: '凉感草本 · 午休或下班后的轻盈舒缓', price: 158, img: 'assets/card-oil-wanfeng.jpg', min: 30 },
+          { oilId: 'flowers', title: '花语 · 90 分钟深度情绪疗愈 SPA', sub: '大马士革玫瑰 × 橙花蜜 · 深度沉浸放松', price: 368, img: 'assets/card-oil-rose.jpg', min: 90 }
+        ];
+        container.innerHTML = spaItems.map(item => `
+          <div class="shelf-item">
+            <img class="shelf-thumb" src="${item.img}" alt="${item.title}" />
+            <div class="shelf-info">
+              <div>
+                <div class="shelf-title">${item.title}</div>
+                <div class="shelf-sub">${item.sub}</div>
+              </div>
+              <div class="shelf-footer">
+                <div class="shelf-price">¥${item.price}<small>/次</small></div>
+                <button class="shelf-buy-btn" data-oil="${item.oilId}" data-min="${item.min}">去预约</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        container.querySelectorAll('.shelf-buy-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedOilId = btn.dataset.oil;
+            state.duration = Number(btn.dataset.min);
+            switchView('spec');
+          });
+        });
+      } else {
+        const oil = getOil();
+        const goods = [
+          {
+            key: 'handcream',
+            title: `${oil.name} · 植物香气护手霜 50g`,
+            sub: '同款复方植物香气 · 山茶籽油润而不腻',
+            price: 88,
+            coupon: state.claimedCoupons.handcream ? 20 : 0,
+            img: 'assets/crystal-camellia-card.jpg'
+          },
+          {
+            key: 'massageoil',
+            title: `${oil.name} · 居家舒压植物按摩油 100ml`,
+            sub: '门店同款冷压基底 · 睡前肩颈居家护理',
+            price: 198,
+            coupon: state.claimedCoupons.massageoil ? 30 : 0,
+            img: 'assets/real-oil-camellia.jpg'
+          }
+        ];
+        container.innerHTML = goods.map(g => `
+          <div class="shelf-item">
+            <img class="shelf-thumb" src="${g.img}" alt="${g.title}" />
+            <div class="shelf-info">
+              <div>
+                <div class="shelf-title">${g.title}</div>
+                <div class="shelf-sub">${g.sub}</div>
+              </div>
+              <div class="shelf-footer">
+                <div class="shelf-price">¥${g.price - g.coupon}${g.coupon ? `<small style="color:#c86442;">已用香气券 -¥${g.coupon}</small>` : ''}</div>
+                <button class="shelf-buy-btn" data-good="${g.title}">立即选购</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        container.querySelectorAll('.shelf-buy-btn').forEach(btn => {
+          btn.addEventListener('click', () => showToast(`已加入购物袋：${btn.dataset.good}`));
+        });
+      }
+    }
+
+    /* ================= 渲染服后来信 ================= */
+    function renderLetter() {
+      const oil = getOil();
+      const therapist = THERAPISTS.find(t => t.id === state.therapistId && t.id !== 't0') || THERAPISTS[0];
+      document.getElementById('letterMeta').textContent = `今日 · ${oil.name} ${state.duration} 分钟`;
+      document.getElementById('letterBodyText').textContent = `「好好照顾自己。今天的${oil.name}，帮你把攒了一周的疲惫卸下来了。回家后早点休息，明天又是轻盈的一天。」`;
+      document.getElementById('letterSign').textContent = `—— 芳疗师 ${therapist.name}`;
+
+      const gifts = [
+        { key: 'handcream', name: `${oil.name} · 植物护手霜`, desc: '满减 ¥20 香气礼券 · 货架好物可用' },
+        { key: 'massageoil', name: `${oil.name} · 居家按摩油`, desc: '满减 ¥30 香气礼券 · 货架好物可用' }
+      ];
+      const giftList = document.getElementById('giftCouponList');
+      giftList.innerHTML = gifts.map(g => {
+        const claimed = state.claimedCoupons[g.key];
+        return `
+          <div class="gift-coupon ${claimed ? 'claimed' : ''}">
+            <div>
+              <div class="gift-coupon-name">${g.name}</div>
+              <div class="gift-coupon-desc">${g.desc}</div>
+            </div>
+            <button class="gift-coupon-btn" data-ckey="${g.key}">${claimed ? '去货架使用' : '点击领券'}</button>
+          </div>
+        `;
+      }).join('');
+
+      giftList.querySelectorAll('.gift-coupon-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.ckey;
+          if (!state.claimedCoupons[key]) {
+            state.claimedCoupons[key] = true;
+            renderLetter();
+            showToast('香气礼券已领取，可在货架好物中抵扣');
+          } else {
+            state.shelfTab = 'goods';
+            document.querySelectorAll('.shelf-tab').forEach(t => t.classList.toggle('active', t.dataset.shelf === 'goods'));
+            switchView('shelf');
+          }
+        });
+      });
+
+      document.querySelectorAll('#starRow .star-btn').forEach(b => {
+        b.classList.toggle('lit', Number(b.dataset.star) <= state.reviewStars);
+      });
+      document.getElementById('therapistReplyBox').classList.toggle('show', state.reviewSubmitted);
+      document.getElementById('submitReviewBtn').textContent = state.reviewSubmitted ? '已提交评价 ✓' : '提交评价';
+    }
+
+    /* ================= 渲染我的 ================= */
+    function renderMine() {
+      const collectedCount = OILS.filter(o => o.collected).length;
+      const couponCount = Object.values(state.claimedCoupons).filter(Boolean).length;
+      document.getElementById('mineDiaryCount').textContent = state.diaries.length;
+      document.getElementById('mineOilCount').textContent = `${collectedCount}/6`;
+      document.getElementById('mineCouponCount').textContent = couponCount;
+      document.getElementById('shelfProgressText').textContent = `已集 ${collectedCount}/6 · 集齐赠勋章或体验`;
+
+      document.getElementById('diaryStack').innerHTML = state.diaries.map(d => `
+        <div class="diary-note">
+          <div class="diary-head">
+            <span class="diary-oil">${d.oil}</span>
+            <span>${d.date}</span>
+          </div>
+          <div class="diary-text">${d.note}</div>
+        </div>
+      `).join('');
+
+      const grid = document.getElementById('oilCollectGrid');
+      grid.innerHTML = OILS.map(o => `
+        <button class="oil-collect-slot ${o.collected ? '' : 'locked'}" data-coid="${o.id}">
+          ${o.collected
+            ? `<div class="collect-mini-bottle" style="background:${o.liquid};"></div>`
+            : `<div style="font-size:20px;opacity:0.35;">✦</div>`}
+          <span class="collect-name">${o.collected ? o.name : '待点亮'}</span>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.oil-collect-slot').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedOilId = btn.dataset.coid;
+          switchView('detail');
+        });
+      });
+    }
+
+    /* ================= 弹层：换精油 / 芳疗师卡片 / 门店 / 预约单 ================= */
+    const backdrop = document.getElementById('modalBackdrop');
+    const sheet = document.getElementById('modalSheet');
+
+    function openModal(html) {
+      sheet.innerHTML = html;
+      backdrop.classList.add('open');
+      const closeBtn = sheet.querySelector('.close-x');
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    }
+
+    function closeModal() {
+      backdrop.classList.remove('open');
+    }
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    function openOilPickerModal() {
+      openModal(`
+        <div class="sheet-head">
+          <div class="sheet-title">更换精油</div>
+          <button class="close-x">×</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${OILS.slice(0, 5).map(o => `
+            <button class="selected-oil-bar" data-pick-oil="${o.id}" style="width:100%;text-align:left;${o.id === state.selectedOilId ? 'border-color:var(--brand);background:#fdf8f3;' : ''}">
+              <div class="selected-oil-left">
+                <div class="mini-swatch" style="background:${o.liquid};"></div>
+                <div>
+                  <div style="font-size:14.5px;font-weight:600;">${o.name}</div>
+                  <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">${o.bodyEffect}</div>
+                </div>
+              </div>
+              <span style="font-size:12px;color:var(--brand);">${o.id === state.selectedOilId ? '当前' : '选择'}</span>
+            </button>
+          `).join('')}
+        </div>
+      `);
+      sheet.querySelectorAll('[data-pick-oil]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedOilId = btn.dataset.pickOil;
+          closeModal();
+          renderSpec();
+          renderHome();
+        });
+      });
+    }
+
+    function openTherapistModal(tid) {
+      const t = THERAPISTS.find(x => x.id === tid);
+      if (!t) return;
+      openModal(`
+        <div class="sheet-head">
+          <div class="sheet-title">芳疗师卡片</div>
+          <button class="close-x">×</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+          <img class="therapist-avatar" style="width:60px;height:60px;" src="${t.avatar}" alt="${t.name}" />
+          <div>
+            <div style="font-size:17px;font-weight:600;">${t.name} <span class="therapist-years" style="margin-left:6px;">${t.years}</span></div>
+            <div style="font-size:12.5px;color:var(--ink-soft);margin-top:4px;">${t.skill}</div>
+            <div style="font-size:12px;color:var(--brand);margin-top:4px;">评分 ${t.rating}</div>
+          </div>
+        </div>
+        <div class="section-label"><span>专业认证</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+          ${t.certs.map(c => `<span style="padding:6px 11px;border-radius:8px;background:var(--brand-soft);color:var(--brand-deep);font-size:12px;">✓ ${c}</span>`).join('')}
+        </div>
+        <div class="section-label"><span>顾客真实评价与回复</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${t.reviews.map(r => `
+            <div style="padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);">
+              <div style="font-size:12px;color:var(--ink-muted);">${r.user}</div>
+              <div style="font-size:13px;color:var(--ink);margin-top:4px;line-height:1.55;">${r.text}</div>
+              <div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--paper);font-size:12px;color:var(--ink-soft);">
+                <strong>${t.name}回复：</strong>${r.reply}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openStoreModal() {
+      openModal(`
+        <div class="sheet-head">
+          <div class="sheet-title">选择门店</div>
+          <button class="close-x">×</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${STORES.map(s => `
+            <button class="selected-oil-bar" data-sid="${s.id}" style="width:100%;text-align:left;${s.id === state.storeId ? 'border-color:var(--brand);background:#fdf8f3;' : ''}">
+              <div>
+                <div style="font-size:14.5px;font-weight:600;">${s.name}</div>
+                <div style="font-size:12px;color:var(--ink-soft);margin-top:3px;">${s.addr}</div>
+              </div>
+              <span style="font-size:12px;color:var(--brand);flex-shrink:0;">${s.dist}</span>
+            </button>
+          `).join('')}
+        </div>
+      `);
+      sheet.querySelectorAll('[data-sid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.storeId = btn.dataset.sid;
+          closeModal();
+          renderHome();
+          renderShelf();
+          showToast(`已切换至 ${getStore().name}`);
+        });
+      });
+    }
+
+    function openBookingSuccessModal() {
+      const oil = getOil();
+      const compOil = getOil(state.companionOilId);
+      const store = getStore();
+      const therapist = THERAPISTS.find(t => t.id === state.therapistId) || THERAPISTS[0];
+
+      // 点亮精油货架 + 写入一条护理日记
+      oil.collected = true;
+      if (!state.diaries.some(d => d.date === '今日 · 刚预约' && d.oil === oil.name)) {
+        state.diaries.unshift({
+          date: '今日 · 刚预约',
+          oil: oil.name,
+          note: `预约了 ${state.duration} 分钟${state.addon === 'stone' ? ' + 粉晶热石' : ''}，期待放松时刻。`
+        });
+      }
+
+      openModal(`
+        <div class="sheet-head">
+          <div class="sheet-title">预约已确认</div>
+          <button class="close-x">×</button>
+        </div>
+        <div class="section-card" style="margin-bottom:14px;">
+          <div class="spec-kv-list">
+            <div class="spec-kv-row"><span class="spec-k">门店</span><span class="spec-v">${store.name}</span></div>
+            <div class="spec-kv-row"><span class="spec-k">时间</span><span class="spec-v">今日 ${state.timeSlot}（建议提前 10 分钟到店）</span></div>
+            <div class="spec-kv-row"><span class="spec-k">精油</span><span class="spec-v">${oil.name}${state.guests === 2 ? ` + ${compOil.name}（双人）` : ''}</span></div>
+            <div class="spec-kv-row"><span class="spec-k">规格</span><span class="spec-v">${state.duration} 分钟 · ${state.guests} 人${state.addon === 'stone' ? ' · 含粉晶热石' : ''}</span></div>
+            <div class="spec-kv-row"><span class="spec-k">芳疗师</span><span class="spec-v">${therapist.name}</span></div>
+            <div class="spec-kv-row"><span class="spec-k">路线指引</span><span class="spec-v">${store.addr}</span></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn-primary warm" id="goLetterAfterBook">查收服后来信</button>
+          <button class="btn-outline" id="backHomeAfterBook">返回首页</button>
+        </div>
+      `);
+
+      document.getElementById('goLetterAfterBook').addEventListener('click', () => {
+        closeModal();
+        switchView('letter');
+      });
+      document.getElementById('backHomeAfterBook').addEventListener('click', () => {
+        closeModal();
+        switchView('home');
+      });
+    }
+
+    /* ================= 事件绑定 ================= */
+    const splash = document.getElementById('splashOverlay');
+    const dismissSplash = () => splash.classList.add('hidden');
+    document.getElementById('skipSplashBtn').addEventListener('click', dismissSplash);
+    setTimeout(dismissSplash, 2200);
+
+    document.getElementById('musicToggleBtn').addEventListener('click', () => {
+      state.musicPlaying = !state.musicPlaying;
+      const btn = document.getElementById('musicToggleBtn');
+      btn.classList.toggle('playing', state.musicPlaying);
+      const oil = getOil();
+      if (state.musicPlaying) {
+        startAmbientTone(oil.freq);
+        showToast(`正在播放：${oil.name} · ${oil.track}`);
+      } else {
+        stopAmbientTone();
+        showToast('已暂停背景配乐');
+      }
+    });
+
+    document.getElementById('homeMemberBtn').addEventListener('click', () => switchView('mine'));
+    document.getElementById('storeSwitchBtn').addEventListener('click', openStoreModal);
+    document.getElementById('storeCardTrigger').addEventListener('click', openStoreModal);
+    document.getElementById('shelfStoreBtn').addEventListener('click', openStoreModal);
+    document.getElementById('homeLetterBanner').addEventListener('click', () => switchView('letter'));
+    document.getElementById('mineLetterEntry').addEventListener('click', () => switchView('letter'));
+
+    document.getElementById('detailBackBtn').addEventListener('click', () => switchView('home'));
+    document.getElementById('goSpecBtn').addEventListener('click', () => switchView('spec'));
+    document.getElementById('specBackBtn').addEventListener('click', () => switchView('detail'));
+    document.getElementById('openOilPickerBtn').addEventListener('click', openOilPickerModal);
+
+    document.getElementById('moleculeToggleBtn').addEventListener('click', () => {
+      const cloud = document.getElementById('moleculeCloud');
+      const isOpen = cloud.classList.toggle('open');
+      document.getElementById('moleculeBtnText').textContent = isOpen ? '香气分子已飘出 · 再点收起' : '点一下，让香气分子飘出来';
+      if (!isOpen) document.getElementById('moleculeDesc').classList.remove('show');
+    });
+
+    document.getElementById('contraRow').addEventListener('click', () => {
+      state.contraAgreed = !state.contraAgreed;
+      renderSpec();
+    });
+
+    document.getElementById('confirmBookingBtn').addEventListener('click', () => {
+      if (!state.contraAgreed) {
+        showToast('请先阅读并确认服务禁忌');
+        return;
+      }
+      openBookingSuccessModal();
+    });
+
+    document.querySelectorAll('.shelf-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.shelfTab = btn.dataset.shelf;
+        document.querySelectorAll('.shelf-tab').forEach(t => t.classList.toggle('active', t === btn));
+        renderShelf();
+      });
+    });
+
+    document.getElementById('letterBackBtn').addEventListener('click', () => switchView('home'));
+
+    document.querySelectorAll('#starRow .star-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.reviewStars = Number(btn.dataset.star);
+        renderLetter();
+      });
+    });
+
+    document.getElementById('submitReviewBtn').addEventListener('click', () => {
+      if (!state.reviewStars) {
+        showToast('请先点亮星星评分');
+        return;
+      }
+      state.reviewSubmitted = true;
+      document.getElementById('mineTabDot').classList.remove('show');
+      renderLetter();
+      showToast('评价已提交，芳疗师已收到并回复你');
+    });
+
+    document.getElementById('rebookNextWeekBtn').addEventListener('click', () => {
+      showToast('已为你带入上次的精油与芳疗师');
+      switchView('spec');
+    });
+
+    document.getElementById('goDiaryBtn').addEventListener('click', () => switchView('mine'));
+
+    document.querySelectorAll('.tab-item').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.tab));
+    });
+
+    renderHome();
+  </script>
+</body>
+</html>
