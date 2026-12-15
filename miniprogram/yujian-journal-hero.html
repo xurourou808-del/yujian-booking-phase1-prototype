@@ -10468,7 +10468,11 @@
         const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
         const qty = Math.max(1, Number(pb.guestCount || 1));
         const hasStone = pb.paidIds.includes('paid_crystal');
-        sumEl.textContent = `${oil.name}、${proj.min}分钟、${qty}人${hasStone ? '、粉晶盐石' : ''}`;
+        sumEl.textContent = `${oil.name} · 60/90 分钟可选`;
+        const mindEl = document.getElementById('adMindEffect');
+        const origEl = document.getElementById('adOrigin');
+        if (mindEl) mindEl.textContent = `${oil.bodyEffect} · ${oil.mindEffect || '安抚情绪、松弛下来'}`;
+        if (origEl) origEl.textContent = oil.origin || '天然复方植物精油';
       }
 
       // 3. 沉浸式背景大图：随滑动切换，旧背景渐隐消失、新背景渐显出现
@@ -10952,55 +10956,25 @@
               </div>
             </section>
 
-            <section class="ad-spec-sec">
-              <div class="ad-qty-row">
-                <span class="ios-label">预约人数</span>
-                <div class="ios-stepper">
-                  <button type="button" class="ios-step-btn" onclick="detailQuickUpdateSpec(d=>{d.guestCount=Math.max(1,(d.guestCount||1)-1)})">−</button>
-                  <span class="ios-tnum" style="font-size:15px;font-weight:600;min-width:18px;text-align:center">${qty}</span>
-                  <button type="button" class="ios-step-btn plus" onclick="detailQuickUpdateSpec(d=>{d.guestCount=Math.min(3,(d.guestCount||1)+1)})">+</button>
-                </div>
+            <!-- 纯香气溯源与适用状态（不放项目规格与医学禁忌，保持闻香种草的纯粹松弛感） -->
+            <section style="margin:12px 16px 0;padding:14px 12px;border-radius:4px;background:#f9f9fb;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+                <span style="font-size:12px;color:#aba7b6;flex-shrink:0">适用状态</span>
+                <span id="adMindEffect" style="font-size:12.5px;color:#2a2a2d;text-align:right;line-height:1.5">${oil.bodyEffect} · ${oil.mindEffect || '安抚情绪、松弛下来'}</span>
               </div>
-
-              <div>
-                <div class="ios-label">服务时长</div>
-                <div class="ios-chip-row">
-                  <button type="button" class="ios-chip ios-tnum ${proj.min === 90 ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.detailProjId='proj_camellia_90'})">90 分钟 · ¥188</button>
-                  <button type="button" class="ios-chip ios-tnum ${proj.min === 60 ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.detailProjId='proj_camellia_60'})">60 分钟 · ¥158</button>
-                </div>
-              </div>
-
-              <div>
-                <div class="ios-label">叠加体验</div>
-                <div class="ios-chip-row">
-                  <button type="button" class="ios-chip ${!hasStone ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.paidIds=d.paidIds.filter(x=>x!=='paid_crystal')})">不加</button>
-                  <button type="button" class="ios-chip ios-tnum ${hasStone ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{if(!d.paidIds.includes('paid_crystal'))d.paidIds.push('paid_crystal')})">喜马拉雅粉晶盐石 +¥39.9</button>
-                </div>
-              </div>
-
-              <div style="margin-top:6px;padding:14px 12px;border-radius:4px;background:#f9f9fb">
-                <div style="font-size:14px;font-weight:600;color:#1a1a1a">预约须知与护理禁忌</div>
-                <div style="font-size:11px;color:#aba7b6;margin-top:3px">为保障您的身体安全，以下情形不适宜体验本项目</div>
-                <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px">
-                  ${SPA_CONTRA_GROUPS.map((g) => `
-                    <div style="padding-top:8px;border-top:0.5px solid #e9e8ec">
-                      <div style="font-size:12.5px;font-weight:600;color:#2a2a2d;margin-bottom:4px">${g.title}</div>
-                      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:11.5px;line-height:1.58;color:#534f63">
-                        ${g.items.map((it) => `<li>· ${it}</li>`).join('')}
-                      </ul>
-                    </div>
-                  `).join('')}
-                </div>
+              <div style="padding-top:10px;border-top:0.5px solid #e9e8ec;display:flex;justify-content:space-between;align-items:center;gap:12px">
+                <span style="font-size:12px;color:#aba7b6;flex-shrink:0">植物溯源</span>
+                <span id="adOrigin" style="font-size:12.5px;color:#534f63;text-align:right">${oil.origin || '天然复方植物精油'}</span>
               </div>
             </section>
           </div>
 
           <footer class="ios-dock">
             <div style="min-width:0">
-              <div class="ios-tnum" style="font-size:20px;font-weight:600;color:#1a1a1a">¥${totalPrice}</div>
-              <div id="adSummaryText" style="font-size:11px;color:#aba7b6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${oil.name} · ${proj.min}分钟 · ${qty}人${hasStone ? ' · 粉晶盐石' : ''}</div>
+              <div class="ios-tnum" style="font-size:20px;font-weight:600;color:#1a1a1a">¥158<span style="font-size:12px;font-weight:400;color:#aba7b6;margin-left:3px">起</span></div>
+              <div id="adSummaryText" style="font-size:11px;color:#aba7b6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${oil.name} · 60/90 分钟可选</div>
             </div>
-            <button type="button" class="ios-btn-primary" style="min-width:156px" onclick="startBookingFromAromaDetail()">立即预约</button>
+            <button type="button" class="ios-btn-primary" style="min-width:168px" onclick="startBookingFromAromaDetail()">用这款香气去预约</button>
           </footer>
         </div>
       `;
@@ -11073,6 +11047,20 @@
                   <button type="button" class="ios-chip ${!hasStone ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.paidIds=d.paidIds.filter(x=>x!=='paid_crystal')})">暂不叠加</button>
                   <button type="button" class="ios-chip ios-tnum ${hasStone ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{if(!d.paidIds.includes('paid_crystal'))d.paidIds.push('paid_crystal')})">喜马拉雅粉晶盐石 +¥39.9</button>
                 </div>
+              </div>
+            </section>
+            <section class="ios-card" style="padding:16px 12px">
+              <div style="font-size:14px;font-weight:600;color:#1a1a1a">预约须知与护理禁忌</div>
+              <div style="font-size:11px;color:#aba7b6;margin-top:3px">为保障您的身体安全，以下情形不适宜体验本项目</div>
+              <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
+                ${SPA_CONTRA_GROUPS.map((g) => `
+                  <div style="padding-top:10px;border-top:0.5px solid #e9e8ec">
+                    <div style="font-size:12.5px;font-weight:600;color:#2a2a2d;margin-bottom:4px">${g.title}</div>
+                    <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:11.5px;line-height:1.58;color:#534f63">
+                      ${g.items.map((it) => `<li>· ${it}</li>`).join('')}
+                    </ul>
+                  </div>
+                `).join('')}
               </div>
             </section>
           </div>
