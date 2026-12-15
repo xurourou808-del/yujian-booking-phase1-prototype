@@ -7408,6 +7408,121 @@
       font-size: 11.5px !important;
     }
 
+
+    /* ====== SPA 护理禁忌三段式入口 + 5 组归类半屏弹窗（严格对齐 iOS × 隅间规范） ====== */
+    .ios-contra-row {
+      margin-top: 4px;
+      padding: 12px;
+      border-radius: 4px;
+      border: 0;
+      background: #f9f9fb;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .ios-agree-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      width: 100%;
+      max-width: 430px;
+      z-index: 61;
+      background: #faf1e8;
+      border-top: 0.5px solid #e9e8ec;
+      padding: 8px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #534f63;
+    }
+    .ios-check-box {
+      width: 16px;
+      height: 16px;
+      margin-top: 1px;
+      border-radius: 2px;
+      border: 1px solid #b57950;
+      background: #ffffff;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .ios-check-box.checked {
+      background: #b57950;
+    }
+    .ios-sheet-mask {
+      position: fixed;
+      inset: 0;
+      max-width: 430px;
+      margin: 0 auto;
+      z-index: 460;
+      background: rgba(26, 26, 29, 0.5);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .ios-sheet {
+      width: 100%;
+      max-height: 82vh;
+      background: #ffffff;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .ios-sheet-head {
+      padding: 14px 16px;
+      border-bottom: 0.5px solid #e9e8ec;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .ios-sheet-body {
+      padding: 12px 16px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ios-contra-group {
+      padding: 12px;
+      border-radius: 4px;
+      background: #f9f9fb;
+    }
+    .ios-contra-group__title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 6px;
+    }
+    .ios-contra-group__list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: #534f63;
+    }
+    .ios-sheet-foot {
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      border-top: 0.5px solid #e9e8ec;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
   </style>
 </head>
 <body>
@@ -10576,6 +10691,90 @@
       render();
     }
 
+
+    const SPA_CONTRA_GROUPS = [
+      {
+        title: '一、特殊阶段与年龄限制',
+        items: [
+          '14 岁以下儿童、65 岁以上长者不适宜体验本项目；',
+          '孕期、生理期、哺乳期女士禁做；',
+          '顺产 6 个月内、剖腹产 12 个月内禁做。'
+        ]
+      },
+      {
+        title: '二、术后与急性外伤恢复期',
+        items: [
+          '近半年有过重大手术或处于术后恢复期患者禁做；',
+          '急性损伤引起的骨折、不明原因肿痛、急性软组织损伤（红肿热痛）禁做；',
+          '面部及身体存在医学整形注射或手术部位需谨慎操作，请提前告知。'
+        ]
+      },
+      {
+        title: '三、心脑血管与基础重症',
+        items: [
+          '出血性脑血管意外急性期、高血压、糖尿病、癌症患者禁做；',
+          '心脑血管疾病及相关手术患者、血小板减少或有出血倾向等血液病患者禁做；',
+          '脏器器质性病变发作期禁做（如胃溃疡、胃糜烂、胃食道反流、肠道疾病、心脏瓣膜关闭不全等）。'
+        ]
+      },
+      {
+        title: '四、骨骼脊柱与皮肤问题',
+        items: [
+          '严重颈椎病/腰椎病、诊断不明脊柱损伤、脊椎脱位、严重骨质疏松症患者禁做；',
+          '皮肤破损、毛囊炎充血长痘、荨麻疹/湿疹/神经性皮炎瘙痒发作期、银屑病及易青紫淤斑部位禁做；',
+          '肺结核、肝炎等传染性疾病患者禁做。'
+        ]
+      },
+      {
+        title: '五、到店即时身体状态',
+        items: [
+          '醉酒、昏迷、神志不清、精神涣散及精神疾病患者禁做；',
+          '胸痛伴肩颈痛、剧烈腹痛伴发热/恶心/呕吐/反跳痛，或咳嗽、低头头痛加重伴视力减退者禁做。'
+        ]
+      }
+    ];
+
+    function openContraSheet() {
+      state.showContraSheet = true;
+      render();
+    }
+
+    function closeContraSheet(confirmAgree) {
+      state.showContraSheet = false;
+      if (confirmAgree) state.contraAgreed = true;
+      render();
+    }
+
+    function renderContraSheetHtml() {
+      if (!state.showContraSheet) return '';
+      return `
+        <div class="ios-sheet-mask" onclick="closeContraSheet(false)">
+          <div class="ios-sheet" onclick="event.stopPropagation()">
+            <header class="ios-sheet-head">
+              <div>
+                <div style="font-size:15px;font-weight:600;color:#1a1a1a">项目护理 SPA 预约禁忌</div>
+                <div style="font-size:11px;color:#aba7b6;margin-top:2px">为保障您的身体安全，以下情形不适宜体验本项目</div>
+              </div>
+              <button type="button" style="border:0;background:transparent;font-size:20px;color:#534f63;padding:4px 8px;cursor:pointer" onclick="closeContraSheet(false)">×</button>
+            </header>
+            <div class="ios-sheet-body">
+              ${SPA_CONTRA_GROUPS.map((g) => `
+                <section class="ios-contra-group">
+                  <div class="ios-contra-group__title">${g.title}</div>
+                  <ul class="ios-contra-group__list">
+                    ${g.items.map((it) => `<li>· ${it}</li>`).join('')}
+                  </ul>
+                </section>
+              `).join('')}
+            </div>
+            <footer class="ios-sheet-foot">
+              <button type="button" class="ios-btn-primary" style="width:100%" onclick="closeContraSheet(true)">我已知晓并确认无上述情形</button>
+            </footer>
+          </div>
+        </div>
+      `;
+    }
+
     function iosSubmitDirectBooking() {
       const pb = state.pureBooking;
       const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
@@ -10586,6 +10785,10 @@
       const validIds = roster.map((r) => r.id);
       const pickedIds = (pb.selectedTherapistIds || []).filter((id) => validIds.includes(id));
 
+      if (state.contraAgreed === false) {
+        showToast('请先勾选确认《SPA 护理禁忌》');
+        return;
+      }
       if (pickedIds.length < qty) {
         showToast(`当前预约 ${qty} 人，请再选择 ${qty - pickedIds.length} 位芳疗师`);
         return;
@@ -10740,6 +10943,14 @@
                   <button type="button" class="ios-chip ios-tnum ${hasStone ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{if(!d.paidIds.includes('paid_crystal'))d.paidIds.push('paid_crystal')})">喜马拉雅粉晶盐石 +¥39.9</button>
                 </div>
               </div>
+
+              <button type="button" class="ios-contra-row" onclick="openContraSheet()">
+                <div style="min-width:0">
+                  <div style="font-size:13px;font-weight:600;color:#2a2a2d">预约须知与护理禁忌</div>
+                  <div style="font-size:11px;color:#aba7b6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">孕期/生理期、14岁以下/65岁以上、术后未满半年等不宜</div>
+                </div>
+                <span style="font-size:12px;color:#b57950;font-weight:500;flex-shrink:0">查看 ›</span>
+              </button>
             </section>
           </div>
 
@@ -12791,7 +13002,10 @@
               </button>
 
               <div style="margin-top:9px;padding-top:8px;border-top:1px dashed #e9e8ec">
-                <div style="font-size:11.5px;font-weight:600;color:#1a1a1a;margin-bottom:4px">温馨提示</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:11.5px;font-weight:600;color:#1a1a1a">温馨提示</span>
+                  <button type="button" style="border:0;background:transparent;font-size:10.5px;color:#b57950;font-weight:500;cursor:pointer;padding:0" onclick="openContraSheet()">完整护理禁忌 ›</button>
+                </div>
                 <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:#534f63;line-height:1.5">
                   <li>1、纯绿色正规芳疗，进店请轻声交谈、勿携带宠物</li>
                   <li>2、体验前请勿饮酒，离店请随身携带贵重物品</li>
