@@ -802,7 +802,7 @@ function renderArtisanHomePage() {
   `;
 }
 
-/* 能力成长 Tab 主页：轻导航 + 最新上新 + 课程库 & 考试中心双板块清晰分离 */
+/* 能力成长 Tab 主页：上半区「我的考试（待考情况）」+ 下半区「全部课程（按最新倒序，点击进左侧分类详情页）」 */
 function renderGrowthPage() {
   const roleName = currentRole().roleName;
   const sc = appState.sceneKey;
@@ -810,12 +810,13 @@ function renderGrowthPage() {
   const visibleExams = DATA.exams.filter(e => e.roles.includes(roleName));
   const visibleArticles = DATA.articles.filter(a => a.roles.includes(roleName));
 
-  const newVideos = visibleVideos.filter(v => v.isNew).slice(0, 3);
+  const passedExams = visibleExams.filter(e => appState.examScores[e.id]?.passed);
   const pendingExams = visibleExams.filter(e => !appState.examScores[e.id]?.passed);
+  const nextExam = pendingExams[0] || visibleExams[0];
 
   let html = '';
 
-  // 1. Top urgent tasks by scenario
+  // 1. Top urgent notice (Retrain / Onboarding / Announcement)
   if (sc === 'retrain') {
     const retVidDone = appState.watchedVideos.has('V_RET1');
     const retExamRec = appState.examScores['E_RETRAIN'];
@@ -846,11 +847,11 @@ function renderGrowthPage() {
         </div>
         <div class="focus-sub">完成线上课程与测验后，即可安排线下手法验收</div>
         <div class="focus-step" onclick="openReelByVideoId('V_ON1')">
-          <div><strong>四款核心精油香型与一句话推荐</strong><small>6分10秒 · 芳香专业知识</small></div>
+          <div><strong>四款核心精油香型与一句话推荐</strong><small>6分10秒 · 芳香知识</small></div>
           <span class="chip ${v1?'chip-success':'chip-warn'}">${v1?'已学完':'待学习'}</span>
         </div>
         <div class="focus-step" onclick="openReelByVideoId('V_ON2')">
-          <div><strong>孕妇、醉酒与出房请房服务红线</strong><small>6分50秒 · 服务风险管理</small></div>
+          <div><strong>孕妇、醉酒与出房请房服务红线</strong><small>6分50秒 · 服务风控</small></div>
           <span class="chip ${v2?'chip-success':'chip-warn'}">${v2?'已学完':'待学习'}</span>
         </div>
         <div class="focus-step" onclick="openExam('E_ON1')">
@@ -871,45 +872,42 @@ function renderGrowthPage() {
     `;
   }
 
-  // 2. Two Clear Top-Level Entry Cards: 全部课程 vs 考试中心
+  // 2. 我的待考情况卡片（一进来先看考试进度 + 1 条最近待考 + 右上角进全部考试）
   html += `
-    <div class="portal-grid">
-      <div class="glass-card portal-card" onclick="openCourseLibrary()">
-        <div class="portal-top">
-          <span class="portal-icon">课</span>
-          <span style="font-size:12px;color:var(--theme-color);font-weight:600;">进入 ›</span>
+    <section class="glass-card" style="padding:14px;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:15.5px;font-weight:700;color:var(--text);">我的考试</span>
+          ${pendingExams.length ? `<span class="chip chip-warn">待考 ${pendingExams.length} 场</span>` : '<span class="chip chip-success">已全部通过</span>'}
+          <span style="font-size:12px;color:var(--text-3);">已通过 ${passedExams.length}/${visibleExams.length}</span>
         </div>
-        <div>
-          <div class="portal-title">全部课程</div>
-          <div class="portal-sub">${visibleVideos.length + visibleArticles.length} 节视频与文章</div>
-        </div>
+        <button class="sec-link" onclick="openExamCenter()">全部考试 ›</button>
       </div>
-      <div class="glass-card portal-card" onclick="openExamCenter()">
-        <div class="portal-top">
-          <span class="portal-icon">考</span>
-          ${pendingExams.length ? `<span class="chip chip-warn">${pendingExams.length} 场待考</span>` : '<span class="chip chip-success">已全通过</span>'}
+      ${nextExam ? `
+        <div style="background:rgba(255,255,255,0.86);border:1px solid rgba(14,24,49,0.06);border-radius:12px;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;" onclick="openExam('${nextExam.id}')">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13.5px;font-weight:700;color:var(--text);line-height:1.38;">${escapeHtml(nextExam.title)}</div>
+            <div style="font-size:11.5px;color:var(--text-2);margin-top:4px;">${nextExam.videoId ? '课后测验' : '独立测验'} · ${nextExam.questions.length} 题 · 截止 ${nextExam.deadline}</div>
+          </div>
+          <button class="btn-cta" style="padding:7px 13px;font-size:12.5px;" onclick="event.stopPropagation();openExam('${nextExam.id}')">${appState.examScores[nextExam.id]?.passed ? '再考' : '去答题'}</button>
         </div>
-        <div>
-          <div class="portal-title">考试中心</div>
-          <div class="portal-sub">课后测验与独立考题</div>
-        </div>
-      </div>
-    </div>
+      ` : ''}
+    </section>
   `;
 
-  // 3. 最新上新 (Only latest 3 new courses, no duplicate exam list on main page!)
+  // 3. 全部课程（默认按最新上线倒序展示，右上角进左侧 4 字分类 + 搜索详情页）
   html += `
-    <div class="sec-head">
-      <h2>最新上新</h2>
-      <button class="sec-link" onclick="openCourseLibrary()">全部课程 ›</button>
+    <div class="sec-head" style="margin-top:4px;">
+      <h2>全部课程 <span style="font-size:12px;font-weight:500;color:var(--text-3);margin-left:4px;">${visibleVideos.length + visibleArticles.length} 节</span></h2>
+      <button class="sec-link" onclick="openCourseLibrary()">按分类查看 ›</button>
     </div>
-    ${newVideos.map(v => `
+    ${visibleVideos.slice(0, 4).map(v => `
       <div class="glass-card learn-card" onclick="openReelByVideoId('${v.id}')">
         <div class="learn-thumb"><span class="play">▶</span><span class="dur">${v.duration}</span></div>
         <div class="learn-body">
           <div class="learn-title">${escapeHtml(v.title)}</div>
           <div class="learn-meta">
-            <span class="chip chip-new">上新</span>
+            ${v.isNew ? '<span class="chip chip-new">新</span>' : ''}
             <span>${v.category}</span>
             ${v.level==='进阶' ? '<span class="chip chip-purple">进阶</span>' : ''}
             ${getCourseStatusChip(v)}
@@ -917,6 +915,7 @@ function renderGrowthPage() {
         </div>
       </div>
     `).join('')}
+    <button class="secondary-btn" style="margin-top:4px;" onclick="openCourseLibrary()">查看全部课程与分类（共 ${visibleVideos.length + visibleArticles.length} 节）›</button>
   `;
 
   return html;
