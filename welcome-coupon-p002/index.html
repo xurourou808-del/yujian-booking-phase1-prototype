@@ -1302,6 +1302,34 @@
       });
     });
     renderReach('d1_sms');
+
+    // 6. Optional URL params for direct deep-linking & clean screenshots
+    (function applyQueryParams() {
+      const sp = new URLSearchParams(window.location.search);
+      const tab = sp.get('tab');
+      if (tab) {
+        const targetBtn = document.querySelector(`.nav-tab[data-tab="${tab}"]`);
+        if (targetBtn) targetBtn.click();
+      }
+      if (sp.get('s1')) renderStep1(sp.get('s1'));
+      if (sp.get('s2')) renderStep2(sp.get('s2'));
+      if (sp.get('reach')) {
+        const rb = document.querySelector(`#reachBtns .sim-btn[data-reach="${sp.get('reach')}"]`);
+        if (rb) rb.click();
+      }
+      if (sp.get('shot') === '1') {
+        const st = document.createElement('style');
+        st.textContent = '.tab-panel.active{animation:none !important;opacity:1 !important;transform:none !important;}';
+        document.head.appendChild(st);
+        const b = document.querySelector('.proto-banner');
+        const h = document.querySelector('.page-header');
+        const n = document.querySelector('.nav-tabs');
+        if (b) b.style.display = 'none';
+        if (h) h.style.display = 'none';
+        if (n) n.style.display = 'none';
+        document.querySelector('.container').style.paddingTop = '14px';
+      }
+    })();
   </script>
 </body>
 </html>
