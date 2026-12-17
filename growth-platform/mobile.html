@@ -295,9 +295,9 @@
   }
   .course-side::-webkit-scrollbar, .course-main::-webkit-scrollbar { display: none; }
   .side-cat {
-    width: 100%; border: none; background: transparent; padding: 13px 8px 13px 11px;
-    text-align: left; font-size: 12px; line-height: 1.35; color: var(--text-2);
-    cursor: pointer; position: relative; transition: background .12s;
+    width: 100%; border: none; background: transparent; padding: 13px 6px 13px 12px;
+    text-align: left; font-size: 13px; line-height: 1.35; color: var(--text-2);
+    cursor: pointer; position: relative; transition: background .12s; white-space: nowrap;
   }
   .side-cat.active {
     background: #ffffff; color: var(--theme-color); font-weight: 700;
@@ -432,8 +432,8 @@
 
 <script>
 const CATEGORIES = [
-  '人体专业知识', '芳香专业知识', '身体操作技术', '分部位专业技术',
-  '用户体验管理', '用户需求与沟通', '服务风险管理', '项目交付技术', '用户经营能力'
+  '人体知识', '芳香知识', '身体操作', '部位技术',
+  '用户体验', '需求沟通', '服务风控', '项目交付', '用户经营'
 ];
 
 const SCENES = [
@@ -508,19 +508,19 @@ const DATA = {
   ],
   /* examId = null 表示纯学习课（看了就好）；examId 有值表示学考一体课（看完还要考） */
   videos: [
-    { id: 'V02', title: '新品热石温养原理、试温标准与话术', category: '项目交付技术', level: '基础', isNew: true, scene: 'ongoing', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '08:45', required: true, deadline: '01-25', summary: '热石卖点、50–55°C 手腕内侧试温标准及防烫伤沟通话术。', examId: 'E01' },
-    { id: 'V_ADV1', title: '深层筋膜释放与慢沉节奏控制', category: '分部位专业技术', level: '进阶', isNew: true, scene: 'advance', roles: ['芳疗师', '主理人（技师长）'], duration: '09:40', required: false, deadline: '', summary: '外籍导师示范：肩胛骨内侧缘深层渗透与呼吸同频手法（纯学习，无需考试）。', examId: null },
-    { id: 'V01', title: '肩颈核心肌群：斜方肌与肩胛提肌定位', category: '人体专业知识', level: '基础', isNew: true, scene: 'ongoing', roles: ['芳疗师', '主理人（技师长）'], duration: '07:20', required: true, deadline: '01-30', summary: '结合无标注解剖图拆解久坐白领肩颈劳损高频靶区。', examId: 'E02' },
-    { id: 'V_ADV2', title: '高敏感顾客情绪共情与高复购细节', category: '用户体验管理', level: '进阶', isNew: true, scene: 'advance', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '08:15', required: false, deadline: '', summary: '细节敏感客群的微表情洞察与离店前温度收尾（纯学习，无需考试）。', examId: null },
-    { id: 'V_ON1', title: '四款核心精油香型与一句话推荐', category: '芳香专业知识', level: '基础', isNew: false, scene: 'onboarding', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '06:10', required: true, deadline: '下店前', summary: '桂语山茶、奥斯汀玫瑰、沉香木韵、雪松柑橘适用客群速记。', examId: 'E_ON1' },
-    { id: 'V_ON2', title: '孕妇、醉酒与出房请房服务红线', category: '服务风险管理', level: '基础', isNew: false, scene: 'onboarding', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '06:50', required: true, deadline: '下店前', summary: '上岗必会安全红线及孕妇叫车送回标准流程。', examId: 'E_ON1' },
-    { id: 'V_RET1', title: '顾客觉得力度太轻：30 秒二次确认示范', category: '用户需求与沟通', level: '基础', isNew: false, scene: 'retrain', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '05:30', required: true, deadline: '12-20', summary: '演示调整力度后如何自然做二次确认，提升体感满意度。', examId: 'E_RETRAIN' },
-    { id: 'V07', title: '新客 30 天复购跟进与班前会复盘', category: '用户经营能力', level: '进阶', isNew: true, scene: 'ongoing', roles: ['主理人（技师长）'], duration: '08:05', required: true, deadline: '01-31', summary: '结合门店差评与复购数据做当日动作纠偏。', examId: 'E04' }
+    { id: 'V02', title: '新品热石温养原理、试温标准与话术', category: '项目交付', level: '基础', isNew: true, scene: 'ongoing', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '08:45', required: true, deadline: '01-25', summary: '热石卖点、50–55°C 手腕内侧试温标准及防烫伤沟通话术。', examId: 'E01' },
+    { id: 'V_ADV1', title: '深层筋膜释放与慢沉节奏控制', category: '部位技术', level: '进阶', isNew: true, scene: 'advance', roles: ['芳疗师', '主理人（技师长）'], duration: '09:40', required: false, deadline: '', summary: '外籍导师示范：肩胛骨内侧缘深层渗透与呼吸同频手法（纯学习，无需考试）。', examId: null },
+    { id: 'V01', title: '肩颈核心肌群：斜方肌与肩胛提肌定位', category: '人体知识', level: '基础', isNew: true, scene: 'ongoing', roles: ['芳疗师', '主理人（技师长）'], duration: '07:20', required: true, deadline: '01-30', summary: '结合无标注解剖图拆解久坐白领肩颈劳损高频靶区。', examId: 'E02' },
+    { id: 'V_ADV2', title: '高敏感顾客情绪共情与高复购细节', category: '用户体验', level: '进阶', isNew: true, scene: 'advance', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '08:15', required: false, deadline: '', summary: '细节敏感客群的微表情洞察与离店前温度收尾（纯学习，无需考试）。', examId: null },
+    { id: 'V_ON1', title: '四款核心精油香型与一句话推荐', category: '芳香知识', level: '基础', isNew: false, scene: 'onboarding', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '06:10', required: true, deadline: '下店前', summary: '桂语山茶、奥斯汀玫瑰、沉香木韵、雪松柑橘适用客群速记。', examId: 'E_ON1' },
+    { id: 'V_ON2', title: '孕妇、醉酒与出房请房服务红线', category: '服务风控', level: '基础', isNew: false, scene: 'onboarding', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '06:50', required: true, deadline: '下店前', summary: '上岗必会安全红线及孕妇叫车送回标准流程。', examId: 'E_ON1' },
+    { id: 'V_RET1', title: '顾客觉得力度太轻：30 秒二次确认示范', category: '需求沟通', level: '基础', isNew: false, scene: 'retrain', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '05:30', required: true, deadline: '12-20', summary: '演示调整力度后如何自然做二次确认，提升体感满意度。', examId: 'E_RETRAIN' },
+    { id: 'V07', title: '新客 30 天复购跟进与班前会复盘', category: '用户经营', level: '进阶', isNew: true, scene: 'ongoing', roles: ['主理人（技师长）'], duration: '08:05', required: true, deadline: '01-31', summary: '结合门店差评与复购数据做当日动作纠偏。', examId: 'E04' }
   ],
   /* videoId = null 表示独立考题；有值表示课后测验（与对应课程衔接） */
   exams: [
     {
-      id: 'E01', title: '新品热石话术与安全红线测验', category: '项目交付技术', level: '基础',
+      id: 'E01', title: '新品热石话术与安全红线测验', category: '项目交付', level: '基础',
       roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '01-25', videoId: 'V02',
       questions: [
         { id: 'q1', type: '单选题', stem: '操作新品「热石温养」前，试温与沟通的中心思想以下哪项最准确？', options: ['A. 先在芳疗师手腕内侧试温，再隔毛巾轻触顾客确认体感，强调“温润渗透”而非越烫越好', 'B. 热石越烫效果越好，不需要提前告知顾客', 'C. 只要加热箱温度正常即可直接贴皮肤，不用试温'], answer: 0, analysis: '必须双重试温，严防低温烫伤。' },
@@ -528,7 +528,7 @@ const DATA = {
       ]
     },
     {
-      id: 'E02', title: '肩颈与背部肌肉看图识别测试', category: '人体专业知识', level: '进阶',
+      id: 'E02', title: '肩颈与背部肌肉看图识别测试', category: '人体知识', level: '进阶',
       roles: ['芳疗师', '主理人（技师长）'], passScore: 80, deadline: '01-30', videoId: null,
       questions: [
         { id: 'q3', type: '看图答题', hasMuscleImg: 'trapezius', stem: '请观察下方背部肌肉图中的橙色高亮区域，选出正确的肌肉名称与核心功能：', options: ['A. 上斜方肌 —— 负责耸肩与稳定肩胛骨，久坐伏案最易僵硬', 'B. 竖脊肌 —— 负责脊柱后伸与维持躯干直立', 'C. 臀中肌 —— 负责髋关节外展与骨盆稳定'], answer: 0, analysis: '颈侧延伸至肩峰上方为上斜方肌。' },
@@ -536,7 +536,7 @@ const DATA = {
       ]
     },
     {
-      id: 'E_ON1', title: '岗前精油知识与服务红线测验', category: '服务风险管理', level: '基础',
+      id: 'E_ON1', title: '岗前精油知识与服务红线测验', category: '服务风控', level: '基础',
       roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '下店前', videoId: 'V_ON1',
       questions: [
         { id: 'qo1', type: '判断题', stem: '孕妇顾客到店要求做精油 SPA，应温和说明安全红线婉拒，并主动叫车送回、约定产后赠 30 分钟。', options: ['正确', '错误'], answer: 0, analysis: '安全红线不可突破，同时用贴心服务传递隅间温度。' },
@@ -544,14 +544,14 @@ const DATA = {
       ]
     },
     {
-      id: 'E_RETRAIN', title: '力度沟通与二次确认复训测验', category: '用户需求与沟通', level: '基础',
+      id: 'E_RETRAIN', title: '力度沟通与二次确认复训测验', category: '需求沟通', level: '基础',
       roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 90, deadline: '12-20', videoId: 'V_RET1',
       questions: [
         { id: 'qr1', type: '单选题', stem: '顾客反馈“力度稍微轻了一点”，芳疗师调整加大力度后，最关键的动作是？', options: ['A. 调整后持续按压 30 秒，轻声二次确认“现在这个力度合适吗？”', 'B. 直接用力按完剩下时间，不再打扰顾客', 'C. 结束送客时再问一句“今天力度行不行”'], answer: 0, analysis: '调整后 30 秒内必须二次确认体感。' }
       ]
     },
     {
-      id: 'E04', title: '门店客诉复盘与留存经营测验', category: '用户经营能力', level: '进阶',
+      id: 'E04', title: '门店客诉复盘与留存经营测验', category: '用户经营', level: '进阶',
       roles: ['主理人（技师长）'], passScore: 80, deadline: '01-31', videoId: 'V07',
       questions: [
         { id: 'q7', type: '单选题', stem: '本周门店出现 2 条“力度沟通不足”差评，主理人最有效的纠偏方式是？', options: ['A. 定位具体订单和芳疗师，班前会演练“力度二次确认”并抽查当日执行', 'B. 在微信群发一句“大家注意力度”', 'C. 等月底稽查再处理'], answer: 0, analysis: '必须落到具体人、具体动作演练和当日抽查。' }
@@ -559,8 +559,8 @@ const DATA = {
     }
   ],
   articles: [
-    { id: 'A01', title: '热石温养操作规范与禁忌人群速查', category: '项目交付技术', level: '基础', isNew: true, roles: ['芳疗师', '主理人（技师长）', '前台'], date: '2026-12-16', md: `## 一、核心温度标准\n- 加热箱恒温：**55°C–60°C**\n- 接触皮肤体感：**50°C–55°C**（务必先手腕内侧试温）\n\n> 沟通重点：强调“温润渗透、放松深层筋膜”，而非越烫越好。` },
-    { id: 'A02', title: '肩颈酸痛与手麻的常见肌肉卡压点', category: '人体专业知识', level: '进阶', isNew: false, roles: ['芳疗师', '主理人（技师长）'], date: '2026-12-15', md: `## 触诊与手法要点\n- 区分斜方肌劳损与斜角肌紧张的触诊差异\n- 避免直接重压颈前敏感区，改用侧卧位温和放松。` }
+    { id: 'A01', title: '热石温养操作规范与禁忌人群速查', category: '项目交付', level: '基础', isNew: true, roles: ['芳疗师', '主理人（技师长）', '前台'], date: '2026-12-16', md: `## 一、核心温度标准\n- 加热箱恒温：**55°C–60°C**\n- 接触皮肤体感：**50°C–55°C**（务必先手腕内侧试温）\n\n> 沟通重点：强调“温润渗透、放松深层筋膜”，而非越烫越好。` },
+    { id: 'A02', title: '肩颈酸痛与手麻的常见肌肉卡压点', category: '人体知识', level: '进阶', isNew: false, roles: ['芳疗师', '主理人（技师长）'], date: '2026-12-15', md: `## 触诊与手法要点\n- 区分斜方肌劳损与斜角肌紧张的触诊差异\n- 避免直接重压颈前敏感区，改用侧卧位温和放松。` }
   ],
   briefings: [
     { id: 'B01', issue: '第 12 期', tag: '匠心服务', date: '2026-12-16', title: '记住客人每次都想加强的肩颈', author: '宝龙店 · 贝贝', md: `## 故事背景\n上个月连续 4 位老客在点评里点名表扬贝贝“不用多说就懂我哪里累”。\n\n- **进房 30 秒看姿态**：主动询问右侧斜方肌是否更紧。\n- **加力后二次确认**：每次调整力度 30 秒后再轻声确认一次。` },
@@ -775,14 +775,14 @@ function renderArtisanHomePage() {
       <div class="learn-thumb"><span class="play">▶</span><span class="dur">08:45</span></div>
       <div class="learn-body">
         <div class="learn-title">新品热石温养原理、试温标准与话术</div>
-        <div class="learn-meta"><span class="chip chip-new">上新</span><span>项目交付技术</span>${getCourseStatusChip(DATA.videos[0])}</div>
+        <div class="learn-meta"><span class="chip chip-new">上新</span><span>项目交付</span>${getCourseStatusChip(DATA.videos[0])}</div>
       </div>
     </div>
     <div class="glass-card learn-card" onclick="openReelByVideoId('V_ADV1')">
       <div class="learn-thumb"><span class="play">▶</span><span class="dur">09:40</span></div>
       <div class="learn-body">
         <div class="learn-title">深层筋膜释放与慢沉节奏控制</div>
-        <div class="learn-meta"><span class="chip chip-purple">进阶</span><span>分部位专业技术</span>${getCourseStatusChip(DATA.videos[1])}</div>
+        <div class="learn-meta"><span class="chip chip-purple">进阶</span><span>部位技术</span>${getCourseStatusChip(DATA.videos[1])}</div>
       </div>
     </div>
 
@@ -991,11 +991,24 @@ function openCourseLibrary() {
 /* 二级详情页 2：独立考试中心（清晰区分课后测验 vs 独立测验，支持看课衔接） */
 function openExamCenter() {
   const roleName = currentRole().roleName;
-  let exams = DATA.exams.filter(e => e.roles.includes(roleName));
+  const allRoleExams = DATA.exams.filter(e => e.roles.includes(roleName));
+  const passedCount = allRoleExams.filter(e => appState.examScores[e.id]?.passed).length;
+  const pendingCount = allRoleExams.length - passedCount;
+  let exams = allRoleExams;
   if (appState.examFilter === 'pending') exams = exams.filter(e => !appState.examScores[e.id]?.passed);
   if (appState.examFilter === 'passed') exams = exams.filter(e => appState.examScores[e.id]?.passed);
 
   openOverlay('考试中心', `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+      <div style="background:#fff;border:1px solid #e5edf8;border-radius:12px;padding:11px;text-align:center;">
+        <div style="font-size:20px;font-weight:700;color:var(--warn);">${pendingCount}</div>
+        <div style="font-size:11.5px;color:var(--text-2);margin-top:2px;">待考试 / 未通过</div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5edf8;border-radius:12px;padding:11px;text-align:center;">
+        <div style="font-size:20px;font-weight:700;color:var(--success);">${passedCount}</div>
+        <div style="font-size:11.5px;color:var(--text-2);margin-top:2px;">已通过</div>
+      </div>
+    </div>
     <div class="seg-tabs">
       <button class="seg-tab ${appState.examFilter==='all'?'active':''}" onclick="appState.examFilter='all';openExamCenter()">全部</button>
       <button class="seg-tab ${appState.examFilter==='pending'?'active':''}" onclick="appState.examFilter='pending';openExamCenter()">待考试</button>
