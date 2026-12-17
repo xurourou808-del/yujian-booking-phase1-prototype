@@ -353,18 +353,87 @@
   }
   .adv-toggle.active { background: var(--purple); color: #fff; border-color: var(--purple); }
 
-  /* Video Reel */
-  .reel-overlay { background: #101522; color: #fff; z-index: 50; }
-  .reel-overlay .overlay-head { background: transparent; border-bottom-color: rgba(255,255,255,0.1); }
-  .reel-overlay .overlay-back { color: #fff; }
-  .reel-stage { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; background: radial-gradient(circle at 50% 35%, rgba(40, 105, 219, 0.28) 0%, #101522 72%); }
-  .reel-center { text-align: center; margin: auto 0; }
-  .reel-play-btn { width: 66px; height: 66px; border-radius: 50%; background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.55); color: #fff; font-size: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; margin-bottom: 14px; }
-  .reel-progress { width: 100%; height: 4px; background: rgba(255,255,255,0.22); border-radius: 2px; overflow: hidden; margin: 12px 0; }
-  .reel-progress-bar { height: 100%; background: #5da3ff; transition: width .3s; }
-  .reel-controls { display: flex; gap: 8px; margin-top: 12px; }
-  .reel-btn { flex: 1; padding: 10px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.26); background: rgba(255,255,255,0.1); color: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-  .reel-btn.primary { background: var(--theme-btn-bg); border-color: transparent; }
+  /* Course Detail Overlay (Chaos-style: Top 16:9 Video + 简介 / 文稿 / PPT Tabs) */
+  .course-detail-overlay { background: #ffffff; z-index: 50; }
+  .cd-video-box {
+    position: relative; width: 100%; height: 214px; flex-shrink: 0;
+    background: linear-gradient(155deg, #1b2740 0%, #2a3e66 55%, #162033 100%);
+    color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px 10px;
+  }
+  [data-theme="captain"] .cd-video-box { background: linear-gradient(155deg, #25235c 0%, #3d3aa3 55%, #1c1b45 100%); }
+  [data-theme="receptionist"] .cd-video-box { background: linear-gradient(155deg, #0d3a33 0%, #146457 55%, #092b26 100%); }
+  .cd-video-top { display: flex; align-items: center; justify-content: space-between; }
+  .cd-back-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: none;
+    background: rgba(0,0,0,0.32); color: #fff; font-size: 18px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .cd-speed-btn {
+    border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.28); color: #fff;
+    border-radius: 12px; padding: 3px 9px; font-size: 11px; cursor: pointer;
+  }
+  .cd-video-center { text-align: center; }
+  .cd-play-circle {
+    width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.65);
+    background: rgba(255,255,255,0.2); color: #fff; font-size: 20px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .cd-playing-label { font-size: 11.5px; color: rgba(255,255,255,0.85); margin-top: 6px; }
+  .cd-progress-row { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: rgba(255,255,255,0.85); }
+  .cd-progress-track { flex: 1; height: 3.5px; background: rgba(255,255,255,0.25); border-radius: 2px; overflow: hidden; }
+  .cd-progress-fill { height: 100%; background: #ffffff; border-radius: 2px; transition: width .25s; }
+
+  .cd-tabbar {
+    display: flex; align-items: center; gap: 26px; padding: 0 18px; height: 44px;
+    background: #fff; border-bottom: 1px solid #eef2f8; flex-shrink: 0;
+  }
+  .cd-tab {
+    border: none; background: transparent; height: 44px; font-size: 14.5px; color: var(--text-2);
+    font-weight: 500; cursor: pointer; position: relative; padding: 0 2px;
+  }
+  .cd-tab.active { color: var(--text); font-weight: 700; }
+  .cd-tab.active::after {
+    content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+    width: 22px; height: 3px; border-radius: 2px; background: var(--theme-color);
+  }
+  .cd-body { flex: 1; overflow-y: auto; padding: 16px 16px 24px; background: #fff; }
+  .cd-body::-webkit-scrollbar { display: none; }
+  .cd-title { font-size: 17px; font-weight: 700; color: var(--text); line-height: 1.4; }
+  .cd-lecturer { font-size: 13px; color: var(--text-2); margin-top: 6px; font-weight: 500; }
+  .cd-meta-line { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+  .cd-desc { font-size: 13px; color: var(--text-2); line-height: 1.65; margin-top: 10px; padding: 10px 12px; background: #f7faff; border-radius: 10px; }
+
+  .cd-chapter-strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0 8px; }
+  .cd-chapter-strip::-webkit-scrollbar { display: none; }
+  .cd-chapter-card {
+    min-width: 196px; max-width: 196px; padding: 11px 12px; border-radius: 12px;
+    border: 1px solid #e7edf7; background: #f8fafe; cursor: pointer; flex-shrink: 0;
+  }
+  .cd-chapter-card.active { border-color: var(--theme-color); background: var(--theme-soft-bg); }
+  .cd-chapter-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cd-chapter-card.active .cd-chapter-title { color: var(--theme-color); }
+  .cd-chapter-meta { font-size: 11px; color: var(--text-3); margin-top: 8px; }
+
+  .ppt-slide {
+    border: 1px solid #e3ebf6; border-radius: 14px; overflow: hidden; margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(14, 24, 49, 0.05);
+  }
+  .ppt-slide-canvas {
+    background: linear-gradient(135deg, #f6faff 0%, #eaf3ff 100%);
+    padding: 18px 16px; min-height: 162px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .ppt-slide-num { font-size: 11px; color: var(--theme-color); font-weight: 700; margin-bottom: 6px; }
+  .ppt-slide-heading { font-size: 15.5px; font-weight: 700; color: #0e1831; margin-bottom: 10px; }
+  .ppt-slide-bullets { padding-left: 16px; font-size: 12.5px; color: #36455c; line-height: 1.75; }
+  .ppt-slide-foot {
+    padding: 8px 14px; background: #fff; border-top: 1px solid #eef2f8;
+    display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-3);
+  }
+
+  .cd-footer {
+    padding: 10px 14px 14px; background: #fff; border-top: 1px solid #eef2f8;
+    display: flex; gap: 10px; flex-shrink: 0;
+  }
 
   .q-card { background: #fff; border: 1px solid #e5edf8; border-radius: 14px; padding: 13px; margin-bottom: 11px; }
   .q-opt { display: block; width: 100%; text-align: left; padding: 10px 12px; margin-top: 8px; border: 1px solid #e1e8f2; border-radius: 10px; background: #fff; color: var(--text); font-size: 13px; cursor: pointer; line-height: 1.45; }
@@ -417,15 +486,8 @@
     <div class="overlay-body" id="overlay-body"></div>
   </div>
 
-  <!-- Video Reel Overlay -->
-  <div class="overlay reel-overlay" id="reel-overlay">
-    <div class="overlay-head">
-      <button class="overlay-back" onclick="closeReel()">‹ 返回</button>
-      <div class="overlay-title" style="font-size:13.5px;color:#e7eefc;" id="reel-counter">1 / 4</div>
-      <span style="width:48px;"></span>
-    </div>
-    <div class="reel-stage" id="reel-stage"></div>
-  </div>
+  <!-- Course Detail Overlay (Top Video + 简介 / 文稿 / PPT) -->
+  <div class="overlay course-detail-overlay" id="course-detail-overlay"></div>
 
   <div class="toast" id="toast"></div>
 </div>
@@ -581,10 +643,11 @@ const appState = {
   examScores: {},
   lastScore: 86,
   readAnnouncements: new Set(),
-  reelList: [],
-  reelIdx: 0,
-  reelPlaying: false,
-  reelProgress: 42
+  detailVideoId: null,
+  detailTab: 'intro', // intro | transcript | ppt
+  detailChapterIdx: 0,
+  detailPlaying: true,
+  detailSpeed: '1.0x'
 };
 
 function showToast(msg) {
@@ -1148,55 +1211,143 @@ function openAnnouncement(id) {
   `);
 }
 
-/* Video Reel: Seamless Study -> Exam Handoff for courses with exams, pure finish for pure-study courses! */
-function openReelByVideoId(vid) {
-  const roleName = currentRole().roleName;
-  appState.reelList = DATA.videos.filter(v => v.roles.includes(roleName));
-  appState.reelIdx = Math.max(0, appState.reelList.findIndex(v => v.id === vid));
-  appState.reelPlaying = true;
-  document.getElementById('reel-overlay').classList.add('open');
-  renderReel();
+/* Course Detail Page: Top 16:9 Video + 简介 / 文稿 / PPT Tabs + Chapters + Study-to-Exam Handoff */
+function buildCourseDetailAssets(v) {
+  const lecturerMap = {
+    'V02': '乐刻教研老师 · 隅间项目研发组',
+    'V_ADV1': '外籍芳疗导师 · 隅间大师课',
+    'V01': '乐刻解剖讲师 · 人体专业教研组',
+    'V_ON1': '隅间培训校 · 芳香教研组'
+  };
+  const lecturer = lecturerMap[v.id] || '隅间培训教研组';
+  const chapters = [
+    { title: `1. 核心原理与适用场景拆解`, dur: '3分钟' },
+    { title: `2. 标准操作步骤与红线提醒`, dur: '3分钟' },
+    { title: `3. 顾客高频问答与沟通话术`, dur: '2分45秒' }
+  ];
+  const transcript = `## 一、本课核心要点\n${v.summary}\n\n## 二、实操关键动作\n- 开场前 30 秒做好顾客体感与禁忌确认，建立专业信任。\n- 操作中保持节奏稳、发力沉，重点部位二次确认体感。\n- 服务收尾交代下次护理建议，提升顾客 30 天复购体感。\n\n> 记住一句话：专业动作做到位，话术用大白话讲清「为什么这样按对你更舒服」。`;
+  const slides = [
+    { page: 'P1 / 3', heading: `${v.title} · 核心目标`, bullets: ['解决一线高频痛点，统一门店交付标准', `所属分类：${v.category} · 建议学习时长 ${v.duration}`, '先理解底层原理，再对照话术与动作落地'] },
+    { page: 'P2 / 3', heading: '标准操作要点与安全红线', bullets: ['服务前主动确认顾客禁忌、受力偏好与重点部位', '关键动作遵循「先轻后沉、调整后 30 秒二次确认」', '遇高危禁忌客群坚决守住红线，温和安抚并妥善收尾'] },
+    { page: 'P3 / 3', heading: '顾客沟通话术模板', bullets: ['开场询问：“平时久坐多还是站得多？今天想重点放松哪里？”', '过程确认：“刚才为您加强了一点，现在这个力度和温度合适吗？”', '收尾跟进：“您右侧肩颈偏紧，下次来可以直接备注重点加强。”'] }
+  ];
+  return { lecturer, chapters, transcript, slides };
 }
-function closeReel() { document.getElementById('reel-overlay').classList.remove('open'); renderAll(); }
-function renderReel() {
-  const v = appState.reelList[appState.reelIdx];
+
+function openReelByVideoId(vid) {
+  appState.detailVideoId = vid;
+  appState.detailTab = 'intro';
+  appState.detailChapterIdx = 0;
+  appState.detailPlaying = true;
+  document.getElementById('course-detail-overlay').classList.add('open');
+  renderCourseDetail();
+}
+function closeReel() {
+  document.getElementById('course-detail-overlay').classList.remove('open');
+  renderAll();
+}
+function toggleDetailSpeed() {
+  const speeds = ['1.0x', '1.25x', '1.5x', '2.0x'];
+  appState.detailSpeed = speeds[(speeds.indexOf(appState.detailSpeed) + 1) % speeds.length];
+  renderCourseDetail();
+}
+function renderCourseDetail() {
+  const v = DATA.videos.find(x => x.id === appState.detailVideoId) || DATA.videos[0];
   const watched = appState.watchedVideos.has(v.id);
   const examRec = v.examId ? appState.examScores[v.examId] : null;
-  document.getElementById('reel-counter').textContent = `${appState.reelIdx + 1} / ${appState.reelList.length}`;
-  document.getElementById('reel-stage').innerHTML = `
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <span class="chip" style="background:rgba(255,255,255,0.16);color:#fff;">${v.category}</span>
-      <span class="chip" style="background:rgba(255,255,255,0.22);color:#fff;">${v.duration}</span>
-      ${v.examId ? '<span class="chip" style="background:rgba(255,180,60,0.3);color:#ffe0a3;">含课后测验</span>' : '<span class="chip" style="background:rgba(255,255,255,0.16);color:#dbeafe;">纯学习课</span>'}
-      ${watched ? '<span class="chip" style="background:rgba(31,138,82,0.5);color:#b9f6ca;">✓ 已学完</span>' : ''}
-    </div>
-    <div class="reel-center">
-      <button class="reel-play-btn" onclick="appState.reelPlaying=!appState.reelPlaying;renderReel()">${appState.reelPlaying ? '❚❚' : '▶'}</button>
-      <div style="font-size:13px;color:#edf2fc;">${appState.reelPlaying ? '播放中...' : '已暂停'}</div>
-    </div>
-    <div>
-      <div style="font-size:16px;font-weight:700;line-height:1.4;margin-bottom:6px;">${escapeHtml(v.title)}</div>
-      <div style="font-size:12.5px;color:#cbd7ea;line-height:1.55;">${escapeHtml(v.summary)}</div>
-      <div class="reel-progress"><div class="reel-progress-bar" style="width:${watched ? 100 : appState.reelProgress}%"></div></div>
-      <div class="reel-controls">
-        <button class="reel-btn" onclick="switchReel(-1)">↑ 上一个</button>
-        <button class="reel-btn" onclick="switchReel(1)">↓ 下一个</button>
-        <button class="reel-btn ${!watched ? 'primary' : ''}" onclick="markVideoDone('${v.id}')">${watched ? '✓ 已学完' : '标记学完'}</button>
+  const assets = buildCourseDetailAssets(v);
+  const curChap = assets.chapters[appState.detailChapterIdx];
+
+  let tabBody = '';
+  if (appState.detailTab === 'intro') {
+    tabBody = `
+      <div class="cd-title">${escapeHtml(v.title)}</div>
+      <div class="cd-lecturer">${assets.lecturer}</div>
+      <div class="cd-meta-line">${v.category} · ${v.duration} · 2026-12-16 上线 ${v.examId ? '· 含课后测验' : ''}</div>
+      <div class="cd-desc">${escapeHtml(v.summary)}</div>
+
+      <div class="sec-head" style="margin:16px 0 8px;">
+        <h2 style="font-size:15px;">目录</h2>
+        <span style="font-size:12px;color:var(--text-3);">共 ${assets.chapters.length} 节</span>
       </div>
+      <div class="cd-chapter-strip">
+        ${assets.chapters.map((ch, idx) => `
+          <div class="cd-chapter-card ${idx===appState.detailChapterIdx?'active':''}" onclick="appState.detailChapterIdx=${idx};appState.detailPlaying=true;renderCourseDetail()">
+            <div class="cd-chapter-title">${escapeHtml(ch.title)}</div>
+            <div class="cd-chapter-meta">${ch.dur}${idx===appState.detailChapterIdx?' · 正在播放':''}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (appState.detailTab === 'transcript') {
+    tabBody = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="chip chip-theme">文字版讲义</span>
+        <span style="font-size:11.5px;color:var(--text-3);">支持静音阅读</span>
+      </div>
+      <div class="md-body">${renderMd(assets.transcript)}</div>
+    `;
+  } else {
+    tabBody = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span class="chip chip-theme">课程 PPT 课件</span>
+        <span style="font-size:11.5px;color:var(--text-3);">共 ${assets.slides.length} 页</span>
+      </div>
+      ${assets.slides.map(s => `
+        <div class="ppt-slide">
+          <div class="ppt-slide-canvas">
+            <div class="ppt-slide-num">${s.page}</div>
+            <div class="ppt-slide-heading">${escapeHtml(s.heading)}</div>
+            <ul class="ppt-slide-bullets">${s.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
+          </div>
+          <div class="ppt-slide-foot"><span>${escapeHtml(v.category)}</span><span>隅间成长平台课件</span></div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  document.getElementById('course-detail-overlay').innerHTML = `
+    <div class="cd-video-box">
+      <div class="cd-video-top">
+        <button class="cd-back-btn" onclick="closeReel()">‹</button>
+        <button class="cd-speed-btn" onclick="toggleDetailSpeed()">倍速 ${appState.detailSpeed}</button>
+      </div>
+      <div class="cd-video-center">
+        <button class="cd-play-circle" onclick="appState.detailPlaying=!appState.detailPlaying;renderCourseDetail()">${appState.detailPlaying ? '❚❚' : '▶'}</button>
+        <div class="cd-playing-label">${appState.detailPlaying ? `正在播放：${escapeHtml(curChap.title)}` : '已暂停'}</div>
+      </div>
+      <div class="cd-progress-row">
+        <span>${watched ? v.duration : '03:18'}</span>
+        <div class="cd-progress-track"><div class="cd-progress-fill" style="width:${watched ? 100 : 42}%"></div></div>
+        <span>${v.duration}</span>
+      </div>
+    </div>
+
+    <div class="cd-tabbar">
+      <button class="cd-tab ${appState.detailTab==='intro'?'active':''}" onclick="appState.detailTab='intro';renderCourseDetail()">简介</button>
+      <button class="cd-tab ${appState.detailTab==='transcript'?'active':''}" onclick="appState.detailTab='transcript';renderCourseDetail()">文稿</button>
+      <button class="cd-tab ${appState.detailTab==='ppt'?'active':''}" onclick="appState.detailTab='ppt';renderCourseDetail()">PPT</button>
+    </div>
+
+    <div class="cd-body">${tabBody}</div>
+
+    <div class="cd-footer">
+      <button class="${v.examId ? 'btn-soft' : 'btn-cta'}" style="flex:1;padding:10px;" onclick="markVideoDone('${v.id}')">
+        ${watched ? '✓ 已学完' : '标记已学完'}
+      </button>
       ${v.examId ? `
-        <button class="reel-btn ${watched && !examRec?.passed ? 'primary' : ''}" style="width:100%;margin-top:8px;" onclick="closeReel();openExam('${v.examId}')">
-          ${examRec?.passed ? `课后测验已通过（${examRec.score}分）· 再考一次 ›` : watched ? '已完成看课 · 立即去做课后测验 ›' : '去做本课配套测验 ›'}
+        <button class="btn-cta" style="flex:1.4;padding:10px;" onclick="closeReel();openExam('${v.examId}')">
+          ${examRec?.passed ? `已通过 ${examRec.score}分 · 再考` : '去做课后测验'}
         </button>
       ` : ''}
     </div>
   `;
 }
-function switchReel(delta) { appState.reelIdx = (appState.reelIdx + delta + appState.reelList.length) % appState.reelList.length; appState.reelPlaying = true; renderReel(); }
 function markVideoDone(id) {
   appState.watchedVideos.add(id);
   const v = DATA.videos.find(x => x.id === id);
-  showToast(v?.examId ? '已学完，可点击下方去做课后测验' : '已学完本节课程');
-  renderReel();
+  showToast(v?.examId ? '已学完，可点击右侧去做课后测验' : '已标记学完');
+  renderCourseDetail();
 }
 
 let examDraft = {};
