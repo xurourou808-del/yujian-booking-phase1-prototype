@@ -485,7 +485,7 @@
     <div class="overlay-head">
       <button class="overlay-back" onclick="closeOverlay()">‹ 返回</button>
       <div class="overlay-title" id="overlay-title">详情</div>
-      <span style="width:42px;"></span>
+      <div id="overlay-right" style="min-width:48px;text-align:right;"></div>
     </div>
     <div class="overlay-body" id="overlay-body"></div>
   </div>
@@ -1146,36 +1146,17 @@ function openExamCenter() {
       const linkedVideo = e.videoId ? DATA.videos.find(v => v.id === e.videoId) : null;
       return `
         <div class="q-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <div>
-              <span class="chip chip-theme">${linkedVideo ? '课后测验' : '独立测验'}</span>
-              ${e.hasImageQ ? '<span class="chip chip-purple">看图答题</span>' : ''}
-              <span style="font-size:11.5px;color:var(--text-2);margin-left:4px;">${e.category}</span>
-            </div>
-            <span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-warn'}">${rec?(rec.passed?`已通过 ${rec.score}分`:`未通过 ${rec.score}分`):'待考试'}</span>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+            <div style="font-size:14.5px;font-weight:700;color:var(--text);line-height:1.4;flex:1;">${escapeHtml(e.title)}</div>
+            <span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-warn'}" style="flex-shrink:0;">${rec?(rec.passed?`${rec.score}分`:`未过 ${rec.score}分`):'待考试'}</span>
           </div>
-          <div style="font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:6px;">${escapeHtml(e.title)}</div>
-          <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">
-            共 ${e.questions.length} 题 · ${e.passScore} 分及格 · 截止 ${e.deadline}
-            ${linkedVideo ? `<br>配套课程：《${escapeHtml(linkedVideo.title)}》` : ''}
+          <div style="font-size:12px;color:var(--text-3);margin-bottom:10px;">
+            ${e.category} · ${e.questions.length} 题 · 截止 ${e.deadline}
           </div>
-          ${hist.length ? `
-            <div style="background:#f6f9fe;border-radius:9px;padding:8px 10px;margin-bottom:10px;font-size:12px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${hist.length>1?'5px':'0'};">
-                <span style="color:var(--text-2);font-weight:600;">历史成绩（${hist.length} 次）</span>
-                <span style="color:var(--text-3);">${hist[0].time}</span>
-              </div>
-              ${hist.map((h, i) => `
-                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:${i>0?'4px':'0'};border-top:${i>0?'1px dashed #e2eaf6':'none'};margin-top:${i>0?'4px':'0'};">
-                  <span style="color:var(--text-2);">第 ${hist.length - i} 次 · ${h.time}</span>
-                  <strong style="color:${h.passed?'var(--success)':'var(--danger)'};">${h.score} 分（${h.passed?'通过':'未通过'}）</strong>
-                </div>
-              `).join('')}
-            </div>
-          ` : `<div style="font-size:11.5px;color:var(--text-3);margin-bottom:10px;">暂无历史考试记录</div>`}
           <div style="display:flex;gap:8px;">
-            ${linkedVideo ? `<button class="btn-soft" style="flex:1;" onclick="openReelByVideoId('${linkedVideo.id}')">先看课程</button>` : ''}
-            <button class="btn-cta" style="flex:1;" onclick="openExam('${e.id}')">${rec ? '再考一次' : '开始答题'}</button>
+            ${hist.length ? `<button class="btn-soft" style="padding:7px 11px;font-size:12px;" onclick="openExamHistoryModal('${e.id}')">历史(${hist.length})</button>` : ''}
+            ${linkedVideo ? `<button class="btn-soft" style="flex:1;padding:7px 10px;font-size:12.5px;" onclick="openReelByVideoId('${linkedVideo.id}')">复习课程</button>` : ''}
+            <button class="btn-cta" style="flex:1.2;padding:7px 10px;font-size:12.5px;" onclick="openExam('${e.id}')">${rec ? '再考一次' : '开始答题'}</button>
           </div>
         </div>
       `;
@@ -1275,12 +1256,40 @@ function renderHostContextPage(tabKey) {
   return `<div class="glass-card" style="padding:16px;"><div style="font-weight:700;margin-bottom:6px;">杭州城西银泰店</div><div style="font-size:13px;color:var(--text-2);">本月个人复购率 32% · 点钟 14 次 · 品质账户 98 分</div></div>`;
 }
 
-function openOverlay(title, html, splitMode = false) {
+function openOverlay(title, html, splitMode = false, rightHtml = '') {
   document.getElementById('overlay-title').textContent = title;
+  document.getElementById('overlay-right').innerHTML = rightHtml;
   const body = document.getElementById('overlay-body');
   body.classList.toggle('split-mode', Boolean(splitMode));
   body.innerHTML = html;
   document.getElementById('overlay').classList.add('open');
+}
+
+function openExamHistoryModal(examId) {
+  const e = DATA.exams.find(x => x.id === examId);
+  const hist = appState.examHistory[examId] || [];
+  const mask = document.createElement('div');
+  mask.style.cssText = 'position:absolute;inset:0;z-index:85;background:rgba(14,24,49,0.55);display:flex;align-items:flex-end;justify-content:center;';
+  mask.onclick = () => mask.remove();
+  mask.innerHTML = `
+    <div style="background:#fff;border-radius:18px 18px 0 0;padding:16px 16px 24px;width:100%;max-height:68%;overflow-y:auto;" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="font-size:15px;color:var(--text);">历史成绩</strong>
+        <button style="border:none;background:transparent;font-size:20px;color:var(--text-3);cursor:pointer;" onclick="this.closest('div').parentNode.parentNode.remove()">×</button>
+      </div>
+      <div style="font-size:13px;color:var(--text-2);margin-bottom:12px;">${escapeHtml(e.title)}</div>
+      ${hist.length ? hist.map((h, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:10px;background:#f7faff;margin-bottom:8px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:600;color:var(--text);">第 ${hist.length - i} 次考试</div>
+            <div style="font-size:11.5px;color:var(--text-3);margin-top:2px;">${h.time}</div>
+          </div>
+          <span class="chip ${h.passed?'chip-success':'chip-danger'}">${h.score} 分 · ${h.passed?'通过':'未通过'}</span>
+        </div>
+      `).join('') : '<div style="text-align:center;color:var(--text-3);padding:24px;font-size:13px;">暂无历史成绩</div>'}
+    </div>
+  `;
+  document.getElementById('phone-root').appendChild(mask);
 }
 function closeOverlay() { document.getElementById('overlay').classList.remove('open'); }
 
@@ -1462,14 +1471,15 @@ function renderExamView(e) {
     const right = e.questions.filter(q => examDraft[q.id] === q.answer).length;
     score = Math.round(right / e.questions.length * 100);
   }
+  const histCount = (appState.examHistory[e.id] || []).length;
+  const rightBtn = `<button class="sec-link" style="font-size:12.5px;" onclick="openExamHistoryModal('${e.id}')">历史${histCount ? `(${histCount})` : ''}</button>`;
   openOverlay('线上答题', `
-    <div style="margin-bottom:10px;"><span class="chip chip-theme">${e.videoId ? '课后测验' : '独立测验'}</span> <span class="chip chip-warn">${e.passScore} 分及格</span></div>
+    <div style="font-size:12px;color:var(--text-3);margin-bottom:6px;">${e.category} · ${e.passScore} 分及格</div>
     <h2 style="font-size:15.5px;margin-bottom:12px;">${escapeHtml(e.title)}</h2>
     ${examSubmitted ? `<div style="padding:12px;border-radius:12px;margin-bottom:14px;background:${score>=e.passScore?'var(--success-bg)':'var(--danger-bg)'};color:${score>=e.passScore?'var(--success)':'var(--danger)'};font-weight:700;text-align:center;">本次得分：${score} 分 · ${score>=e.passScore ? '已通过' : '未及格，可查看解析后重考'}</div>` : ''}
     ${e.questions.map((q, idx) => `
       <div class="q-card">
-        <div style="margin-bottom:6px;"><span class="chip chip-warn">${q.type}</span> <strong style="font-size:13px;">第 ${idx + 1} 题</strong></div>
-        <div style="font-size:13.5px;font-weight:600;line-height:1.5;">${escapeHtml(q.stem)}</div>
+        <div style="font-size:13.5px;font-weight:600;line-height:1.5;margin-bottom:4px;">${idx + 1}. ${escapeHtml(q.stem)}</div>
         ${q.hasMuscleImg ? `<div style="cursor:zoom-in;" onclick="openMuscleZoom('${q.hasMuscleImg}')">${muscleSvg(q.hasMuscleImg, false)}</div>` : ''}
         ${q.options.map((opt, oi) => {
           let cls = 'q-opt';
@@ -1486,7 +1496,7 @@ function renderExamView(e) {
       ? `<button class="primary-btn" onclick="submitExam('${e.id}')">提交答卷</button>`
       : `<button class="primary-btn" onclick="openExam('${e.id}')">再考一次</button><button class="secondary-btn" onclick="closeOverlay();renderAll()">返回</button>`
     }
-  `);
+  `, false, rightBtn);
 }
 function selectOption(examId, qid, oi) { examDraft[qid] = oi; renderExamView(DATA.exams.find(x => x.id === examId)); }
 function submitExam(examId) {
