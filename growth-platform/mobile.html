@@ -294,8 +294,12 @@
     border-right: 1px solid #e6edf8;
   }
   .course-side::-webkit-scrollbar, .course-main::-webkit-scrollbar { display: none; }
+  .side-group-label {
+    font-size: 10.5px; color: var(--text-3); padding: 12px 6px 4px 12px;
+    letter-spacing: 0.3px; font-weight: 600; user-select: none;
+  }
   .side-cat {
-    width: 100%; border: none; background: transparent; padding: 13px 6px 13px 12px;
+    width: 100%; border: none; background: transparent; padding: 10px 6px 10px 12px;
     text-align: left; font-size: 13px; line-height: 1.35; color: var(--text-2);
     cursor: pointer; position: relative; transition: background .12s; white-space: nowrap;
   }
@@ -493,9 +497,10 @@
 </div>
 
 <script>
-const CATEGORIES = [
-  '人体知识', '芳香知识', '身体操作', '部位技术',
-  '用户体验', '需求沟通', '服务风控', '项目交付', '用户经营'
+const CATEGORY_GROUPS = [
+  { group: '专业理论', items: ['人体知识', '芳香知识'] },
+  { group: '手法项目', items: ['身体操作', '部位技术', '项目交付'] },
+  { group: '服务经营', items: ['用户体验', '需求沟通', '服务风控', '用户经营'] }
 ];
 
 const SCENES = [
@@ -1039,8 +1044,10 @@ function openCourseLibrary() {
     </div>
     <div class="course-split">
       <aside class="course-side">
-        ${['全部', ...CATEGORIES].map(c => `
-          <button class="side-cat ${appState.courseCat===c?'active':''}" onclick="appState.courseCat='${c}';openCourseLibrary()">${c}</button>
+        <button class="side-cat ${appState.courseCat==='全部'?'active':''}" onclick="appState.courseCat='全部';openCourseLibrary()">全部</button>
+        ${CATEGORY_GROUPS.map(g => `
+          <div class="side-group-label">${g.group}</div>
+          ${g.items.map(c => `<button class="side-cat ${appState.courseCat===c?'active':''}" onclick="appState.courseCat='${c}';openCourseLibrary()">${c}</button>`).join('')}
         `).join('')}
       </aside>
       <section class="course-main">
