@@ -645,8 +645,20 @@ const appState = {
   onlyAdvance: false,
   examFilter: 'all', // all | pending | passed
   watchedVideos: new Set(['V_ON1']),
-  examScores: {},
-  lastScore: 86,
+  examScores: {
+    E_ON1: { score: 92, passed: true, time: '12月15日 19:30' },
+    E01: { score: 75, passed: false, time: '12月16日 18:05' }
+  },
+  examHistory: {
+    E_ON1: [
+      { score: 92, passed: true, time: '12月15日 19:30' },
+      { score: 70, passed: false, time: '12月14日 21:10' }
+    ],
+    E01: [
+      { score: 75, passed: false, time: '12月16日 18:05' }
+    ]
+  },
+  lastScore: 92,
   readAnnouncements: new Set(),
   detailVideoId: null,
   detailTab: 'intro', // intro | transcript | ppt
@@ -1061,15 +1073,83 @@ function openCourseLibrary() {
   `, true);
 }
 
-/* 二级详情页 2：独立考试中心（清晰区分课后测验 vs 独立测验，支持看课衔接） */
+function formatNowExamTime() {
+  const d = new Date();
+  const m = d.getMonth() + 1;
+  const day = d.getDate();
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${m}月${day}日 ${hh}:${mm}`;
+}
+
+/* 二级详情页 2：独立考试中心（每场显示历史分数与几月几号几点 + 独立「历史记录」Tab） */
 function openExamCenter() {
   const roleName = currentRole().roleName;
   const allRoleExams = DATA.exams.filter(e => e.roles.includes(roleName));
   const passedCount = allRoleExams.filter(e => appState.examScores[e.id]?.passed).length;
   const pendingCount = allRoleExams.length - passedCount;
-  let exams = allRoleExams;
-  if (appState.examFilter === 'pending') exams = exams.filter(e => !appState.examScores[e.id]?.passed);
-  if (appState.examFilter === 'passed') exams = exams.filter(e => appState.examScores[e.id]?.passed);
+
+  const allHistoryRows = allRoleExams.flatMap(e =>
+    (appState.examHistory[e.id] || []).map(h => ({ exam: e, ...h }))
+  );
+
+  let bodyHtml = '';
+  if (appState.examFilter === 'history') {
+    bodyHtml = allHistoryRows.length ? allHistoryRows.map(row => `
+      <div class="q-card" style="cursor:pointer;" onclick="openExam('${row.exam.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:12px;color:var(--text-3);">${row.time}</span>
+          <span class="chip ${row.passed?'chip-success':'chip-danger'}">${row.score} 分 · ${row.passed?'已通过':'未通过'}</span>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:var(--text);">${escapeHtml(row.exam.title)}</div>
+        <div style="font-size:11.5px;color:var(--text-2);margin-top:4px;">${row.exam.videoId ? '课后测验' : '独立测验'} · ${row.exam.category}</div>
+      </div>
+    `).join('') : `<div style="text-align:center;color:var(--text-3);padding:34px;font-size:13px;">暂无考试历史记录</div>`;
+  } else {
+    let exams = allRoleExams;
+    if (appState.examFilter === 'pending') exams = exams.filter(e => !appState.examScores[e.id]?.passed);
+    if (appState.examFilter === 'passed') exams = exams.filter(e => appState.examScores[e.id]?.passed);
+
+    bodyHtml = exams.length ? exams.map(e => {
+      const rec = appState.examScores[e.id];
+      const hist = appState.examHistory[e.id] || [];
+      const linkedVideo = e.videoId ? DATA.videos.find(v => v.id === e.videoId) : null;
+      return `
+        <div class="q-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div>
+              <span class="chip chip-theme">${linkedVideo ? '课后测验' : '独立测验'}</span>
+              <span style="font-size:11.5px;color:var(--text-2);margin-left:4px;">${e.category}</span>
+            </div>
+            <span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-warn'}">${rec?(rec.passed?`已通过 ${rec.score}分`:`未通过 ${rec.score}分`):'待考试'}</span>
+          </div>
+          <div style="font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:6px;">${escapeHtml(e.title)}</div>
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">
+            共 ${e.questions.length} 题 · ${e.passScore} 分及格 · 截止 ${e.deadline}
+            ${linkedVideo ? `<br>配套课程：《${escapeHtml(linkedVideo.title)}》` : ''}
+          </div>
+          ${hist.length ? `
+            <div style="background:#f6f9fe;border-radius:9px;padding:8px 10px;margin-bottom:10px;font-size:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${hist.length>1?'5px':'0'};">
+                <span style="color:var(--text-2);font-weight:600;">历史成绩（${hist.length} 次）</span>
+                <span style="color:var(--text-3);">${hist[0].time}</span>
+              </div>
+              ${hist.map((h, i) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:${i>0?'4px':'0'};border-top:${i>0?'1px dashed #e2eaf6':'none'};margin-top:${i>0?'4px':'0'};">
+                  <span style="color:var(--text-2);">第 ${hist.length - i} 次 · ${h.time}</span>
+                  <strong style="color:${h.passed?'var(--success)':'var(--danger)'};">${h.score} 分（${h.passed?'通过':'未通过'}）</strong>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div style="font-size:11.5px;color:var(--text-3);margin-bottom:10px;">暂无历史考试记录</div>`}
+          <div style="display:flex;gap:8px;">
+            ${linkedVideo ? `<button class="btn-soft" style="flex:1;" onclick="openReelByVideoId('${linkedVideo.id}')">先看课程</button>` : ''}
+            <button class="btn-cta" style="flex:1;" onclick="openExam('${e.id}')">${rec ? '再考一次' : '开始答题'}</button>
+          </div>
+        </div>
+      `;
+    }).join('') : `<div style="text-align:center;color:var(--text-3);padding:34px;font-size:13px;">暂无相关考试</div>`;
+  }
 
   openOverlay('考试中心', `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
@@ -1086,31 +1166,9 @@ function openExamCenter() {
       <button class="seg-tab ${appState.examFilter==='all'?'active':''}" onclick="appState.examFilter='all';openExamCenter()">全部</button>
       <button class="seg-tab ${appState.examFilter==='pending'?'active':''}" onclick="appState.examFilter='pending';openExamCenter()">待考试</button>
       <button class="seg-tab ${appState.examFilter==='passed'?'active':''}" onclick="appState.examFilter='passed';openExamCenter()">已通过</button>
+      <button class="seg-tab ${appState.examFilter==='history'?'active':''}" onclick="appState.examFilter='history';openExamCenter()">历史记录</button>
     </div>
-    ${exams.length ? exams.map(e => {
-      const rec = appState.examScores[e.id];
-      const linkedVideo = e.videoId ? DATA.videos.find(v => v.id === e.videoId) : null;
-      return `
-        <div class="q-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <div>
-              <span class="chip chip-theme">${linkedVideo ? '课后测验' : '独立测验'}</span>
-              <span style="font-size:11.5px;color:var(--text-2);margin-left:4px;">${e.category}</span>
-            </div>
-            <span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-warn'}">${rec?(rec.passed?`已通过 ${rec.score}分`:`未通过 ${rec.score}分`):'待考试'}</span>
-          </div>
-          <div style="font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:6px;">${escapeHtml(e.title)}</div>
-          <div style="font-size:12px;color:var(--text-2);margin-bottom:10px;">
-            共 ${e.questions.length} 题 · ${e.passScore} 分及格 · 截止 ${e.deadline}
-            ${linkedVideo ? `<br>配套课程：《${escapeHtml(linkedVideo.title)}》` : ''}
-          </div>
-          <div style="display:flex;gap:8px;">
-            ${linkedVideo ? `<button class="btn-soft" style="flex:1;" onclick="openReelByVideoId('${linkedVideo.id}')">先看课程</button>` : ''}
-            <button class="btn-cta" style="flex:1;" onclick="openExam('${e.id}')">${rec ? '再考一次' : '开始答题'}</button>
-          </div>
-        </div>
-      `;
-    }).join('') : `<div style="text-align:center;color:var(--text-3);padding:34px;font-size:13px;">暂无相关考试</div>`}
+    ${bodyHtml}
   `);
 }
 
@@ -1372,8 +1430,6 @@ function renderExamView(e) {
   if (examSubmitted) {
     const right = e.questions.filter(q => examDraft[q.id] === q.answer).length;
     score = Math.round(right / e.questions.length * 100);
-    appState.examScores[e.id] = { score, passed: score >= e.passScore };
-    appState.lastScore = score;
   }
   openOverlay('线上答题', `
     <div style="margin-bottom:10px;"><span class="chip chip-theme">${e.videoId ? '课后测验' : '独立测验'}</span> <span class="chip chip-warn">${e.passScore} 分及格</span></div>
@@ -1405,7 +1461,15 @@ function selectOption(examId, qid, oi) { examDraft[qid] = oi; renderExamView(DAT
 function submitExam(examId) {
   const e = DATA.exams.find(x => x.id === examId);
   if (Object.keys(examDraft).length < e.questions.length) return showToast('请先完成全部题目');
-  examSubmitted = true; renderExamView(e); renderAll();
+  examSubmitted = true;
+  const right = e.questions.filter(q => examDraft[q.id] === q.answer).length;
+  const score = Math.round(right / e.questions.length * 100);
+  const entry = { score, passed: score >= e.passScore, time: formatNowExamTime() };
+  appState.examScores[e.id] = entry;
+  if (!appState.examHistory[e.id]) appState.examHistory[e.id] = [];
+  appState.examHistory[e.id].unshift(entry);
+  appState.lastScore = score;
+  renderExamView(e); renderAll();
 }
 function openArticle(id) {
   const a = DATA.articles.find(x => x.id === id);
