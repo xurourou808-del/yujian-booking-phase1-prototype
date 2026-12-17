@@ -587,19 +587,20 @@ const DATA = {
   /* videoId = null 表示独立考题；有值表示课后测验（与对应课程衔接） */
   exams: [
     {
+      id: 'E02', title: '肩颈与背部肌肉看图识别测试', category: '人体知识', level: '进阶', hasImageQ: true,
+      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '01-30', videoId: 'V01',
+      questions: [
+        { id: 'q3', type: '看图答题', hasMuscleImg: 'trapezius', stem: '请看下图背部高亮区域，这块肌肉叫什么名称？主要功能是什么？', options: ['A. 上斜方肌 —— 负责耸肩与稳定肩胛骨，久坐伏案最易僵硬酸痛', 'B. 竖脊肌 —— 负责脊柱后伸与维持躯干直立', 'C. 臀中肌 —— 负责髋关节外展与骨盆稳定'], answer: 0, analysis: '颈侧延伸至肩峰上方的三角形肌群为上斜方肌，是白领久坐肩颈僵硬的首要靶区。' },
+        { id: 'q3b', type: '看图答题', hasMuscleImg: 'levator', stem: '请看下图颈侧连至肩胛骨上角的高亮肌肉，这块肌肉叫什么？', options: ['A. 肩胛提肌 —— 负责上提肩胛骨，低头看手机与落枕的高发肌群', 'B. 背阔肌 —— 负责肩关节内收与后伸', 'C. 菱形肌 —— 负责双侧肩胛骨向脊柱靠拢'], answer: 0, analysis: '肩胛提肌起自颈椎横突、止于肩胛骨上角，顾客反馈“转头牵拉痛/落枕”时重点放松此肌。' },
+        { id: 'q4', type: '看图答题', hasMuscleImg: 'erector', stem: '请看下图沿脊柱两侧纵向高亮的肌群，它的名称与核心功能是？', options: ['A. 竖脊肌 —— 沿脊柱两侧分布，负责维持直立与腰背伸展', 'B. 三角肌 —— 负责肩关节外展', 'C. 腓肠肌 —— 负责小腿发力'], answer: 0, analysis: '沿脊柱两侧纵行的核心肌群为竖脊肌，久站或腰肌劳损客群需重点温润舒缓。' }
+      ]
+    },
+    {
       id: 'E01', title: '新品热石话术与安全红线测验', category: '项目交付', level: '基础',
       roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '01-25', videoId: 'V02',
       questions: [
         { id: 'q1', type: '单选题', stem: '操作新品「热石温养」前，试温与沟通的中心思想以下哪项最准确？', options: ['A. 先在芳疗师手腕内侧试温，再隔毛巾轻触顾客确认体感，强调“温润渗透”而非越烫越好', 'B. 热石越烫效果越好，不需要提前告知顾客', 'C. 只要加热箱温度正常即可直接贴皮肤，不用试温'], answer: 0, analysis: '必须双重试温，严防低温烫伤。' },
         { id: 'q2', type: '判断题', stem: '皮肤破损或严重静脉曲张部位严禁使用热石操作。', options: ['正确', '错误'], answer: 0, analysis: '属于热石禁忌红线，严禁操作。' }
-      ]
-    },
-    {
-      id: 'E02', title: '肩颈与背部肌肉看图识别测试', category: '人体知识', level: '进阶',
-      roles: ['芳疗师', '主理人（技师长）'], passScore: 80, deadline: '01-30', videoId: null,
-      questions: [
-        { id: 'q3', type: '看图答题', hasMuscleImg: 'trapezius', stem: '请观察下方背部肌肉图中的橙色高亮区域，选出正确的肌肉名称与核心功能：', options: ['A. 上斜方肌 —— 负责耸肩与稳定肩胛骨，久坐伏案最易僵硬', 'B. 竖脊肌 —— 负责脊柱后伸与维持躯干直立', 'C. 臀中肌 —— 负责髋关节外展与骨盆稳定'], answer: 0, analysis: '颈侧延伸至肩峰上方为上斜方肌。' },
-        { id: 'q4', type: '看图答题', hasMuscleImg: 'erector', stem: '请观察下方背部肌肉图中纵向深棕色高亮肌群，选出其名称与功能：', options: ['A. 竖脊肌 —— 沿脊柱两侧分布，负责维持直立与腰背伸展', 'B. 三角肌 —— 负责肩关节外展', 'C. 腓肠肌 —— 负责小腿发力'], answer: 0, analysis: '沿脊柱两侧纵行的核心肌群为竖脊肌。' }
       ]
     },
     {
@@ -688,21 +689,50 @@ function renderMd(md) {
     return `<p>${fmt}</p>`;
   }).join('');
 }
-function muscleSvg(type) {
-  const highlight = type === 'trapezius'
-    ? `<path d="M96 48 L120 68 L144 48 L178 72 L120 124 L62 72 Z" fill="#e67e22" fill-opacity="0.82" stroke="#b84d00" stroke-width="2.2"/>`
-    : `<path d="M103 78 L115 78 L113 185 L99 185 Z M125 78 L137 78 L141 185 L127 185 Z" fill="#9c4221" fill-opacity="0.82" stroke="#6e280e" stroke-width="2"/>`;
+function muscleSvg(type, large = false) {
+  const w = large ? 310 : 230, h = large ? 276 : 204;
+  let highlight = '';
+  if (type === 'trapezius') {
+    highlight = `
+      <path d="M98 46 L120 66 L142 46 L180 72 L152 104 L120 128 L88 104 L60 72 Z" fill="#f97316" fill-opacity="0.78" stroke="#c2410c" stroke-width="2.2"/>
+      <circle cx="152" cy="74" r="5" fill="#fff" stroke="#c2410c" stroke-width="2"/>
+    `;
+  } else if (type === 'levator') {
+    highlight = `
+      <path d="M104 42 L114 44 L96 86 L82 82 Z M136 42 L126 44 L144 86 L158 82 Z" fill="#ef4444" fill-opacity="0.80" stroke="#b91c1c" stroke-width="2"/>
+      <circle cx="146" cy="70" r="5" fill="#fff" stroke="#b91c1c" stroke-width="2"/>
+    `;
+  } else {
+    highlight = `
+      <path d="M101 80 L114 80 L112 190 L97 190 Z M126 80 L139 80 L143 190 L128 190 Z" fill="#b45309" fill-opacity="0.80" stroke="#78350f" stroke-width="2"/>
+      <circle cx="135" cy="140" r="5" fill="#fff" stroke="#78350f" stroke-width="2"/>
+    `;
+  }
   return `
-    <div style="text-align:center;background:#fff;border:1px solid #e4ecf7;border-radius:12px;padding:10px;margin:8px 0;">
-      <svg width="210" height="186" viewBox="0 0 240 220">
-        <circle cx="120" cy="28" r="20" fill="#f5ece3" stroke="#b67a4f" stroke-width="1.8"/>
-        <path d="M62 66 Q120 46 178 66 L194 148 L166 206 L74 206 L46 148 Z" fill="#faf5ef" stroke="#c8b6a6" stroke-width="1.8"/>
-        <line x1="120" y1="54" x2="120" y2="202" stroke="#d9cbbd" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <div style="text-align:center;background:#fcfdff;border:1px solid #e1ebf8;border-radius:12px;padding:10px;margin:8px 0;">
+      <svg width="${w}" height="${h}" viewBox="0 0 240 220">
+        <!-- Head & Neck -->
+        <ellipse cx="120" cy="24" rx="18" ry="20" fill="#f5ede4" stroke="#bfa790" stroke-width="1.6"/>
+        <path d="M108 42 L106 56 L134 56 L132 42" fill="#f5ede4" stroke="#bfa790" stroke-width="1.4"/>
+        <!-- Torso Back Silhouette -->
+        <path d="M56 72 Q84 54 120 56 Q156 54 184 72 L198 142 L176 208 L64 208 L42 142 Z" fill="#faf5ef" stroke="#c8b6a6" stroke-width="1.8"/>
+        <!-- Scapulae subtle guides -->
+        <path d="M74 82 L100 84 L92 126 Z M166 82 L140 84 L148 126 Z" fill="none" stroke="#dfd3c5" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <!-- Spine guide -->
+        <line x1="120" y1="54" x2="120" y2="204" stroke="#d5c6b6" stroke-dasharray="4 4" stroke-width="1.6"/>
         ${highlight}
       </svg>
-      <div style="font-size:11px;color:#7b8aa1;">点击可放大查看</div>
+      ${large ? '' : '<div style="font-size:11px;color:#64748b;margin-top:2px;">无标注肌肉解剖图 · 点击放大查看</div>'}
     </div>
   `;
+}
+
+function openMuscleZoom(type) {
+  const mask = document.createElement('div');
+  mask.style.cssText = 'position:absolute;inset:0;z-index:80;background:rgba(14,24,49,0.75);display:flex;align-items:center;justify-content:center;padding:16px;';
+  mask.onclick = () => mask.remove();
+  mask.innerHTML = `<div style="background:#fff;border-radius:16px;padding:14px;width:100%;max-width:340px;" onclick="event.stopPropagation()"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong style="font-size:14px;">无标注肌肉图（放大查看）</strong><button style="border:none;background:transparent;font-size:20px;cursor:pointer;" onclick="this.closest('div').parentNode.parentNode.remove()">×</button></div>${muscleSvg(type, true)}</div>`;
+  document.getElementById('phone-root').appendChild(mask);
 }
 
 function currentRole() { return ROLE_PROFILES[appState.roleKey]; }
@@ -1119,6 +1149,7 @@ function openExamCenter() {
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <div>
               <span class="chip chip-theme">${linkedVideo ? '课后测验' : '独立测验'}</span>
+              ${e.hasImageQ ? '<span class="chip chip-purple">看图答题</span>' : ''}
               <span style="font-size:11.5px;color:var(--text-2);margin-left:4px;">${e.category}</span>
             </div>
             <span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-warn'}">${rec?(rec.passed?`已通过 ${rec.score}分`:`未通过 ${rec.score}分`):'待考试'}</span>
@@ -1439,7 +1470,7 @@ function renderExamView(e) {
       <div class="q-card">
         <div style="margin-bottom:6px;"><span class="chip chip-warn">${q.type}</span> <strong style="font-size:13px;">第 ${idx + 1} 题</strong></div>
         <div style="font-size:13.5px;font-weight:600;line-height:1.5;">${escapeHtml(q.stem)}</div>
-        ${q.hasMuscleImg ? `<div onclick="showToast('已放大肌肉解剖图')">${muscleSvg(q.hasMuscleImg)}</div>` : ''}
+        ${q.hasMuscleImg ? `<div style="cursor:zoom-in;" onclick="openMuscleZoom('${q.hasMuscleImg}')">${muscleSvg(q.hasMuscleImg, false)}</div>` : ''}
         ${q.options.map((opt, oi) => {
           let cls = 'q-opt';
           if (examSubmitted) {
