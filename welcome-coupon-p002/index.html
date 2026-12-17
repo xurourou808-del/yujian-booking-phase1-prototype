@@ -1,539 +1,1307 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>隅间「欢迎再来礼」自动化发放与离店扫码领券 · 交互原型（非生产实现）</title>
-<style>
-  :root {
-    --bg: #f5f3f0;
-    --card: #ffffff;
-    --text: #1f2329;
-    --sub: #646a73;
-    --border: #e6e2dc;
-    --brand: #b57950;
-    --brand-dark: #8f5b38;
-    --brand-light: #fbf6f2;
-    --green: #07c160;
-    --red: #cf1322;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-  }
-  .banner {
-    background: #1d2129;
-    color: #fff;
-    padding: 10px 20px;
-    font-size: 13px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .badge {
-    background: var(--brand);
-    color: #fff;
-    font-weight: 700;
-    font-size: 12px;
-    padding: 2px 8px;
-    border-radius: 4px;
-    margin-right: 8px;
-  }
-  .container {
-    max-width: 1120px;
-    margin: 20px auto 48px;
-    padding: 0 16px;
-  }
-  .tabs {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-  }
-  .tab-btn {
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--text);
-    padding: 10px 18px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .tab-btn.active {
-    background: #1f2329;
-    color: #fff;
-    border-color: #1f2329;
-  }
-  .panel { display: none; }
-  .panel.active { display: block; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隅间「欢迎再来礼」全渠道 1→2 转化漏斗与系统交互原型（P002 · 非生产实现）</title>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-soft: #faf8f5;
+      --text: #1f2421;
+      --text-secondary: #5e6661;
+      --text-muted: #8a928d;
+      --border: #e6e2da;
+      --brand: #2c5e4f;
+      --brand-light: #eaf3ef;
+      --brand-dark: #1f453a;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --wx: #07c160;
+      --wx-light: #e8f8ef;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --shadow-sm: 0 2px 8px rgba(31, 36, 33, 0.05);
+      --shadow-md: 0 10px 30px rgba(31, 36, 33, 0.09);
+      --radius: 14px;
+    }
 
-  .grid-phone {
-    display: grid;
-    grid-template-columns: 375px 1fr;
-    gap: 24px;
-    align-items: start;
-  }
-  @media (max-width: 840px) {
-    .grid-phone { grid-template-columns: 1fr; }
-  }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-  }
-  .card-title {
-    font-size: 16px;
-    font-weight: 700;
-    margin: 0 0 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
-  }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 64px;
+    }
 
-  /* Phone frame */
-  .phone {
-    width: 375px;
-    max-width: 100%;
-    margin: 0 auto;
-    background: #f7f4f0;
-    border: 10px solid #1d2129;
-    border-radius: 34px;
-    overflow: hidden;
-    position: relative;
-    min-height: 640px;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.14);
-  }
-  .phone-top {
-    background: #fff;
-    padding: 14px 16px;
-    text-align: center;
-    font-weight: 700;
-    font-size: 15px;
-    border-bottom: 1px solid #eee;
-  }
-  .phone-content {
-    flex: 1;
-    padding: 16px;
-    position: relative;
-  }
-  .hero-box {
-    background: linear-gradient(155deg, #b57950 0%, #8c5633 100%);
-    color: #fff;
-    border-radius: 16px;
-    padding: 20px 18px;
-    text-align: center;
-    margin-bottom: 14px;
-  }
-  .store-pill {
-    display: inline-block;
-    background: rgba(255,255,255,0.2);
-    padding: 3px 10px;
-    border-radius: 99px;
-    font-size: 12px;
-    margin-bottom: 10px;
-  }
-  .coupon-ticket {
-    background: #fff;
-    color: var(--text);
-    border-radius: 12px;
-    padding: 16px;
-    margin-top: 14px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    text-align: left;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
-  }
-  .ticket-left {
-    min-width: 82px;
-    text-align: center;
-    border-right: 1px dashed #e5e6eb;
-    padding-right: 12px;
-    color: var(--red);
-  }
-  .ticket-val { font-size: 28px; font-weight: 800; line-height: 1.1; }
-  .ticket-cond { font-size: 11px; color: var(--sub); margin-top: 4px; }
-  .ticket-title { font-size: 15px; font-weight: 700; }
-  .ticket-meta { font-size: 12px; color: var(--sub); margin-top: 4px; }
+    /* Top Banner */
+    .proto-banner {
+      background: #1f2421;
+      color: #f4f1ea;
+      font-size: 12px;
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .proto-banner .badge {
+      background: rgba(217, 119, 6, 0.25);
+      color: #fcd34d;
+      border: 1px solid rgba(252, 211, 77, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-right: 8px;
+    }
 
-  .primary-btn {
-    width: 100%;
-    height: 46px;
-    border: none;
-    border-radius: 8px;
-    background: var(--brand);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 10px;
-  }
-  .primary-btn:hover { background: var(--brand-dark); }
-  .ghost-btn {
-    width: 100%;
-    height: 40px;
-    border: 1px solid var(--brand);
-    border-radius: 8px;
-    background: #fff;
-    color: var(--brand);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 8px;
-  }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px 0;
+    }
 
-  /* Bottom sheet inside phone */
-  .sheet-mask {
-    display: none;
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.48);
-    align-items: flex-end;
-    z-index: 10;
-  }
-  .sheet-mask.show { display: flex; }
-  .sheet {
-    width: 100%;
-    background: #fff;
-    border-radius: 18px 18px 0 0;
-    padding: 20px 18px 24px;
-  }
-  .sheet-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
-  .sheet-sub { font-size: 13px; color: var(--sub); margin-bottom: 16px; }
-  .wx-btn {
-    width: 100%;
-    height: 44px;
-    border: none;
-    border-radius: 8px;
-    background: var(--green);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-  }
+    /* Header */
+    .page-header {
+      background: linear-gradient(135deg, #21493d 0%, #2e6353 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+    }
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+    .page-header p {
+      font-size: 13.5px;
+      color: rgba(255,255,255,0.86);
+      max-width: 900px;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .kpi-card {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-card .label { font-size: 12px; color: rgba(255,255,255,0.78); }
+    .kpi-card .val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .kpi-card .sub { font-size: 11.5px; color: #fde68a; margin-top: 2px; }
 
-  /* Stepper */
-  .step-list { list-style: none; padding: 0; margin: 0; }
-  .step-item {
-    display: flex;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    margin-bottom: 8px;
-    border: 1px solid var(--border);
-    font-size: 13px;
-  }
-  .step-item.active {
-    background: var(--brand-light);
-    border-color: var(--brand);
-    font-weight: 600;
-  }
-  .step-item.done {
-    background: #f0fff4;
-    border-color: #95de64;
-  }
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 20px;
+    }
+    .nav-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab:hover { border-color: var(--brand); color: var(--brand); }
+    .nav-tab.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+      box-shadow: 0 4px 12px rgba(44, 94, 79, 0.25);
+    }
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      background: rgba(0,0,0,0.08);
+    }
+    .nav-tab.active .tab-num { background: rgba(255,255,255,0.22); color: #fff; }
 
-  /* WeChat notification mock */
-  .wx-card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 14px;
-    border: 1px solid #e5e6eb;
-    margin-bottom: 12px;
-  }
-  .wx-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--sub);
-    margin-bottom: 8px;
-  }
-  .wx-row { font-size: 13px; margin-bottom: 4px; }
-  .wx-row span { color: var(--sub); display: inline-block; width: 72px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* KPI Grid */
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-  @media (max-width: 720px) {
-    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-  .kpi {
-    background: var(--brand-light);
-    border: 1px solid #ead8c9;
-    border-radius: 10px;
-    padding: 14px;
-  }
-  .kpi-label { font-size: 12px; color: var(--sub); }
-  .kpi-val { font-size: 22px; font-weight: 800; color: var(--brand-dark); margin-top: 4px; }
-  .kpi-sub { font-size: 11px; color: var(--sub); margin-top: 2px; }
+    /* Cards & Grid */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .split-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
 
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-  th { background: #fafafa; color: var(--sub); font-weight: 600; }
-  .switch-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 14px;
-    background: #fafafa;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    margin-bottom: 10px;
-    font-size: 14px;
-  }
-  .tag-ok { background: #e8ffea; color: #007a1c; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
-</style>
+    .tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .tag-green { background: var(--brand-light); color: var(--brand); }
+    .tag-amber { background: var(--accent-light); color: #b45309; }
+    .tag-red { background: var(--danger-light); color: var(--danger); }
+    .tag-blue { background: var(--blue-light); color: var(--blue); }
+    .tag-gray { background: #eef0ee; color: #555; }
+
+    /* Funnel Visual */
+    .funnel-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .funnel-step {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      position: relative;
+    }
+    .funnel-step.phase2 { border-style: dashed; border-color: #cbd5e1; background: #f8fafc; }
+    .funnel-step .step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .funnel-step h4 { font-size: 14.5px; margin-bottom: 6px; color: var(--brand-dark); }
+    .funnel-step p { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 8px; }
+    .funnel-meta {
+      font-size: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+    .funnel-meta div { margin-bottom: 3px; }
+    .funnel-meta div:last-child { margin-bottom: 0; }
+
+    /* Simulator Buttons */
+    .sim-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .sim-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .sim-btn:hover { border-color: var(--brand); background: var(--brand-light); }
+    .sim-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    .sim-result {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13px;
+    }
+    .sim-result.blocked { border-left-color: var(--danger); background: #fff7f7; }
+
+    /* Phone Mockup */
+    .phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .phone {
+      width: 340px;
+      background: #fff;
+      border: 9px solid #1f2421;
+      border-radius: 34px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.16);
+      position: relative;
+    }
+    .phone-status {
+      background: #fff;
+      padding: 8px 16px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      color: #222;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .phone-nav {
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      border-bottom: 1px solid #f0f0f0;
+      background: #fff;
+      position: relative;
+    }
+    .phone-body {
+      padding: 14px;
+      background: #f6f7f6;
+      min-height: 490px;
+      position: relative;
+    }
+    .phone-controls {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-wx { background: var(--wx); color: #fff; }
+    .btn-wx:hover { background: #06ad56; }
+    .btn-amber { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--brand); color: var(--brand); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* Coupon Card inside Phone */
+    .coupon-ticket {
+      background: linear-gradient(135deg, #fffdf9 0%, #fef6e4 100%);
+      border: 1.5px solid #f3d28c;
+      border-radius: 14px;
+      padding: 14px;
+      margin: 10px 0;
+      position: relative;
+    }
+    .coupon-ticket .amount {
+      font-size: 28px;
+      font-weight: 800;
+      color: #b45309;
+      line-height: 1.1;
+    }
+    .coupon-ticket .amount span { font-size: 14px; font-weight: 600; }
+    .coupon-ticket .c-name { font-size: 14px; font-weight: 700; color: #1f2421; margin-top: 4px; }
+    .coupon-ticket .c-rule { font-size: 11.5px; color: #6b7280; margin-top: 4px; }
+    .coupon-ticket .c-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #b45309;
+      color: #fff;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Pad / Frontdesk Board Mockup */
+    .pad-frame {
+      background: #f3f5f4;
+      border: 1px solid #d9dfd9;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .pad-topbar {
+      background: #1f3d33;
+      color: #fff;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pad-list { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .pad-order {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      transition: all 0.2s;
+    }
+    .pad-order.highlight { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.16); }
+    .pad-order-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .pad-order-meta { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+    .pad-tip-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #92400e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .pad-tip-box.done {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    /* Step Timeline */
+    .step-list { list-style: none; }
+    .step-item {
+      display: flex;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .step-item:last-child { border-bottom: none; }
+    .step-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--brand-light);
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .step-content h5 { font-size: 13.5px; margin-bottom: 3px; }
+    .step-content p { font-size: 12.5px; color: var(--text-secondary); }
+    .role-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+
+    /* WeChat & SMS Bubbles */
+    .wx-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      margin-bottom: 10px;
+    }
+    .wx-card-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #6b7280;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f3f4f6;
+      margin-bottom: 10px;
+    }
+    .wx-card-title { font-size: 14.5px; font-weight: 700; margin-bottom: 8px; color: #111; }
+    .wx-row { display: flex; font-size: 12px; margin-bottom: 5px; }
+    .wx-row .k { width: 76px; color: #888; flex-shrink: 0; }
+    .wx-row .v { color: #222; font-weight: 500; }
+    .wx-card-foot {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f3f4f6;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--brand);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sms-bubble {
+      background: #e9e9eb;
+      color: #111;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin: 10px 0;
+    }
+    .sms-link { color: var(--blue); text-decoration: underline; cursor: pointer; font-weight: 600; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-soft);
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* Form Controls in CMS tab */
+    .cms-field {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+    .cms-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .switch {
+      width: 42px;
+      height: 24px;
+      background: var(--brand);
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .switch::after {
+      content: "";
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      transition: all 0.2s;
+    }
+    .switch.off { background: #cbd5e1; }
+    .switch.off::after { right: 21px; }
+
+    /* Modal inside phone */
+    .phone-modal-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10;
+    }
+    .phone-modal {
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px 16px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+    }
+
+    @media (max-width: 900px) {
+      .kpi-strip, .funnel-grid, .split-2, .split-equal { grid-template-columns: 1fr; }
+      .phone { width: 100%; max-width: 340px; }
+    }
+  </style>
 </head>
 <body>
-
-<div class="banner">
-  <div>
-    <span class="badge">原型 / 演示 / 非生产实现</span>
-    <strong>P002 · 「欢迎再来礼」自动化发放与离店扫码一键领券</strong>（目标：将新客发券覆盖率从 2.56% 提至 30%+）
-  </div>
-  <div style="opacity:.85;">复用现有 couponCollection 领券页与门店券包</div>
-</div>
-
-<div class="container">
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('t1', this)">① 未注册新客：离店扫码一键注册领券（可点演示）</button>
-    <button class="tab-btn" onclick="switchTab('t2', this)">② 已注册新客：下钟自动发券 + 双重告知</button>
-    <button class="tab-btn" onclick="switchTab('t3', this)">③ 运营后台配置 & ROI 账本与改造范围</button>
+  <div class="proto-banner">
+    <div><span class="badge">原型 / 演示 / 非生产实现</span> 隅间产品方案评审 · 提案编号 P002（全渠道新客 1→2 转化 4 层兜底漏斗版）</div>
+    <div>数据基线：2026 年 11 月 23 家营业门店真实经营数据</div>
   </div>
 
-  <!-- TAB 1: Unregistered scan flow -->
-  <div id="t1" class="panel active">
-    <div class="grid-phone">
-      <div class="phone">
-        <div class="phone-top">隅间 · 欢迎再来礼</div>
-        <div class="phone-content">
-          <div id="p1-claim-view">
-            <div class="hero-box">
-              <div class="store-pill">📍 隅间武林广场店 · 离店专享</div>
-              <div style="font-size:19px;font-weight:800;">感谢光临，送您一份下次再来礼</div>
-              <div style="font-size:12px;opacity:.9;margin-top:4px;">小程序预约下单自动抵扣，15 天内有效</div>
-              <div class="coupon-ticket">
-                <div class="ticket-left">
-                  <div class="ticket-val">¥20</div>
-                  <div class="ticket-cond">满 150 可用</div>
-                </div>
-                <div>
-                  <div class="ticket-title">隅间欢迎再来礼</div>
-                  <div class="ticket-meta">限小程序单次项目使用<br/>领取后 15 天内有效</div>
-                </div>
-              </div>
-            </div>
-            <button class="primary-btn" onclick="openLoginSheet()">一键授权登录并领取</button>
-            <div style="text-align:center;font-size:11px;color:#86909c;margin-top:8px;">
-              未注册自动完成登录并立即到账，无需二次点击
-            </div>
-          </div>
-
-          <div id="p1-success-view" style="display:none;text-align:center;padding-top:20px;">
-            <div style="font-size:44px;">🎉</div>
-            <div style="font-size:18px;font-weight:800;margin-top:8px;">领取成功，已存入您的券包！</div>
-            <div style="font-size:13px;color:var(--sub);margin-top:6px;">下次打开隅间小程序下单，系统将自动为您勾选抵扣</div>
-            <div class="coupon-ticket" style="margin:18px 0;">
-              <div class="ticket-left">
-                <div class="ticket-val">¥20</div>
-                <div class="ticket-cond">已到账</div>
-              </div>
-              <div>
-                <div class="ticket-title">隅间欢迎再来礼</div>
-                <div class="ticket-meta">有效期至 2027-01-01<br/>来源门店：隅间武林广场店</div>
-              </div>
-            </div>
-            <button class="primary-btn" onclick="alert('跳转至小程序首页/选项目下单（结算时自动勾选该券）')">先逛逛下次项目</button>
-            <button class="ghost-btn" onclick="resetFlow()">重置演示（再看一遍）</button>
-          </div>
+  <div class="container">
+    <!-- Header -->
+    <div class="page-header">
+      <h1>隅间「欢迎再来礼」全渠道 1→2 转化漏斗与系统原型</h1>
+      <p>双重目标合一：把美团 / 抖音公域流量洗进小程序 + 推动全渠道首单新客在 30 天内完成第 2 次复购。通过「发券池总闸 + 4 层递进触达漏斗」，做到门店零辨认负担、老客零薅羊毛、复购全自动推进。</p>
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="label">11 月全品牌公域新客</div>
+          <div class="val">6,403 人</div>
+          <div class="sub">23 家营业门店真实基数</div>
         </div>
-
-        <!-- WeChat Phone Auth Sheet -->
-        <div id="loginSheet" class="sheet-mask">
-          <div class="sheet">
-            <div class="sheet-title">隅间小程序 申请获取您的手机号</div>
-            <div class="sheet-sub">用于一键注册会员并将「隅间欢迎再来礼」发入您的券包</div>
-            <button class="wx-btn" onclick="confirmPhoneAuth()">微信一键授权（138****6655）</button>
-            <button class="ghost-btn" style="border-color:#ddd;color:#666;" onclick="closeSheets()">暂不授权</button>
-          </div>
+        <div class="kpi-card">
+          <div class="label">现状人工发券覆盖率</div>
+          <div class="val">2.56%</div>
+          <div class="sub">仅发出 164 张（真实核销率 69.2%）</div>
         </div>
-
-        <!-- Subscription Sheet -->
-        <div id="subSheet" class="sheet-mask">
-          <div class="sheet">
-            <div class="sheet-title">开启「优惠券到账与临期提醒」</div>
-            <div class="sheet-sub">避免优惠券过期浪费（复用现有订阅消息模板，拒绝也不阻断领券）</div>
-            <button class="wx-btn" onclick="finishClaim()">允许并完成领取</button>
-            <button class="ghost-btn" style="border-color:#ddd;color:#666;" onclick="finishClaim()">跳过提醒，直接领取</button>
-          </div>
+        <div class="kpi-card">
+          <div class="label">Phase 1 目标覆盖率</div>
+          <div class="val">45% ~ 60%</div>
+          <div class="sub">上钟自动发 + 离店扫码补救</div>
         </div>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">彻底解决“美团/抖音未注册客户发不出券”的 3 秒闭环</h2>
-        <p style="font-size:13px;color:var(--sub);margin-top:0;">
-          请点击左侧手机里的 <strong>「一键授权登录并领取」</strong> 走一遍完整体验。对比现状「前台输手机号 → 提示未注册 → 按钮置灰拦截」，改造后：
-        </p>
-        <ul class="step-list" id="stepList">
-          <li class="step-item active" id="st1"><span>1️⃣</span><div><strong>离店扫码直达</strong>：前台/茶水台放本店专属小程序码，顾客扫一下直接看到「欢迎再来礼」券面。</div></li>
-          <li class="step-item" id="st2"><span>2️⃣</span><div><strong>0 断点一键登录</strong>：点按钮拉起微信手机号一键授权，登录完成瞬间<strong>自动继续领券</strong>（修复现有一键领券页登录后不自动领券的断点）。</div></li>
-          <li class="step-item" id="st3"><span>3️⃣</span><div><strong>顺手订阅临期提醒</strong>：复用现有微信订阅消息模板，勾选后到期前自动提醒，拒绝也不阻塞领券。</div></li>
-          <li class="step-item" id="st4"><span>4️⃣</span><div><strong>门店自动归因</strong>：小程序码自带门店标识，直接汇入现有「优惠券发放分析」统计各店拉新复购业绩。</div></li>
-        </ul>
+        <div class="kpi-card">
+          <div class="label">预估月增自有流水</div>
+          <div class="val">12 ~ 19 万元</div>
+          <div class="sub">按放量后保守 25%~30% 核销测算</div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- TAB 2: Registered auto-grant -->
-  <div id="t2" class="panel">
-    <div class="grid-phone">
-      <div class="phone">
-        <div class="phone-top">微信服务通知 / 小程序弹窗</div>
-        <div class="phone-content">
-          <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">① 美团/抖音首单下钟 10 分钟后 · 微信自动推送</div>
-          <div class="wx-card">
-            <div class="wx-head"><strong>隅间 SPA 服务通知</strong><span>刚刚</span></div>
-            <div style="font-size:15px;font-weight:700;margin-bottom:8px;">优惠券到账提醒</div>
-            <div class="wx-row"><span>券名称</span><strong>隅间欢迎再来礼（20元）</strong></div>
-            <div class="wx-row"><span>有效期</span>15 天内有效（小程序下单可用）</div>
-            <div class="wx-row"><span>温馨提示</span>感谢首次光临，下次预约直减 20 元</div>
-            <div style="margin-top:10px;padding-top:8px;border-top:1px solid #f0f0f0;color:var(--brand);font-weight:600;font-size:13px;">点击立即查看券包 ›</div>
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-tab="tab-roadmap"><span class="tab-num">1</span>全链路路线图 & 发券池口径</button>
+      <button class="nav-tab" data-tab="tab-step1"><span class="tab-num">2</span>第1层：扫码上钟即发</button>
+      <button class="nav-tab" data-tab="tab-step2"><span class="tab-num">3</span>第2层：前台看板 & 离店扫码</button>
+      <button class="nav-tab" data-tab="tab-step34"><span class="tab-num">4</span>第3层回家兜底 & 第4层复购唤醒</button>
+      <button class="nav-tab" data-tab="tab-cms"><span class="tab-num">5</span>后台双槽位配置 & 分期规划</button>
+    </div>
+
+    <!-- ==================== TAB 1: ROADMAP & POOL ==================== -->
+    <div class="tab-panel active" id="tab-roadmap">
+      <div class="card">
+        <div class="card-title">
+          <span>一、4 层递进兜底漏斗（从进店到第 30 天）</span>
+          <span class="tag tag-green">前一层已领，后续自动熄灭不打扰</span>
+        </div>
+        <div class="funnel-grid">
+          <div class="funnel-step">
+            <div class="step-head">
+              <span class="tag tag-green">Phase 1 · 主力层</span>
+              <span style="font-size:12px;color:#666;">吃掉 35%~45%</span>
+            </div>
+            <h4>第 1 层：上钟即发</h4>
+            <p>芳疗师引导顾客扫码上钟，登录即判新客、立即发券并弹窗告知（明日起 30 天有效）。</p>
+            <div class="funnel-meta">
+              <div><strong>引导人：</strong>芳疗师</div>
+              <div><strong>操作人：</strong>顾客（扫码上钟）</div>
+              <div><strong>预估量：</strong>~2,200~2,900 人/月</div>
+            </div>
           </div>
 
-          <div style="font-size:12px;color:var(--sub);margin:14px 0 8px;">② 到期前 3 天 · 打开小程序首页弹窗兜底提醒</div>
-          <div class="wx-card" style="background:var(--brand-light);border-color:var(--brand);text-align:center;">
-            <div style="font-size:15px;font-weight:800;color:var(--brand-dark);">⏰ 您的 20 元欢迎再来礼 3 天后过期</div>
-            <div style="font-size:12px;color:var(--sub);margin:6px 0 12px;">系统下单自动抵扣，工作日闲时预约无需排队</div>
-            <button class="primary-btn" style="height:38px;font-size:13px;" onclick="alert('直达选项目下单页')">立即使用</button>
+          <div class="funnel-step">
+            <div class="step-head">
+              <span class="tag tag-green">Phase 1 · 补救层</span>
+              <span style="font-size:12px;color:#666;">再捞 20%~30%</span>
+            </div>
+            <h4>第 2 层：离店扫码</h4>
+            <p>未扫码上钟的离店单，前台看板亮「待领再来礼」轻提示，送客扫立牌 10 秒领券。</p>
+            <div class="funnel-meta">
+              <div><strong>引导人：</strong>前台（看看板提醒）</div>
+              <div><strong>操作人：</strong>顾客（扫门店立牌）</div>
+              <div><strong>预估量：</strong>再捞 ~700~1,200 人/月</div>
+            </div>
+          </div>
+
+          <div class="funnel-step phase2">
+            <div class="step-head">
+              <span class="tag tag-blue">Phase 2 · 长尾层</span>
+              <span style="font-size:12px;color:#666;">再捞 10%~15%</span>
+            </div>
+            <h4>第 3 层：D+1 回家兜底</h4>
+            <p>前两步未领但留有手机号/企微的客人，次日上午自动推短链短信（或企微卡片）领券。</p>
+            <div class="funnel-meta">
+              <div><strong>引导人：</strong>系统自动 / 门店企微</div>
+              <div><strong>操作人：</strong>顾客（点短链直达）</div>
+              <div><strong>预估量：</strong>再捞 ~150~300 人/月</div>
+            </div>
+          </div>
+
+          <div class="funnel-step">
+            <div class="step-head">
+              <span class="tag tag-amber">Phase 1+2 · 转化层</span>
+              <span style="font-size:12px;color:#666;">拉满 1→2 核销</span>
+            </div>
+            <h4>第 4 层：周期复购唤醒</h4>
+            <p>已领券未核销用户，按按摩生理周期推 3 次：D0 到账 → D+14 温和唤醒 → D+27 临期前 3 天。</p>
+            <div class="funnel-meta">
+              <div><strong>触达通道：</strong>微信服务通知（免费）</div>
+              <div><strong>Phase 2 兜底：</strong>未订阅者 D+27 短信</div>
+              <div><strong>终止条件：</strong>核销后立刻停推</div>
+            </div>
           </div>
         </div>
       </div>
 
+      <!-- Interactive Eligibility Checker -->
       <div class="card">
-        <h2 class="card-title">已注册新客（含到店扫码上钟客户）：全自动 0 人工干预</h2>
+        <div class="card-title">
+          <span>二、「发券池」资格总闸与 A/B 互斥验证器（点击模拟 5 种真实轨迹）</span>
+          <span class="tag tag-red">A + B 共享终身限领 1 次总闸</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">
+          总原则：按实际到店顾客账号判定，<strong>每人终身最多领 1 张</strong>。<strong>人群 A</strong>（公域单 + 从未在小程序核销 + 未领过）与 <strong>人群 B</strong>（小程序单 + 全平台历史第 1 次到店 + 未领过）天然互斥，绝不重复发。点击下方按钮体验系统实时判定：
+        </p>
+        <div class="sim-btn-row" id="eligBtns">
+          <button class="sim-btn active" data-case="c1">轨迹1：第1次美团 → 第2次用券来小程序</button>
+          <button class="sim-btn" data-case="c2">轨迹2：第1次小程序 → 第2次买抖音券来</button>
+          <button class="sim-btn" data-case="c3">轨迹3：第1次美团没领 → 第2次抖音扫码</button>
+          <button class="sim-btn" data-case="c4">轨迹4：小程序老客(3次) → 买抖音特价券</button>
+          <button class="sim-btn" data-case="c5">轨迹5：纯小程序首单新客</button>
+        </div>
+        <div class="sim-result" id="eligResult"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: STEP 1 SCAN CLOCK-IN ==================== -->
+    <div class="tab-panel" id="tab-step1">
+      <div class="split-2">
+        <div class="card">
+          <div class="card-title">
+            <span>第 1 层：上钟即发（芳疗师主承接）</span>
+            <span class="tag tag-green">Phase 1 · 预计吃掉 35%~45%</span>
+          </div>
+          <ul class="step-list">
+            <li class="step-item">
+              <div class="step-dot">1</div>
+              <div class="step-content">
+                <div class="role-pills">
+                  <span class="tag tag-green">引导人：芳疗师</span>
+                  <span class="tag tag-blue">操作人：顾客</span>
+                </div>
+                <h5>引导扫码上钟（无硬推销感）</h5>
+                <p>进房间准备服务时，芳疗师自然口播：“您扫一下桌上的码确认上钟，系统会顺便给您发一张下次小程序用的专属再来礼。”</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-dot">2</div>
+              <div class="step-content">
+                <div class="role-pills">
+                  <span class="tag tag-gray">系统自动校验</span>
+                </div>
+                <h5>绑定账号 + 毫秒级查发券池资格</h5>
+                <p>顾客微信一键登录小程序并确认上钟后，系统立即校验该顾客账号是否满足人群 A（美团/抖音单且从未在小程序核销且未领过）。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-dot">3</div>
+              <div class="step-content">
+                <div class="role-pills">
+                  <span class="tag tag-amber">系统自动发券</span>
+                  <span class="tag tag-blue">操作人：顾客</span>
+                </div>
+                <h5>即刻弹窗到账（明日起 30 天内有效）</h5>
+                <p>校验通过立即发放「隅间欢迎再来礼」并弹出大卡片告知，同时引导顺手勾选「到期提醒」（为第 4 层 D+14 / D+27 免费微信推送拿授权）。<strong>明日生效</strong>防止抵扣当次加钟。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-dot">4</div>
+              <div class="step-content">
+                <div class="role-pills">
+                  <span class="tag tag-green">状态同步</span>
+                </div>
+                <h5>发券池出池 + 前台看板自动熄灭提醒</h5>
+                <p>该服务单状态立刻变为「✅ 已领券·待复购」，离店时前台看板显示“已自动领再来礼（无需打扰）”，避免前台二次推销让顾客反感。</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Phone Simulator for Step 1 -->
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="phone-status">
+              <span>14:32</span>
+              <span>隅间小程序 · 扫码上钟</span>
+              <span>5G 100%</span>
+            </div>
+            <div class="phone-nav" id="s1PhoneTitle">扫码确认上钟</div>
+            <div class="phone-body" id="s1PhoneBody"></div>
+          </div>
+          <div class="phone-controls">
+            <button class="btn btn-outline btn-sm" onclick="renderStep1('scan')">重置到扫码上钟</button>
+            <button class="btn btn-primary btn-sm" onclick="renderStep1('popup')">查看即刻发券弹窗</button>
+            <button class="btn btn-outline btn-sm" onclick="renderStep1('wallet')">查看我的券包</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: STEP 2 FRONTDESK & QR ==================== -->
+    <div class="tab-panel" id="tab-step2">
+      <div class="split-2">
+        <!-- Frontdesk Board -->
+        <div>
+          <div class="card" style="padding:16px;">
+            <div class="card-title" style="margin-bottom:10px;">
+              <span>门店前台看板（离店承接视图）</span>
+              <span class="tag tag-amber">仅对「未领券」单亮轻提示</span>
+            </div>
+            <div class="pad-frame">
+              <div class="pad-topbar">
+                <span>隅间前台看板 · 杭州武林广场店</span>
+                <span style="font-size:11.5px;opacity:0.85;">今日待离店服务单</span>
+              </div>
+              <div class="pad-list">
+                <!-- Order 1: Already claimed at clock-in -->
+                <div class="pad-order">
+                  <div class="pad-order-head">
+                    <strong>房间 203 · 小隐 90 分钟（美团单）</strong>
+                    <span class="tag tag-green">已下钟</span>
+                  </div>
+                  <div class="pad-order-meta">芳疗师：林悦 · 顾客：张女士（已扫码上钟）</div>
+                  <div class="pad-tip-box done">
+                    <span>✅ 上钟时已自动发放「欢迎再来礼」，离店无需再引导扫码</span>
+                  </div>
+                </div>
+
+                <!-- Order 2: Interactive target -->
+                <div class="pad-order highlight" id="padTargetOrder">
+                  <div class="pad-order-head">
+                    <strong>房间 106 · 舒压肩颈 60 分钟（抖音单）</strong>
+                    <span class="tag tag-amber">即将离店</span>
+                  </div>
+                  <div class="pad-order-meta">芳疗师：陈敏 · 顾客：未扫码上钟（公域新客）</div>
+                  <div class="pad-tip-box" id="padTargetTip">
+                    <span>🎁 <strong>待领再来礼</strong>：送客喝茶时请引导扫前台立牌领下次专享券</span>
+                    <button class="btn btn-amber btn-sm" onclick="alert('前台参考话术：\n“刚看您今天还没领新客专属再来礼，扫一下桌上的码 10 秒领走，下次小程序约比抖音原价还划算，还能选陈敏老师哦～”')">话术</button>
+                  </div>
+                </div>
+
+                <!-- Order 3: Old customer -->
+                <div class="pad-order">
+                  <div class="pad-order-head">
+                    <strong>房间 301 · 经络推拿 90 分钟（抖音单）</strong>
+                    <span class="tag tag-gray">服务中</span>
+                  </div>
+                  <div class="pad-order-meta">芳疗师：周雪 · 顾客：王先生（小程序老客，历史 4 单）</div>
+                  <div class="pad-tip-box" style="background:#f3f4f6;border-color:#e5e7eb;color:#6b7280;">
+                    <span>不触发欢迎再来礼（老客已自动过滤，防薅羊毛）</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p style="font-size:12px;color:var(--text-secondary);margin-top:10px;">
+              👉 <strong>联动演示</strong>：在右侧手机完成“扫立牌一键授权领券”后，左侧房间 106 的橙色提醒会<strong>实时变绿熄灭</strong>。
+            </p>
+          </div>
+        </div>
+
+        <!-- Phone Simulator for Step 2 -->
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="phone-status">
+              <span>15:40</span>
+              <span>扫门店专属立牌码</span>
+              <span>5G 98%</span>
+            </div>
+            <div class="phone-nav" id="s2PhoneTitle">隅间欢迎再来礼</div>
+            <div class="phone-body" id="s2PhoneBody"></div>
+          </div>
+          <div class="phone-controls">
+            <button class="btn btn-outline btn-sm" onclick="renderStep2('landing')">重置到未登录扫码</button>
+            <button class="btn btn-wx btn-sm" onclick="renderStep2('auth')">模拟一键授权领券</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: STEP 3 & 4 REACH ==================== -->
+    <div class="tab-panel" id="tab-step34">
+      <div class="split-2">
+        <div class="card">
+          <div class="card-title">
+            <span>第 3 层回家兜底 + 第 4 层周期复购唤醒</span>
+            <span class="tag tag-amber">按身体疲劳周期自动把人叫回来</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+            点击下方 4 个时间节点，右侧手机实时预览顾客在不同阶段收到的真实触达体验（微信服务通知 / 短信短链 / 小程序首页弹窗）：
+          </p>
+          <div class="sim-btn-row" id="reachBtns" style="flex-direction:column;align-items:stretch;">
+            <button class="sim-btn active" data-reach="d1_sms" style="text-align:left;">
+              <span class="tag tag-blue" style="margin-right:6px;">第3层 · Phase 2</span>
+              <strong>D+1 上午 10:00（未领券回家兜底）</strong>：带小程序短链的短信自动捞回
+            </button>
+            <button class="sim-btn" data-reach="d0_wx" style="text-align:left;">
+              <span class="tag tag-green" style="margin-right:6px;">第4层 · Phase 1</span>
+              <strong>D0 领券即时（到账确认）</strong>：微信服务通知，留下券包记忆锚点
+            </button>
+            <button class="sim-btn" data-reach="d14_wx" style="text-align:left;">
+              <span class="tag tag-green" style="margin-right:6px;">第4层 · Phase 1</span>
+              <strong>D+14 疲劳回潮（温和唤醒）</strong>：微信订阅消息 + 进小程序首页弹窗
+            </button>
+            <button class="sim-btn" data-reach="d27_urgent" style="text-align:left;">
+              <span class="tag tag-amber" style="margin-right:6px;">第4层 · Phase 1+2</span>
+              <strong>D+27 到期前 3 天（临门一脚）</strong>：微信订阅消息 + 未订阅者短信兜底，一键约上次老师
+            </button>
+          </div>
+
+          <div class="card" style="background:var(--surface-soft);margin-top:14px;margin-bottom:0;padding:14px;">
+            <h5 style="font-size:13.5px;margin-bottom:6px;">为什么 D+14 和 D+27 比 D0 更决定 1→2 复购？</h5>
+            <p style="font-size:12.5px;color:var(--text-secondary);">
+              按摩是低频周期消费，刚按完第 1~3 天身体很轻松，没人会立刻订第二次；真正触发二次消费的是 <strong>2 周后肩颈重新僵硬</strong>，以及 <strong>到期前 3 天“不用就亏了”</strong> 的心理窗口。只要用户核销了这张券，后续提醒自动停止。
+            </p>
+          </div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="phone-status">
+              <span>10:00</span>
+              <span id="s4StatusApp">短信 · 隅间</span>
+              <span>5G 95%</span>
+            </div>
+            <div class="phone-nav" id="s4PhoneTitle">信息</div>
+            <div class="phone-body" id="s4PhoneBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: CMS & PHASE PLAN ==================== -->
+    <div class="tab-panel" id="tab-cms">
+      <div class="split-equal">
+        <div class="card">
+          <div class="card-title">
+            <span>运营后台：门店券包 · 自动化与双槽位配置</span>
+            <span class="tag tag-green">复用现有门店券包菜单</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">
+            门店侧永远只推“一张码、一句话术”；后台按两个槽位独立配置，<strong>第 1 期可先填同一张券快速跑量</strong>，跑满 1 个月看数据后再拆不同面额，无需二次开发。
+          </p>
+
+          <div class="cms-field">
+            <div>
+              <strong style="font-size:13px;">自动发放总开关</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);">开启后，扫码上钟 / 小程序首单下钟自动触发发券池</div>
+            </div>
+            <div class="switch" id="cmsToggle" onclick="this.classList.toggle('off')"></div>
+          </div>
+
+          <div class="cms-field">
+            <div>
+              <strong style="font-size:13px;">槽位 ①：公域转私域券（人群 A）</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);">美团 / 抖音单且从未在小程序核销</div>
+            </div>
+            <select class="cms-select">
+              <option>隅间欢迎再来礼（立减 30 元 · 次日起 30 天）</option>
+              <option>公域专享复购券（满 120 减 35 · 次日起 30 天）</option>
+            </select>
+          </div>
+
+          <div class="cms-field">
+            <div>
+              <strong style="font-size:13px;">槽位 ②：小程序首单再来券（人群 B）</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);">全平台第 1 次到店且直接在小程序下单</div>
+            </div>
+            <select class="cms-select">
+              <option>隅间欢迎再来礼（立减 30 元 · 次日起 30 天 · 一期同券）</option>
+              <option>首单轻享复购券（满 150 减 20 · 次日起 30 天）</option>
+            </select>
+          </div>
+
+          <div class="cms-field">
+            <div>
+              <strong style="font-size:13px;">门店专属离店立牌码（23 家营业店）</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);">复用现有小程序码生成能力，扫码自动归因对应门店</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="alert('已打包下载 23 家门店专属高清立牌二维码（含门牌名称与印刷尺寸标注）！')">一键下载立牌码</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>漏斗监控看板（后台实时归因）</span>
+            <span class="tag tag-amber">按门店定位执行卡点</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>门店</th>
+                <th>进池新客</th>
+                <th>1层上钟</th>
+                <th>2层离店</th>
+                <th>总覆盖率</th>
+                <th>30天核销</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>武林广场店</td>
+                <td>420</td>
+                <td>44%</td>
+                <td>24%</td>
+                <td><strong style="color:var(--brand);">57.4%</strong></td>
+                <td>31.2%</td>
+              </tr>
+              <tr>
+                <td>上城天街店</td>
+                <td>385</td>
+                <td>38%</td>
+                <td>22%</td>
+                <td><strong style="color:var(--brand);">51.6%</strong></td>
+                <td>28.8%</td>
+              </tr>
+              <tr>
+                <td>金沙天街店</td>
+                <td>310</td>
+                <td>18%</td>
+                <td>12%</td>
+                <td><strong style="color:var(--danger);">27.8%</strong></td>
+                <td>26.5%</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="font-size:12px;color:var(--text-secondary);margin-top:10px;">
+            💡 督导一眼就能看出“金沙天街店第 1 层扫码上钟执行率偏低（18%）”，精准辅导门店动作，不再盲目催全品牌。
+          </p>
+        </div>
+      </div>
+
+      <!-- Phase Plan Table -->
+      <div class="card">
+        <div class="card-title">
+          <span>分期落地路线图（不卡外部短信审批，先吃 80% 增量）</span>
+          <span class="tag tag-green">Phase 1 约 4 人天即可上线</span>
+        </div>
         <table>
-          <thead><tr><th>环节</th><th>自动执行规则</th></tr></thead>
+          <thead>
+            <tr>
+              <th style="width:14%;">阶段</th>
+              <th style="width:36%;">上线范围</th>
+              <th style="width:26%;">系统依赖与复用</th>
+              <th style="width:24%;">预期产出</th>
+            </tr>
+          </thead>
           <tbody>
-            <tr><td><strong>触发时机</strong></td><td>美团 / 抖音服务单<strong>下钟完成</strong>（不依赖用户评价，覆盖率 100%）</td></tr>
-            <tr><td><strong>资格防刷</strong></td><td>仅限<strong>从未在隅间小程序核销过服务单</strong>的新客；每人终身限领 1 次；同日多单不重复发；退款单不发</td></tr>
-            <tr><td><strong>通知告知</strong></td><td>复用现有微信到账推送能力；若未关注/未订阅，用户下次打开小程序首页时复用现有首页弹窗补提醒一次</td></tr>
+            <tr>
+              <td><span class="tag tag-green">Phase 1</span><br><strong>立刻推进</strong></td>
+              <td>• 发券池总闸 & A/B 互斥口径<br>• 第 1 层：扫码上钟即发（明日生效）<br>• 第 2 层：前台看板轻提示 + 离店扫立牌<br>• 第 4 层：微信服务通知（D0/D+14/D+27）<br>• 后台双槽位配置 + 立牌码下载</td>
+              <td>全部复用现有小程序领券页、微信订阅消息、小程序码生成与门店券包；<strong>零外部审批阻塞</strong>。</td>
+              <td>公域发券覆盖率 2.56% → <strong>45%~60%</strong>，月增自有复购流水 <strong>12~19 万元</strong>。</td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-blue">Phase 2</span><br><strong>短信就位后挂载</strong></td>
+              <td>• 第 3 层：D+1 留有手机号未领客自动发短链短信<br>• 第 4 层：未勾选微信订阅者，D+27 临期短信兜底</td>
+              <td>待确认乐刻集团营销短信通道 + 运营商报备“隅间”签名模板 + 补接微信短链接口（0.5 天）。</td>
+              <td>全品牌月短信费仅 <strong>100~160 元</strong>，补齐最后 20%~30% 长尾流失。</td>
+            </tr>
           </tbody>
         </table>
       </div>
     </div>
   </div>
 
-  <!-- TAB 3: CMS Config & ROI -->
-  <div id="t3" class="panel">
-    <div class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-label">11 月全品牌新客数</div>
-        <div class="kpi-val">6,403 人</div>
-        <div class="kpi-sub">10 月 7,224 人，稳定进店</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">现状「欢迎再来礼」覆盖率</div>
-        <div class="kpi-val" style="color:var(--red);">2.56%</div>
-        <div class="kpi-sub">11 月仅发 164 张（武林/上城为 0）</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">现状真实核销率</div>
-        <div class="kpi-val" style="color:#007a1c;">69.2%</div>
-        <div class="kpi-sub">剔除金沙异常盲发，91 发 63 消</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">30% 覆盖保守月增量</div>
-        <div class="kpi-val">~9.3 万/月</div>
-        <div class="kpi-sub">1,920 发 × 30% 核销 × 162 元</div>
-      </div>
-    </div>
+  <script>
+    // 1. Main Tab Switching
+    const tabs = document.querySelectorAll('.nav-tab');
+    const panels = document.querySelectorAll('.tab-panel');
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
 
-    <div class="card" style="margin-bottom:16px;">
-      <h2 class="card-title">运营后台配置（复用「营销工具 → 门店券包」区域，棕色主题 #b57950）</h2>
-      <div class="switch-row">
-        <div>
-          <strong>美团/抖音首单下钟自动发放「隅间欢迎再来礼」</strong>
-          <div style="font-size:12px;color:var(--sub);">绑定券中心模板 · 仅限未在小程序核销过的新客 · 终身限 1 次</div>
-        </div>
-        <span class="tag-ok">已开启（全品牌 23 店）</span>
-      </div>
-      <div class="switch-row">
-        <div>
-          <strong>门店专属「离店扫码领券」小程序码</strong>
-          <div style="font-size:12px;color:var(--sub);">按门店生成带 storeId 参数的小程序码，打印摆放前台/茶水台，自动归因至「优惠券发放分析」</div>
-        </div>
-        <button class="primary-btn" style="width:auto;height:34px;padding:0 14px;margin:0;font-size:13px;" onclick="alert('已打包下载 23 家正式营业门店专属离店领券小程序码（含门店名称底图）')">一键下载各店领券码</button>
-      </div>
-    </div>
+    // 2. Eligibility Simulator (Tab 1)
+    const eligCases = {
+      c1: {
+        blocked: false,
+        title: '轨迹 1：第 1 次美团 → 第 2 次用券来小程序（共发 1 张，绝不重复）',
+        html: `
+          <div><strong>• 第 1 次到店（美团单）：</strong>全平台 0 单、小程序 0 单、未领过 → <span class="tag tag-green">命中人群 A</span> → 发 1 张（槽位①），账号永久打标「已领过欢迎再来礼」。</div>
+          <div style="margin-top:6px;"><strong>• 第 2 次到店（小程序核销）：</strong>本次不是美团/抖音（不中 A）；全平台已是第 2 次且已打标「已领过」（不中 B）→ <span class="tag tag-red">双重拦截 · 不再发券</span>。</div>
+        `
+      },
+      c2: {
+        blocked: false,
+        title: '轨迹 2：第 1 次小程序 → 第 2 次买抖音券来（共发 1 张，绝不重复）',
+        html: `
+          <div><strong>• 第 1 次到店（小程序单）：</strong>全平台首次且未领过 → <span class="tag tag-green">命中人群 B</span> → 发 1 张（槽位②），账号永久打标「已领过欢迎再来礼」。</div>
+          <div style="margin-top:6px;"><strong>• 第 2 次到店（抖音团购）：</strong>历史已在小程序核销过 + 已打标「已领过」→ <span class="tag tag-red">双重拦截 · 不再发券</span>。</div>
+        `
+      },
+      c3: {
+        blocked: false,
+        title: '轨迹 3：第 1 次美团拒绝扫码未领 → 第 2 次来抖音扫码上钟（共发 1 张）',
+        html: `
+          <div><strong>• 第 1 次到店（美团单）：</strong>进池但未扫码也未领券（账号未打标）。</div>
+          <div style="margin-top:6px;"><strong>• 第 2 次到店（抖音单）：</strong>本次为公域单 + 历史从未在小程序核销过 + 从未领过 → <span class="tag tag-green">命中人群 A</span> → 给一次洗进私域的机会，发 1 张后永久打标「已领过」。</div>
+        `
+      },
+      c4: {
+        blocked: true,
+        title: '轨迹 4：小程序老客（历史 3 单）→ 今天买抖音特价券来（共发 0 张）',
+        html: `
+          <div><strong>• 本次到店（抖音团购）：</strong>系统查到该顾客账号历史已在小程序核销过 3 单 → 既不满足 A（非小程序新客），也不满足 B（非全平台首单）→ <span class="tag tag-red">拦截 · 0 张</span>，彻底杜绝老客薅新客补贴。</div>
+        `
+      },
+      c5: {
+        blocked: false,
+        title: '轨迹 5：纯小程序首单新客（共发 1 张）',
+        html: `
+          <div><strong>• 第 1 次到店（小程序单）：</strong>全平台首次服务且未领过 → <span class="tag tag-green">命中人群 B</span> → 下钟自动发 1 张（槽位②），直接进入第 4 层 D0/D+14/D+27 复购唤醒，无需门店引导扫码。</div>
+        `
+      }
+    };
 
-    <div class="card">
-      <h2 class="card-title">最小改造范围评估（高度复用现有代码）</h2>
-      <table>
-        <thead><tr><th>端</th><th>复用已有能力</th><th>本次最小新增/改造</th><th>预估工作量</th></tr></thead>
-        <tbody>
-          <tr><td><strong>C 端小程序</strong></td><td>复用现有一键领券页、订阅消息授权工具、首页弹窗</td><td>支持扫码带入门店参数、展示清晰券面、补齐“未登录授权后自动继续领券”</td><td>约 1 人日</td></tr>
-          <tr><td><strong>服务端</strong></td><td>复用现有发券与微信到账推送链路、券中心模板规则</td><td>监听美团/抖音首单下钟完成事件 → 校验新客资格 → 自动调用发券 + 生成门店领券码</td><td>约 1.5–2 人日</td></tr>
-          <tr><td><strong>运营后台</strong></td><td>复用「门店券包」与「优惠券发放分析」</td><td>新增 1 个自动化发放开关配置区 + 各店领券码下载按钮</td><td>约 0.5–1 人日</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<script>
-  function switchTab(id, btn) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    btn.classList.add('active');
-  }
-  function setStep(n) {
-    for (let i = 1; i <= 4; i++) {
-      const el = document.getElementById('st' + i);
-      el.classList.remove('active', 'done');
-      if (i < n) el.classList.add('done');
-      else if (i === n) el.classList.add('active');
+    function renderElig(key) {
+      const c = eligCases[key];
+      const box = document.getElementById('eligResult');
+      box.className = 'sim-result' + (c.blocked ? ' blocked' : '');
+      box.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">${c.title}</div>${c.html}`;
     }
-  }
-  function openLoginSheet() {
-    document.getElementById('loginSheet').classList.add('show');
-    setStep(2);
-  }
-  function closeSheets() {
-    document.getElementById('loginSheet').classList.remove('show');
-    document.getElementById('subSheet').classList.remove('show');
-  }
-  function confirmPhoneAuth() {
-    document.getElementById('loginSheet').classList.remove('show');
-    document.getElementById('subSheet').classList.add('show');
-    setStep(3);
-  }
-  function finishClaim() {
-    closeSheets();
-    document.getElementById('p1-claim-view').style.display = 'none';
-    document.getElementById('p1-success-view').style.display = 'block';
-    setStep(4);
-  }
-  function resetFlow() {
-    closeSheets();
-    document.getElementById('p1-claim-view').style.display = 'block';
-    document.getElementById('p1-success-view').style.display = 'none';
-    setStep(1);
-  }
-</script>
+    document.querySelectorAll('#eligBtns .sim-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#eligBtns .sim-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        renderElig(b.dataset.case);
+      });
+    });
+    renderElig('c1');
+
+    // 3. Step 1 Phone Simulator
+    function renderStep1(state) {
+      const title = document.getElementById('s1PhoneTitle');
+      const body = document.getElementById('s1PhoneBody');
+      if (state === 'scan') {
+        title.textContent = '确认上钟 · 隅间';
+        body.innerHTML = `
+          <div style="background:#fff;border-radius:14px;padding:16px;text-align:center;margin-bottom:12px;">
+            <div style="font-size:12px;color:#666;">杭州武林广场店 · 房间 203</div>
+            <div style="font-size:17px;font-weight:700;margin:6px 0;">小隐舒压 90 分钟</div>
+            <div style="font-size:12.5px;color:var(--brand);background:var(--brand-light);display:inline-block;padding:3px 10px;border-radius:999px;">芳疗师：林悦 · 美团订单核销</div>
+          </div>
+          <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px;font-size:12px;color:#92400e;margin-bottom:16px;">
+            🎁 检测到您是隅间小程序新客，确认上钟后将自动赠送<strong>「欢迎再来礼」30 元专享券</strong>！
+          </div>
+          <button class="btn btn-wx btn-block" onclick="renderStep1('popup')">微信一键登录并确认上钟</button>
+          <p style="font-size:11px;color:#888;text-align:center;margin-top:8px;">上钟即开始计时，享受您的放松时光</p>
+        `;
+      } else if (state === 'popup') {
+        title.textContent = '服务进行中';
+        body.innerHTML = `
+          <div style="background:#fff;border-radius:14px;padding:16px;text-align:center;">
+            <div style="font-size:13px;color:var(--brand);font-weight:700;">● 服务已开始</div>
+            <div style="font-size:28px;font-weight:800;margin:8px 0;">89:58</div>
+            <div style="font-size:12px;color:#666;">林悦老师正在为您服务</div>
+          </div>
+          <div class="phone-modal-mask">
+            <div class="phone-modal">
+              <div style="font-size:12px;color:var(--brand);font-weight:700;">🎉 上钟成功 · 专属好礼已到账</div>
+              <div class="coupon-ticket" style="text-align:left;">
+                <span class="c-badge">明日生效</span>
+                <div class="amount"><span>¥</span>30</div>
+                <div class="c-name">隅间欢迎再来礼</div>
+                <div class="c-rule">限隅间小程序预约使用 · 明日起 30 天内有效</div>
+              </div>
+              <button class="btn btn-primary btn-block" onclick="renderStep1('wallet')">收下好礼并开启到期提醒</button>
+              <div style="font-size:11px;color:#888;margin-top:8px;">开启微信提醒，快过期前会贴心通知您</div>
+            </div>
+          </div>
+        `;
+      } else if (state === 'wallet') {
+        title.textContent = '我的优惠券';
+        body.innerHTML = `
+          <div style="background:var(--wx-light);color:#065f46;font-size:12px;padding:8px 10px;border-radius:10px;margin-bottom:10px;">
+            ✅ 已开启微信到期提醒（D+14 / D+27 自动通知）
+          </div>
+          <div class="coupon-ticket">
+            <span class="c-badge">明日起生效</span>
+            <div class="amount"><span>¥</span>30</div>
+            <div class="c-name">隅间欢迎再来礼（小程序专享）</div>
+            <div class="c-rule">有效期：2026.12.18 - 2027.01.16</div>
+            <div class="c-rule">不可抵扣本次服务，下次小程序预约立减</div>
+          </div>
+          <button class="btn btn-outline btn-block" onclick="renderStep1('scan')" style="margin-top:10px;">返回重新演示</button>
+        `;
+      }
+    }
+    renderStep1('scan');
+
+    // 4. Step 2 Phone + Frontdesk Pad Sync Simulator
+    function renderStep2(state) {
+      const title = document.getElementById('s2PhoneTitle');
+      const body = document.getElementById('s2PhoneBody');
+      const padOrder = document.getElementById('padTargetOrder');
+      const padTip = document.getElementById('padTargetTip');
+
+      if (state === 'landing') {
+        title.textContent = '隅间欢迎再来礼';
+        padOrder.classList.add('highlight');
+        padTip.className = 'pad-tip-box';
+        padTip.innerHTML = `<span>🎁 <strong>待领再来礼</strong>：送客喝茶时请引导扫前台立牌领下次专享券</span>
+          <button class="btn btn-amber btn-sm" onclick="alert('前台参考话术：\\n“刚看您今天还没领新客专属再来礼，扫一下桌上的码 10 秒领走，下次小程序约比抖音原价还划算，还能选陈敏老师哦～”')">话术</button>`;
+
+        body.innerHTML = `
+          <div style="background:linear-gradient(135deg,#21493d,#2f6b58);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px;">
+            <div style="font-size:11.5px;opacity:0.85;">杭州武林广场店 · 离店专享</div>
+            <div style="font-size:18px;font-weight:700;margin-top:4px;">欢迎下次再来隅间放松</div>
+            <div style="font-size:12px;opacity:0.9;margin-top:4px;">小程序预约免等位，还能指定今天喜欢的老师</div>
+          </div>
+          <div class="coupon-ticket">
+            <span class="c-badge">新客专享</span>
+            <div class="amount"><span>¥</span>30</div>
+            <div class="c-name">隅间欢迎再来礼</div>
+            <div class="c-rule">领券后次日起 30 天内有效 · 全门店小程序通用</div>
+          </div>
+          <button class="btn btn-wx btn-block" style="margin-top:12px;" onclick="renderStep2('auth')">手机号一键登录并领取</button>
+          <p style="font-size:11px;color:#888;text-align:center;margin-top:8px;">授权后自动返回本页直接发券，无需二次扫码</p>
+        `;
+      } else if (state === 'auth') {
+        title.textContent = '领取成功';
+        padOrder.classList.remove('highlight');
+        padTip.className = 'pad-tip-box done';
+        padTip.innerHTML = `<span>✅ 顾客已扫立牌领券成功！状态已同步，后续 D+1 短信自动取消</span>`;
+
+        body.innerHTML = `
+          <div style="background:#fff;border-radius:14px;padding:18px 14px;text-align:center;">
+            <div style="font-size:32px;margin-bottom:6px;">🎉</div>
+            <div style="font-size:16px;font-weight:700;color:var(--brand);">领取成功！已存入我的券包</div>
+            <div style="font-size:12px;color:#666;margin-top:4px;">已自动绑定手机号 138****6621（武林广场店归因）</div>
+            <div class="coupon-ticket" style="text-align:left;margin-top:14px;">
+              <span class="c-badge">明日生效</span>
+              <div class="amount"><span>¥</span>30</div>
+              <div class="c-name">隅间欢迎再来礼</div>
+              <div class="c-rule">有效期：明日起 30 天内 · 微信已下发到账通知</div>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="alert('已授权微信订阅消息：D+14 温和提醒 + 到期前 3 天提醒！')">开启券到期前 3 天提醒（推荐）</button>
+            <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="renderStep2('landing')">重置演示</button>
+          </div>
+        `;
+      }
+    }
+    renderStep2('landing');
+
+    // 5. Step 3 & 4 Reach Simulator
+    const reachViews = {
+      d1_sms: {
+        app: '信息 · 1069xxxx',
+        nav: '【隅间】短信通知',
+        html: `
+          <div style="text-align:center;font-size:11px;color:#888;margin-bottom:8px;">次日上午 10:00 · 自动触发（仅未领券且留有手机号）</div>
+          <div class="sms-bubble">
+            【隅间】感谢您昨日光临杭州武林广场店，您的新客专属「欢迎再来礼」（立减30元）尚未领取，点此10秒领走，下次小程序预约立减：<span class="sms-link" onclick="alert('点击短链 → 直接拉起隅间小程序领券页，一键到账！')">https://wxaurl.cn/yjP002</span> 退订回T
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:10px 12px;font-size:12px;color:#555;border:1px solid #e5e7eb;">
+            <strong>系统风控：</strong>仅发 1 次；若顾客昨日已在第 1/2 层领过券，本条短信自动拦截不发送。
+          </div>
+        `
+      },
+      d0_wx: {
+        app: '微信 · 服务通知',
+        nav: '服务通知',
+        html: `
+          <div style="text-align:center;font-size:11px;color:#888;margin-bottom:8px;">领券当下即时送达（免费 · 现有通道）</div>
+          <div class="wx-card">
+            <div class="wx-card-head"><span>隅间 SPA</span><span>刚刚</span></div>
+            <div class="wx-card-title">优惠券到账提醒</div>
+            <div class="wx-row"><span class="k">优惠券名称</span><span class="v">隅间欢迎再来礼（立减30元）</span></div>
+            <div class="wx-row"><span class="k">生效时间</span><span class="v">明日起 30 天内有效</span></div>
+            <div class="wx-row"><span class="k">温馨提示</span><span class="v">尊贵的会员，您的专属权益已到账～点击查看</span></div>
+            <div class="wx-card-foot" onclick="alert('点击微信卡片 → 直达隅间小程序「我的券包」！')"><span>进入小程序查看</span><span>›</span></div>
+          </div>
+        `
+      },
+      d14_wx: {
+        app: '微信 · 服务通知',
+        nav: '服务通知（D+14）',
+        html: `
+          <div style="text-align:center;font-size:11px;color:#888;margin-bottom:8px;">离店第 14 天 · 仅触达仍未核销的顾客</div>
+          <div class="wx-card">
+            <div class="wx-card-head"><span>隅间 SPA</span><span>今天 18:30</span></div>
+            <div class="wx-card-title">专属权益待使用提醒</div>
+            <div class="wx-row"><span class="k">待用好礼</span><span class="v">隅间欢迎再来礼（¥30）</span></div>
+            <div class="wx-row"><span class="k">剩余有效</span><span class="v">还剩 16 天</span></div>
+            <div class="wx-row"><span class="k">贴心建议</span><span class="v">距离上次在武林广场店放松已经2周啦，肩颈需要巩固一下吗？</span></div>
+            <div class="wx-card-foot" onclick="alert('直达小程序预约页，默认选中武林广场店与上次服务的林悦老师！')"><span>一键约上次的老师</span><span>›</span></div>
+          </div>
+        `
+      },
+      d27_urgent: {
+        app: '微信 + 短信兜底',
+        nav: '临期前 3 天提醒（D+27）',
+        html: `
+          <div style="text-align:center;font-size:11px;color:#888;margin-bottom:8px;">到期前 3 天 · 核销转化最高触点</div>
+          <div class="wx-card" style="border-color:#fca5a5;">
+            <div class="wx-card-head"><span>隅间 SPA</span><span style="color:#dc2626;font-weight:600;">3 天后过期</span></div>
+            <div class="wx-card-title">优惠券即将过期提醒</div>
+            <div class="wx-row"><span class="k">即将失效</span><span class="v" style="color:#dc2626;">隅间欢迎再来礼（¥30）</span></div>
+            <div class="wx-row"><span class="k">截止日期</span><span class="v">3 天后 23:59 失效</span></div>
+            <div class="wx-row"><span class="k">使用说明</span><span class="v">小程序预约直接抵扣，点击一键预约不浪费～</span></div>
+            <div class="wx-card-foot" onclick="alert('点击直达小程序下单页，自动勾选 30 元欢迎再来礼！')"><span>立即使用不浪费</span><span>›</span></div>
+          </div>
+          <div class="sms-bubble" style="font-size:11.5px;">
+            <strong>[Phase 2 未订阅微信者短信兜底]</strong><br>
+            【隅间】您的30元「欢迎再来礼」还有3天过期！点击一键约上次的老师：<span class="sms-link">https://wxaurl.cn/yjUse</span> 退订回T
+          </div>
+        `
+      }
+    };
+
+    function renderReach(key) {
+      const v = reachViews[key];
+      document.getElementById('s4StatusApp').textContent = v.app;
+      document.getElementById('s4PhoneTitle').textContent = v.nav;
+      document.getElementById('s4PhoneBody').innerHTML = v.html;
+    }
+    document.querySelectorAll('#reachBtns .sim-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#reachBtns .sim-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        renderReach(b.dataset.reach);
+      });
+    });
+    renderReach('d1_sms');
+  </script>
 </body>
 </html>
