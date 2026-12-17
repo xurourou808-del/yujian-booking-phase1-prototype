@@ -285,6 +285,45 @@
   .overlay-back { border: none; background: transparent; font-size: 15px; color: var(--text); cursor: pointer; padding: 4px 6px; font-weight: 500; }
   .overlay-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
   .overlay-body { flex: 1; overflow-y: auto; padding: 12px 14px 28px; }
+  .overlay-body.split-mode { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+  .course-top-bar { padding: 10px 14px 8px; background: #fff; border-bottom: 1px solid #e9eef6; flex-shrink: 0; }
+  .course-split { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+  .course-side {
+    width: 96px; flex-shrink: 0; background: #f0f5fc; overflow-y: auto; padding-bottom: 24px;
+    border-right: 1px solid #e6edf8;
+  }
+  .course-side::-webkit-scrollbar, .course-main::-webkit-scrollbar { display: none; }
+  .side-cat {
+    width: 100%; border: none; background: transparent; padding: 13px 8px 13px 11px;
+    text-align: left; font-size: 12px; line-height: 1.35; color: var(--text-2);
+    cursor: pointer; position: relative; transition: background .12s;
+  }
+  .side-cat.active {
+    background: #ffffff; color: var(--theme-color); font-weight: 700;
+  }
+  .side-cat.active::before {
+    content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3.5px;
+    border-radius: 0 3px 3px 0; background: var(--theme-color);
+  }
+  .course-main {
+    flex: 1; min-width: 0; background: #ffffff; overflow-y: auto; padding: 10px 11px 28px;
+  }
+  .course-main-head {
+    font-size: 12px; color: var(--text-3); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .compact-course {
+    padding: 10px; border-radius: 12px; border: 1px solid #edf2fa; background: #fafcff;
+    margin-bottom: 9px; cursor: pointer; display: flex; gap: 9px; align-items: flex-start;
+  }
+  .compact-thumb {
+    width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; background: var(--theme-soft-bg);
+    color: var(--theme-color); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700;
+  }
+  .compact-thumb .play { font-size: 13px; line-height: 1; }
+  .compact-thumb .dur { font-size: 9px; margin-top: 2px; opacity: 0.85; }
+  .compact-title { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.38; }
+  .compact-meta { font-size: 11px; color: var(--text-2); margin-top: 5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
   .search-input {
     width: 100%; padding: 9px 14px; border-radius: 12px; border: 1px solid #e1e9f5;
@@ -883,7 +922,7 @@ function renderGrowthPage() {
   return html;
 }
 
-/* 二级详情页 1：全部课程库（搜索 + 9 大分类 + 短视频/文章 + 纯学/含考清晰标识） */
+/* 二级详情页 1：全部课程库（左侧竖排 9 大分类栏 + 右侧独立滚动课程列表） */
 function openCourseLibrary() {
   const roleName = currentRole().roleName;
   const kw = appState.courseKeyword.trim();
@@ -896,45 +935,57 @@ function openCourseLibrary() {
 
   const listHtml = appState.courseKind === 'videos'
     ? (vids.length ? vids.map(v => `
-        <div class="q-card" style="display:flex;align-items:center;gap:11px;cursor:pointer;" onclick="openReelByVideoId('${v.id}')">
-          <div class="learn-thumb"><span class="play">▶</span><span class="dur">${v.duration}</span></div>
-          <div class="learn-body">
-            <div class="learn-title">${escapeHtml(v.title)}</div>
-            <div class="learn-meta">
+        <div class="compact-course" onclick="openReelByVideoId('${v.id}')">
+          <div class="compact-thumb"><span class="play">▶</span><span class="dur">${v.duration}</span></div>
+          <div style="flex:1;min-width:0;">
+            <div class="compact-title">${escapeHtml(v.title)}</div>
+            <div class="compact-meta">
               ${v.isNew ? '<span class="chip chip-new">上新</span>' : ''}
-              <span>${v.category}</span>
               ${v.level==='进阶' ? '<span class="chip chip-purple">进阶</span>' : ''}
               ${getCourseStatusChip(v)}
             </div>
           </div>
         </div>
-      `).join('') : `<div style="text-align:center;color:var(--text-3);padding:32px;font-size:13px;">没有找到匹配的课程</div>`)
+      `).join('') : `<div style="text-align:center;color:var(--text-3);padding:38px 10px;font-size:12.5px;">该分类下暂无课程</div>`)
     : (arts.length ? arts.map(a => `
-        <div class="q-card" style="display:flex;align-items:center;gap:11px;cursor:pointer;" onclick="openArticle('${a.id}')">
-          <div class="learn-thumb"><span class="play" style="font-size:14px;">文</span><span class="dur">文章</span></div>
-          <div class="learn-body">
-            <div class="learn-title">${escapeHtml(a.title)}</div>
-            <div class="learn-meta">
+        <div class="compact-course" onclick="openArticle('${a.id}')">
+          <div class="compact-thumb"><span class="play">文</span><span class="dur">文章</span></div>
+          <div style="flex:1;min-width:0;">
+            <div class="compact-title">${escapeHtml(a.title)}</div>
+            <div class="compact-meta">
               ${a.isNew ? '<span class="chip chip-new">上新</span>' : ''}
-              <span>${a.category}</span>
               ${a.level==='进阶' ? '<span class="chip chip-purple">进阶</span>' : ''}
+              <span>${a.date}</span>
             </div>
           </div>
         </div>
-      `).join('') : `<div style="text-align:center;color:var(--text-3);padding:32px;font-size:13px;">没有找到匹配的文章</div>`);
+      `).join('') : `<div style="text-align:center;color:var(--text-3);padding:38px 10px;font-size:12.5px;">该分类下暂无文章</div>`);
 
+  const count = appState.courseKind === 'videos' ? vids.length : arts.length;
   openOverlay('全部课程', `
-    <input class="search-input" placeholder="搜索课程或文章关键词..." value="${escapeHtml(appState.courseKeyword)}" oninput="appState.courseKeyword=this.value;openCourseLibrary()" />
-    <div class="cat-scroll">
-      ${['全部', ...CATEGORIES].map(c => `<button class="cat-btn ${appState.courseCat===c?'active':''}" onclick="appState.courseCat='${c}';openCourseLibrary()">${c}</button>`).join('')}
+    <div class="course-top-bar">
+      <input class="search-input" style="margin-bottom:8px;" placeholder="搜索课程或文章..." value="${escapeHtml(appState.courseKeyword)}" oninput="appState.courseKeyword=this.value;openCourseLibrary()" />
+      <div class="seg-tabs" style="margin-bottom:0;">
+        <button class="seg-tab ${appState.courseKind==='videos'?'active':''}" onclick="appState.courseKind='videos';openCourseLibrary()">短视频</button>
+        <button class="seg-tab ${appState.courseKind==='articles'?'active':''}" onclick="appState.courseKind='articles';openCourseLibrary()">文章</button>
+        <button class="adv-toggle ${appState.onlyAdvance?'active':''}" onclick="appState.onlyAdvance=!appState.onlyAdvance;openCourseLibrary()">只看进阶</button>
+      </div>
     </div>
-    <div class="seg-tabs">
-      <button class="seg-tab ${appState.courseKind==='videos'?'active':''}" onclick="appState.courseKind='videos';openCourseLibrary()">短视频 (${vids.length})</button>
-      <button class="seg-tab ${appState.courseKind==='articles'?'active':''}" onclick="appState.courseKind='articles';openCourseLibrary()">专业文章 (${arts.length})</button>
-      <button class="adv-toggle ${appState.onlyAdvance?'active':''}" onclick="appState.onlyAdvance=!appState.onlyAdvance;openCourseLibrary()">只看进阶</button>
+    <div class="course-split">
+      <aside class="course-side">
+        ${['全部', ...CATEGORIES].map(c => `
+          <button class="side-cat ${appState.courseCat===c?'active':''}" onclick="appState.courseCat='${c}';openCourseLibrary()">${c}</button>
+        `).join('')}
+      </aside>
+      <section class="course-main">
+        <div class="course-main-head">
+          <span>${appState.courseCat}</span>
+          <span>共 ${count} 项</span>
+        </div>
+        ${listHtml}
+      </section>
     </div>
-    ${listHtml}
-  `);
+  `, true);
 }
 
 /* 二级详情页 2：独立考试中心（清晰区分课后测验 vs 独立测验，支持看课衔接） */
@@ -1049,9 +1100,11 @@ function renderHostContextPage(tabKey) {
   return `<div class="glass-card" style="padding:16px;"><div style="font-weight:700;margin-bottom:6px;">杭州城西银泰店</div><div style="font-size:13px;color:var(--text-2);">本月个人复购率 32% · 点钟 14 次 · 品质账户 98 分</div></div>`;
 }
 
-function openOverlay(title, html) {
+function openOverlay(title, html, splitMode = false) {
   document.getElementById('overlay-title').textContent = title;
-  document.getElementById('overlay-body').innerHTML = html;
+  const body = document.getElementById('overlay-body');
+  body.classList.toggle('split-mode', Boolean(splitMode));
+  body.innerHTML = html;
   document.getElementById('overlay').classList.add('open');
 }
 function closeOverlay() { document.getElementById('overlay').classList.remove('open'); }
