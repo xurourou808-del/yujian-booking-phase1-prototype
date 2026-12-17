@@ -607,11 +607,13 @@
 
     <!-- Navigation Tabs -->
     <div class="nav-tabs" id="navTabs">
-      <button class="nav-tab active" data-tab="tab-roadmap"><span class="tab-num">1</span>全链路路线图 & 发券池口径</button>
-      <button class="nav-tab" data-tab="tab-step1"><span class="tab-num">2</span>第1层：扫码上钟即发</button>
-      <button class="nav-tab" data-tab="tab-step2"><span class="tab-num">3</span>第2层：前台看板 & 离店扫码</button>
-      <button class="nav-tab" data-tab="tab-step34"><span class="tab-num">4</span>第3层回家兜底 & 第4层复购唤醒</button>
-      <button class="nav-tab" data-tab="tab-cms"><span class="tab-num">5</span>后台双槽位配置 & 分期规划</button>
+      <button class="nav-tab active" data-tab="tab-roadmap"><span class="tab-num">1</span>全链路路线图 & 发券池</button>
+      <button class="nav-tab" data-tab="tab-step1"><span class="tab-num">2</span>第1层：扫码上钟</button>
+      <button class="nav-tab" data-tab="tab-step2"><span class="tab-num">3</span>第2层：离店扫码</button>
+      <button class="nav-tab" data-tab="tab-mp-first"><span class="tab-num">4</span>小程序首单触达</button>
+      <button class="nav-tab" data-tab="tab-pad-7d"><span class="tab-num">5</span>前台临期7天列表</button>
+      <button class="nav-tab" data-tab="tab-step34"><span class="tab-num">6</span>回家兜底 & 周期唤醒</button>
+      <button class="nav-tab" data-tab="tab-cms"><span class="tab-num">7</span>后台配置 & 分期</button>
     </div>
 
     <!-- ==================== TAB 1: ROADMAP & POOL ==================== -->
@@ -848,6 +850,155 @@
           <div class="phone-controls">
             <button class="btn btn-outline btn-sm" onclick="renderStep2('landing')">重置到未登录扫码</button>
             <button class="btn btn-wx btn-sm" onclick="renderStep2('auth')">模拟一键授权领券</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3.5: MINIPROGRAM FIRST ORDER ==================== -->
+    <div class="tab-panel" id="tab-mp-first">
+      <div class="split-2">
+        <div class="card">
+          <div class="card-title">
+            <span>小程序首单新客（人群 B）：前置抓授权 + 4 节点触达</span>
+            <span class="tag tag-green">零门店扫码打扰 · 1→2 留存闭环</span>
+          </div>
+          <ul class="step-list">
+            <li class="step-item">
+              <div class="step-dot">1</div>
+              <div class="step-content">
+                <div class="role-pills">
+                  <span class="tag tag-blue">瞬间 1：首次下单支付 / 预约成功页</span>
+                </div>
+                <h5>顺手打包「优惠券到账与临期提醒」订阅</h5>
+                <p>小程序新客下单时，系统原本会拉起服务/预约提醒弹窗，合并打包「优惠券到账与到期提醒」订阅授权，把“没开消息提醒”的比例压到最低。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-dot">2</div>
+              <div class="step-content">
+                <div class="role-pills">
+                  <span class="tag tag-green">瞬间 2：首单下钟完成 / 服务评价页</span>
+                </div>
+                <h5>下钟自动发券（次日起 30 天有效）+ 二次引导授权</h5>
+                <p>全平台首单下钟完成后，系统自动发槽位②券并打标「已领过」。顾客离店查看订单或评价时弹出到账大卡片，未开启提醒者再补引导一次。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-dot">3</div>
+              <div class="step-content">
+                <div class="role-pills">
+                  <span class="tag tag-amber">没开提醒兜底：首页弹窗 + D+23 前台列表</span>
+                </div>
+                <h5>未授权微信通知的双重兜底</h5>
+                <p>• 30 天内只要打开小程序，首页即刻弹「您有 30 元欢迎再来礼待使用」卡片；<br>• 无论是否开启微信提醒，只要到期前 7 天（D+23）仍未核销，全部进入对应门店前台看板「临期 7 天待唤醒列表」由前台温和提醒 1 次。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-dot">4</div>
+              <div class="step-content">
+                <div class="role-pills">
+                  <span class="tag tag-gray">确定时间点节奏</span>
+                </div>
+                <h5>D0 到账 → D+14 (18:00) → D+23 (前台7天列表) → D+27 (18:00 冲刺)</h5>
+                <p>任意时刻回小程序核销，后续所有推送与前台列表项立刻自动消除。</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="phone-status">
+              <span>16:05</span>
+              <span>隅间小程序 · 首单闭环</span>
+              <span>5G 100%</span>
+            </div>
+            <div class="phone-nav" id="mpFirstTitle">支付成功</div>
+            <div class="phone-body" id="mpFirstBody"></div>
+          </div>
+          <div class="phone-controls">
+            <button class="btn btn-primary btn-sm" onclick="renderMpFirst('pay')">① 支付页打包订阅</button>
+            <button class="btn btn-outline btn-sm" onclick="renderMpFirst('rate')">② 下钟评价到账卡</button>
+            <button class="btn btn-outline btn-sm" onclick="renderMpFirst('homepop')">③ 未订阅首页弹窗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3.6: FRONTDESK EXPIRING 7D LIST ==================== -->
+    <div class="tab-panel" id="tab-pad-7d">
+      <div class="card">
+        <div class="card-title">
+          <span>门店前台看板新增：「临期 7 天待唤醒列表」（D+23 · 全量覆盖）</span>
+          <span class="tag tag-amber">到期前 7 天未核销全量进入 · 提前覆盖 1 个完整周末</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+          <strong>规则说明：</strong>所有归属本门店的「欢迎再来礼」（含小程序首单 + 美团/抖音新客），只要距离过期 <strong>≤ 7 天（D+23 ~ D+29）且尚未核销</strong>，无论顾客是否开启微信提醒，<strong>全部自动进入本列表</strong>。系统标注「未开启微信提醒」方便前台优先处理；建议门店在每日非高峰时段（11:00~12:00 / 14:00~15:30）通过企微/微信温和提醒，<strong>每张券人工最多提醒 1 次</strong>，顾客核销后自动移出。
+        </p>
+
+        <div class="pad-frame">
+          <div class="pad-topbar">
+            <span>隅间前台看板 · 杭州武林广场店 · 临期 7 天待唤醒（共 <span id="pad7dRemain">3</span> 人待提醒）</span>
+            <span style="font-size:11.5px;opacity:0.9;">推荐处理时段：每日 11:00~12:00 / 14:00~15:30</span>
+          </div>
+          <div class="pad-list" id="pad7dList">
+            <div class="pad-order highlight" id="wItem1">
+              <div class="pad-order-head">
+                <div>
+                  <strong>林女士 · 138****4910</strong>
+                  <span class="tag tag-blue" style="margin-left:6px;">小程序首单</span>
+                  <span class="tag tag-red" style="margin-left:4px;">未开启微信提醒 · 优先</span>
+                </div>
+                <span class="tag tag-amber">还剩 7 天过期</span>
+              </div>
+              <div class="pad-order-meta">上次到店：23 天前 · 小隐舒压 90 分钟 · 上次芳疗师：<strong>林悦</strong> · 券面额：30 元欢迎再来礼</div>
+              <div class="pad-tip-box" id="wTip1">
+                <span>💡 未开启微信通知，建议优先企微/微信发送温和提醒（周末前可帮约林悦老师）</span>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                  <button class="btn btn-outline btn-sm" onclick="copyWakeScript('林女士','林悦',7)">复制话术</button>
+                  <button class="btn btn-primary btn-sm" onclick="markReminded(1)">标记已提醒</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pad-order highlight" id="wItem2">
+              <div class="pad-order-head">
+                <div>
+                  <strong>周先生 · 159****8823</strong>
+                  <span class="tag tag-amber" style="margin-left:6px;">抖音新客</span>
+                  <span class="tag tag-red" style="margin-left:4px;">未开启微信提醒 · 优先</span>
+                </div>
+                <span class="tag tag-amber">还剩 5 天过期</span>
+              </div>
+              <div class="pad-order-meta">上次到店：25 天前 · 舒压肩颈 60 分钟 · 上次芳疗师：<strong>陈敏</strong> · 券面额：30 元欢迎再来礼</div>
+              <div class="pad-tip-box" id="wTip2">
+                <span>💡 离店扫码领券后未勾选订阅，请企微/微信温和提醒一次</span>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                  <button class="btn btn-outline btn-sm" onclick="copyWakeScript('周先生','陈敏',5)">复制话术</button>
+                  <button class="btn btn-primary btn-sm" onclick="markReminded(2)">标记已提醒</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pad-order" id="wItem3">
+              <div class="pad-order-head">
+                <div>
+                  <strong>张女士 · 136****2015</strong>
+                  <span class="tag tag-green" style="margin-left:6px;">美团新客</span>
+                  <span class="tag tag-green" style="margin-left:4px;">已开启微信提醒</span>
+                </div>
+                <span class="tag tag-amber">还剩 6 天过期</span>
+              </div>
+              <div class="pad-order-meta">上次到店：24 天前 · 精油 SPA 90 分钟 · 上次芳疗师：<strong>周雪</strong> · 券面额：30 元欢迎再来礼</div>
+              <div class="pad-tip-box" id="wTip3" style="background:#f8fafc;border-color:#cbd5e1;color:#334155;">
+                <span>已触发过 D+14 微信通知暂未下单，全量覆覆盖兜底：可轻问候一次</span>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                  <button class="btn btn-outline btn-sm" onclick="copyWakeScript('张女士','周雪',6)">复制话术</button>
+                  <button class="btn btn-primary btn-sm" onclick="markReminded(3)">标记已提醒</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1303,6 +1454,86 @@
     });
     renderReach('d1_sms');
 
+    // 5.5 Miniprogram First Order Simulator & Frontdesk 7D Expiring List
+    function renderMpFirst(state) {
+      const title = document.getElementById('mpFirstTitle');
+      const body = document.getElementById('mpFirstBody');
+      if (state === 'pay') {
+        title.textContent = '支付与预约成功';
+        body.innerHTML = `
+          <div style="background:#fff;border-radius:14px;padding:18px 14px;text-align:center;margin-bottom:12px;">
+            <div style="font-size:28px;color:var(--wx);margin-bottom:4px;">✅</div>
+            <div style="font-size:16px;font-weight:700;">首次预约成功</div>
+            <div style="font-size:12px;color:#666;margin-top:4px;">杭州武林广场店 · 小隐舒压 90 分钟</div>
+          </div>
+          <div style="background:#fff;border:1.5px solid var(--brand);border-radius:14px;padding:14px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">开启微信消息提醒（建议全部勾选）</div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:8px;">
+              <input type="checkbox" checked /> 预约到店与服务变更通知
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:12px;color:var(--brand);font-weight:600;">
+              <input type="checkbox" checked /> 🎁 首单「欢迎再来礼」到账与到期提醒
+            </label>
+            <button class="btn btn-wx btn-block" onclick="renderMpFirst('rate')">允许以上通知</button>
+          </div>
+        `;
+      } else if (state === 'rate') {
+        title.textContent = '服务已完成 · 评价';
+        body.innerHTML = `
+          <div style="background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;text-align:center;">
+            <div style="font-size:13px;color:#666;">本次服务已完成 · 芳疗师林悦</div>
+            <div style="font-size:18px;margin-top:4px;">⭐⭐⭐⭐⭐</div>
+          </div>
+          <div style="background:#fff;border-radius:14px;padding:14px;border:1.5px solid #f3d28c;">
+            <div style="font-size:12.5px;font-weight:700;color:#b45309;">🎉 感谢首次光临，专属再来礼已自动到账</div>
+            <div class="coupon-ticket">
+              <span class="c-badge">明日生效</span>
+              <div class="amount"><span>¥</span>30</div>
+              <div class="c-name">隅间欢迎再来礼（首单专享）</div>
+              <div class="c-rule">明日起 30 天内有效 · 下次小程序预约立减</div>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="renderMpFirst('homepop')">收下好礼（未授权者顺手开提醒）</button>
+          </div>
+        `;
+      } else if (state === 'homepop') {
+        title.textContent = '隅间首页（兜底弹窗）';
+        body.innerHTML = `
+          <div style="background:#e5e7eb;border-radius:12px;height:140px;display:flex;align-items:center;justify-content:center;color:#666;font-size:12px;">隅间小程序首页背景</div>
+          <div class="phone-modal-mask">
+            <div class="phone-modal">
+              <div style="font-size:12px;color:#b45309;font-weight:700;">⏰ 未开微信提醒兜底 · 首页强提示</div>
+              <div style="font-size:15px;font-weight:700;margin-top:4px;">您有一张欢迎再来礼待使用</div>
+              <div class="coupon-ticket" style="text-align:left;">
+                <span class="c-badge">还剩 16 天</span>
+                <div class="amount"><span>¥</span>30</div>
+                <div class="c-name">隅间欢迎再来礼</div>
+                <div class="c-rule">距离上次放松已 2 周，点击一键约林悦老师</div>
+              </div>
+              <button class="btn btn-primary btn-block" onclick="renderMpFirst('pay')">立即预约使用</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+    renderMpFirst('pay');
+
+    let pad7dCount = 3;
+    function copyWakeScript(name, artisan, days) {
+      alert(`已复制温和话术（可直接粘贴到企微/微信）：\n\n“${name}您好呀，上次在隅间武林广场店体验还舒服吗？看到系统里给您留的 30 元「欢迎再来礼」还有 ${days} 天就过期啦，不用有点可惜～这周如果想来放松，可以直接小程序预约抵扣，需要的话我也可以提前帮您看下${artisan}老师的空档哦。”`);
+    }
+    function markReminded(id) {
+      const card = document.getElementById('wItem' + id);
+      const tip = document.getElementById('wTip' + id);
+      if (card.dataset.done === '1') return;
+      card.dataset.done = '1';
+      card.classList.remove('highlight');
+      card.style.opacity = '0.72';
+      tip.className = 'pad-tip-box done';
+      tip.innerHTML = '<span>✅ 前台已提醒（每张券人工最多提醒 1 次，已自动移出待办）</span>';
+      pad7dCount = Math.max(0, pad7dCount - 1);
+      document.getElementById('pad7dRemain').textContent = pad7dCount;
+    }
+
     // 6. Optional URL params for direct deep-linking & clean screenshots
     (function applyQueryParams() {
       const sp = new URLSearchParams(window.location.search);
@@ -1313,6 +1544,7 @@
       }
       if (sp.get('s1')) renderStep1(sp.get('s1'));
       if (sp.get('s2')) renderStep2(sp.get('s2'));
+      if (sp.get('mp')) renderMpFirst(sp.get('mp'));
       if (sp.get('reach')) {
         const rb = document.querySelector(`#reachBtns .sim-btn[data-reach="${sp.get('reach')}"]`);
         if (rb) rb.click();
