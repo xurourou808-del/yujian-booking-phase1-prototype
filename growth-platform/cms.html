@@ -594,6 +594,7 @@ const state = {
   tasks: [
     {
       id: 'T01',
+      sceneType: '在职持续学习',
       title: '1 月新品热石专项课考（视频 + 独立考卷）',
       category: '项目交付技术',
       roles: ['芳疗师', '主理人（技师长）', '前台'],
@@ -618,6 +619,7 @@ const state = {
     },
     {
       id: 'T02',
+      sceneType: '在职持续学习',
       title: '人体肌肉解剖看图识别考核（首批乐刻课考）',
       category: '人体专业知识',
       roles: ['芳疗师', '主理人（技师长）'],
@@ -639,22 +641,40 @@ const state = {
     },
     {
       id: 'T03',
-      title: '前台接待、闻香引导与留资规范考核',
-      category: '用户需求与沟通',
-      roles: ['前台'],
-      dateRange: '2026-12-20 ~ 2027-01-28',
-      targetCount: 16,
-      doneCount: 12,
-      passCount: 11,
+      sceneType: '入职前期培训',
+      title: '新员工入职前期通关包（四款精油 + 服务红线 + 岗前测验）',
+      category: '服务风险管理',
+      roles: ['芳疗师', '前台'],
+      dateRange: '入职后下店前完成',
+      targetCount: 12,
+      doneCount: 9,
+      passCount: 8,
       stores: [
-        { store: '杭州城西银泰店', target: 4, done: 4, pass: 4 },
-        { store: '杭州宝龙城店', target: 4, done: 3, pass: 3 },
-        { store: '杭州湖滨银泰店', target: 4, done: 3, pass: 2 },
-        { store: '上海静安大悦城店', target: 4, done: 2, pass: 2 }
+        { store: '培训校 · 杭州班', target: 8, done: 6, pass: 6 },
+        { store: '培训校 · 上海班', target: 4, done: 3, pass: 2 }
       ],
       records: [
-        { name: '小雅', store: '杭州城西银泰店', role: '前台', videoProgress: '100%', score: 90, passed: '已通过', finishedAt: '2026-12-17 10:02' },
-        { name: '周周', store: '杭州湖滨银泰店', role: '前台', videoProgress: '100%', score: 75, passed: '未通过', finishedAt: '2026-12-17 14:00' }
+        { name: '新芳疗师小宁', store: '培训校 · 杭州班', role: '芳疗师', videoProgress: '100%', score: 92, passed: '已通过', finishedAt: '2026-12-17 10:02' },
+        { name: '新前台小乔', store: '培训校 · 杭州班', role: '前台', videoProgress: '50%', score: null, passed: '未开始', finishedAt: '--' }
+      ]
+    },
+    {
+      id: 'T04',
+      sceneType: '定向复训',
+      title: '【定向复训】力度沟通与二次确认纠偏（指定 3 人）',
+      category: '用户需求与沟通',
+      roles: ['芳疗师'],
+      dateRange: '2026-12-17 ~ 2026-12-20',
+      targetCount: 3,
+      doneCount: 1,
+      passCount: 1,
+      stores: [
+        { store: '杭州城西银泰店', target: 1, done: 0, pass: 0 },
+        { store: '杭州湖滨银泰店', target: 2, done: 1, pass: 1 }
+      ],
+      records: [
+        { name: '天天', store: '杭州城西银泰店', role: '芳疗师', videoProgress: '0%', score: null, passed: '未开始', finishedAt: '--' },
+        { name: '安安', store: '杭州湖滨银泰店', role: '芳疗师', videoProgress: '100%', score: 95, passed: '已通过', finishedAt: '2026-12-17 14:12' }
       ]
     }
   ],
@@ -970,20 +990,23 @@ function renderTasks() {
   return `
     <div class="page-header">
       <div>
-        <div class="page-title">限时任务与完成追踪（1.0 极简实用版）</div>
-        <div class="page-desc">聚焦「任务完成汇总 + 各门店完成率 + 个人明细查看与 Excel/CSV 导出」，不做重型漏斗看板与自动弹窗催办</div>
+        <div class="page-title">限时任务与完成追踪（4 大场景统一分发 · 1.0 极简实用版）</div>
+        <div class="page-desc">同一套内容库按「入职前期培训 / 在职持续学习 / 定向复训」下发任务，支持门店汇总与个人明细导出（个人进阶为自主选学，不设强制任务）</div>
       </div>
+      <button class="btn btn-primary" onclick="openNewTaskModal()">+ 新建任务 / 指派定向复训</button>
     </div>
     <div class="card">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>限时任务名称</th><th>分类</th><th>适用角色</th><th>考核起止时间</th><th>完成进度</th><th>考试通过率</th><th>操作</th></tr></thead>
+          <thead><tr><th>任务场景</th><th>限时任务名称</th><th>分类</th><th>适用角色</th><th>考核起止时间</th><th>完成进度</th><th>考试通过率</th><th>操作</th></tr></thead>
           <tbody>
             ${state.tasks.map(t => {
               const donePct = Math.round(t.doneCount / t.targetCount * 100);
               const passPct = Math.round(t.passCount / t.targetCount * 100);
+              const sCls = t.sceneType === '定向复训' ? 'tag-danger' : t.sceneType === '入职前期培训' ? 'tag-info' : 'tag-primary';
               return `
                 <tr>
+                  <td><span class="tag ${sCls}">${escapeHtml(t.sceneType || '在职持续学习')}</span></td>
                   <td style="font-weight:600;">${escapeHtml(t.title)}</td>
                   <td><span class="tag tag-primary">${escapeHtml(t.category)}</span></td>
                   <td>${roleTags(t.roles)}</td>
@@ -1488,6 +1511,40 @@ function saveAnnouncement() {
   });
   closeModal();
   showToast('公告已发送至所选角色的移动端');
+  render();
+}
+
+function openNewTaskModal() {
+  openModal('新建学习任务 / 指派定向复训', `
+    <div class="form-row"><label class="form-label">任务场景 *</label><select id="nt-scene" class="select" style="width:100%;"><option>在职持续学习</option><option>入职前期培训</option><option>定向复训</option></select></div>
+    <div class="form-row"><label class="form-label">任务名称 *</label><input id="nt-title" class="input" style="width:100%;" placeholder="例如：【定向复训】热石试温红线补训（指定2人）" /></div>
+    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div><label class="form-label">所属 9 大分类</label><select id="nt-cat" class="select" style="width:100%;">${CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div><label class="form-label">截止时间</label><input id="nt-date" class="input" value="2026-12-25" style="width:100%;" /></div>
+    </div>
+    <div class="form-row"><label class="form-label">指派方式</label><div class="form-hint">在职/入职场景按岗位与门店批量匹配；定向复训支持按姓名精准勾选个人，并自动同步发送移动端「复训通知」。</div></div>
+  `, `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="saveNewTask()">确认下发</button>
+  `);
+}
+
+function saveNewTask() {
+  const title = document.getElementById('nt-title').value.trim();
+  if (!title) return showToast('请填写任务名称');
+  state.tasks.unshift({
+    id: 'T0' + (state.tasks.length + 1),
+    sceneType: document.getElementById('nt-scene').value,
+    title,
+    category: document.getElementById('nt-cat').value,
+    roles: ['芳疗师'],
+    dateRange: '2026-12-17 ~ ' + (document.getElementById('nt-date').value.trim() || '2026-12-25'),
+    targetCount: 5, doneCount: 0, passCount: 0,
+    stores: [{ store: '杭州城西银泰店', target: 5, done: 0, pass: 0 }],
+    records: [{ name: '天天', store: '杭州城西银泰店', role: '芳疗师', videoProgress: '0%', score: null, passed: '未开始', finishedAt: '--' }]
+  });
+  closeModal();
+  showToast('任务已下发并同步触达对应员工移动端');
   render();
 }
 
