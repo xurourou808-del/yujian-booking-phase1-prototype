@@ -984,54 +984,58 @@ function renderGrowthPage() {
   return html;
 }
 
-/* 二级详情页 1：全部课程库（左侧竖排 9 大分类栏 + 右侧独立滚动课程列表） */
+/* 二级详情页 1：全部课程库（顶部搜索 + 左侧竖排 9 大分类 + 右侧统一课程列表，不按载体硬切） */
 function openCourseLibrary() {
   const roleName = currentRole().roleName;
   const kw = appState.courseKeyword.trim();
   const matchCat = (c) => appState.courseCat === '全部' || c === appState.courseCat;
-  const matchAdv = (lv) => !appState.onlyAdvance || lv === '进阶';
   const matchKw = (t) => !kw || t.includes(kw);
 
-  const vids = DATA.videos.filter(v => v.roles.includes(roleName) && matchCat(v.category) && matchAdv(v.level) && matchKw(v.title));
-  const arts = DATA.articles.filter(a => a.roles.includes(roleName) && matchCat(a.category) && matchAdv(a.level) && matchKw(a.title));
+  const items = [
+    ...DATA.videos
+      .filter(v => v.roles.includes(roleName) && matchCat(v.category) && matchKw(v.title))
+      .map(v => ({ kind: 'video', data: v })),
+    ...DATA.articles
+      .filter(a => a.roles.includes(roleName) && matchCat(a.category) && matchKw(a.title))
+      .map(a => ({ kind: 'article', data: a }))
+  ];
 
-  const listHtml = appState.courseKind === 'videos'
-    ? (vids.length ? vids.map(v => `
+  const listHtml = items.length ? items.map(item => {
+    if (item.kind === 'video') {
+      const v = item.data;
+      return `
         <div class="compact-course" onclick="openReelByVideoId('${v.id}')">
           <div class="compact-thumb"><span class="play">▶</span><span class="dur">${v.duration}</span></div>
           <div style="flex:1;min-width:0;">
             <div class="compact-title">${escapeHtml(v.title)}</div>
             <div class="compact-meta">
-              ${v.isNew ? '<span class="chip chip-new">上新</span>' : ''}
+              ${v.isNew ? '<span class="chip chip-new">新</span>' : ''}
               ${v.level==='进阶' ? '<span class="chip chip-purple">进阶</span>' : ''}
               ${getCourseStatusChip(v)}
             </div>
           </div>
         </div>
-      `).join('') : `<div style="text-align:center;color:var(--text-3);padding:38px 10px;font-size:12.5px;">该分类下暂无课程</div>`)
-    : (arts.length ? arts.map(a => `
-        <div class="compact-course" onclick="openArticle('${a.id}')">
-          <div class="compact-thumb"><span class="play">文</span><span class="dur">文章</span></div>
-          <div style="flex:1;min-width:0;">
-            <div class="compact-title">${escapeHtml(a.title)}</div>
-            <div class="compact-meta">
-              ${a.isNew ? '<span class="chip chip-new">上新</span>' : ''}
-              ${a.level==='进阶' ? '<span class="chip chip-purple">进阶</span>' : ''}
-              <span>${a.date}</span>
-            </div>
+      `;
+    }
+    const a = item.data;
+    return `
+      <div class="compact-course" onclick="openArticle('${a.id}')">
+        <div class="compact-thumb"><span class="play">文</span><span class="dur">图文</span></div>
+        <div style="flex:1;min-width:0;">
+          <div class="compact-title">${escapeHtml(a.title)}</div>
+          <div class="compact-meta">
+            ${a.isNew ? '<span class="chip chip-new">新</span>' : ''}
+            ${a.level==='进阶' ? '<span class="chip chip-purple">进阶</span>' : ''}
+            <span>${a.date}</span>
           </div>
         </div>
-      `).join('') : `<div style="text-align:center;color:var(--text-3);padding:38px 10px;font-size:12.5px;">该分类下暂无文章</div>`);
+      </div>
+    `;
+  }).join('') : `<div style="text-align:center;color:var(--text-3);padding:38px 10px;font-size:12.5px;">该分类下暂无课程</div>`;
 
-  const count = appState.courseKind === 'videos' ? vids.length : arts.length;
   openOverlay('全部课程', `
     <div class="course-top-bar">
-      <input class="search-input" style="margin-bottom:8px;" placeholder="搜索课程或文章..." value="${escapeHtml(appState.courseKeyword)}" oninput="appState.courseKeyword=this.value;openCourseLibrary()" />
-      <div class="seg-tabs" style="margin-bottom:0;">
-        <button class="seg-tab ${appState.courseKind==='videos'?'active':''}" onclick="appState.courseKind='videos';openCourseLibrary()">短视频</button>
-        <button class="seg-tab ${appState.courseKind==='articles'?'active':''}" onclick="appState.courseKind='articles';openCourseLibrary()">文章</button>
-        <button class="adv-toggle ${appState.onlyAdvance?'active':''}" onclick="appState.onlyAdvance=!appState.onlyAdvance;openCourseLibrary()">只看进阶</button>
-      </div>
+      <input class="search-input" style="margin-bottom:0;" placeholder="搜索课程..." value="${escapeHtml(appState.courseKeyword)}" oninput="appState.courseKeyword=this.value;openCourseLibrary()" />
     </div>
     <div class="course-split">
       <aside class="course-side">
@@ -1042,7 +1046,7 @@ function openCourseLibrary() {
       <section class="course-main">
         <div class="course-main-head">
           <span>${appState.courseCat}</span>
-          <span>共 ${count} 项</span>
+          <span>共 ${items.length} 节</span>
         </div>
         ${listHtml}
       </section>
