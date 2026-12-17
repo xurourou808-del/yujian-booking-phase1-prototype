@@ -773,7 +773,6 @@ function renderGrowthPage() {
 
   const newVideos = visibleVideos.filter(v => v.isNew).slice(0, 3);
   const pendingExams = visibleExams.filter(e => !appState.examScores[e.id]?.passed);
-  const featuredExams = visibleExams.slice(0, 2);
 
   let html = '';
 
@@ -859,7 +858,7 @@ function renderGrowthPage() {
     </div>
   `;
 
-  // 3. 最新上新 (Only latest 2-3 new courses, click "全部课程 ›" for full catalog!)
+  // 3. 最新上新 (Only latest 3 new courses, no duplicate exam list on main page!)
   html += `
     <div class="sec-head">
       <h2>最新上新</h2>
@@ -879,30 +878,6 @@ function renderGrowthPage() {
         </div>
       </div>
     `).join('')}
-  `;
-
-  // 4. 近期考试 (Clear separation from courses!)
-  html += `
-    <div class="sec-head">
-      <h2>近期考试</h2>
-      <button class="sec-link" onclick="openExamCenter()">全部考试 ›</button>
-    </div>
-    ${featuredExams.map(e => {
-      const rec = appState.examScores[e.id];
-      return `
-        <div class="glass-card learn-card" onclick="openExam('${e.id}')">
-          <div class="learn-thumb"><span class="play" style="font-size:14px;">考</span><span class="dur">${e.questions.length}题</span></div>
-          <div class="learn-body">
-            <div class="learn-title">${escapeHtml(e.title)}</div>
-            <div class="learn-meta">
-              <span class="chip chip-theme">${e.videoId ? '课后测验' : '独立测验'}</span>
-              <span>截止 ${e.deadline}</span>
-              <span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-warn'}">${rec?(rec.passed?`${rec.score}分`:`未通过`):'去答题'}</span>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('')}
   `;
 
   return html;
