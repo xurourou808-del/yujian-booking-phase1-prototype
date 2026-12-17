@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>隅间「欢迎再来礼」自动化发放与离店扫码领券 · 交互原型（非生产实现）</title>
+<style>
+  :root {
+    --bg: #f5f3f0;
+    --card: #ffffff;
+    --text: #1f2329;
+    --sub: #646a73;
+    --border: #e6e2dc;
+    --brand: #b57950;
+    --brand-dark: #8f5b38;
+    --brand-light: #fbf6f2;
+    --green: #07c160;
+    --red: #cf1322;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .banner {
+    background: #1d2129;
+    color: #fff;
+    padding: 10px 20px;
+    font-size: 13px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 8px;
+  }
+  .container {
+    max-width: 1120px;
+    margin: 20px auto 48px;
+    padding: 0 16px;
+  }
+  .tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #1f2329;
+    color: #fff;
+    border-color: #1f2329;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .grid-phone {
+    display: grid;
+    grid-template-columns: 375px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 840px) {
+    .grid-phone { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Phone frame */
+  .phone {
+    width: 375px;
+    max-width: 100%;
+    margin: 0 auto;
+    background: #f7f4f0;
+    border: 10px solid #1d2129;
+    border-radius: 34px;
+    overflow: hidden;
+    position: relative;
+    min-height: 640px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.14);
+  }
+  .phone-top {
+    background: #fff;
+    padding: 14px 16px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 15px;
+    border-bottom: 1px solid #eee;
+  }
+  .phone-content {
+    flex: 1;
+    padding: 16px;
+    position: relative;
+  }
+  .hero-box {
+    background: linear-gradient(155deg, #b57950 0%, #8c5633 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 20px 18px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .store-pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .coupon-ticket {
+    background: #fff;
+    color: var(--text);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+  }
+  .ticket-left {
+    min-width: 82px;
+    text-align: center;
+    border-right: 1px dashed #e5e6eb;
+    padding-right: 12px;
+    color: var(--red);
+  }
+  .ticket-val { font-size: 28px; font-weight: 800; line-height: 1.1; }
+  .ticket-cond { font-size: 11px; color: var(--sub); margin-top: 4px; }
+  .ticket-title { font-size: 15px; font-weight: 700; }
+  .ticket-meta { font-size: 12px; color: var(--sub); margin-top: 4px; }
+
+  .primary-btn {
+    width: 100%;
+    height: 46px;
+    border: none;
+    border-radius: 8px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .primary-btn:hover { background: var(--brand-dark); }
+  .ghost-btn {
+    width: 100%;
+    height: 40px;
+    border: 1px solid var(--brand);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--brand);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  /* Bottom sheet inside phone */
+  .sheet-mask {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.48);
+    align-items: flex-end;
+    z-index: 10;
+  }
+  .sheet-mask.show { display: flex; }
+  .sheet {
+    width: 100%;
+    background: #fff;
+    border-radius: 18px 18px 0 0;
+    padding: 20px 18px 24px;
+  }
+  .sheet-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .sheet-sub { font-size: 13px; color: var(--sub); margin-bottom: 16px; }
+  .wx-btn {
+    width: 100%;
+    height: 44px;
+    border: none;
+    border-radius: 8px;
+    background: var(--green);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Stepper */
+  .step-list { list-style: none; padding: 0; margin: 0; }
+  .step-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .step-item.active {
+    background: var(--brand-light);
+    border-color: var(--brand);
+    font-weight: 600;
+  }
+  .step-item.done {
+    background: #f0fff4;
+    border-color: #95de64;
+  }
+
+  /* WeChat notification mock */
+  .wx-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid #e5e6eb;
+    margin-bottom: 12px;
+  }
+  .wx-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--sub);
+    margin-bottom: 8px;
+  }
+  .wx-row { font-size: 13px; margin-bottom: 4px; }
+  .wx-row span { color: var(--sub); display: inline-block; width: 72px; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 720px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .kpi {
+    background: var(--brand-light);
+    border: 1px solid #ead8c9;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .kpi-label { font-size: 12px; color: var(--sub); }
+  .kpi-val { font-size: 22px; font-weight: 800; color: var(--brand-dark); margin-top: 4px; }
+  .kpi-sub { font-size: 11px; color: var(--sub); margin-top: 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #fafafa; color: var(--sub); font-weight: 600; }
+  .switch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: #fafafa;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .tag-ok { background: #e8ffea; color: #007a1c; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <div>
+    <span class="badge">原型 / 演示 / 非生产实现</span>
+    <strong>P002 · 「欢迎再来礼」自动化发放与离店扫码一键领券</strong>（目标：将新客发券覆盖率从 2.56% 提至 30%+）
+  </div>
+  <div style="opacity:.85;">复用现有 couponCollection 领券页与门店券包</div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('t1', this)">① 未注册新客：离店扫码一键注册领券（可点演示）</button>
+    <button class="tab-btn" onclick="switchTab('t2', this)">② 已注册新客：下钟自动发券 + 双重告知</button>
+    <button class="tab-btn" onclick="switchTab('t3', this)">③ 运营后台配置 & ROI 账本与改造范围</button>
+  </div>
+
+  <!-- TAB 1: Unregistered scan flow -->
+  <div id="t1" class="panel active">
+    <div class="grid-phone">
+      <div class="phone">
+        <div class="phone-top">隅间 · 欢迎再来礼</div>
+        <div class="phone-content">
+          <div id="p1-claim-view">
+            <div class="hero-box">
+              <div class="store-pill">📍 隅间武林广场店 · 离店专享</div>
+              <div style="font-size:19px;font-weight:800;">感谢光临，送您一份下次再来礼</div>
+              <div style="font-size:12px;opacity:.9;margin-top:4px;">小程序预约下单自动抵扣，15 天内有效</div>
+              <div class="coupon-ticket">
+                <div class="ticket-left">
+                  <div class="ticket-val">¥20</div>
+                  <div class="ticket-cond">满 150 可用</div>
+                </div>
+                <div>
+                  <div class="ticket-title">隅间欢迎再来礼</div>
+                  <div class="ticket-meta">限小程序单次项目使用<br/>领取后 15 天内有效</div>
+                </div>
+              </div>
+            </div>
+            <button class="primary-btn" onclick="openLoginSheet()">一键授权登录并领取</button>
+            <div style="text-align:center;font-size:11px;color:#86909c;margin-top:8px;">
+              未注册自动完成登录并立即到账，无需二次点击
+            </div>
+          </div>
+
+          <div id="p1-success-view" style="display:none;text-align:center;padding-top:20px;">
+            <div style="font-size:44px;">🎉</div>
+            <div style="font-size:18px;font-weight:800;margin-top:8px;">领取成功，已存入您的券包！</div>
+            <div style="font-size:13px;color:var(--sub);margin-top:6px;">下次打开隅间小程序下单，系统将自动为您勾选抵扣</div>
+            <div class="coupon-ticket" style="margin:18px 0;">
+              <div class="ticket-left">
+                <div class="ticket-val">¥20</div>
+                <div class="ticket-cond">已到账</div>
+              </div>
+              <div>
+                <div class="ticket-title">隅间欢迎再来礼</div>
+                <div class="ticket-meta">有效期至 2027-01-01<br/>来源门店：隅间武林广场店</div>
+              </div>
+            </div>
+            <button class="primary-btn" onclick="alert('跳转至小程序首页/选项目下单（结算时自动勾选该券）')">先逛逛下次项目</button>
+            <button class="ghost-btn" onclick="resetFlow()">重置演示（再看一遍）</button>
+          </div>
+        </div>
+
+        <!-- WeChat Phone Auth Sheet -->
+        <div id="loginSheet" class="sheet-mask">
+          <div class="sheet">
+            <div class="sheet-title">隅间小程序 申请获取您的手机号</div>
+            <div class="sheet-sub">用于一键注册会员并将「隅间欢迎再来礼」发入您的券包</div>
+            <button class="wx-btn" onclick="confirmPhoneAuth()">微信一键授权（138****6655）</button>
+            <button class="ghost-btn" style="border-color:#ddd;color:#666;" onclick="closeSheets()">暂不授权</button>
+          </div>
+        </div>
+
+        <!-- Subscription Sheet -->
+        <div id="subSheet" class="sheet-mask">
+          <div class="sheet">
+            <div class="sheet-title">开启「优惠券到账与临期提醒」</div>
+            <div class="sheet-sub">避免优惠券过期浪费（复用现有订阅消息模板，拒绝也不阻断领券）</div>
+            <button class="wx-btn" onclick="finishClaim()">允许并完成领取</button>
+            <button class="ghost-btn" style="border-color:#ddd;color:#666;" onclick="finishClaim()">跳过提醒，直接领取</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">彻底解决“美团/抖音未注册客户发不出券”的 3 秒闭环</h2>
+        <p style="font-size:13px;color:var(--sub);margin-top:0;">
+          请点击左侧手机里的 <strong>「一键授权登录并领取」</strong> 走一遍完整体验。对比现状「前台输手机号 → 提示未注册 → 按钮置灰拦截」，改造后：
+        </p>
+        <ul class="step-list" id="stepList">
+          <li class="step-item active" id="st1"><span>1️⃣</span><div><strong>离店扫码直达</strong>：前台/茶水台放本店专属小程序码，顾客扫一下直接看到「欢迎再来礼」券面。</div></li>
+          <li class="step-item" id="st2"><span>2️⃣</span><div><strong>0 断点一键登录</strong>：点按钮拉起微信手机号一键授权，登录完成瞬间<strong>自动继续领券</strong>（修复现有一键领券页登录后不自动领券的断点）。</div></li>
+          <li class="step-item" id="st3"><span>3️⃣</span><div><strong>顺手订阅临期提醒</strong>：复用现有微信订阅消息模板，勾选后到期前自动提醒，拒绝也不阻塞领券。</div></li>
+          <li class="step-item" id="st4"><span>4️⃣</span><div><strong>门店自动归因</strong>：小程序码自带门店标识，直接汇入现有「优惠券发放分析」统计各店拉新复购业绩。</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Registered auto-grant -->
+  <div id="t2" class="panel">
+    <div class="grid-phone">
+      <div class="phone">
+        <div class="phone-top">微信服务通知 / 小程序弹窗</div>
+        <div class="phone-content">
+          <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">① 美团/抖音首单下钟 10 分钟后 · 微信自动推送</div>
+          <div class="wx-card">
+            <div class="wx-head"><strong>隅间 SPA 服务通知</strong><span>刚刚</span></div>
+            <div style="font-size:15px;font-weight:700;margin-bottom:8px;">优惠券到账提醒</div>
+            <div class="wx-row"><span>券名称</span><strong>隅间欢迎再来礼（20元）</strong></div>
+            <div class="wx-row"><span>有效期</span>15 天内有效（小程序下单可用）</div>
+            <div class="wx-row"><span>温馨提示</span>感谢首次光临，下次预约直减 20 元</div>
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid #f0f0f0;color:var(--brand);font-weight:600;font-size:13px;">点击立即查看券包 ›</div>
+          </div>
+
+          <div style="font-size:12px;color:var(--sub);margin:14px 0 8px;">② 到期前 3 天 · 打开小程序首页弹窗兜底提醒</div>
+          <div class="wx-card" style="background:var(--brand-light);border-color:var(--brand);text-align:center;">
+            <div style="font-size:15px;font-weight:800;color:var(--brand-dark);">⏰ 您的 20 元欢迎再来礼 3 天后过期</div>
+            <div style="font-size:12px;color:var(--sub);margin:6px 0 12px;">系统下单自动抵扣，工作日闲时预约无需排队</div>
+            <button class="primary-btn" style="height:38px;font-size:13px;" onclick="alert('直达选项目下单页')">立即使用</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">已注册新客（含到店扫码上钟客户）：全自动 0 人工干预</h2>
+        <table>
+          <thead><tr><th>环节</th><th>自动执行规则</th></tr></thead>
+          <tbody>
+            <tr><td><strong>触发时机</strong></td><td>美团 / 抖音服务单<strong>下钟完成</strong>（不依赖用户评价，覆盖率 100%）</td></tr>
+            <tr><td><strong>资格防刷</strong></td><td>仅限<strong>从未在隅间小程序核销过服务单</strong>的新客；每人终身限领 1 次；同日多单不重复发；退款单不发</td></tr>
+            <tr><td><strong>通知告知</strong></td><td>复用现有微信到账推送能力；若未关注/未订阅，用户下次打开小程序首页时复用现有首页弹窗补提醒一次</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: CMS Config & ROI -->
+  <div id="t3" class="panel">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">11 月全品牌新客数</div>
+        <div class="kpi-val">6,403 人</div>
+        <div class="kpi-sub">10 月 7,224 人，稳定进店</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">现状「欢迎再来礼」覆盖率</div>
+        <div class="kpi-val" style="color:var(--red);">2.56%</div>
+        <div class="kpi-sub">11 月仅发 164 张（武林/上城为 0）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">现状真实核销率</div>
+        <div class="kpi-val" style="color:#007a1c;">69.2%</div>
+        <div class="kpi-sub">剔除金沙异常盲发，91 发 63 消</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">30% 覆盖保守月增量</div>
+        <div class="kpi-val">~9.3 万/月</div>
+        <div class="kpi-sub">1,920 发 × 30% 核销 × 162 元</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h2 class="card-title">运营后台配置（复用「营销工具 → 门店券包」区域，棕色主题 #b57950）</h2>
+      <div class="switch-row">
+        <div>
+          <strong>美团/抖音首单下钟自动发放「隅间欢迎再来礼」</strong>
+          <div style="font-size:12px;color:var(--sub);">绑定券中心模板 · 仅限未在小程序核销过的新客 · 终身限 1 次</div>
+        </div>
+        <span class="tag-ok">已开启（全品牌 23 店）</span>
+      </div>
+      <div class="switch-row">
+        <div>
+          <strong>门店专属「离店扫码领券」小程序码</strong>
+          <div style="font-size:12px;color:var(--sub);">按门店生成带 storeId 参数的小程序码，打印摆放前台/茶水台，自动归因至「优惠券发放分析」</div>
+        </div>
+        <button class="primary-btn" style="width:auto;height:34px;padding:0 14px;margin:0;font-size:13px;" onclick="alert('已打包下载 23 家正式营业门店专属离店领券小程序码（含门店名称底图）')">一键下载各店领券码</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">最小改造范围评估（高度复用现有代码）</h2>
+      <table>
+        <thead><tr><th>端</th><th>复用已有能力</th><th>本次最小新增/改造</th><th>预估工作量</th></tr></thead>
+        <tbody>
+          <tr><td><strong>C 端小程序</strong></td><td>复用现有一键领券页、订阅消息授权工具、首页弹窗</td><td>支持扫码带入门店参数、展示清晰券面、补齐“未登录授权后自动继续领券”</td><td>约 1 人日</td></tr>
+          <tr><td><strong>服务端</strong></td><td>复用现有发券与微信到账推送链路、券中心模板规则</td><td>监听美团/抖音首单下钟完成事件 → 校验新客资格 → 自动调用发券 + 生成门店领券码</td><td>约 1.5–2 人日</td></tr>
+          <tr><td><strong>运营后台</strong></td><td>复用「门店券包」与「优惠券发放分析」</td><td>新增 1 个自动化发放开关配置区 + 各店领券码下载按钮</td><td>约 0.5–1 人日</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+  function setStep(n) {
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('st' + i);
+      el.classList.remove('active', 'done');
+      if (i < n) el.classList.add('done');
+      else if (i === n) el.classList.add('active');
+    }
+  }
+  function openLoginSheet() {
+    document.getElementById('loginSheet').classList.add('show');
+    setStep(2);
+  }
+  function closeSheets() {
+    document.getElementById('loginSheet').classList.remove('show');
+    document.getElementById('subSheet').classList.remove('show');
+  }
+  function confirmPhoneAuth() {
+    document.getElementById('loginSheet').classList.remove('show');
+    document.getElementById('subSheet').classList.add('show');
+    setStep(3);
+  }
+  function finishClaim() {
+    closeSheets();
+    document.getElementById('p1-claim-view').style.display = 'none';
+    document.getElementById('p1-success-view').style.display = 'block';
+    setStep(4);
+  }
+  function resetFlow() {
+    closeSheets();
+    document.getElementById('p1-claim-view').style.display = 'block';
+    document.getElementById('p1-success-view').style.display = 'none';
+    setStep(1);
+  }
+</script>
+</body>
+</html>
