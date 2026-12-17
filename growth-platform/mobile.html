@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>隅间移动端 · 能力成长 1.0（多端共享原型）</title>
+<style>
+  :root {
+    --primary: #b67a4f;
+    --primary-dark: #8f5c37;
+    --primary-bg: #faf3ec;
+    --accent: #ff8800;
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --text: #222226;
+    --text-2: #5c5c66;
+    --text-3: #8e8e98;
+    --border: #eceae7;
+    --success: #2a8f58;
+    --success-bg: #ebf7f0;
+    --danger: #d93025;
+    --danger-bg: #fff1f0;
+    --info: #2563eb;
+    --info-bg: #eff6ff;
+    --warn: #d48806;
+    --warn-bg: #fff9e6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: #eae6e1;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px 12px 28px;
+  }
+
+  /* Demo Role Switcher Bar (Outside Phone) */
+  .demo-bar {
+    width: 100%;
+    max-width: 760px;
+    background: #fff;
+    border: 1px solid #dfd9d2;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  .demo-bar-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .demo-title { font-size: 13.5px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .demo-pill { font-size: 11px; padding: 2px 8px; border-radius: 4px; background: var(--warn-bg); color: var(--warn); border: 1px solid #ffe58f; }
+  .role-switcher { display: flex; flex-wrap: wrap; gap: 8px; }
+  .role-btn {
+    border: 1px solid var(--border); background: #faf8f6; color: var(--text-2);
+    padding: 6px 12px; border-radius: 20px; font-size: 12.5px; cursor: pointer; transition: all .15s;
+  }
+  .role-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+  .cms-link { font-size: 12.5px; color: var(--primary); text-decoration: none; font-weight: 500; }
+  .cms-link:hover { text-decoration: underline; }
+
+  /* Phone Shell */
+  .phone {
+    width: 390px;
+    max-width: 100%;
+    height: 780px;
+    background: var(--bg);
+    border-radius: 34px;
+    border: 8px solid #1f1f22;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .status-bar {
+    height: 36px; background: #fff; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; font-size: 12px; font-weight: 600; color: #1f1f22; flex-shrink: 0;
+  }
+  .app-header {
+    background: #fff; padding: 8px 16px 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .app-header-left h1 { font-size: 17px; font-weight: 700; color: var(--text); }
+  .app-header-left p { font-size: 11.5px; color: var(--text-3); margin-top: 1px; }
+  .record-btn {
+    border: 1px solid var(--border); background: #faf8f6; color: var(--text-2);
+    border-radius: 16px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-weight: 500;
+  }
+
+  .phone-scroll { flex: 1; overflow-y: auto; padding: 12px 14px 20px; }
+  .phone-scroll::-webkit-scrollbar { display: none; }
+
+  /* Announcement Banner */
+  .ann-banner {
+    background: linear-gradient(135deg, #fff8f0 0%, #fef2e4 100%);
+    border: 1px solid #f0d7be; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+  }
+  .ann-badge {
+    background: var(--primary); color: #fff; font-size: 10.5px; font-weight: 600;
+    padding: 2px 6px; border-radius: 4px; flex-shrink: 0;
+  }
+  .ann-text { flex: 1; min-width: 0; font-size: 12.5px; color: #4a321f; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ann-unread { width: 7px; height: 7px; border-radius: 50%; background: var(--danger); flex-shrink: 0; }
+
+  /* Pending Tasks */
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 8px; }
+  .section-head h2 { font-size: 14px; font-weight: 700; color: var(--text); }
+  .section-head span { font-size: 11.5px; color: var(--text-3); }
+
+  .task-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+  .task-strip::-webkit-scrollbar { display: none; }
+  .task-card {
+    min-width: 230px; background: #fff; border-radius: 12px; padding: 11px 12px;
+    border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.03); cursor: pointer; flex-shrink: 0;
+  }
+  .task-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .chip { display: inline-block; font-size: 10.5px; padding: 2px 7px; border-radius: 4px; font-weight: 600; }
+  .chip-primary { background: var(--primary-bg); color: var(--primary); }
+  .chip-warn { background: var(--warn-bg); color: var(--warn); }
+  .chip-success { background: var(--success-bg); color: var(--success); }
+  .chip-info { background: var(--info-bg); color: var(--info); }
+  .chip-danger { background: var(--danger-bg); color: var(--danger); }
+  .task-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4; margin-bottom: 6px; }
+  .task-meta { font-size: 11px; color: var(--text-3); display: flex; justify-content: space-between; }
+
+  /* 9 Categories Strip */
+  .cat-wrap { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .cat-scroll { display: flex; gap: 6px; overflow-x: auto; flex: 1; padding: 2px 0; }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+  .cat-btn {
+    border: none; background: #fff; color: var(--text-2); padding: 6px 11px; border-radius: 16px;
+    font-size: 12px; white-space: nowrap; cursor: pointer; border: 1px solid var(--border);
+  }
+  .cat-btn.active { background: var(--text); color: #fff; border-color: var(--text); font-weight: 600; }
+  .cat-more {
+    border: 1px solid var(--border); background: #fff; color: var(--text-2); border-radius: 10px;
+    padding: 5px 8px; font-size: 11.5px; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* Sub Tabs (4 modules) */
+  .sub-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    background: #eceae6; padding: 3px; border-radius: 10px; margin-bottom: 12px;
+  }
+  .sub-tab {
+    border: none; background: transparent; padding: 7px 4px; border-radius: 8px;
+    font-size: 12px; color: var(--text-2); font-weight: 500; cursor: pointer;
+  }
+  .sub-tab.active { background: #fff; color: var(--primary); font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  /* Content Cards */
+  .feed-card {
+    background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    border: 1px solid var(--border); cursor: pointer; transition: transform .1s;
+  }
+  .feed-card:active { transform: scale(0.99); }
+  .video-row { display: flex; gap: 11px; }
+  .video-thumb {
+    width: 96px; height: 116px; border-radius: 10px; flex-shrink: 0; position: relative;
+    background: linear-gradient(160deg, #3c2f26 0%, #7d5336 100%);
+    color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px; text-align: center;
+  }
+  .video-play { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center; font-size: 14px; margin-bottom: 6px; }
+  .video-dur { position: absolute; bottom: 6px; right: 6px; font-size: 10px; background: rgba(0,0,0,0.55); padding: 1px 5px; border-radius: 4px; }
+  .video-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .video-title { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
+  .video-desc { font-size: 11.5px; color: var(--text-3); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: 11.5px; color: var(--text-3); }
+
+  .briefing-banner {
+    background: linear-gradient(135deg, #f5ebe0 0%, #efe1d1 100%);
+    border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; border: 1px solid #e4d1be;
+  }
+  .briefing-banner strong { font-size: 13.5px; color: #5c3a1e; display: block; }
+  .briefing-banner p { font-size: 11.5px; color: #7a583b; margin-top: 3px; }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    height: 62px; background: #fff; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-around; padding-bottom: 4px; flex-shrink: 0;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px; border: none; background: transparent;
+    color: var(--text-3); font-size: 10.5px; cursor: pointer; flex: 1;
+  }
+  .nav-item.active { color: var(--primary); font-weight: 700; }
+  .nav-dot { font-size: 18px; line-height: 1; }
+
+  /* Fullscreen Overlays inside Phone */
+  .overlay {
+    position: absolute; inset: 0; background: #fff; z-index: 40; display: none; flex-direction: column;
+  }
+  .overlay.open { display: flex; }
+  .overlay-head {
+    height: 50px; padding: 0 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .overlay-back { border: none; background: transparent; font-size: 15px; color: var(--text); cursor: pointer; padding: 4px 6px; }
+  .overlay-title { font-size: 15px; font-weight: 600; }
+  .overlay-body { flex: 1; overflow-y: auto; padding: 14px 16px 24px; }
+
+  /* Douyin-like Video Reel Overlay */
+  .reel-overlay { background: #141210; color: #fff; }
+  .reel-overlay .overlay-head { border-bottom-color: rgba(255,255,255,0.1); background: transparent; }
+  .reel-overlay .overlay-back { color: #fff; }
+  .reel-stage {
+    flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 16px;
+    background: radial-gradient(circle at 50% 35%, #4b3526 0%, #191614 75%);
+  }
+  .reel-center { text-align: center; margin: auto 0; }
+  .reel-play-btn {
+    width: 66px; height: 66px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.5);
+    color: #fff; font-size: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; margin-bottom: 14px;
+  }
+  .reel-progress { width: 100%; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; overflow: hidden; margin: 12px 0; }
+  .reel-progress-bar { height: 100%; background: #ffab40; transition: width .3s; }
+  .reel-controls { display: flex; gap: 8px; margin-top: 12px; }
+  .reel-btn {
+    flex: 1; padding: 10px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.1); color: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .reel-btn.primary { background: var(--primary); border-color: var(--primary); }
+
+  /* Exam UI */
+  .q-card { background: #faf8f6; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .q-opt {
+    display: block; width: 100%; text-align: left; padding: 10px 12px; margin-top: 8px;
+    border: 1px solid #ddd7d0; border-radius: 8px; background: #fff; color: var(--text);
+    font-size: 13px; cursor: pointer; line-height: 1.45;
+  }
+  .q-opt.selected { border-color: var(--primary); background: var(--primary-bg); color: var(--primary-dark); font-weight: 600; }
+  .q-opt.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); font-weight: 600; }
+  .q-opt.wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+
+  .primary-btn {
+    width: 100%; padding: 11px; border-radius: 22px; border: none;
+    background: var(--primary); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .primary-btn:disabled { background: #d6d0ca; cursor: not-allowed; }
+  .secondary-btn {
+    width: 100%; padding: 10px; border-radius: 22px; border: 1px solid var(--primary);
+    background: #fff; color: var(--primary); font-size: 13.5px; font-weight: 600; cursor: pointer; margin-top: 8px;
+  }
+
+  .md-body h2 { font-size: 15px; margin: 12px 0 6px; color: var(--text); }
+  .md-body p, .md-body li { font-size: 13.5px; color: var(--text-2); line-height: 1.75; margin: 4px 0; }
+  .md-body ul { padding-left: 18px; }
+  .md-body blockquote { border-left: 3px solid var(--primary); padding-left: 10px; color: #6e523a; margin: 8px 0; background: #faf5ef; padding: 8px 10px; border-radius: 0 6px 6px 0; }
+
+  .toast {
+    position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 90;
+    background: rgba(25,25,28,0.92); color: #fff; padding: 7px 14px; border-radius: 18px;
+    font-size: 12px; white-space: nowrap; display: none;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <div class="demo-bar-top">
+    <div class="demo-title">
+      <span>多端共享「能力成长」板块 · 角色体验切换</span>
+      <span class="demo-pill">原型演示 · 非生产实现</span>
+    </div>
+    <a class="cms-link" href="./cms.html" target="_blank">打开运营后台配置端 ↗</a>
+  </div>
+  <div class="role-switcher" id="role-switcher"></div>
+</div>
+
+<div class="phone">
+  <div class="status-bar">
+    <span>14:20</span>
+    <span id="host-badge">芳疗师端</span>
+    <span>5G 98%</span>
+  </div>
+  <header class="app-header">
+    <div class="app-header-left">
+      <h1>能力成长</h1>
+      <p id="user-subtitle">天天 · 杭州城西银泰店 · 芳疗师</p>
+    </div>
+    <button class="record-btn" onclick="openRecordsOverlay()">我的记录</button>
+  </header>
+
+  <div class="phone-scroll" id="phone-scroll"></div>
+  <nav class="bottom-nav" id="bottom-nav"></nav>
+
+  <!-- Generic Overlay (Announcement / Exam / Article / Briefing / Records / All Categories) -->
+  <div class="overlay" id="overlay">
+    <div class="overlay-head">
+      <button class="overlay-back" onclick="closeOverlay()">‹ 返回</button>
+      <div class="overlay-title" id="overlay-title">详情</div>
+      <span style="width:42px;"></span>
+    </div>
+    <div class="overlay-body" id="overlay-body"></div>
+  </div>
+
+  <!-- Douyin-style Reel Video Overlay -->
+  <div class="overlay reel-overlay" id="reel-overlay">
+    <div class="overlay-head">
+      <button class="overlay-back" onclick="closeReel()">‹ 退出刷课</button>
+      <div class="overlay-title" style="font-size:13.5px;color:#e7dfd8;" id="reel-counter">1 / 4</div>
+      <span style="width:60px;"></span>
+    </div>
+    <div class="reel-stage" id="reel-stage"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const CATEGORIES = [
+  '人体专业知识',
+  '芳香专业知识',
+  '身体操作技术',
+  '分部位专业技术',
+  '用户体验管理',
+  '用户需求与沟通',
+  '服务风险管理',
+  '项目交付技术',
+  '用户经营能力'
+];
+
+const ROLE_PROFILES = {
+  artisan: {
+    key: 'artisan',
+    roleName: '芳疗师',
+    hostName: '芳疗师端（yujian-artisan）',
+    userLabel: '天天 · 杭州城西银泰店 · 芳疗师',
+    tabs: [
+      { label: '能力成长', icon: '✦', active: true },
+      { label: '工作台', icon: '◫' },
+      { label: '个人业绩', icon: '▤' },
+      { label: '我的', icon: '☺' }
+    ]
+  },
+  captain: {
+    key: 'captain',
+    roleName: '主理人（技师长）',
+    hostName: '主理人端（yujian-captain）',
+    userLabel: '林姐 · 杭州城西银泰店 · 主理人',
+    tabs: [
+      { label: '首页', icon: '⌂' },
+      { label: '经营', icon: '▤' },
+      { label: '能力成长', icon: '✦', active: true },
+      { label: '人员', icon: '⚑' },
+      { label: '我的', icon: '☺' }
+    ]
+  },
+  receptionist: {
+    key: 'receptionist',
+    roleName: '前台',
+    hostName: '前台端（新建）',
+    userLabel: '小雅 · 杭州城西银泰店 · 前台',
+    tabs: [
+      { label: '门店接待', icon: '◫' },
+      { label: '能力成长', icon: '✦', active: true },
+      { label: '我的', icon: '☺' }
+    ]
+  },
+  hq: {
+    key: 'hq',
+    roleName: '总部',
+    hostName: '总部通用学习入口',
+    userLabel: '陈然 · 隅间总部 · 运营',
+    tabs: [
+      { label: '能力成长', icon: '✦', active: true },
+      { label: '我的', icon: '☺' }
+    ]
+  }
+};
+
+const DATA = {
+  announcements: [
+    {
+      id: 'AN01',
+      title: '【课程上新】《新品热石温养原理与话术》已上线，请于 1 月 25 日前完成学习与考核',
+      roles: ['芳疗师', '主理人（技师长）', '前台'],
+      date: '2026-12-17 09:00',
+      requireConfirm: true,
+      body: '各位伙伴：\n\n乐刻老师与教研组录制的《新品热石温养原理与话术》短视频及配套独立测验已上线「能力成长」板块。\n\n请所有门店芳疗师、主理人及前台伙伴在 **2027 年 1 月 25 日 24:00 前** 完成视频观看并通过测验（80 分及格）。',
+      linkType: 'exam',
+      linkId: 'E01'
+    },
+    {
+      id: 'AN02',
+      title: '【考核提醒】肩颈与背部肌肉看图识别测试已开放，请于 1 月 30 日前达标',
+      roles: ['芳疗师', '主理人（技师长）'],
+      date: '2026-12-16 18:30',
+      requireConfirm: true,
+      body: '人体专业知识首批「看图答题」测验已开放，重点考察无标注肌肉解剖图识别与核心功能，请芳疗师与主理人在 1 月 30 日前完成。',
+      linkType: 'exam',
+      linkId: 'E02'
+    },
+    {
+      id: 'AN03',
+      title: '【课程上新】总部及门店管理者《新客 30 天留存与客诉复盘》专题已更新',
+      roles: ['主理人（技师长）', '总部'],
+      date: '2026-12-16 14:00',
+      requireConfirm: false,
+      body: '面向主理人及总部运营伙伴的《用户经营能力》首批案例视频已上线，欢迎随时学习交流。',
+      linkType: 'video',
+      linkId: 'V07'
+    }
+  ],
+  videos: [
+    { id: 'V01', title: '肩颈核心肌群解剖：斜方肌与肩胛提肌定位', category: '人体专业知识', roles: ['芳疗师', '主理人（技师长）', '总部'], duration: '07:20', required: true, deadline: '01-30', summary: '拆解上斜方肌、肩胛提肌起止点与久坐劳损痛点，配合无标注解剖图速记。', examId: 'E02' },
+    { id: 'V02', title: '新品热石温养原理、试温标准与沟通话术', category: '项目交付技术', roles: ['芳疗师', '主理人（技师长）', '前台', '总部'], duration: '08:45', required: true, deadline: '01-25', summary: '讲清热石卖点、50–55°C 手腕内侧试温标准、低温烫伤预防红线及接待话术。', examId: 'E01' },
+    { id: 'V03', title: '四款核心精油香型结构与一句话推荐法', category: '芳香专业知识', roles: ['芳疗师', '前台', '总部'], duration: '06:10', required: false, deadline: '', summary: '桂语山茶、奥斯汀玫瑰、沉香木韵、雪松柑橘四款主推精油适用客群速记。', examId: null },
+    { id: 'V04', title: '腰背部掌推发力重心转移与防手腕代偿', category: '身体操作技术', roles: ['芳疗师'], duration: '09:15', required: false, deadline: '', summary: '沉肩、弓步重心前送示范，解决长时上钟手抖与力度不稳问题。', examId: null },
+    { id: 'V05', title: '顾客说「没哪儿不舒服」如何 3 步深挖需求', category: '用户需求与沟通', roles: ['芳疗师', '前台'], duration: '05:30', required: true, deadline: '01-28', summary: '追问久坐/久站作息与睡眠情况，将模糊需求转化为精准重点部位。', examId: 'E03' },
+    { id: 'V06', title: '孕妇、醉酒与敏感肌高危客群拒接安抚红线', category: '服务风险管理', roles: ['芳疗师', '主理人（技师长）', '前台', '总部'], duration: '06:50', required: true, deadline: '01-25', summary: '孕妇到店婉拒 + 叫车送回 + 约定产后赠 30 分钟的高分标准流程。', examId: 'E01' },
+    { id: 'V07', title: '门店新客 30 天复购跟进与班前会复盘方法', category: '用户经营能力', roles: ['主理人（技师长）', '总部'], duration: '08:05', required: true, deadline: '01-31', summary: '主理人如何用差评与复购数据抓当日动作纠偏，提升门店老客留存。', examId: 'E04' }
+  ],
+  exams: [
+    {
+      id: 'E01',
+      title: '【独立发题】新品热石话术与安全红线测验',
+      category: '项目交付技术',
+      roles: ['芳疗师', '主理人（技师长）', '前台'],
+      passScore: 80,
+      deadline: '01-25',
+      independent: true,
+      questions: [
+        {
+          id: 'q1', type: '单选题',
+          stem: '操作新品「热石温养」前，试温与沟通的中心思想以下哪项最准确？',
+          options: [
+            'A. 先在芳疗师手腕内侧试温，再隔毛巾轻触顾客确认体感，强调“温润渗透”而非越烫越好',
+            'B. 热石越烫效果越好，不需要提前告知顾客',
+            'C. 只要加热箱温度正常即可直接贴皮肤，不用试温'
+          ],
+          answer: 0,
+          analysis: '热石核心是安全温养与深层放松，必须双重试温，严防低温烫伤。'
+        },
+        {
+          id: 'q2', type: '判断题',
+          stem: '【判断】孕妇顾客到店要求做精油 SPA，门店应礼貌说明安全红线婉拒，并主动帮顾客叫车送回、约定产后赠 30 分钟体验。',
+          options: ['正确', '错误'],
+          answer: 0,
+          analysis: '安全红线不可突破，同时用叫车送回与产后约定传递隅间温度。'
+        }
+      ]
+    },
+    {
+      id: 'E02',
+      title: '【看图答题】肩颈与背部无标注肌肉识别测试',
+      category: '人体专业知识',
+      roles: ['芳疗师', '主理人（技师长）'],
+      passScore: 80,
+      deadline: '01-30',
+      independent: false,
+      questions: [
+        {
+          id: 'q3', type: '看图答题', hasMuscleImg: 'trapezius',
+          stem: '请观察下方无标注背部肌肉图中的橙色高亮区域，选出正确的肌肉名称与核心功能：',
+          options: [
+            'A. 上斜方肌 —— 负责耸肩与稳定肩胛骨，久坐伏案最易僵硬',
+            'B. 竖脊肌 —— 负责脊柱后伸与维持躯干直立',
+            'C. 臀中肌 —— 负责髋关节外展与骨盆稳定'
+          ],
+          answer: 0,
+          analysis: '颈侧延伸至肩峰上方的高亮区域为上斜方肌，是白领久坐肩颈僵硬的首要靶区。'
+        },
+        {
+          id: 'q4', type: '看图答题', hasMuscleImg: 'erector',
+          stem: '请观察下方无标注背部肌肉图中纵向深棕色高亮肌群，选出其名称与功能：',
+          options: [
+            'A. 竖脊肌 —— 沿脊柱两侧分布，负责维持直立与腰背伸展',
+            'B. 三角肌 —— 负责肩关节外展',
+            'C. 腓肠肌 —— 负责小腿发力与踝关节跖屈'
+          ],
+          answer: 0,
+          analysis: '沿脊柱两侧纵行的核心肌群为竖脊肌，久站或腰肌劳损客群需重点温润舒缓。'
+        }
+      ]
+    },
+    {
+      id: 'E03',
+      title: '【独立发题】前台接待、闻香引导与留资规范测验',
+      category: '用户需求与沟通',
+      roles: ['前台'],
+      passScore: 80,
+      deadline: '01-28',
+      independent: true,
+      questions: [
+        {
+          id: 'q5', type: '单选题',
+          stem: '首次到店顾客说“随便哪款精油都行”，前台最佳引导方式是？',
+          options: [
+            'A. 先问香型偏好（花香/木质）和近期体感（睡眠/肩颈），精准推荐 1–2 款闻香确认',
+            'B. 直接默认库存最多的精油，不再沟通',
+            'C. 把全部成分表念一遍让顾客自己选'
+          ],
+          answer: 0,
+          analysis: '收敛香型与体感后给 1–2 款闻香选择，既专业又降低顾客决策压力。'
+        },
+        {
+          id: 'q6', type: '判断题',
+          stem: '【判断】双人同行项目登记顾客资料时，只需记录主下单人的性别即可，第二位顾客可以不填。',
+          options: ['正确', '错误'],
+          answer: 1,
+          analysis: '系统已支持双人项目分别登记两位顾客信息，前台应如实完整保存以校准门店用户画像。'
+        }
+      ]
+    },
+    {
+      id: 'E04',
+      title: '主理人客诉复盘与 30 天留存经营测验',
+      category: '用户经营能力',
+      roles: ['主理人（技师长）', '总部'],
+      passScore: 80,
+      deadline: '01-31',
+      independent: false,
+      questions: [
+        {
+          id: 'q7', type: '单选题',
+          stem: '本周门店出现 2 条“力度沟通不足”差评，主理人最有效的纠偏方式是？',
+          options: [
+            'A. 定位具体订单和芳疗师，班前会现场演练“开场 5 分钟力度二次确认”并抽查当日执行',
+            'B. 在微信群发一句“大家注意力度”',
+            'C. 等月底稽查再统一处理'
+          ],
+          answer: 0,
+          analysis: '必须落实到具体人、具体动作演练和当日抽查，才能压降同类客诉。'
+        }
+      ]
+    }
+  ],
+  articles: [
+    {
+      id: 'A01', title: '热石温养项目操作 SOP 与禁忌人群速查', category: '项目交付技术',
+      roles: ['芳疗师', '主理人（技师长）', '前台', '总部'], date: '2026-12-16',
+      md: `## 一、核心温度标准\n- 加热箱恒温：**55°C–60°C**\n- 接触皮肤体感：**50°C–55°C**（务必先手腕内侧试温）\n\n## 二、严禁操作红线\n- 皮肤破损、严重静脉曲张、发烧、孕妇及醉酒顾客严禁操作热石。\n\n> 沟通话术中心思想：强调“温润渗透、放松深层筋膜”，而不是越烫越好。`
+    },
+    {
+      id: 'A02', title: '四款核心精油香型结构与顾客高频问答', category: '芳香专业知识',
+      roles: ['芳疗师', '前台', '总部'], date: '2026-12-15',
+      md: `## 四款主推精油速记\n- **桂语山茶**：温润舒缓，适合肩颈僵硬与换季干燥客群\n- **奥斯汀玫瑰**：柔和花香，适合睡眠浅、压力大女性客群\n- **沉香木韵**：沉稳木质调，适合偏好静心冥想与男客\n- **雪松柑橘**：清新提神，适合久坐疲劳、午间放松客群`
+    },
+    {
+      id: 'A03', title: '服务风险与客诉分级处理速查表', category: '服务风险管理',
+      roles: ['芳疗师', '主理人（技师长）', '前台', '总部'], date: '2026-12-14',
+      md: `## 服务前高危拦截\n- 孕妇到店：温和说明红线 → 主动叫车送回 → 约定产后赠 30 分钟\n- 醉酒顾客：婉拒入房并协助联系同行人`
+    }
+  ],
+  briefings: [
+    {
+      id: 'B01', issue: '第 12 期', tag: '匠心服务', date: '2026-12-16',
+      title: '记住客人每次都想加强的肩颈：宝龙店贝贝的 3 个小动作',
+      author: '杭州宝龙城店 · 贝贝',
+      md: `## 故事背景\n上个月连续 4 位老客在点评里点名表扬贝贝“不用多说就懂我哪里累”。\n\n## 她做对了哪 3 件小事？\n- **进房 30 秒看姿态**：看到顾客揉右侧脖颈，主动轻问“今天是不是右侧斜方肌更紧？”\n- **加力后二次确认**：每次调整力度 30 秒后再轻声确认一次。\n- **送客前记一句下次重点**：提醒顾客下次来可以直接备注重点部位。`
+    },
+    {
+      id: 'B02', issue: '第 11 期', tag: '服务故事', date: '2026-12-09',
+      title: '把拖鞋撑开对折摆好：为什么细节决定 30% 的复购体感',
+      author: '隅间文化建设组',
+      md: `## 从一双拖鞋说起\n顾客刚做完 90 分钟放松，起身时不需要弯腰扒拉拖鞋，一脚就能顺滑穿进——这就是隅间匠心服务的温度。\n\n> 2.0 预告：未来获得顾客好评后，系统将邀请你分享服务心得并奖励「藕尖」。`
+    }
+  ]
+};
+
+const appState = {
+  roleKey: 'artisan',
+  cat: '全部',
+  subTab: 'videos', // videos | exams | articles | briefings
+  watchedVideos: new Set(['V03']),
+  examScores: {}, // examId -> { score, passed }
+  readAnnouncements: new Set(),
+  reelList: [],
+  reelIdx: 0,
+  reelPlaying: false,
+  reelProgress: 35
+};
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._mt);
+  window._mt = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderMd(md) {
+  return String(md || '').split('\n').map(raw => {
+    const line = raw.trim();
+    if (!line) return '';
+    const fmt = escapeHtml(line).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    if (line.startsWith('## ')) return `<h2>${fmt.slice(3)}</h2>`;
+    if (line.startsWith('> ')) return `<blockquote>${fmt.slice(2)}</blockquote>`;
+    if (line.startsWith('- ')) return `<ul><li>${fmt.slice(2)}</li></ul>`;
+    return `<p>${fmt}</p>`;
+  }).join('');
+}
+
+function muscleSvg(type, large = false) {
+  const w = large ? 280 : 210, h = large ? 250 : 186;
+  const highlight = type === 'trapezius'
+    ? `<path d="M96 48 L120 68 L144 48 L178 72 L120 124 L62 72 Z" fill="#e67e22" fill-opacity="0.78" stroke="#b84d00" stroke-width="2.2"/>`
+    : `<path d="M103 78 L115 78 L113 185 L99 185 Z M125 78 L137 78 L141 185 L127 185 Z" fill="#9c4221" fill-opacity="0.78" stroke="#6e280e" stroke-width="2"/>`;
+  return `
+    <div style="text-align:center;background:#fff;border:1px solid #ece7e1;border-radius:10px;padding:10px;margin:8px 0;">
+      <svg width="${w}" height="${h}" viewBox="0 0 240 220">
+        <circle cx="120" cy="28" r="20" fill="#f5ece3" stroke="#b67a4f" stroke-width="1.8"/>
+        <path d="M62 66 Q120 46 178 66 L194 148 L166 206 L74 206 L46 148 Z" fill="#faf5ef" stroke="#c8b6a6" stroke-width="1.8"/>
+        <line x1="120" y1="54" x2="120" y2="202" stroke="#d9cbbd" stroke-dasharray="4 4" stroke-width="1.5"/>
+        ${highlight}
+      </svg>
+      <div style="font-size:11px;color:#8e8e98;">无标注背部解剖示意图（点击可放大查看）</div>
+    </div>
+  `;
+}
+
+function currentRole() { return ROLE_PROFILES[appState.roleKey]; }
+
+function renderRoleSwitcher() {
+  document.getElementById('role-switcher').innerHTML = Object.values(ROLE_PROFILES).map(p =>
+    `<button class="role-btn ${appState.roleKey===p.key?'active':''}" onclick="switchRole('${p.key}')">${p.hostName} · ${p.roleName}</button>`
+  ).join('');
+}
+
+function switchRole(key) {
+  appState.roleKey = key;
+  appState.cat = '全部';
+  closeOverlay();
+  closeReel();
+  renderAll();
+  showToast(`已切换至：${currentRole().hostName}`);
+}
+
+function renderAll() {
+  renderRoleSwitcher();
+  const profile = currentRole();
+  document.getElementById('host-badge').textContent = profile.hostName.split('（')[0];
+  document.getElementById('user-subtitle').textContent = profile.userLabel;
+
+  // Bottom nav
+  document.getElementById('bottom-nav').innerHTML = profile.tabs.map(t => `
+    <button class="nav-item ${t.active?'active':''}" onclick="${t.active?'':'showToast(\'当前演示聚焦三端共享的「能力成长」板块\')'}">
+      <span class="nav-dot">${t.icon}</span>
+      <span>${t.label}</span>
+    </button>
+  `).join('');
+
+  const roleName = profile.roleName;
+  const visibleAnns = DATA.announcements.filter(a => a.roles.includes(roleName));
+  const topAnn = visibleAnns[0];
+  const visibleVideos = DATA.videos.filter(v => v.roles.includes(roleName));
+  const visibleExams = DATA.exams.filter(e => e.roles.includes(roleName));
+  const visibleArticles = DATA.articles.filter(a => a.roles.includes(roleName));
+
+  // Pending tasks (required videos + role exams)
+  const pendingItems = [
+    ...visibleExams.map(e => ({
+      kind: 'exam', id: e.id, title: e.title, cat: e.category, deadline: e.deadline,
+      done: Boolean(appState.examScores[e.id]?.passed),
+      statusText: appState.examScores[e.id] ? (appState.examScores[e.id].passed ? `已通过 ${appState.examScores[e.id].score}分` : `未通过 ${appState.examScores[e.id].score}分`) : '待考试'
+    })),
+    ...visibleVideos.filter(v => v.required).map(v => ({
+      kind: 'video', id: v.id, title: v.title, cat: v.category, deadline: v.deadline,
+      done: appState.watchedVideos.has(v.id),
+      statusText: appState.watchedVideos.has(v.id) ? '已学完' : '待学习'
+    }))
+  ];
+
+  const filteredVideos = visibleVideos.filter(v => appState.cat === '全部' || v.category === appState.cat);
+  const filteredExams = visibleExams.filter(e => appState.cat === '全部' || e.category === appState.cat);
+  const filteredArticles = visibleArticles.filter(a => appState.cat === '全部' || a.category === appState.cat);
+
+  let html = '';
+
+  // 1. Announcement banner
+  if (topAnn) {
+    const unread = !appState.readAnnouncements.has(topAnn.id);
+    html += `
+      <div class="ann-banner" onclick="openAnnouncement('${topAnn.id}')">
+        <span class="ann-badge">培训公告</span>
+        <div class="ann-text">${escapeHtml(topAnn.title)}</div>
+        ${unread ? '<span class="ann-unread"></span>' : '<span style="font-size:11px;color:#8e8e98;">已读</span>'}
+      </div>
+    `;
+  }
+
+  // 2. Pending Tasks strip
+  html += `
+    <div class="section-head">
+      <h2>我的限时必学 / 必考</h2>
+      <span>按「${roleName}」角色自动分配 · ${pendingItems.filter(x=>!x.done).length} 项待完成</span>
+    </div>
+    <div class="task-strip">
+      ${pendingItems.map(item => `
+        <div class="task-card" onclick="${item.kind==='exam' ? `openExam('${item.id}')` : `openReelByVideoId('${item.id}')`}">
+          <div class="task-top">
+            <span class="chip ${item.kind==='exam'?'chip-primary':'chip-info'}">${item.kind==='exam'?'线上考卷':'必学视频'}</span>
+            <span class="chip ${item.done?'chip-success':'chip-warn'}">${item.statusText}</span>
+          </div>
+          <div class="task-title">${escapeHtml(item.title)}</div>
+          <div class="task-meta"><span>${item.cat}</span><span>截止 ${item.deadline || '长期'}</span></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  // 3. 9-Category Menu Bar (Chaos-style modular menu)
+  html += `
+    <div class="cat-wrap">
+      <div class="cat-scroll">
+        ${['全部', ...CATEGORIES].map(c =>
+          `<button class="cat-btn ${appState.cat===c?'active':''}" onclick="appState.cat='${c}';renderAll()">${c}</button>`
+        ).join('')}
+      </div>
+      <button class="cat-more" onclick="openAllCategories()">9大类</button>
+    </div>
+  `;
+
+  // 4. 4 Sub-tabs
+  html += `
+    <div class="sub-tabs">
+      <button class="sub-tab ${appState.subTab==='videos'?'active':''}" onclick="appState.subTab='videos';renderAll()">短视频课</button>
+      <button class="sub-tab ${appState.subTab==='exams'?'active':''}" onclick="appState.subTab='exams';renderAll()">线上考题</button>
+      <button class="sub-tab ${appState.subTab==='articles'?'active':''}" onclick="appState.subTab='articles';renderAll()">专业文章</button>
+      <button class="sub-tab ${appState.subTab==='briefings'?'active':''}" onclick="appState.subTab='briefings';renderAll()">手艺人短报</button>
+    </div>
+  `;
+
+  // 5. Tab Content
+  if (appState.subTab === 'videos') {
+    html += filteredVideos.length ? filteredVideos.map(v => {
+      const done = appState.watchedVideos.has(v.id);
+      return `
+        <div class="feed-card" onclick="openReelByVideoId('${v.id}')">
+          <div class="video-row">
+            <div class="video-thumb">
+              <div class="video-play">▶</div>
+              <div style="font-size:10.5px;opacity:0.9;">刷课学习</div>
+              <span class="video-dur">${v.duration}</span>
+            </div>
+            <div class="video-info">
+              <div>
+                <div style="margin-bottom:4px;">
+                  <span class="chip chip-primary">${v.category}</span>
+                  ${v.required ? '<span class="chip chip-warn">指派必学</span>' : '<span class="chip chip-info">自由选学</span>'}
+                </div>
+                <div class="video-title">${escapeHtml(v.title)}</div>
+                <div class="video-desc">${escapeHtml(v.summary)}</div>
+              </div>
+              <div class="card-foot">
+                <span>${done ? '✓ 已学完' : '点击进入抖音式刷课'}</span>
+                <span style="color:var(--primary);font-weight:600;">去观看 ›</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('') : `<div style="text-align:center;color:var(--text-3);padding:34px 10px;font-size:13px;">当前「${roleName}」在「${appState.cat}」分类下暂无视频课</div>`;
+  } else if (appState.subTab === 'exams') {
+    html += filteredExams.length ? filteredExams.map(e => {
+      const rec = appState.examScores[e.id];
+      return `
+        <div class="feed-card" onclick="openExam('${e.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div>
+              <span class="chip chip-primary">${e.category}</span>
+              ${e.independent ? '<span class="chip chip-info">独立发题</span>' : '<span class="chip chip-warn">含看图答题</span>'}
+            </div>
+            <span class="chip ${rec ? (rec.passed?'chip-success':'chip-danger') : 'chip-warn'}">${rec ? (rec.passed ? `已通过 ${rec.score}分` : `未通过 ${rec.score}分`) : '未作答'}</span>
+          </div>
+          <div class="video-title">${escapeHtml(e.title)}</div>
+          <div class="card-foot">
+            <span>共 ${e.questions.length} 题 · ≥${e.passScore} 分通过 · 截止 ${e.deadline}</span>
+            <span style="color:var(--primary);font-weight:600;">${rec ? '再考一次 ›' : '立即答题 ›'}</span>
+          </div>
+        </div>
+      `;
+    }).join('') : `<div style="text-align:center;color:var(--text-3);padding:34px 10px;font-size:13px;">当前「${roleName}」在「${appState.cat}」分类下暂无考题</div>`;
+  } else if (appState.subTab === 'articles') {
+    html += filteredArticles.length ? filteredArticles.map(a => `
+      <div class="feed-card" onclick="openArticle('${a.id}')">
+        <div style="margin-bottom:6px;"><span class="chip chip-primary">${a.category}</span><span class="chip chip-info">专业教材</span></div>
+        <div class="video-title">${escapeHtml(a.title)}</div>
+        <div class="card-foot"><span>更新于 ${a.date}</span><span style="color:var(--primary);font-weight:600;">阅读全文 ›</span></div>
+      </div>
+    `).join('') : `<div style="text-align:center;color:var(--text-3);padding:34px 10px;font-size:13px;">当前分类下暂无专业文章</div>`;
+  } else {
+    html += `
+      <div class="briefing-banner">
+        <strong>文化建设 ·《手艺人短报》电子刊</strong>
+        <p>独立于专业课考与课程公告，记录隅间一线伙伴的匠心服务与暖心故事（2.0 将开放员工投稿与藕尖点赞）。</p>
+      </div>
+      ${DATA.briefings.map(b => `
+        <div class="feed-card" onclick="openBriefing('${b.id}')">
+          <div style="margin-bottom:6px;"><span class="chip chip-primary">${b.issue}</span><span class="chip chip-warn">${b.tag}</span></div>
+          <div class="video-title">${escapeHtml(b.title)}</div>
+          <div class="card-foot"><span>${b.author} · ${b.date}</span><span style="color:var(--primary);font-weight:600;">读故事 ›</span></div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  document.getElementById('phone-scroll').innerHTML = html;
+}
+
+function openOverlay(title, html) {
+  document.getElementById('overlay-title').textContent = title;
+  document.getElementById('overlay-body').innerHTML = html;
+  document.getElementById('overlay').classList.add('open');
+}
+function closeOverlay() { document.getElementById('overlay').classList.remove('open'); }
+
+function openAllCategories() {
+  openOverlay('全部 9 大课程与考试分类', `
+    <p style="font-size:12.5px;color:var(--text-3);margin-bottom:12px;">点击任意分类，快速筛选「${currentRole().roleName}」可见的短视频课、考题与文章：</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      ${['全部', ...CATEGORIES].map(c => `
+        <button onclick="appState.cat='${c}';closeOverlay();renderAll()" style="padding:12px 10px;border-radius:10px;border:1px solid ${appState.cat===c?'var(--primary)':'var(--border)'};background:${appState.cat===c?'var(--primary-bg)':'#fff'};color:${appState.cat===c?'var(--primary)':'var(--text)'};font-weight:600;font-size:13px;cursor:pointer;">${c}</button>
+      `).join('')}
+    </div>
+  `);
+}
+
+function openAnnouncement(id) {
+  const a = DATA.announcements.find(x => x.id === id);
+  const isRead = appState.readAnnouncements.has(id);
+  openOverlay('培训公告详情', `
+    <div style="margin-bottom:8px;"><span class="chip chip-primary">培训公告</span><span style="font-size:11.5px;color:var(--text-3);margin-left:6px;">${a.date}</span></div>
+    <h2 style="font-size:16px;line-height:1.45;margin-bottom:12px;">${escapeHtml(a.title)}</h2>
+    <div class="md-body" style="background:#faf8f6;padding:12px;border-radius:10px;margin-bottom:16px;">${renderMd(a.body)}</div>
+    ${!isRead ? `<button class="primary-btn" onclick="appState.readAnnouncements.add('${a.id}');showToast('已确认收到公告');openAnnouncement('${a.id}');renderAll()">确认已读</button>` : `<button class="primary-btn" disabled>✓ 已确认已读</button>`}
+    ${a.linkType === 'exam' ? `<button class="secondary-btn" onclick="closeOverlay();openExam('${a.linkId}')">立即前往考核 ›</button>` : ''}
+    ${a.linkType === 'video' ? `<button class="secondary-btn" onclick="closeOverlay();openReelByVideoId('${a.linkId}')">立即观看课程 ›</button>` : ''}
+  `);
+}
+
+/* Douyin-style Reel Video Player */
+function openReelByVideoId(vid) {
+  const roleName = currentRole().roleName;
+  appState.reelList = DATA.videos.filter(v => v.roles.includes(roleName));
+  appState.reelIdx = Math.max(0, appState.reelList.findIndex(v => v.id === vid));
+  appState.reelPlaying = true;
+  appState.reelProgress = 42;
+  document.getElementById('reel-overlay').classList.add('open');
+  renderReel();
+}
+function closeReel() {
+  document.getElementById('reel-overlay').classList.remove('open');
+  renderAll();
+}
+function renderReel() {
+  const v = appState.reelList[appState.reelIdx];
+  const watched = appState.watchedVideos.has(v.id);
+  document.getElementById('reel-counter').textContent = `刷课模式 ${appState.reelIdx + 1} / ${appState.reelList.length}`;
+  document.getElementById('reel-stage').innerHTML = `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <span class="chip" style="background:rgba(255,255,255,0.16);color:#fff;">${v.category}</span>
+      <span class="chip" style="background:rgba(255,171,64,0.25);color:#ffd180;">时长 ${v.duration}</span>
+      ${watched ? '<span class="chip" style="background:rgba(42,143,88,0.4);color:#b9f6ca;">✓ 已学完</span>' : ''}
+    </div>
+    <div class="reel-center">
+      <button class="reel-play-btn" onclick="appState.reelPlaying=!appState.reelPlaying;renderReel()">${appState.reelPlaying ? '❚❚' : '▶'}</button>
+      <div style="font-size:13px;color:#e7dfd8;">${appState.reelPlaying ? '正在播放 5–10 分钟专业短视频...' : '已暂停'}</div>
+      <div style="font-size:11.5px;color:#a89f96;margin-top:4px;">支持上下切换连续刷课 · 模拟抖音刷刷刷体验</div>
+    </div>
+    <div>
+      <div style="font-size:16px;font-weight:700;line-height:1.4;margin-bottom:6px;">${escapeHtml(v.title)}</div>
+      <div style="font-size:12.5px;color:#d6cec6;line-height:1.55;">${escapeHtml(v.summary)}</div>
+      <div class="reel-progress"><div class="reel-progress-bar" style="width:${watched ? 100 : appState.reelProgress}%"></div></div>
+      <div class="reel-controls">
+        <button class="reel-btn" onclick="switchReel(-1)">↑ 上一个</button>
+        <button class="reel-btn" onclick="switchReel(1)">↓ 下一个</button>
+        <button class="reel-btn primary" onclick="markVideoDone('${v.id}')">${watched ? '✓ 已学完' : '标记学完'}</button>
+      </div>
+      ${v.examId ? `<button class="reel-btn" style="width:100%;margin-top:8px;background:rgba(182,122,79,0.35);border-color:#b67a4f;" onclick="closeReel();openExam('${v.examId}')">去完成配套线上测验 ›</button>` : ''}
+    </div>
+  `;
+}
+function switchReel(delta) {
+  appState.reelIdx = (appState.reelIdx + delta + appState.reelList.length) % appState.reelList.length;
+  appState.reelPlaying = true;
+  appState.reelProgress = 25;
+  renderReel();
+}
+function markVideoDone(id) {
+  appState.watchedVideos.add(id);
+  showToast('已记录学习完成！');
+  renderReel();
+}
+
+/* Interactive Exam */
+let examDraft = {};
+let examSubmitted = false;
+function openExam(examId) {
+  const e = DATA.exams.find(x => x.id === examId);
+  examDraft = {};
+  examSubmitted = false;
+  renderExamView(e);
+}
+function renderExamView(e) {
+  let score = 0;
+  if (examSubmitted) {
+    const right = e.questions.filter(q => examDraft[q.id] === q.answer).length;
+    score = Math.round(right / e.questions.length * 100);
+    appState.examScores[e.id] = { score, passed: score >= e.passScore };
+  }
+  const html = `
+    <div style="margin-bottom:10px;">
+      <span class="chip chip-primary">${e.category}</span>
+      <span class="chip chip-info">≥${e.passScore} 分通过</span>
+      <span style="font-size:11.5px;color:var(--text-3);margin-left:6px;">截止 ${e.deadline}</span>
+    </div>
+    <h2 style="font-size:15.5px;margin-bottom:12px;">${escapeHtml(e.title)}</h2>
+    ${examSubmitted ? `
+      <div style="padding:12px;border-radius:12px;margin-bottom:14px;background:${score>=e.passScore?'var(--success-bg)':'var(--danger-bg)'};color:${score>=e.passScore?'var(--success)':'var(--danger)'};font-weight:700;text-align:center;">
+        本次得分：${score} 分 · ${score>=e.passScore ? '🎉 恭喜通过考核！' : '未达及格线，请查看解析后重考'}
+      </div>
+    ` : ''}
+    ${e.questions.map((q, idx) => `
+      <div class="q-card">
+        <div style="margin-bottom:6px;"><span class="chip chip-warn">${q.type}</span> <strong style="font-size:13px;">第 ${idx + 1} 题</strong></div>
+        <div style="font-size:13.5px;font-weight:600;line-height:1.5;">${escapeHtml(q.stem)}</div>
+        ${q.hasMuscleImg ? `<div onclick="openZoomMuscle('${q.hasMuscleImg}')">${muscleSvg(q.hasMuscleImg, false)}</div>` : ''}
+        ${q.options.map((opt, oi) => {
+          let cls = 'q-opt';
+          if (examSubmitted) {
+            if (oi === q.answer) cls += ' correct';
+            else if (examDraft[q.id] === oi) cls += ' wrong';
+          } else if (examDraft[q.id] === oi) {
+            cls += ' selected';
+          }
+          return `<button class="${cls}" ${examSubmitted?'disabled':''} onclick="selectOption('${e.id}','${q.id}',${oi})">${escapeHtml(opt)}</button>`;
+        }).join('')}
+        ${examSubmitted ? `<div style="margin-top:8px;padding:8px 10px;background:#fff;border-radius:8px;font-size:12px;color:var(--text-2);"><strong>解析：</strong>${escapeHtml(q.analysis)}</div>` : ''}
+      </div>
+    `).join('')}
+    ${!examSubmitted
+      ? `<button class="primary-btn" onclick="submitExam('${e.id}')">提交答卷并立即出分</button>`
+      : `<button class="primary-btn" onclick="openExam('${e.id}')">再考一次</button><button class="secondary-btn" onclick="closeOverlay();renderAll()">返回能力成长</button>`
+    }
+  `;
+  openOverlay('线上答题', html);
+}
+function selectOption(examId, qid, oi) {
+  examDraft[qid] = oi;
+  renderExamView(DATA.exams.find(x => x.id === examId));
+}
+function submitExam(examId) {
+  const e = DATA.exams.find(x => x.id === examId);
+  if (Object.keys(examDraft).length < e.questions.length) return showToast('请先完成全部题目再提交');
+  examSubmitted = true;
+  renderExamView(e);
+  renderAll();
+}
+function openZoomMuscle(type) {
+  showToast('已放大无标注肌肉解剖图');
+}
+
+function openArticle(id) {
+  const a = DATA.articles.find(x => x.id === id);
+  openOverlay('专业文章阅读', `
+    <div style="margin-bottom:8px;"><span class="chip chip-primary">${a.category}</span><span style="font-size:11.5px;color:var(--text-3);margin-left:6px;">${a.date}</span></div>
+    <h2 style="font-size:16.5px;line-height:1.45;margin-bottom:12px;">${escapeHtml(a.title)}</h2>
+    <div class="md-body">${renderMd(a.md)}</div>
+  `);
+}
+
+function openBriefing(id) {
+  const b = DATA.briefings.find(x => x.id === id);
+  openOverlay('手艺人短报', `
+    <div style="margin-bottom:8px;"><span class="chip chip-primary">${b.issue}</span><span class="chip chip-warn">${b.tag}</span></div>
+    <h2 style="font-size:16.5px;line-height:1.45;margin-bottom:6px;">${escapeHtml(b.title)}</h2>
+    <div style="font-size:12px;color:var(--text-3);margin-bottom:12px;">${b.author} · ${b.date}</div>
+    <div class="md-body">${renderMd(b.md)}</div>
+  `);
+}
+
+function openRecordsOverlay() {
+  const roleName = currentRole().roleName;
+  const vids = DATA.videos.filter(v => v.roles.includes(roleName));
+  const exams = DATA.exams.filter(e => e.roles.includes(roleName));
+  const watchedCount = vids.filter(v => appState.watchedVideos.has(v.id)).length;
+  const passedCount = exams.filter(e => appState.examScores[e.id]?.passed).length;
+  openOverlay('我的学习与考试记录', `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+      <div style="background:#faf8f6;border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;">
+        <div style="font-size:22px;font-weight:700;color:var(--primary);">${watchedCount} / ${vids.length}</div>
+        <div style="font-size:12px;color:var(--text-3);">已学完短视频</div>
+      </div>
+      <div style="background:#faf8f6;border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;">
+        <div style="font-size:22px;font-weight:700;color:var(--success);">${passedCount} / ${exams.length}</div>
+        <div style="font-size:12px;color:var(--text-3);">已通过考卷</div>
+      </div>
+    </div>
+    <div class="section-head"><h2>我的考卷成绩</h2></div>
+    ${exams.map(e => {
+      const rec = appState.examScores[e.id];
+      return `
+        <div class="feed-card" onclick="openExam('${e.id}')">
+          <div style="font-size:13px;font-weight:600;">${escapeHtml(e.title)}</div>
+          <div class="card-foot">
+            <span>${e.category}</span>
+            <span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-warn'}">${rec ? `${rec.score}分 · ${rec.passed?'已通过':'未通过'}` : '待考试'}</span>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `);
+}
+
+renderAll();
+</script>
+</body>
+</html>

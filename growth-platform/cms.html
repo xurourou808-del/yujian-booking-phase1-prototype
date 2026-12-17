@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>隅间运营后台 · 成长平台 1.0（原型演示）</title>
+<style>
+  :root {
+    --primary: #b67a4f;
+    --primary-hover: #9e653d;
+    --primary-bg: #faf4ef;
+    --primary-border: #e7d1bf;
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --border: #ebe8e4;
+    --border-light: #f2efeb;
+    --text: #1f1f1f;
+    --text-2: #595959;
+    --text-3: #8c8c8c;
+    --success: #2f8f5b;
+    --success-bg: #edf8f2;
+    --warning: #d48806;
+    --warning-bg: #fff9e6;
+    --danger: #cf1322;
+    --danger-bg: #fff1f0;
+    --info: #2f6db8;
+    --info-bg: #eef5ff;
+    --purple: #6b4fbb;
+    --purple-bg: #f5f0ff;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(31, 31, 31, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; }
+
+  .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar {
+    height: 56px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; color: var(--text); }
+  .brand-logo {
+    width: 28px; height: 28px; border-radius: 6px; background: var(--primary); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
+  }
+  .proto-badge {
+    font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 4px;
+    background: var(--warning-bg); color: var(--warning); border: 1px solid #ffe58f;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 14px; color: var(--text-2); font-size: 13px; }
+  .user-pill { display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 16px; background: #faf8f6; border: 1px solid var(--border); }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+
+  .main-wrap { display: flex; flex: 1; min-height: calc(100vh - 56px); }
+  .sider {
+    width: 232px;
+    background: #ffffff;
+    border-right: 1px solid var(--border);
+    padding: 12px 10px;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .menu-group-title {
+    font-size: 11.5px; color: var(--text-3); padding: 12px 12px 4px; letter-spacing: 0.4px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .menu-item {
+    display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 6px;
+    color: var(--text-2); cursor: pointer; transition: all .15s; margin-bottom: 2px; user-select: none;
+    font-size: 13.5px;
+  }
+  .menu-item:hover { background: #f7f4f1; color: var(--text); }
+  .menu-item.active { background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+  .menu-item.muted { color: var(--text-3); font-size: 13px; }
+  .menu-badge {
+    margin-left: auto; font-size: 11px; padding: 1px 6px; border-radius: 10px;
+    background: var(--primary-bg); color: var(--primary); font-weight: 600;
+  }
+  .menu-badge.ext { background: var(--info-bg); color: var(--info); }
+
+  .content { flex: 1; padding: 20px 24px 40px; min-width: 0; }
+  .page-header {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    margin-bottom: 16px;
+  }
+  .page-title { font-size: 20px; font-weight: 600; color: var(--text); }
+  .page-desc { font-size: 13px; color: var(--text-3); margin-top: 4px; }
+
+  .notice-bar {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border-radius: var(--radius);
+    background: var(--info-bg); border: 1px solid #c9dfff; color: #1d4f8f; font-size: 13px; margin-bottom: 16px;
+  }
+  .notice-bar.warn { background: var(--warning-bg); border-color: #ffe58f; color: #8c5a00; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 16px 18px; margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+  }
+  .kpi-label { font-size: 12.5px; color: var(--text-3); }
+  .kpi-val { font-size: 24px; font-weight: 700; color: var(--text); margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 12px; color: var(--text-2); }
+
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .input, .select, .textarea {
+    border: 1px solid #d9d5d0; border-radius: 6px; padding: 6px 10px; background: #fff; color: var(--text);
+    outline: none; transition: border-color .15s;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+  .textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.6; }
+
+  .cat-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .cat-pill {
+    padding: 5px 12px; border-radius: 16px; border: 1px solid var(--border); background: #fff;
+    color: var(--text-2); font-size: 12.5px; cursor: pointer; transition: all .15s;
+  }
+  .cat-pill:hover { border-color: var(--primary-border); color: var(--primary); }
+  .cat-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 500; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 6px 14px; border-radius: 6px; border: 1px solid #d9d5d0; background: #fff;
+    color: var(--text); cursor: pointer; font-size: 13.5px; transition: all .15s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+  .btn-sm { padding: 4px 10px; font-size: 12.5px; }
+  .btn-link { background: transparent; border: none; color: var(--primary); padding: 2px 6px; cursor: pointer; font-size: 13px; }
+  .btn-link:hover { text-decoration: underline; }
+  .btn-link.danger { color: var(--danger); }
+
+  .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .tab {
+    padding: 8px 2px 10px; cursor: pointer; color: var(--text-2); border-bottom: 2px solid transparent;
+    font-size: 14px; font-weight: 500;
+  }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+  th { background: #faf8f6; color: var(--text-2); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+  tr:hover td { background: #fcfaf8; }
+
+  .tag {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px;
+    font-size: 12px; font-weight: 500; white-space: nowrap; margin-right: 4px; margin-bottom: 2px;
+  }
+  .tag-primary { background: var(--primary-bg); color: var(--primary); }
+  .tag-success { background: var(--success-bg); color: var(--success); }
+  .tag-warning { background: var(--warning-bg); color: var(--warning); }
+  .tag-danger { background: var(--danger-bg); color: var(--danger); }
+  .tag-info { background: var(--info-bg); color: var(--info); }
+  .tag-purple { background: var(--purple-bg); color: var(--purple); }
+  .tag-gray { background: #f2f2f2; color: #595959; }
+
+  .progress-bar { width: 100px; height: 7px; background: #eeeae5; border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .progress-fill { height: 100%; background: var(--primary); border-radius: 4px; }
+  .progress-fill.good { background: var(--success); }
+
+  /* Drawer & Modal */
+  .mask {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.42); z-index: 60;
+    display: none; align-items: center; justify-content: center;
+  }
+  .mask.open { display: flex; }
+  .mask.drawer-mask { justify-content: flex-end; }
+  .modal {
+    width: 680px; max-width: 94vw; max-height: 88vh; background: #fff; border-radius: 10px;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 36px rgba(0,0,0,0.18);
+  }
+  .drawer {
+    width: 780px; max-width: 96vw; height: 100vh; background: #fff;
+    display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.15);
+  }
+  .dialog-head {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 16px;
+  }
+  .dialog-close { border: none; background: transparent; font-size: 20px; cursor: pointer; color: var(--text-3); padding: 0 4px; }
+  .dialog-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+  .dialog-foot {
+    padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #faf8f6;
+  }
+
+  .form-row { margin-bottom: 14px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  .form-hint { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+  .check-group { display: flex; flex-wrap: wrap; gap: 12px; }
+  .check-item { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13.5px; }
+
+  .md-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .md-preview {
+    border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; background: #fcfbfa;
+    min-height: 220px; max-height: 320px; overflow-y: auto; font-size: 13.5px; line-height: 1.7;
+  }
+  .md-preview h1, .md-preview h2, .md-preview h3 { margin: 8px 0 6px; color: var(--text); }
+  .md-preview h2 { font-size: 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 4px; }
+  .md-preview ul { padding-left: 18px; margin: 6px 0; }
+  .md-preview blockquote { border-left: 3px solid var(--primary); padding-left: 10px; color: var(--text-2); margin: 8px 0; }
+
+  .muscle-box {
+    border: 1px dashed var(--primary-border); background: #fffaf5; border-radius: 8px; padding: 12px;
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  .toast {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 99;
+    background: #1f1f1f; color: #fff; padding: 8px 18px; border-radius: 20px; font-size: 13px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2); display: none;
+  }
+  .toast.show { display: block; }
+
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .md-split { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">隅</span>
+      <span>隅间运营后台</span>
+      <span class="proto-badge">成长平台 1.0 · 交互原型（非生产实现）</span>
+    </div>
+    <div class="topbar-right">
+      <a href="./mobile.html" target="_blank" class="btn btn-sm">打开移动端「能力成长」体验 ↗</a>
+      <div class="user-pill">
+        <span class="avatar">培</span>
+        <span>培训运营 · 许柔洁</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-wrap">
+    <aside class="sider">
+      <div class="menu-group-title">现有业务模块</div>
+      <div class="menu-item muted" onclick="showToast('现有生产模块：经营数据')">经营数据</div>
+      <div class="menu-item muted" onclick="showToast('现有生产模块：门店资源')">门店资源</div>
+      <div class="menu-item muted" onclick="showToast('现有生产模块：员工管理（芳疗师/前台/编制）')">员工管理</div>
+      <div class="menu-item muted" onclick="showToast('现有生产模块：稽查管理')">稽查管理</div>
+
+      <div class="menu-group-title">能力成长平台 1.0 <span style="color:var(--primary)">NEW</span></div>
+      <div class="menu-item active" data-page="videos" onclick="nav('videos')">
+        短视频课程库 <span class="menu-badge" id="cnt-videos">7</span>
+      </div>
+      <div class="menu-item" data-page="exams" onclick="nav('exams')">
+        线上考题与考卷 <span class="menu-badge" id="cnt-exams">4</span>
+      </div>
+      <div class="menu-item" data-page="articles" onclick="nav('articles')">
+        专业文章库（MD导入）
+      </div>
+      <div class="menu-item" data-page="tasks" onclick="nav('tasks')">
+        限时任务与完成追踪
+      </div>
+
+      <div class="menu-group-title">消息通知与文化建设</div>
+      <div class="menu-item" data-page="announcements" onclick="nav('announcements')">
+        公告管理 <span class="menu-badge ext">扩角色</span>
+      </div>
+      <div class="menu-item" data-page="briefings" onclick="nav('briefings')">
+        手艺人短报 <span class="menu-badge">文化</span>
+      </div>
+
+      <div class="menu-group-title">二期衔接（已拆期）</div>
+      <div class="menu-item muted" onclick="showToast('已确认拆期：新人试手法、30秒带教日报、实操打点验收与培训师评估排在成长平台 1.0 之后')">新人带教工作台（二期）</div>
+    </aside>
+
+    <main class="content" id="main-content"></main>
+  </div>
+</div>
+
+<!-- Modal / Drawer -->
+<div class="mask" id="modal-mask" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="dialog-head">
+      <span id="modal-title">标题</span>
+      <button class="dialog-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="dialog-body" id="modal-body"></div>
+    <div class="dialog-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<div class="mask drawer-mask" id="drawer-mask" onclick="if(event.target===this) closeDrawer()">
+  <div class="drawer">
+    <div class="dialog-head">
+      <span id="drawer-title">详情</span>
+      <button class="dialog-close" onclick="closeDrawer()">×</button>
+    </div>
+    <div class="dialog-body" id="drawer-body"></div>
+    <div class="dialog-foot" id="drawer-foot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATEGORIES = [
+  '人体专业知识',
+  '芳香专业知识',
+  '身体操作技术',
+  '分部位专业技术',
+  '用户体验管理',
+  '用户需求与沟通',
+  '服务风险管理',
+  '项目交付技术',
+  '用户经营能力'
+];
+
+const ROLES = ['芳疗师', '主理人（技师长）', '前台', '区经', '总部'];
+
+const state = {
+  page: 'videos',
+  catFilter: '全部',
+  roleFilter: '全部角色',
+  examSubTab: 'papers', // papers | questions
+  keyword: '',
+  videos: [
+    {
+      id: 'V01',
+      title: '【乐刻首发】肩颈核心肌群解剖：斜方肌与肩胛提肌定位',
+      category: '人体专业知识',
+      roles: ['芳疗师', '主理人（技师长）'],
+      duration: '7分20秒',
+      mode: '指派必学',
+      source: '乐刻外聘大师录制',
+      status: '已上架',
+      views: 186,
+      updatedAt: '2026-12-16',
+      summary: '通过无标注肌肉图拆解上斜方肌、肩胛提肌的起止点与常见劳损痛点，配合触诊定位要点。'
+    },
+    {
+      id: 'V02',
+      title: '【乐刻首发】新品热石温养原理、温度控制与顾客沟通话术',
+      category: '项目交付技术',
+      roles: ['芳疗师', '主理人（技师长）', '前台'],
+      duration: '8分45秒',
+      mode: '指派必学',
+      source: '乐刻老师录制',
+      status: '已上架',
+      views: 214,
+      updatedAt: '2026-12-16',
+      summary: '讲清热石项目核心卖点、50–55°C 手腕试温标准、烫伤预防红线及前台/芳疗师统一话术。'
+    },
+    {
+      id: 'V03',
+      title: '四款核心精油香型结构与情绪疗愈推荐逻辑（新人前置课）',
+      category: '芳香专业知识',
+      roles: ['芳疗师', '前台', '总部'],
+      duration: '6分10秒',
+      mode: '指派必学',
+      source: '隅间教研沉淀',
+      status: '已上架',
+      views: 245,
+      updatedAt: '2026-12-15',
+      summary: '桂语山茶、奥斯汀玫瑰、沉香木韵、雪松柑橘四款核心精油成分、适用人群与一句话推荐法。'
+    },
+    {
+      id: 'V04',
+      title: '腰背部掌推发力重心转移与防手腕代偿示范',
+      category: '身体操作技术',
+      roles: ['芳疗师'],
+      duration: '9分15秒',
+      mode: '自由选学',
+      source: '外籍大师现场录制',
+      status: '已上架',
+      views: 142,
+      updatedAt: '2026-12-14',
+      summary: '解决长时上钟手抖与发力不均问题，拆解沉肩、弓步重心前送的标准化动作。'
+    },
+    {
+      id: 'V05',
+      title: '顾客说「没哪儿特别不舒服」时如何 3 步深挖真实需求',
+      category: '用户需求与沟通',
+      roles: ['芳疗师', '前台'],
+      duration: '5分30秒',
+      mode: '自由选学',
+      source: '隅间教研沉淀',
+      status: '已上架',
+      views: 168,
+      updatedAt: '2026-12-13',
+      summary: '通过追问职业作息（久坐/久站）、睡眠与近期压力，将模糊反馈转化为针对性部位重点加强。'
+    },
+    {
+      id: 'V06',
+      title: '孕妇、生理期、醉酒与皮肤敏感等高危客群拒接与妥善安抚红线',
+      category: '服务风险管理',
+      roles: ['芳疗师', '主理人（技师长）', '前台'],
+      duration: '6分50秒',
+      mode: '指派必学',
+      source: '隅间教研沉淀',
+      status: '已上架',
+      views: 201,
+      updatedAt: '2026-12-12',
+      summary: '明确不可服务红线清单，以及孕妇到店拒接后「叫车送回 + 约定产后赠 30 分钟」的高分处理流程。'
+    },
+    {
+      id: 'V07',
+      title: '门店新客 30 天复购跟进与主理人班前会复盘方法',
+      category: '用户经营能力',
+      roles: ['主理人（技师长）', '区经', '总部'],
+      duration: '8分05秒',
+      mode: '指派必学',
+      source: '运营管理沉淀',
+      status: '已上架',
+      views: 58,
+      updatedAt: '2026-12-11',
+      summary: '主理人如何结合门店差评与客诉数据做日清复盘，提升门店 30 天老客留存率。'
+    }
+  ],
+  questions: [
+    {
+      id: 'Q101',
+      type: '看图答题',
+      category: '人体专业知识',
+      roles: ['芳疗师', '主理人（技师长）'],
+      stem: '【无标注肌肉图识别】请观察下方背部解剖图中橙色高亮区域的肌肉，选出其正确名称及主要功能：',
+      hasImage: true,
+      options: [
+        'A. 上斜方肌 —— 负责耸肩、稳定肩胛骨，久坐伏案最易僵硬酸痛',
+        'B. 竖脊肌 —— 负责脊柱后伸与维持躯干直立',
+        'C. 臀中肌 —— 负责髋关节外展与骨盆稳定',
+        'D. 腓肠肌 —— 负责踝关节跖屈'
+      ],
+      answer: 'A',
+      analysis: '图示高亮区域位于颈部两侧至肩峰上方，为上斜方肌，是白领久坐客群肩颈酸痛的第一高频靶区。'
+    },
+    {
+      id: 'Q102',
+      type: '单选题',
+      category: '项目交付技术',
+      roles: ['芳疗师', '主理人（技师长）', '前台'],
+      stem: '关于新品「热石温养」项目，操作前试温与沟通的中心思想，以下哪项最准确？',
+      hasImage: false,
+      options: [
+        'A. 先在芳疗师手腕内侧试温并垫毛巾轻触顾客背部确认体感，强调“温润渗透放松”而非越烫越好',
+        'B. 热石直接贴皮肤越热效果越好，不需要提前口头告知温度变化',
+        'C. 只要加热箱显示 55°C 就可直接放上顾客颈部，无需试温',
+        'D. 仅需在服务结束时询问热石是否烫伤即可'
+      ],
+      answer: 'A',
+      analysis: '热石服务核心是安全温养与深层放松，必须手腕内侧试温 + 顾客体感二次确认，严防低温烫伤。'
+    },
+    {
+      id: 'Q103',
+      type: '判断题',
+      category: '服务风险管理',
+      roles: ['芳疗师', '主理人（技师长）', '前台'],
+      stem: '【判断】孕妇顾客到店要求做全身精油 SPA，门店应礼貌说明安全红线婉拒服务，主动帮顾客叫车送回并可约定产后赠送 30 分钟体验。',
+      hasImage: false,
+      options: ['正确', '错误'],
+      answer: '正确',
+      analysis: '安全红线不可突破，同时通过“叫车送回 + 产后约定”传递隅间温度，将潜在差评转化为长期好感。'
+    },
+    {
+      id: 'Q104',
+      type: '单选题',
+      category: '用户需求与沟通',
+      roles: ['芳疗师', '前台'],
+      stem: '前台接待首次到店顾客，当顾客表示“随便哪款精油都行”时，最佳实践是？',
+      hasImage: false,
+      options: [
+        'A. 先询问偏好花香还是木质香、近期是否睡眠浅或肩颈僵硬，再精准推荐 1–2 款供闻香确认',
+        'B. 直接默认使用库存最多的精油，不打扰顾客',
+        'C. 把四款精油全部背诵一遍成分表让顾客自己挑',
+        'D. 让顾客进房后自己和芳疗师说，前台不管'
+      ],
+      answer: 'A',
+      analysis: '先收敛香型偏好与体感诉求，再做二选一闻香确认，能大幅降低顾客决策负担并提升专业感知。'
+    },
+    {
+      id: 'Q105',
+      type: '单选题',
+      category: '用户经营能力',
+      roles: ['主理人（技师长）', '区经', '总部'],
+      stem: '门店某周出现 2 条“力度沟通不足”负面评价，主理人在日清/班前会中最有效的纠偏动作是？',
+      hasImage: false,
+      options: [
+        'A. 定位具体订单与对应芳疗师，现场演练“开场 5 分钟力度二次确认”话术并抽查当日执行',
+        'B. 只在微信群发一句“大家注意一下力度”',
+        'C. 直接全店统一扣款，不做案例复盘',
+        'D. 等月底总部稽查时再处理'
+      ],
+      answer: 'A',
+      analysis: '负面评价必须落到具体动作演练和当日抽查，才能真正压降同类客诉。'
+    }
+  ],
+  papers: [
+    {
+      id: 'P01',
+      title: '【独立发题】新品热石话术与安全红线专项测验',
+      category: '项目交付技术',
+      bindVideo: '不绑定视频（独立发题）',
+      roles: ['芳疗师', '主理人（技师长）', '前台'],
+      qCount: 5,
+      passScore: 80,
+      dateRange: '2026-12-18 至 2027-01-25',
+      status: '进行中'
+    },
+    {
+      id: 'P02',
+      title: '【看图答题】肩颈与背部无标注肌肉解剖识别测试',
+      category: '人体专业知识',
+      bindVideo: '关联：肩颈核心肌群解剖',
+      roles: ['芳疗师', '主理人（技师长）'],
+      qCount: 6,
+      passScore: 80,
+      dateRange: '2026-12-18 至 2027-01-30',
+      status: '进行中'
+    },
+    {
+      id: 'P03',
+      title: '前台接待规范、精油闻香引导与留资测验',
+      category: '用户需求与沟通',
+      bindVideo: '不绑定视频（独立发题）',
+      roles: ['前台'],
+      qCount: 4,
+      passScore: 80,
+      dateRange: '2026-12-20 至 2027-01-28',
+      status: '进行中'
+    },
+    {
+      id: 'P04',
+      title: '主理人门店客诉复盘与留存经营能力考核',
+      category: '用户经营能力',
+      bindVideo: '关联：门店新客 30 天复购跟进',
+      roles: ['主理人（技师长）', '区经'],
+      qCount: 5,
+      passScore: 85,
+      dateRange: '2026-12-20 至 2027-01-31',
+      status: '进行中'
+    }
+  ],
+  articles: [
+    {
+      id: 'A01',
+      title: '热石温养项目操作 SOP 与禁忌人群速查手册',
+      category: '项目交付技术',
+      roles: ['芳疗师', '主理人（技师长）', '前台'],
+      sourceType: 'Markdown 导入',
+      updatedAt: '2026-12-16',
+      status: '已发布',
+      md: `## 一、核心温度标准\n- 加热箱恒温：**55°C–60°C**\n- 接触皮肤体感：**50°C–55°C**（必须在芳疗师手腕内侧二次试温）\n\n## 二、话术中心思想\n> 强调“温润渗透、舒缓深层筋膜”，而非追求高温刺激。\n\n## 三、严禁操作红线\n- 皮肤破损、严重静脉曲张、发烧、孕妇及醉酒顾客严禁使用热石。`
+    },
+    {
+      id: 'A02',
+      title: '四款核心精油成分表与顾客高频问答（FAQ）',
+      category: '芳香专业知识',
+      roles: ['芳疗师', '前台', '总部'],
+      sourceType: '后台在线编辑',
+      updatedAt: '2026-12-15',
+      status: '已发布',
+      md: `## 四款主推精油速记\n- **桂语山茶**：温润舒缓，适合肩颈僵硬、换季干燥客群\n- **奥斯汀玫瑰**：柔和花香，适合压力大、睡眠浅女性客群\n- **沉香木韵**：沉稳木质调，适合偏好静心冥想与男客\n- **雪松柑橘**：清新提神，适合久坐疲劳、午间放松客群`
+    },
+    {
+      id: 'A03',
+      title: '服务风险与客诉分级处理速查表（基于满意度手册）',
+      category: '服务风险管理',
+      roles: ['芳疗师', '主理人（技师长）', '前台', '区经'],
+      sourceType: 'Markdown 导入',
+      updatedAt: '2026-12-14',
+      status: '已发布',
+      md: `## 服务前高危拦截\n- 孕妇到店：温和说明安全红线 → 主动叫车送回 → 约定产后赠 30 分钟\n- 醉酒顾客：婉拒入房并协助联系同行人\n\n## 服务后差评定位\n- 发现手法不满优先当场补救；离店后 24 小时内由主理人回访闭环。`
+    }
+  ],
+  tasks: [
+    {
+      id: 'T01',
+      title: '1 月新品热石专项课考（视频 + 独立考卷）',
+      category: '项目交付技术',
+      roles: ['芳疗师', '主理人（技师长）', '前台'],
+      dateRange: '2026-12-18 ~ 2027-01-25',
+      targetCount: 68,
+      doneCount: 54,
+      passCount: 49,
+      stores: [
+        { store: '杭州城西银泰店', target: 18, done: 16, pass: 15 },
+        { store: '杭州宝龙城店', target: 16, done: 14, pass: 13 },
+        { store: '杭州湖滨银泰店', target: 17, done: 13, pass: 11 },
+        { store: '上海静安大悦城店', target: 17, done: 11, pass: 10 }
+      ],
+      records: [
+        { name: '天天', store: '杭州城西银泰店', role: '芳疗师', videoProgress: '100%', score: 92, passed: '已通过', finishedAt: '2026-12-17 10:22' },
+        { name: '贝贝', store: '杭州宝龙城店', role: '芳疗师', videoProgress: '100%', score: 100, passed: '已通过', finishedAt: '2026-12-17 09:15' },
+        { name: '林姐', store: '杭州城西银泰店', role: '主理人（技师长）', videoProgress: '100%', score: 96, passed: '已通过', finishedAt: '2026-12-16 21:40' },
+        { name: '小雅', store: '杭州城西银泰店', role: '前台', videoProgress: '100%', score: 85, passed: '已通过', finishedAt: '2026-12-17 11:05' },
+        { name: '安安', store: '杭州湖滨银泰店', role: '芳疗师', videoProgress: '60%', score: 65, passed: '未通过', finishedAt: '2026-12-17 13:10' },
+        { name: '小满', store: '上海静安大悦城店', role: '芳疗师', videoProgress: '0%', score: null, passed: '未开始', finishedAt: '--' }
+      ]
+    },
+    {
+      id: 'T02',
+      title: '人体肌肉解剖看图识别考核（首批乐刻课考）',
+      category: '人体专业知识',
+      roles: ['芳疗师', '主理人（技师长）'],
+      dateRange: '2026-12-18 ~ 2027-01-30',
+      targetCount: 52,
+      doneCount: 31,
+      passCount: 27,
+      stores: [
+        { store: '杭州城西银泰店', target: 14, done: 10, pass: 9 },
+        { store: '杭州宝龙城店', target: 12, done: 9, pass: 8 },
+        { store: '杭州湖滨银泰店', target: 13, done: 7, pass: 6 },
+        { store: '上海静安大悦城店', target: 13, done: 5, pass: 4 }
+      ],
+      records: [
+        { name: '天天', store: '杭州城西银泰店', role: '芳疗师', videoProgress: '100%', score: 88, passed: '已通过', finishedAt: '2026-12-17 12:18' },
+        { name: '丽丽', store: '杭州城西银泰店', role: '芳疗师', videoProgress: '100%', score: 72, passed: '未通过', finishedAt: '2026-12-17 11:50' },
+        { name: '林姐', store: '杭州城西银泰店', role: '主理人（技师长）', videoProgress: '100%', score: 95, passed: '已通过', finishedAt: '2026-12-16 20:10' }
+      ]
+    },
+    {
+      id: 'T03',
+      title: '前台接待、闻香引导与留资规范考核',
+      category: '用户需求与沟通',
+      roles: ['前台'],
+      dateRange: '2026-12-20 ~ 2027-01-28',
+      targetCount: 16,
+      doneCount: 12,
+      passCount: 11,
+      stores: [
+        { store: '杭州城西银泰店', target: 4, done: 4, pass: 4 },
+        { store: '杭州宝龙城店', target: 4, done: 3, pass: 3 },
+        { store: '杭州湖滨银泰店', target: 4, done: 3, pass: 2 },
+        { store: '上海静安大悦城店', target: 4, done: 2, pass: 2 }
+      ],
+      records: [
+        { name: '小雅', store: '杭州城西银泰店', role: '前台', videoProgress: '100%', score: 90, passed: '已通过', finishedAt: '2026-12-17 10:02' },
+        { name: '周周', store: '杭州湖滨银泰店', role: '前台', videoProgress: '100%', score: 75, passed: '未通过', finishedAt: '2026-12-17 14:00' }
+      ]
+    }
+  ],
+  announcements: [
+    {
+      id: 'AN01',
+      title: '【课程上新】《新品热石温养原理与话术》已上线，请于 1 月 25 日前完成学习与考核',
+      category: '培训公告',
+      roles: ['芳疗师', '主理人（技师长）', '前台'],
+      scope: '全部门店',
+      readRule: '确认后已读',
+      linkedTask: '1 月新品热石专项课考',
+      readRate: '82% (56/68)',
+      publishedAt: '2026-12-17 09:00',
+      isLegacy: false
+    },
+    {
+      id: 'AN02',
+      title: '【考核提醒】人体肌肉看图识别测试已开放，芳疗师与主理人须在 1 月 30 日前达标',
+      category: '培训公告',
+      roles: ['芳疗师', '主理人（技师长）'],
+      scope: '全部门店',
+      readRule: '确认后已读',
+      linkedTask: '人体肌肉解剖看图识别考核',
+      readRate: '69% (36/52)',
+      publishedAt: '2026-12-16 18:30',
+      isLegacy: false
+    },
+    {
+      id: 'AN03',
+      title: '【历史存量公告】12 月门店冬季布草巡检标准更新通知',
+      category: '运营公告',
+      roles: ['主理人（技师长）'],
+      scope: '全部门店',
+      readRule: '确认后已读',
+      linkedTask: '无',
+      readRate: '100% (14/14)',
+      publishedAt: '2026-12-08 10:15',
+      isLegacy: true
+    }
+  ],
+  briefings: [
+    {
+      id: 'B01',
+      issue: '第 12 期',
+      title: '记住客人每次都想加强的肩颈：宝龙店贝贝的 3 个小动作',
+      tag: '匠心服务',
+      author: '文化编辑部 · 采编自杭州宝龙城店',
+      sourceType: 'Markdown 导入',
+      reads: 198,
+      publishedAt: '2026-12-16',
+      status: '已发布',
+      md: `## 故事背景\n上个月连续 4 位老客在点评里点名表扬贝贝“不用多说就懂我哪里累”。\n\n## 她做对了哪 3 件小事？\n1. **进房 30 秒看姿态**：看到顾客一直揉右侧脖颈，主动轻问“今天是不是右侧斜方肌更紧一点？”\n2. **调整力度后二次确认**：每次加力后隔 30 秒再轻声确认一次。\n3. **送客前记一句下次重点**：提醒顾客下次来可以直接备注“重点放松右肩胛”。`
+    },
+    {
+      id: 'B02',
+      issue: '第 11 期',
+      title: '把拖鞋撑开对折摆好：为什么细节决定 30% 的复购体感',
+      tag: '服务故事',
+      author: '隅间文化建设组',
+      sourceType: '后台在线编辑',
+      reads: 231,
+      publishedAt: '2026-12-09',
+      status: '已发布',
+      md: `## 从一双拖鞋说起\n顾客刚做完 90 分钟放松，起身时不需要弯腰扒拉拖鞋，一脚就能顺滑穿进——这就是“隅间匠心服务”的温度。`
+    }
+  ]
+};
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+
+function renderMarkdown(md) {
+  const lines = String(md || '').split('\n');
+  let html = '', inList = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { if (inList) { html += '</ul>'; inList = false; } continue; }
+    if (line.startsWith('### ')) { if (inList) { html += '</ul>'; inList = false; } html += `<h3>${fmtInline(line.slice(4))}</h3>`; }
+    else if (line.startsWith('## ')) { if (inList) { html += '</ul>'; inList = false; } html += `<h2>${fmtInline(line.slice(3))}</h2>`; }
+    else if (line.startsWith('# ')) { if (inList) { html += '</ul>'; inList = false; } html += `<h1>${fmtInline(line.slice(2))}</h1>`; }
+    else if (line.startsWith('> ')) { if (inList) { html += '</ul>'; inList = false; } html += `<blockquote>${fmtInline(line.slice(2))}</blockquote>`; }
+    else if (line.startsWith('- ') || /^\d+\.\s/.test(line)) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li>${fmtInline(line.replace(/^(-\s|\d+\.\s)/, ''))}</li>`;
+    } else {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<p style="margin:6px 0;">${fmtInline(line)}</p>`;
+    }
+  }
+  if (inList) html += '</ul>';
+  return html || '<p style="color:#8c8c8c;">暂无内容</p>';
+}
+function fmtInline(s) {
+  return escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+
+function roleTags(roles) {
+  return roles.map(r => `<span class="tag tag-gray">${escapeHtml(r)}</span>`).join('');
+}
+
+function nav(page) {
+  state.page = page;
+  state.catFilter = '全部';
+  state.roleFilter = '全部角色';
+  state.keyword = '';
+  document.querySelectorAll('.menu-item[data-page]').forEach(el => {
+    el.classList.toggle('active', el.dataset.page === page);
+  });
+  render();
+}
+
+function updateCounts() {
+  document.getElementById('cnt-videos').textContent = state.videos.length;
+  document.getElementById('cnt-exams').textContent = state.papers.length;
+}
+
+function renderCatBar() {
+  const cats = ['全部', ...CATEGORIES];
+  return `<div class="cat-pills">${cats.map(c =>
+    `<button class="cat-pill ${state.catFilter===c?'active':''}" onclick="state.catFilter='${c}';render()">${c}</button>`
+  ).join('')}</div>`;
+}
+
+function render() {
+  updateCounts();
+  const root = document.getElementById('main-content');
+  if (state.page === 'videos') root.innerHTML = renderVideos();
+  else if (state.page === 'exams') root.innerHTML = renderExams();
+  else if (state.page === 'articles') root.innerHTML = renderArticles();
+  else if (state.page === 'tasks') root.innerHTML = renderTasks();
+  else if (state.page === 'announcements') root.innerHTML = renderAnnouncements();
+  else if (state.page === 'briefings') root.innerHTML = renderBriefings();
+}
+
+function renderVideos() {
+  const list = state.videos.filter(v =>
+    (state.catFilter === '全部' || v.category === state.catFilter) &&
+    (state.roleFilter === '全部角色' || v.roles.includes(state.roleFilter)) &&
+    (!state.keyword || v.title.includes(state.keyword))
+  );
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">短视频课程库</div>
+        <div class="page-desc">面向隅间全员的 5–10 分钟碎片化专业课（按 9 大正式分类组织，按角色精准分发至芳疗师端 / 主理人端 / 前台端 / 总部）</div>
+      </div>
+      <button class="btn btn-primary" onclick="openNewVideoModal()">+ 新建短视频课程</button>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">已上架短视频</div><div class="kpi-val">${state.videos.filter(v=>v.status==='已上架').length}</div><div class="kpi-sub">覆盖 9 大正式分类</div></div>
+      <div class="kpi-card"><div class="kpi-label">指派必学课程</div><div class="kpi-val">${state.videos.filter(v=>v.mode==='指派必学').length}</div><div class="kpi-sub">含乐刻首批课考内容</div></div>
+      <div class="kpi-card"><div class="kpi-label">自由选学课程</div><div class="kpi-val">${state.videos.filter(v=>v.mode==='自由选学').length}</div><div class="kpi-sub">员工按弱项自助刷课</div></div>
+      <div class="kpi-card"><div class="kpi-label">累计观看人次</div><div class="kpi-val">${state.videos.reduce((s,v)=>s+v.views,0)}</div><div class="kpi-sub">多端学习数据统一汇总</div></div>
+    </div>
+    <div class="card">
+      ${renderCatBar()}
+      <div class="filter-bar">
+        <input class="input" style="width:240px;" placeholder="搜索课程标题..." value="${escapeHtml(state.keyword)}" oninput="state.keyword=this.value;render()" />
+        <select class="select" onchange="state.roleFilter=this.value;render()">
+          <option ${state.roleFilter==='全部角色'?'selected':''}>全部角色</option>
+          ${ROLES.map(r=>`<option ${state.roleFilter===r?'selected':''}>${r}</option>`).join('')}
+        </select>
+        <span style="margin-left:auto;color:var(--text-3);font-size:12.5px;">共 ${list.length} 条课程</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>课程标题</th><th>课程分类</th><th>适用角色（移动端按角色展示）</th><th>时长</th><th>学习方式</th><th>状态</th><th>观看</th><th>操作</th></tr></thead>
+          <tbody>
+            ${list.map(v => `
+              <tr>
+                <td>
+                  <div style="font-weight:600;color:var(--text);">${escapeHtml(v.title)}</div>
+                  <div style="font-size:12px;color:var(--text-3);margin-top:2px;">来源：${escapeHtml(v.source)} · 更新 ${v.updatedAt}</div>
+                </td>
+                <td><span class="tag tag-primary">${escapeHtml(v.category)}</span></td>
+                <td>${roleTags(v.roles)}</td>
+                <td style="white-space:nowrap;">${v.duration}</td>
+                <td><span class="tag ${v.mode==='指派必学'?'tag-warning':'tag-info'}">${v.mode}</span></td>
+                <td><span class="tag ${v.status==='已上架'?'tag-success':'tag-gray'}">${v.status}</span></td>
+                <td>${v.views}</td>
+                <td style="white-space:nowrap;">
+                  <button class="btn-link" onclick="previewVideo('${v.id}')">预览</button>
+                  <button class="btn-link" onclick="toggleVideoStatus('${v.id}')">${v.status==='已上架'?'下架':'上架'}</button>
+                </td>
+              </tr>
+            `).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--text-3);padding:28px;">该筛选条件下暂无课程</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderExams() {
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">线上考题与考卷</div>
+        <div class="page-desc">支持不绑定视频独立发题，支持单选、判断与「看图答题」（无标注肌肉解剖图识别）；按角色分发至对应端</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="openNewQuestionModal()">+ 新建考题（含看图答题）</button>
+        <button class="btn btn-primary" onclick="openNewPaperModal()">+ 新建考卷 / 独立发题</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="tabs">
+        <div class="tab ${state.examSubTab==='papers'?'active':''}" onclick="state.examSubTab='papers';render()">考卷 / 独立发题（${state.papers.length}）</div>
+        <div class="tab ${state.examSubTab==='questions'?'active':''}" onclick="state.examSubTab='questions';render()">题库明细（${state.questions.length}）</div>
+      </div>
+      ${renderCatBar()}
+      ${state.examSubTab === 'papers' ? renderPapersTable() : renderQuestionsTable()}
+    </div>
+  `;
+}
+
+function renderPapersTable() {
+  const list = state.papers.filter(p => state.catFilter === '全部' || p.category === state.catFilter);
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>考卷名称</th><th>分类</th><th>视频关联模式</th><th>适用角色</th><th>题数 / 及格线</th><th>考核起止时间</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+          ${list.map(p => `
+            <tr>
+              <td style="font-weight:600;">${escapeHtml(p.title)}</td>
+              <td><span class="tag tag-primary">${escapeHtml(p.category)}</span></td>
+              <td><span class="tag ${p.bindVideo.includes('独立')?'tag-purple':'tag-info'}">${escapeHtml(p.bindVideo)}</span></td>
+              <td>${roleTags(p.roles)}</td>
+              <td>${p.qCount} 题 / ≥${p.passScore} 分</td>
+              <td style="white-space:nowrap;font-size:12.5px;color:var(--text-2);">${p.dateRange}</td>
+              <td><span class="tag tag-success">${p.status}</span></td>
+              <td style="white-space:nowrap;">
+                <button class="btn-link" onclick="nav('tasks')">看完成追踪</button>
+                <button class="btn-link" onclick="showToast('已生成培训公告草稿，可在公告管理中一键通知对应角色')">发通知</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderQuestionsTable() {
+  const list = state.questions.filter(q => state.catFilter === '全部' || q.category === state.catFilter);
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>题型</th><th>题干摘要</th><th>分类</th><th>适用角色</th><th>正确答案</th><th>操作</th></tr></thead>
+        <tbody>
+          ${list.map(q => `
+            <tr>
+              <td><span class="tag ${q.type==='看图答题'?'tag-purple':q.type==='判断题'?'tag-warning':'tag-info'}">${q.type}</span></td>
+              <td style="max-width:360px;">${escapeHtml(q.stem)}</td>
+              <td><span class="tag tag-primary">${escapeHtml(q.category)}</span></td>
+              <td>${roleTags(q.roles)}</td>
+              <td style="font-weight:600;color:var(--success);">${escapeHtml(q.answer)}</td>
+              <td><button class="btn-link" onclick="previewQuestion('${q.id}')">预览题目</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderArticles() {
+  const list = state.articles.filter(a => state.catFilter === '全部' || a.category === state.catFilter);
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">专业文章库（支持 Markdown 导入）</div>
+        <div class="page-desc">沉淀长期可检索的专业教材、SOP 与精油手册（与「公告管理」的消息通知、「手艺人短报」的文化建设明确区分）</div>
+      </div>
+      <button class="btn btn-primary" onclick="openArticleEditor('article')">+ 新建 / Markdown 导入文章</button>
+    </div>
+    <div class="card">
+      ${renderCatBar()}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>文章标题</th><th>分类</th><th>适用角色</th><th>录入方式</th><th>更新时间</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>
+            ${list.map(a => `
+              <tr>
+                <td style="font-weight:600;">${escapeHtml(a.title)}</td>
+                <td><span class="tag tag-primary">${escapeHtml(a.category)}</span></td>
+                <td>${roleTags(a.roles)}</td>
+                <td><span class="tag ${a.sourceType.includes('Markdown')?'tag-purple':'tag-info'}">${a.sourceType}</span></td>
+                <td>${a.updatedAt}</td>
+                <td><span class="tag tag-success">${a.status}</span></td>
+                <td><button class="btn-link" onclick="previewMdDoc('${escapeHtml(a.title)}', state.articles.find(x=>x.id==='${a.id}').md)">预览正文</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderTasks() {
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">限时任务与完成追踪（1.0 极简实用版）</div>
+        <div class="page-desc">聚焦「任务完成汇总 + 各门店完成率 + 个人明细查看与 Excel/CSV 导出」，不做重型漏斗看板与自动弹窗催办</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>限时任务名称</th><th>分类</th><th>适用角色</th><th>考核起止时间</th><th>完成进度</th><th>考试通过率</th><th>操作</th></tr></thead>
+          <tbody>
+            ${state.tasks.map(t => {
+              const donePct = Math.round(t.doneCount / t.targetCount * 100);
+              const passPct = Math.round(t.passCount / t.targetCount * 100);
+              return `
+                <tr>
+                  <td style="font-weight:600;">${escapeHtml(t.title)}</td>
+                  <td><span class="tag tag-primary">${escapeHtml(t.category)}</span></td>
+                  <td>${roleTags(t.roles)}</td>
+                  <td style="font-size:12.5px;color:var(--text-2);white-space:nowrap;">${t.dateRange}</td>
+                  <td style="white-space:nowrap;">
+                    <span class="progress-bar"><span class="progress-fill" style="width:${donePct}%"></span></span>
+                    <strong>${donePct}%</strong> <span style="color:var(--text-3);font-size:12px;">(${t.doneCount}/${t.targetCount})</span>
+                  </td>
+                  <td style="white-space:nowrap;">
+                    <span class="progress-bar"><span class="progress-fill good" style="width:${passPct}%"></span></span>
+                    <strong style="color:var(--success);">${passPct}%</strong> <span style="color:var(--text-3);font-size:12px;">(${t.passCount}/${t.targetCount})</span>
+                  </td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-sm" onclick="openTaskDrawer('${t.id}')">门店与个人明细</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderAnnouncements() {
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">公告管理（扩展现有「技师长端公告」以支持全员上新通知）</div>
+        <div class="page-desc">复用现网公告能力发送课程/考卷上新与截止时间提醒，支持按角色多选触达芳疗师端 / 主理人端 / 前台端</div>
+      </div>
+      <button class="btn btn-primary" onclick="openNewAnnouncementModal()">+ 发布培训/运营公告</button>
+    </div>
+    <div class="notice-bar warn">
+      <span>⚠️</span>
+      <div><strong>历史功能影响说明（基于现网代码核查）：</strong>现网 <code>技师长端管理 → 公告管理</code> 已有「培训公告 / 运营公告」「门店范围」「确认后已读」能力，但发送角色固定为「技师长」。1.0 仅在原表基础上<strong>扩展多选接收角色</strong>与<strong>关联学习任务直达链接</strong>；历史存量公告默认保持仅技师长可见，不影响现有线上数据。</div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>公告标题</th><th>分类</th><th>接收角色</th><th>门店范围</th><th>阅读规则</th><th>关联成长任务</th><th>已读进度</th><th>发布时间</th></tr></thead>
+          <tbody>
+            ${state.announcements.map(a => `
+              <tr>
+                <td>
+                  <div style="font-weight:600;">${escapeHtml(a.title)}</div>
+                  ${a.isLegacy ? '<span class="tag tag-gray" style="margin-top:4px;">存量历史公告（仅技师长）</span>' : ''}
+                </td>
+                <td><span class="tag ${a.category==='培训公告'?'tag-primary':'tag-info'}">${a.category}</span></td>
+                <td>${roleTags(a.roles)}</td>
+                <td>${a.scope}</td>
+                <td>${a.readRule}</td>
+                <td style="font-size:12.5px;color:var(--primary);">${escapeHtml(a.linkedTask)}</td>
+                <td>${a.readRate}</td>
+                <td style="font-size:12.5px;color:var(--text-3);white-space:nowrap;">${a.publishedAt}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderBriefings() {
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">手艺人短报（独立文化建设模块）</div>
+        <div class="page-desc">纸质《手艺人短报》电子化，聚焦优秀芳疗师服务故事与匠心文化沉淀；与「专业文章库」「课程公告」清晰区隔</div>
+      </div>
+      <button class="btn btn-primary" onclick="openArticleEditor('briefing')">+ 发布新一期短报（支持 MD 导入）</button>
+    </div>
+    <div class="notice-bar">
+      <span>💡</span>
+      <div><strong>版本边界：</strong>1.0 支持官方后台在线编辑与 Markdown 导入发布，全员在移动端「手艺人短报」专区阅读；2.0 / 3.0 将叠加好评弹窗邀约员工投稿 UGC、审核流与「藕尖」点赞激励。</div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>期号</th><th>短报标题</th><th>文化标签</th><th>采编来源</th><th>录入方式</th><th>阅读数</th><th>发布日期</th><th>操作</th></tr></thead>
+          <tbody>
+            ${state.briefings.map(b => `
+              <tr>
+                <td><span class="tag tag-primary">${escapeHtml(b.issue)}</span></td>
+                <td style="font-weight:600;">${escapeHtml(b.title)}</td>
+                <td><span class="tag tag-warning">${escapeHtml(b.tag)}</span></td>
+                <td style="font-size:12.5px;color:var(--text-2);">${escapeHtml(b.author)}</td>
+                <td><span class="tag tag-purple">${b.sourceType}</span></td>
+                <td>${b.reads}</td>
+                <td>${b.publishedAt}</td>
+                <td><button class="btn-link" onclick="previewMdDoc('${escapeHtml(b.issue + ' · ' + b.title)}', state.briefings.find(x=>x.id==='${b.id}').md)">预览阅读</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* Interactive Modals & Drawers */
+function openModal(title, bodyHtml, footHtml) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  document.getElementById('modal-foot').innerHTML = footHtml;
+  document.getElementById('modal-mask').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-mask').classList.remove('open'); }
+function openDrawer(title, bodyHtml, footHtml) {
+  document.getElementById('drawer-title').textContent = title;
+  document.getElementById('drawer-body').innerHTML = bodyHtml;
+  document.getElementById('drawer-foot').innerHTML = footHtml;
+  document.getElementById('drawer-mask').classList.add('open');
+}
+function closeDrawer() { document.getElementById('drawer-mask').classList.remove('open'); }
+
+function toggleVideoStatus(id) {
+  const v = state.videos.find(x => x.id === id);
+  v.status = v.status === '已上架' ? '已下架' : '已上架';
+  showToast(`课程《${v.title}》已${v.status}`);
+  render();
+}
+
+function previewVideo(id) {
+  const v = state.videos.find(x => x.id === id);
+  openModal('课程预览', `
+    <div style="background:#1c1917;color:#fff;border-radius:10px;padding:34px 20px;text-align:center;margin-bottom:14px;">
+      <div style="font-size:34px;margin-bottom:8px;">▶</div>
+      <div style="font-weight:600;font-size:15px;">${escapeHtml(v.title)}</div>
+      <div style="font-size:12.5px;color:#d6d3d1;margin-top:6px;">5–10 分钟竖屏/横屏自适应播放 · 时长 ${v.duration}</div>
+    </div>
+    <p style="margin-bottom:8px;"><strong>所属分类：</strong><span class="tag tag-primary">${escapeHtml(v.category)}</span></p>
+    <p style="margin-bottom:8px;"><strong>可见角色：</strong>${roleTags(v.roles)}</p>
+    <p style="color:var(--text-2);"><strong>核心知识点摘要：</strong>${escapeHtml(v.summary)}</p>
+  `, `<button class="btn btn-primary" onclick="closeModal()">关闭</button>`);
+}
+
+function openNewVideoModal() {
+  openModal('新建短视频课程', `
+    <div class="form-row"><label class="form-label">课程标题 *</label><input id="nv-title" class="input" style="width:100%;" placeholder="例如：肩颈斜方肌手法放松要点（5-10分钟）" /></div>
+    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div><label class="form-label">所属 9 大分类 *</label><select id="nv-cat" class="select" style="width:100%;">${CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div><label class="form-label">视频时长 *</label><input id="nv-dur" class="input" style="width:100%;" value="6分30秒" /></div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">适用角色（移动端按角色展示）*</label>
+      <div class="check-group">${ROLES.map((r,i)=>`<label class="check-item"><input type="checkbox" name="nv-role" value="${r}" ${i<2?'checked':''}/> ${r}</label>`).join('')}</div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">学习方式</label>
+      <div class="check-group">
+        <label class="check-item"><input type="radio" name="nv-mode" value="指派必学" checked /> 指派必学</label>
+        <label class="check-item"><input type="radio" name="nv-mode" value="自由选学" /> 自由选学</label>
+      </div>
+    </div>
+    <div class="form-row"><label class="form-label">核心知识点摘要</label><textarea id="nv-sum" class="textarea" style="min-height:70px;" placeholder="填写 1–2 句核心要点，展示在移动端视频下方"></textarea></div>
+  `, `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="saveNewVideo()">保存并上架</button>
+  `);
+}
+
+function saveNewVideo() {
+  const title = document.getElementById('nv-title').value.trim();
+  const roles = [...document.querySelectorAll('input[name="nv-role"]:checked')].map(x=>x.value);
+  if (!title) return showToast('请填写课程标题');
+  if (!roles.length) return showToast('请至少选择一个适用角色');
+  state.videos.unshift({
+    id: 'V' + (state.videos.length + 1),
+    title,
+    category: document.getElementById('nv-cat').value,
+    roles,
+    duration: document.getElementById('nv-dur').value.trim() || '6分00秒',
+    mode: document.querySelector('input[name="nv-mode"]:checked').value,
+    source: '隅间后台上传',
+    status: '已上架',
+    views: 0,
+    updatedAt: '2026-12-17',
+    summary: document.getElementById('nv-sum').value.trim() || '新增短视频课程。'
+  });
+  closeModal();
+  showToast('短视频课程已上架，对应角色移动端立即可见');
+  render();
+}
+
+function muscleSvgHtml() {
+  return `
+    <svg width="110" height="128" viewBox="0 0 120 140" style="background:#fff;border-radius:8px;border:1px solid #ece7e1;flex-shrink:0;">
+      <circle cx="60" cy="20" r="13" fill="#f3e9df" stroke="#b67a4f" stroke-width="1.5"/>
+      <path d="M32 42 Q60 32 88 42 L98 92 L82 132 L38 132 L22 92 Z" fill="#f7f2ec" stroke="#c8b6a6" stroke-width="1.5"/>
+      <path d="M47 33 L60 44 L73 33 L88 44 L60 72 L32 44 Z" fill="#e67e22" fill-opacity="0.72" stroke="#c05600" stroke-width="1.8"/>
+      <line x1="60" y1="36" x2="60" y2="128" stroke="#d4c4b4" stroke-dasharray="3 3"/>
+      <text x="60" y="122" text-anchor="middle" font-size="9" fill="#8c8c8c">无标注肌肉图</text>
+    </svg>
+  `;
+}
+
+function previewQuestion(id) {
+  const q = state.questions.find(x => x.id === id);
+  openModal('考题预览', `
+    <div style="margin-bottom:10px;"><span class="tag tag-purple">${q.type}</span><span class="tag tag-primary">${q.category}</span></div>
+    <div style="font-weight:600;margin-bottom:12px;">${escapeHtml(q.stem)}</div>
+    ${q.hasImage ? `<div class="muscle-box" style="margin-bottom:12px;">${muscleSvgHtml()}<div style="font-size:12.5px;color:var(--text-2);">移动端支持点击高清放大查看无标注肌肉图，直接单选肌肉名称与核心功能。</div></div>` : ''}
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+      ${q.options.map(o => `<div style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:${o.startsWith(q.answer)?'var(--success-bg)':'#fff'}">${escapeHtml(o)}</div>`).join('')}
+    </div>
+    <div style="padding:10px 12px;background:#faf8f6;border-radius:6px;font-size:13px;"><strong>答案：${q.answer}</strong> ｜ ${escapeHtml(q.analysis)}</div>
+  `, `<button class="btn btn-primary" onclick="closeModal()">关闭</button>`);
+}
+
+function openNewQuestionModal() {
+  openModal('新建考题（支持单选 / 判断 / 看图答题）', `
+    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div>
+        <label class="form-label">题型 *</label>
+        <select id="nq-type" class="select" style="width:100%;" onchange="document.getElementById('nq-img-tip').style.display=this.value==='看图答题'?'flex':'none'">
+          <option value="看图答题">看图答题（单选/肌肉图识别）</option>
+          <option value="单选题">单选题</option>
+          <option value="判断题">判断题</option>
+        </select>
+      </div>
+      <div><label class="form-label">所属 9 大分类 *</label><select id="nq-cat" class="select" style="width:100%;">${CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    </div>
+    <div id="nq-img-tip" class="muscle-box" style="margin-bottom:12px;">
+      ${muscleSvgHtml()}
+      <div>
+        <div style="font-weight:600;font-size:13px;">已附带无标注肌肉解剖示例图</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:4px;">正式环境支持上传 PNG/JPG 图片，员工在手机端可点击双指放大后作答。</div>
+      </div>
+    </div>
+    <div class="form-row"><label class="form-label">题干 *</label><textarea id="nq-stem" class="textarea" style="min-height:66px;" placeholder="例如：请识别图中高亮肌肉的名称及其主要功能"></textarea></div>
+    <div class="form-row"><label class="form-label">选项（每行一个）</label><textarea id="nq-opts" class="textarea" style="min-height:80px;">A. 肩胛提肌 —— 负责上提肩胛骨，落枕高发肌群
+B. 背阔肌 —— 负责肩关节内收与后伸
+C. 菱形肌 —— 负责肩胛骨内收</textarea></div>
+    <div class="form-row"><label class="form-label">正确答案</label><input id="nq-ans" class="input" value="A" style="width:120px;" /></div>
+  `, `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="saveNewQuestion()">存入题库</button>
+  `);
+}
+
+function saveNewQuestion() {
+  const stem = document.getElementById('nq-stem').value.trim();
+  if (!stem) return showToast('请输入题干');
+  const type = document.getElementById('nq-type').value;
+  state.questions.unshift({
+    id: 'Q' + (100 + state.questions.length + 1),
+    type,
+    category: document.getElementById('nq-cat').value,
+    roles: ['芳疗师', '主理人（技师长）'],
+    stem,
+    hasImage: type === '看图答题',
+    options: document.getElementById('nq-opts').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    answer: document.getElementById('nq-ans').value.trim() || 'A',
+    analysis: '后台新建题目解析。'
+  });
+  state.examSubTab = 'questions';
+  closeModal();
+  showToast('新题目已存入题库');
+  render();
+}
+
+function openNewPaperModal() {
+  openModal('新建考卷 / 独立发题', `
+    <div class="form-row"><label class="form-label">考卷标题 *</label><input id="np-title" class="input" style="width:100%;" placeholder="例如：新品精油推荐话术独立测验" /></div>
+    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div><label class="form-label">所属 9 大分类 *</label><select id="np-cat" class="select" style="width:100%;">${CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div><label class="form-label">是否绑定视频</label><select id="np-bind" class="select" style="width:100%;"><option>不绑定视频（独立发题）</option>${state.videos.map(v=>`<option>关联：${escapeHtml(v.title.slice(0,16))}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">适用角色 *</label>
+      <div class="check-group">${ROLES.map((r,i)=>`<label class="check-item"><input type="checkbox" name="np-role" value="${r}" ${i<2?'checked':''}/> ${r}</label>`).join('')}</div>
+    </div>
+    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div><label class="form-label">及格分数</label><input id="np-pass" class="input" type="number" value="80" style="width:100%;" /></div>
+      <div><label class="form-label">考核起止日期</label><input id="np-date" class="input" value="2026-12-18 至 2027-01-31" style="width:100%;" /></div>
+    </div>
+  `, `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="saveNewPaper()">发布考卷</button>
+  `);
+}
+
+function saveNewPaper() {
+  const title = document.getElementById('np-title').value.trim();
+  const roles = [...document.querySelectorAll('input[name="np-role"]:checked')].map(x=>x.value);
+  if (!title) return showToast('请输入考卷标题');
+  if (!roles.length) return showToast('请选择适用角色');
+  state.papers.unshift({
+    id: 'P0' + (state.papers.length + 1),
+    title,
+    category: document.getElementById('np-cat').value,
+    bindVideo: document.getElementById('np-bind').value,
+    roles,
+    qCount: 5,
+    passScore: Number(document.getElementById('np-pass').value) || 80,
+    dateRange: document.getElementById('np-date').value.trim(),
+    status: '进行中'
+  });
+  state.examSubTab = 'papers';
+  closeModal();
+  showToast('考卷已发布！可前往「公告管理」发送上新提醒');
+  render();
+}
+
+function openArticleEditor(kind) {
+  const isBriefing = kind === 'briefing';
+  const sampleMd = isBriefing
+    ? `## 本期故事：来自湖滨银泰店\n上周五暴雨天，芳疗师小雨发现顾客鞋袜微湿，提前把暖足水温调高 2°C 并准备了姜茶。\n\n> 好服务不需要宏大口号，把顾客没说出口的小不便提前照顾到，就是隅间温度。`
+    : `## 一、为什么要在服务前做部位确认\n- 避免力度与重点错位导致无效按摩\n- 30 秒建立专业信任感\n\n## 二、标准提问 3 句话\n1. 您今天平时是久坐办公多还是站立多？\n2. 肩颈、腰背、腿部哪一块最近最紧绷？\n3. 有没有不能按或怕痒的部位？`;
+  openModal(isBriefing ? '发布新一期《手艺人短报》（支持 Markdown 导入）' : '新建 / Markdown 导入专业文章', `
+    <div class="form-row"><label class="form-label">${isBriefing?'短报标题 *':'文章标题 *'}</label><input id="md-title" class="input" style="width:100%;" placeholder="${isBriefing?'例如：暴雨天的一杯姜茶：湖滨店小雨的暖心故事':'例如：服务前 30 秒需求探究标准话术'}" /></div>
+    ${isBriefing ? `
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div><label class="form-label">期号</label><input id="md-issue" class="input" style="width:100%;" value="第 13 期" /></div>
+        <div><label class="form-label">文化标签</label><select id="md-tag" class="select" style="width:100%;"><option>匠心服务</option><option>服务故事</option><option>团队风采</option></select></div>
+      </div>
+    ` : `
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div><label class="form-label">所属 9 大分类 *</label><select id="md-cat" class="select" style="width:100%;">${CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+        <div><label class="form-label">导入 .md 文件</label><input type="file" accept=".md,.txt" onchange="loadMdFile(this)" style="font-size:12.5px;" /></div>
+      </div>
+      <div class="form-row"><label class="form-label">适用角色</label><div class="check-group">${ROLES.map((r,i)=>`<label class="check-item"><input type="checkbox" name="md-role" value="${r}" ${i<3?'checked':''}/> ${r}</label>`).join('')}</div></div>
+    `}
+    <div class="form-row">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <label class="form-label" style="margin:0;">正文编辑（左侧 Markdown 原文 / 右侧移动端实时渲染预览）</label>
+        <button class="btn btn-sm" onclick="document.getElementById('md-input').value=\`${sampleMd.replace(/`/g,'\\`')}\`;syncMdPreview()">一键填入示例 Markdown</button>
+      </div>
+      <div class="md-split">
+        <textarea id="md-input" class="textarea" style="min-height:220px;font-family:monospace;font-size:12.5px;" oninput="syncMdPreview()">${sampleMd}</textarea>
+        <div id="md-preview" class="md-preview">${renderMarkdown(sampleMd)}</div>
+      </div>
+    </div>
+  `, `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="saveMdDoc('${kind}')">确认发布</button>
+  `);
+}
+
+function syncMdPreview() {
+  document.getElementById('md-preview').innerHTML = renderMarkdown(document.getElementById('md-input').value);
+}
+
+function loadMdFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById('md-input').value = reader.result;
+    if (!document.getElementById('md-title').value) document.getElementById('md-title').value = file.name.replace(/\.md$/i, '');
+    syncMdPreview();
+    showToast(`已导入 ${file.name}`);
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function saveMdDoc(kind) {
+  const title = document.getElementById('md-title').value.trim();
+  const md = document.getElementById('md-input').value.trim();
+  if (!title) return showToast('请输入标题');
+  if (kind === 'briefing') {
+    state.briefings.unshift({
+      id: 'B0' + (state.briefings.length + 1),
+      issue: document.getElementById('md-issue').value.trim() || '新一期',
+      title,
+      tag: document.getElementById('md-tag').value,
+      author: '隅间文化建设组',
+      sourceType: 'Markdown 导入',
+      reads: 0,
+      publishedAt: '2026-12-17',
+      status: '已发布',
+      md
+    });
+    showToast('新一期《手艺人短报》已发布');
+  } else {
+    const roles = [...document.querySelectorAll('input[name="md-role"]:checked')].map(x=>x.value);
+    state.articles.unshift({
+      id: 'A0' + (state.articles.length + 1),
+      title,
+      category: document.getElementById('md-cat').value,
+      roles: roles.length ? roles : ['芳疗师'],
+      sourceType: 'Markdown 导入',
+      updatedAt: '2026-12-17',
+      status: '已发布',
+      md
+    });
+    showToast('专业文章已发布至对应角色移动端');
+  }
+  closeModal();
+  render();
+}
+
+function previewMdDoc(title, md) {
+  openModal(title, `<div class="md-preview" style="max-height:60vh;">${renderMarkdown(md)}</div>`, `<button class="btn btn-primary" onclick="closeModal()">关闭</button>`);
+}
+
+function openTaskDrawer(taskId) {
+  const t = state.tasks.find(x => x.id === taskId);
+  window._currentTask = t;
+  openDrawer(`任务完成明细 · ${t.title}`, `
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi-card"><div class="kpi-label">应学总人数</div><div class="kpi-val">${t.targetCount}</div></div>
+      <div class="kpi-card"><div class="kpi-label">已完成人数</div><div class="kpi-val">${t.doneCount} <span style="font-size:14px;color:var(--primary)">(${Math.round(t.doneCount/t.targetCount*100)}%)</span></div></div>
+      <div class="kpi-card"><div class="kpi-label">考核已通过</div><div class="kpi-val" style="color:var(--success)">${t.passCount} <span style="font-size:14px;">(${Math.round(t.passCount/t.targetCount*100)}%)</span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">一、各门店完成率与通过率汇总</div>
+      <table>
+        <thead><tr><th>门店</th><th>应学人数</th><th>已完成</th><th>完成率</th><th>已通过</th><th>通过率</th></tr></thead>
+        <tbody>
+          ${t.stores.map(s => `
+            <tr>
+              <td style="font-weight:600;">${s.store}</td>
+              <td>${s.target}</td>
+              <td>${s.done}</td>
+              <td><strong>${Math.round(s.done/s.target*100)}%</strong></td>
+              <td>${s.pass}</td>
+              <td style="color:var(--success);font-weight:600;">${Math.round(s.pass/s.target*100)}%</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span>二、个人学习与考核明细</span>
+        <button class="btn btn-sm btn-primary" onclick="exportTaskCsv()">导出明细 Excel (CSV)</button>
+      </div>
+      <table>
+        <thead><tr><th>姓名</th><th>门店</th><th>角色</th><th>视频进度</th><th>考试得分</th><th>状态</th><th>完成时间</th></tr></thead>
+        <tbody>
+          ${t.records.map(r => `
+            <tr>
+              <td style="font-weight:600;">${r.name}</td>
+              <td>${r.store}</td>
+              <td><span class="tag tag-gray">${r.role}</span></td>
+              <td>${r.videoProgress}</td>
+              <td style="font-weight:600;">${r.score === null ? '--' : r.score + ' 分'}</td>
+              <td><span class="tag ${r.passed==='已通过'?'tag-success':r.passed==='未通过'?'tag-danger':'tag-warning'}">${r.passed}</span></td>
+              <td style="font-size:12.5px;color:var(--text-3);">${r.finishedAt}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `, `<button class="btn" onclick="closeDrawer()">关闭</button><button class="btn btn-primary" onclick="exportTaskCsv()">导出 CSV</button>`);
+}
+
+function exportTaskCsv() {
+  const t = window._currentTask;
+  if (!t) return;
+  const rows = [['姓名','门店','角色','视频进度','考试得分','状态','完成时间'], ...t.records.map(r => [r.name, r.store, r.role, r.videoProgress, r.score ?? '--', r.passed, r.finishedAt])];
+  const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${t.id}-完成明细.csv`;
+  a.click();
+  showToast('已导出个人完成明细 CSV 文件');
+}
+
+function openNewAnnouncementModal() {
+  openModal('发布培训 / 运营公告（扩展支持全员角色）', `
+    <div class="form-row"><label class="form-label">公告标题 *</label><input id="an-title" class="input" style="width:100%;" placeholder="例如：【课程上新】请于 1 月 25 日前完成热石项目学习与测验" /></div>
+    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div><label class="form-label">公告分类</label><select id="an-cat" class="select" style="width:100%;"><option>培训公告</option><option>运营公告</option></select></div>
+      <div><label class="form-label">关联成长平台任务（可选直达）</label><select id="an-task" class="select" style="width:100%;"><option value="无">不关联</option>${state.tasks.map(t=>`<option>${escapeHtml(t.title)}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">接收角色（本次新增多选能力）*</label>
+      <div class="check-group">${ROLES.map((r,i)=>`<label class="check-item"><input type="checkbox" name="an-role" value="${r}" ${i<3?'checked':''}/> ${r}</label>`).join('')}</div>
+    </div>
+    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div><label class="form-label">门店范围</label><select id="an-scope" class="select" style="width:100%;"><option>全部门店</option><option>指定门店（杭州 3 店）</option></select></div>
+      <div><label class="form-label">阅读规则</label><select id="an-rule" class="select" style="width:100%;"><option>确认后已读</option><option>点开即已读</option></select></div>
+    </div>
+  `, `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="saveAnnouncement()">立即发布</button>
+  `);
+}
+
+function saveAnnouncement() {
+  const title = document.getElementById('an-title').value.trim();
+  const roles = [...document.querySelectorAll('input[name="an-role"]:checked')].map(x=>x.value);
+  if (!title) return showToast('请输入公告标题');
+  if (!roles.length) return showToast('请至少选择一个接收角色');
+  state.announcements.unshift({
+    id: 'AN0' + (state.announcements.length + 1),
+    title,
+    category: document.getElementById('an-cat').value,
+    roles,
+    scope: document.getElementById('an-scope').value,
+    readRule: document.getElementById('an-rule').value,
+    linkedTask: document.getElementById('an-task').value,
+    readRate: '0% (刚刚发布)',
+    publishedAt: '2026-12-17 刚刚',
+    isLegacy: false
+  });
+  closeModal();
+  showToast('公告已发送至所选角色的移动端');
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
