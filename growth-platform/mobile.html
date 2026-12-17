@@ -47,20 +47,6 @@
     --tab-inactive: #5c6b68;
   }
 
-  /* 总部员工视角 (沿用同套组件，沉稳深青蓝) */
-  [data-theme="hq"] {
-    --theme-color: #2f6db8;
-    --theme-grad-start: #4b89d6;
-    --theme-grad-end: #255ca0;
-    --theme-hero-bg: linear-gradient(143deg, #4b89d6 0%, #2f6db8 100%);
-    --theme-light: #edf4ff;
-    --theme-weak: #f4f8ff;
-    --theme-border: #cde0fb;
-    --page-bg: #f4f6fa;
-    --top-grad: linear-gradient(180deg, #e8f1ff 0%, #f4f6fa 100%);
-    --tab-inactive: #626b7a;
-  }
-
   :root {
     --card: #ffffff;
     --text: #2a2a2d;
@@ -111,7 +97,6 @@
   .role-btn[data-role="artisan"].active { background: #ff8800; }
   .role-btn[data-role="captain"].active { background: #5856ef; }
   .role-btn[data-role="receptionist"].active { background: #109e86; }
-  .role-btn[data-role="hq"].active { background: #2f6db8; }
   .cms-link { font-size: 12.5px; color: #b67a4f; text-decoration: none; font-weight: 600; }
   .cms-link:hover { text-decoration: underline; }
 
@@ -452,19 +437,6 @@ const ROLE_PROFILES = {
     avatarChar: '雅',
     tabs: [
       { key: 'reception', label: '门店接待', svg: SVG_ICONS.reception },
-      { key: 'growth', label: '能力成长', svg: SVG_ICONS.growth },
-      { key: 'mine', label: '我的', svg: SVG_ICONS.mine }
-    ]
-  },
-  hq: {
-    key: 'hq',
-    dotColor: '#2f6db8',
-    roleName: '总部',
-    hostName: '总部通用',
-    themeLabel: '同套组件 · 青蓝色 #2F6DB8',
-    userLabel: '陈然 · 隅间总部 · 运营',
-    avatarChar: '陈',
-    tabs: [
       { key: 'growth', label: '能力成长', svg: SVG_ICONS.growth },
       { key: 'mine', label: '我的', svg: SVG_ICONS.mine }
     ]
