@@ -79,7 +79,7 @@
     padding: 14px 12px 28px;
   }
 
-  /* External Preview Controls (Strictly outside the phone UI) */
+  /* External Preview Controls */
   .demo-bar {
     width: 100%; max-width: 720px; background: #fff; border: 1px solid #dfe6f2;
     border-radius: 14px; padding: 10px 14px; margin-bottom: 14px;
@@ -137,7 +137,7 @@
     box-shadow: var(--card-shadow); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
   }
 
-  /* Artisan Hero Card */
+  /* Artisan Hero */
   .artisan-hero {
     position: relative; margin-top: 16px; margin-bottom: 14px; border-radius: 20px;
     border: 1.5px solid rgba(255, 255, 255, 0.92);
@@ -156,7 +156,6 @@
   .artisan-hero-inner h2 { font-size: 15.5px; font-weight: 700; color: #0e1831; }
   .artisan-hero-inner p { font-size: 12px; color: #505e75; margin-top: 3px; }
 
-  /* Role Hero */
   .role-hero {
     background: var(--hero-bg); border-radius: 18px; padding: 15px 16px; color: #fff; margin-bottom: 12px;
     box-shadow: 0 8px 22px rgba(20, 30, 60, 0.12);
@@ -167,13 +166,13 @@
   .hero-stat strong { display: block; font-size: 17px; font-weight: 700; }
   .hero-stat span { font-size: 11px; opacity: 0.86; }
 
-  /* Priority Task Box */
+  /* Focus Box (Onboarding / Retrain) */
   .focus-box { border-radius: 18px; padding: 14px; margin-bottom: 14px; border: 1.2px solid transparent; }
   .focus-box.retrain { background: linear-gradient(135deg, #fff3f1 0%, #ffe9e6 100%); border-color: #ffccc7; }
   .focus-box.onboarding { background: linear-gradient(135deg, #eef6ff 0%, #e2efff 100%); border-color: #c2dcff; }
-  .focus-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .focus-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
   .focus-title { font-size: 15px; font-weight: 700; color: var(--text); }
-  .focus-sub { font-size: 12px; color: var(--text-2); line-height: 1.5; margin-bottom: 10px; }
+  .focus-sub { font-size: 12px; color: var(--text-2); line-height: 1.5; margin-bottom: 9px; }
   .focus-step {
     background: rgba(255,255,255,0.92); border-radius: 12px; padding: 10px 12px; margin-top: 7px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
@@ -194,47 +193,35 @@
   }
   .btn-soft.danger { background: var(--danger-bg); color: var(--danger); }
 
-  /* Notice Card */
-  .notice-card { padding: 13px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+  .notice-card { padding: 13px 14px; margin-bottom: 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
   .notice-card.retrain-alert { border-color: #ffccc7; background: linear-gradient(180deg, rgba(255,244,242,0.96) 0%, rgba(255,235,232,0.92) 100%); }
   .notice-label { font-size: 12px; font-weight: 700; color: var(--theme-color); display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .notice-label.danger { color: var(--danger); }
   .notice-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--danger); }
   .notice-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; }
 
+  /* Two Big Portal Entry Cards (Course Library & Exam Center) */
+  .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .portal-card {
+    padding: 13px 14px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; min-height: 82px;
+  }
+  .portal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .portal-icon {
+    width: 30px; height: 30px; border-radius: 9px; background: var(--theme-soft-bg); color: var(--theme-color);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+  }
+  .portal-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .portal-sub { font-size: 11.5px; color: var(--text-2); margin-top: 2px; }
+
   .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 2px 9px; }
   .sec-head h2 { font-size: 16px; font-weight: 700; color: var(--text); }
-  .sec-head-actions { display: flex; align-items: center; gap: 10px; }
   .sec-link { border: none; background: transparent; color: var(--theme-color); font-size: 12.5px; font-weight: 600; cursor: pointer; }
-  .adv-toggle {
-    border: 1px solid rgba(107, 79, 187, 0.25); background: rgba(255,255,255,0.75); color: var(--purple);
-    padding: 3px 9px; border-radius: 12px; font-size: 11.5px; font-weight: 600; cursor: pointer;
-  }
-  .adv-toggle.active { background: var(--purple); color: #fff; border-color: var(--purple); }
 
-  /* Horizontal Pending Strip */
   .task-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; }
   .task-strip::-webkit-scrollbar { display: none; }
   .task-card { min-width: 222px; padding: 12px; cursor: pointer; flex-shrink: 0; }
   .task-title { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.4; margin: 7px 0; }
   .task-meta { font-size: 11.5px; color: var(--text-2); display: flex; justify-content: space-between; }
-
-  /* Category Strip */
-  .cat-scroll { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
-  .cat-scroll::-webkit-scrollbar { display: none; }
-  .cat-btn {
-    border: 1px solid var(--theme-border); background: rgba(255, 255, 255, 0.76); color: var(--text-2);
-    padding: 6px 12px; border-radius: 16px; font-size: 12px; white-space: nowrap; cursor: pointer;
-  }
-  .cat-btn.active { background: var(--theme-color); color: #fff; border-color: var(--theme-color); font-weight: 600; }
-
-  .sub-tabs {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
-    background: rgba(255, 255, 255, 0.68); border: 1px solid var(--theme-border);
-    padding: 4px; border-radius: 12px; margin-bottom: 11px;
-  }
-  .sub-tab { border: none; background: transparent; padding: 7px 4px; border-radius: 9px; font-size: 12.5px; color: var(--text-2); font-weight: 500; cursor: pointer; }
-  .sub-tab.active { background: #fff; color: var(--theme-color); font-weight: 700; box-shadow: 0 2px 8px rgba(14, 24, 49, 0.07); }
 
   .learn-card { padding: 12px; margin-bottom: 9px; cursor: pointer; display: flex; align-items: center; gap: 11px; }
   .learn-thumb {
@@ -253,6 +240,7 @@
   .chip-success { background: var(--success-bg); color: var(--success); }
   .chip-danger { background: var(--danger-bg); color: var(--danger); }
   .chip-purple { background: var(--purple-bg); color: var(--purple); }
+  .chip-new { background: #ff5a36; color: #fff; }
 
   .story-card { padding: 15px 16px; margin-bottom: 12px; cursor: pointer; }
   .story-tag { font-size: 12px; font-weight: 700; color: var(--theme-color); margin-bottom: 7px; }
@@ -290,15 +278,44 @@
   .mine-item strong { display: block; font-size: 14.5px; color: var(--text); }
   .mine-item small { font-size: 12px; color: var(--text-2); }
 
-  /* Overlays */
-  .overlay { position: absolute; inset: 0; background: #f8fbff; z-index: 40; display: none; flex-direction: column; }
+  /* Secondary Full-Screen Pages (All Courses / Exam Center / Detail / Exam) */
+  .overlay { position: absolute; inset: 0; background: #f4f8ff; z-index: 40; display: none; flex-direction: column; }
   .overlay.open { display: flex; }
-  .overlay-head { height: 50px; padding: 0 14px; background: #fff; border-bottom: 1px solid #e9eef6; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
-  .overlay-back { border: none; background: transparent; font-size: 15px; color: var(--text); cursor: pointer; padding: 4px 6px; }
-  .overlay-title { font-size: 15px; font-weight: 700; color: var(--text); }
-  .overlay-body { flex: 1; overflow-y: auto; padding: 14px 16px 24px; }
+  .overlay-head { height: 52px; padding: 0 14px; background: #fff; border-bottom: 1px solid #e9eef6; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .overlay-back { border: none; background: transparent; font-size: 15px; color: var(--text); cursor: pointer; padding: 4px 6px; font-weight: 500; }
+  .overlay-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
+  .overlay-body { flex: 1; overflow-y: auto; padding: 12px 14px 28px; }
 
-  .reel-overlay { background: #101522; color: #fff; }
+  .search-input {
+    width: 100%; padding: 9px 14px; border-radius: 12px; border: 1px solid #e1e9f5;
+    background: #fff; font-size: 13.5px; color: var(--text); outline: none; margin-bottom: 10px;
+  }
+  .search-input:focus { border-color: var(--theme-color); }
+
+  .cat-scroll { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+  .cat-btn {
+    border: 1px solid #e2eaf6; background: #fff; color: var(--text-2);
+    padding: 6px 12px; border-radius: 16px; font-size: 12px; white-space: nowrap; cursor: pointer;
+  }
+  .cat-btn.active { background: var(--theme-color); color: #fff; border-color: var(--theme-color); font-weight: 600; }
+
+  .seg-tabs {
+    display: flex; gap: 6px; margin-bottom: 11px; align-items: center;
+  }
+  .seg-tab {
+    border: none; background: #e8effa; color: var(--text-2); padding: 6px 14px; border-radius: 16px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .seg-tab.active { background: var(--theme-color); color: #fff; }
+  .adv-toggle {
+    margin-left: auto; border: 1px solid rgba(107, 79, 187, 0.25); background: #fff; color: var(--purple);
+    padding: 5px 10px; border-radius: 14px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .adv-toggle.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+  /* Video Reel */
+  .reel-overlay { background: #101522; color: #fff; z-index: 50; }
   .reel-overlay .overlay-head { background: transparent; border-bottom-color: rgba(255,255,255,0.1); }
   .reel-overlay .overlay-back { color: #fff; }
   .reel-stage { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; background: radial-gradient(circle at 50% 35%, rgba(40, 105, 219, 0.28) 0%, #101522 72%); }
@@ -310,7 +327,7 @@
   .reel-btn { flex: 1; padding: 10px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.26); background: rgba(255,255,255,0.1); color: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; }
   .reel-btn.primary { background: var(--theme-btn-bg); border-color: transparent; }
 
-  .q-card { background: #fff; border: 1px solid #e5edf8; border-radius: 14px; padding: 13px; margin-bottom: 12px; }
+  .q-card { background: #fff; border: 1px solid #e5edf8; border-radius: 14px; padding: 13px; margin-bottom: 11px; }
   .q-opt { display: block; width: 100%; text-align: left; padding: 10px 12px; margin-top: 8px; border: 1px solid #e1e8f2; border-radius: 10px; background: #fff; color: var(--text); font-size: 13px; cursor: pointer; line-height: 1.45; }
   .q-opt.selected { border-color: var(--theme-color); background: var(--theme-soft-bg); color: var(--theme-soft-text); font-weight: 600; }
   .q-opt.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); font-weight: 600; }
@@ -351,6 +368,7 @@
   <div class="phone-scroll" id="phone-scroll"></div>
   <div class="bottom-nav-wrap"><nav class="bottom-nav" id="bottom-nav"></nav></div>
 
+  <!-- Secondary Page Overlay (All Courses / Exam Center / Detail / Exam) -->
   <div class="overlay" id="overlay">
     <div class="overlay-head">
       <button class="overlay-back" onclick="closeOverlay()">‹ 返回</button>
@@ -360,6 +378,7 @@
     <div class="overlay-body" id="overlay-body"></div>
   </div>
 
+  <!-- Video Reel Overlay -->
   <div class="overlay reel-overlay" id="reel-overlay">
     <div class="overlay-head">
       <button class="overlay-back" onclick="closeReel()">‹ 返回</button>
@@ -448,28 +467,22 @@ const DATA = {
       linkId: 'E_RETRAIN'
     }
   ],
+  /* examId = null 表示纯学习课（看了就好）；examId 有值表示学考一体课（看完还要考） */
   videos: [
-    { id: 'V_ON1', title: '四款核心精油香型与一句话推荐', category: '芳香专业知识', level: '基础', scene: 'onboarding', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '06:10', required: true, deadline: '下店前', summary: '桂语山茶、奥斯汀玫瑰、沉香木韵、雪松柑橘适用客群速记。', examId: 'E_ON1' },
-    { id: 'V_ON2', title: '孕妇、醉酒与出房请房服务红线', category: '服务风险管理', level: '基础', scene: 'onboarding', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '06:50', required: true, deadline: '下店前', summary: '上岗必会安全红线及孕妇叫车送回标准流程。', examId: 'E_ON1' },
-    { id: 'V02', title: '新品热石温养原理、试温标准与话术', category: '项目交付技术', level: '基础', scene: 'ongoing', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '08:45', required: true, deadline: '01-25', summary: '热石卖点、50–55°C 手腕内侧试温标准及防烫伤沟通话术。', examId: 'E01' },
-    { id: 'V01', title: '肩颈核心肌群：斜方肌与肩胛提肌定位', category: '人体专业知识', level: '基础', scene: 'ongoing', roles: ['芳疗师', '主理人（技师长）'], duration: '07:20', required: true, deadline: '01-30', summary: '结合无标注解剖图拆解久坐白领肩颈劳损高频靶区。', examId: 'E02' },
-    { id: 'V_ADV1', title: '深层筋膜释放与慢沉节奏控制', category: '分部位专业技术', level: '进阶', scene: 'advance', roles: ['芳疗师', '主理人（技师长）'], duration: '09:40', required: false, deadline: '', summary: '外籍导师示范：肩胛骨内侧缘深层渗透与呼吸同频手法。', examId: null },
-    { id: 'V_ADV2', title: '高敏感顾客情绪共情与高复购细节', category: '用户体验管理', level: '进阶', scene: 'advance', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '08:15', required: false, deadline: '', summary: '细节敏感客群的微表情洞察与离店前温度收尾。', examId: null },
-    { id: 'V_RET1', title: '顾客觉得力度太轻：30 秒二次确认示范', category: '用户需求与沟通', level: '基础', scene: 'retrain', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '05:30', required: true, deadline: '12-20', summary: '演示调整力度后如何自然做二次确认，提升体感满意度。', examId: 'E_RETRAIN' },
-    { id: 'V07', title: '新客 30 天复购跟进与班前会复盘', category: '用户经营能力', level: '进阶', scene: 'ongoing', roles: ['主理人（技师长）'], duration: '08:05', required: true, deadline: '01-31', summary: '结合门店差评与复购数据做当日动作纠偏。', examId: 'E04' }
+    { id: 'V02', title: '新品热石温养原理、试温标准与话术', category: '项目交付技术', level: '基础', isNew: true, scene: 'ongoing', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '08:45', required: true, deadline: '01-25', summary: '热石卖点、50–55°C 手腕内侧试温标准及防烫伤沟通话术。', examId: 'E01' },
+    { id: 'V_ADV1', title: '深层筋膜释放与慢沉节奏控制', category: '分部位专业技术', level: '进阶', isNew: true, scene: 'advance', roles: ['芳疗师', '主理人（技师长）'], duration: '09:40', required: false, deadline: '', summary: '外籍导师示范：肩胛骨内侧缘深层渗透与呼吸同频手法（纯学习，无需考试）。', examId: null },
+    { id: 'V01', title: '肩颈核心肌群：斜方肌与肩胛提肌定位', category: '人体专业知识', level: '基础', isNew: true, scene: 'ongoing', roles: ['芳疗师', '主理人（技师长）'], duration: '07:20', required: true, deadline: '01-30', summary: '结合无标注解剖图拆解久坐白领肩颈劳损高频靶区。', examId: 'E02' },
+    { id: 'V_ADV2', title: '高敏感顾客情绪共情与高复购细节', category: '用户体验管理', level: '进阶', isNew: true, scene: 'advance', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '08:15', required: false, deadline: '', summary: '细节敏感客群的微表情洞察与离店前温度收尾（纯学习，无需考试）。', examId: null },
+    { id: 'V_ON1', title: '四款核心精油香型与一句话推荐', category: '芳香专业知识', level: '基础', isNew: false, scene: 'onboarding', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '06:10', required: true, deadline: '下店前', summary: '桂语山茶、奥斯汀玫瑰、沉香木韵、雪松柑橘适用客群速记。', examId: 'E_ON1' },
+    { id: 'V_ON2', title: '孕妇、醉酒与出房请房服务红线', category: '服务风险管理', level: '基础', isNew: false, scene: 'onboarding', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '06:50', required: true, deadline: '下店前', summary: '上岗必会安全红线及孕妇叫车送回标准流程。', examId: 'E_ON1' },
+    { id: 'V_RET1', title: '顾客觉得力度太轻：30 秒二次确认示范', category: '用户需求与沟通', level: '基础', isNew: false, scene: 'retrain', roles: ['芳疗师', '主理人（技师长）', '前台'], duration: '05:30', required: true, deadline: '12-20', summary: '演示调整力度后如何自然做二次确认，提升体感满意度。', examId: 'E_RETRAIN' },
+    { id: 'V07', title: '新客 30 天复购跟进与班前会复盘', category: '用户经营能力', level: '进阶', isNew: true, scene: 'ongoing', roles: ['主理人（技师长）'], duration: '08:05', required: true, deadline: '01-31', summary: '结合门店差评与复购数据做当日动作纠偏。', examId: 'E04' }
   ],
+  /* videoId = null 表示独立考题；有值表示课后测验（与对应课程衔接） */
   exams: [
     {
-      id: 'E_ON1', title: '岗前精油知识与服务红线测验', category: '服务风险管理', level: '基础',
-      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '下店前',
-      questions: [
-        { id: 'qo1', type: '判断题', stem: '孕妇顾客到店要求做精油 SPA，应温和说明安全红线婉拒，并主动叫车送回、约定产后赠 30 分钟。', options: ['正确', '错误'], answer: 0, analysis: '安全红线不可突破，同时用贴心服务传递隅间温度。' },
-        { id: 'qo2', type: '单选题', stem: '四款核心精油中，主打柔和花香、适合睡眠浅与压力大女性客群的是？', options: ['A. 奥斯汀玫瑰', 'B. 沉香木韵', 'C. 雪松柑橘'], answer: 0, analysis: '奥斯汀玫瑰偏情绪疗愈与柔和花香，最契合压力大、睡眠浅客群。' }
-      ]
-    },
-    {
       id: 'E01', title: '新品热石话术与安全红线测验', category: '项目交付技术', level: '基础',
-      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '01-25',
+      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '01-25', videoId: 'V02',
       questions: [
         { id: 'q1', type: '单选题', stem: '操作新品「热石温养」前，试温与沟通的中心思想以下哪项最准确？', options: ['A. 先在芳疗师手腕内侧试温，再隔毛巾轻触顾客确认体感，强调“温润渗透”而非越烫越好', 'B. 热石越烫效果越好，不需要提前告知顾客', 'C. 只要加热箱温度正常即可直接贴皮肤，不用试温'], answer: 0, analysis: '必须双重试温，严防低温烫伤。' },
         { id: 'q2', type: '判断题', stem: '皮肤破损或严重静脉曲张部位严禁使用热石操作。', options: ['正确', '错误'], answer: 0, analysis: '属于热石禁忌红线，严禁操作。' }
@@ -477,30 +490,38 @@ const DATA = {
     },
     {
       id: 'E02', title: '肩颈与背部肌肉看图识别测试', category: '人体专业知识', level: '进阶',
-      roles: ['芳疗师', '主理人（技师长）'], passScore: 80, deadline: '01-30',
+      roles: ['芳疗师', '主理人（技师长）'], passScore: 80, deadline: '01-30', videoId: null,
       questions: [
         { id: 'q3', type: '看图答题', hasMuscleImg: 'trapezius', stem: '请观察下方背部肌肉图中的橙色高亮区域，选出正确的肌肉名称与核心功能：', options: ['A. 上斜方肌 —— 负责耸肩与稳定肩胛骨，久坐伏案最易僵硬', 'B. 竖脊肌 —— 负责脊柱后伸与维持躯干直立', 'C. 臀中肌 —— 负责髋关节外展与骨盆稳定'], answer: 0, analysis: '颈侧延伸至肩峰上方为上斜方肌。' },
         { id: 'q4', type: '看图答题', hasMuscleImg: 'erector', stem: '请观察下方背部肌肉图中纵向深棕色高亮肌群，选出其名称与功能：', options: ['A. 竖脊肌 —— 沿脊柱两侧分布，负责维持直立与腰背伸展', 'B. 三角肌 —— 负责肩关节外展', 'C. 腓肠肌 —— 负责小腿发力'], answer: 0, analysis: '沿脊柱两侧纵行的核心肌群为竖脊肌。' }
       ]
     },
     {
+      id: 'E_ON1', title: '岗前精油知识与服务红线测验', category: '服务风险管理', level: '基础',
+      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '下店前', videoId: 'V_ON1',
+      questions: [
+        { id: 'qo1', type: '判断题', stem: '孕妇顾客到店要求做精油 SPA，应温和说明安全红线婉拒，并主动叫车送回、约定产后赠 30 分钟。', options: ['正确', '错误'], answer: 0, analysis: '安全红线不可突破，同时用贴心服务传递隅间温度。' },
+        { id: 'qo2', type: '单选题', stem: '四款核心精油中，主打柔和花香、适合睡眠浅与压力大女性客群的是？', options: ['A. 奥斯汀玫瑰', 'B. 沉香木韵', 'C. 雪松柑橘'], answer: 0, analysis: '奥斯汀玫瑰偏情绪疗愈与柔和花香，最契合压力大、睡眠浅客群。' }
+      ]
+    },
+    {
       id: 'E_RETRAIN', title: '力度沟通与二次确认复训测验', category: '用户需求与沟通', level: '基础',
-      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 90, deadline: '12-20',
+      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 90, deadline: '12-20', videoId: 'V_RET1',
       questions: [
         { id: 'qr1', type: '单选题', stem: '顾客反馈“力度稍微轻了一点”，芳疗师调整加大力度后，最关键的动作是？', options: ['A. 调整后持续按压 30 秒，轻声二次确认“现在这个力度合适吗？”', 'B. 直接用力按完剩下时间，不再打扰顾客', 'C. 结束送客时再问一句“今天力度行不行”'], answer: 0, analysis: '调整后 30 秒内必须二次确认体感。' }
       ]
     },
     {
       id: 'E04', title: '门店客诉复盘与留存经营测验', category: '用户经营能力', level: '进阶',
-      roles: ['主理人（技师长）'], passScore: 80, deadline: '01-31',
+      roles: ['主理人（技师长）'], passScore: 80, deadline: '01-31', videoId: 'V07',
       questions: [
         { id: 'q7', type: '单选题', stem: '本周门店出现 2 条“力度沟通不足”差评，主理人最有效的纠偏方式是？', options: ['A. 定位具体订单和芳疗师，班前会演练“力度二次确认”并抽查当日执行', 'B. 在微信群发一句“大家注意力度”', 'C. 等月底稽查再处理'], answer: 0, analysis: '必须落到具体人、具体动作演练和当日抽查。' }
       ]
     }
   ],
   articles: [
-    { id: 'A01', title: '热石温养操作规范与禁忌人群速查', category: '项目交付技术', level: '基础', roles: ['芳疗师', '主理人（技师长）', '前台'], date: '2026-12-16', md: `## 一、核心温度标准\n- 加热箱恒温：**55°C–60°C**\n- 接触皮肤体感：**50°C–55°C**（务必先手腕内侧试温）\n\n> 沟通重点：强调“温润渗透、放松深层筋膜”，而非越烫越好。` },
-    { id: 'A02', title: '肩颈酸痛与手麻的常见肌肉卡压点', category: '人体专业知识', level: '进阶', roles: ['芳疗师', '主理人（技师长）'], date: '2026-12-15', md: `## 触诊与手法要点\n- 区分斜方肌劳损与斜角肌紧张的触诊差异\n- 避免直接重压颈前敏感区，改用侧卧位温和放松。` }
+    { id: 'A01', title: '热石温养操作规范与禁忌人群速查', category: '项目交付技术', level: '基础', isNew: true, roles: ['芳疗师', '主理人（技师长）', '前台'], date: '2026-12-16', md: `## 一、核心温度标准\n- 加热箱恒温：**55°C–60°C**\n- 接触皮肤体感：**50°C–55°C**（务必先手腕内侧试温）\n\n> 沟通重点：强调“温润渗透、放松深层筋膜”，而非越烫越好。` },
+    { id: 'A02', title: '肩颈酸痛与手麻的常见肌肉卡压点', category: '人体专业知识', level: '进阶', isNew: false, roles: ['芳疗师', '主理人（技师长）'], date: '2026-12-15', md: `## 触诊与手法要点\n- 区分斜方肌劳损与斜角肌紧张的触诊差异\n- 避免直接重压颈前敏感区，改用侧卧位温和放松。` }
   ],
   briefings: [
     { id: 'B01', issue: '第 12 期', tag: '匠心服务', date: '2026-12-16', title: '记住客人每次都想加强的肩颈', author: '宝龙店 · 贝贝', md: `## 故事背景\n上个月连续 4 位老客在点评里点名表扬贝贝“不用多说就懂我哪里累”。\n\n- **进房 30 秒看姿态**：主动询问右侧斜方肌是否更紧。\n- **加力后二次确认**：每次调整力度 30 秒后再轻声确认一次。` },
@@ -511,10 +532,12 @@ const DATA = {
 const appState = {
   roleKey: 'artisan',
   sceneKey: 'ongoing',
-  activeTab: 'artisanHome',
-  cat: '全部',
+  activeTab: 'growth',
+  courseCat: '全部',
+  courseKind: 'videos', // videos | articles
+  courseKeyword: '',
   onlyAdvance: false,
-  subTab: 'videos',
+  examFilter: 'all', // all | pending | passed
   watchedVideos: new Set(['V_ON1']),
   examScores: {},
   lastScore: 86,
@@ -565,6 +588,18 @@ function muscleSvg(type) {
 
 function currentRole() { return ROLE_PROFILES[appState.roleKey]; }
 
+/* Helper: unified status badge for a video course (pure study vs course+exam) */
+function getCourseStatusChip(v) {
+  const watched = appState.watchedVideos.has(v.id);
+  if (!v.examId) {
+    return watched ? '<span class="chip chip-success">已学完</span>' : '';
+  }
+  const exRec = appState.examScores[v.examId];
+  if (exRec?.passed) return `<span class="chip chip-success">已通过 ${exRec.score}分</span>`;
+  if (watched) return '<span class="chip chip-warn">待考试</span>';
+  return '<span class="chip chip-theme">含考试</span>';
+}
+
 function renderSwitchers() {
   document.getElementById('role-switcher').innerHTML = Object.values(ROLE_PROFILES).map(p => `
     <button class="role-btn ${appState.roleKey===p.key?'active':''}" data-role="${p.key}" onclick="switchRole('${p.key}')">
@@ -579,21 +614,13 @@ function renderSwitchers() {
 
 function switchRole(key) {
   appState.roleKey = key;
-  appState.activeTab = key === 'artisan' ? 'artisanHome' : 'growth';
-  appState.cat = '全部';
+  appState.activeTab = 'growth';
+  appState.courseCat = '全部';
   document.getElementById('phone-root').setAttribute('data-theme', key);
   closeOverlay(); closeReel(); renderAll();
 }
-
-function switchScene(sceneKey) {
-  appState.sceneKey = sceneKey;
-  closeOverlay(); closeReel(); renderAll();
-}
-
-function switchTab(tabKey) {
-  appState.activeTab = tabKey;
-  renderAll();
-}
+function switchScene(sceneKey) { appState.sceneKey = sceneKey; closeOverlay(); closeReel(); renderAll(); }
+function switchTab(tabKey) { appState.activeTab = tabKey; renderAll(); }
 
 function renderAll() {
   renderSwitchers();
@@ -635,7 +662,7 @@ function renderAll() {
   else scroll.innerHTML = renderHostContextPage(appState.activeTab);
 }
 
-/* 芳疗师端首页：自然 App 语境，无任何“场景一/二”说明词 */
+/* 芳疗师端首页 */
 function renderArtisanHomePage() {
   const sc = appState.sceneKey;
   const topStory = DATA.briefings[0];
@@ -655,7 +682,6 @@ function renderArtisanHomePage() {
     const onDone = (appState.watchedVideos.has('V_ON1')?1:0) + (appState.watchedVideos.has('V_ON2')?1:0);
     heroTitle = '岗前必修课';
     heroSub = `已完成 ${onDone}/2 节 · 测验${appState.examScores['E_ON1']?.passed ? '已通过' : '待完成'}`;
-    heroBtn = '继续学习';
     noticeHtml = `
       <div class="glass-card notice-card" onclick="switchTab('growth')">
         <div style="min-width:0;flex:1;">
@@ -703,21 +729,21 @@ function renderArtisanHomePage() {
     ${noticeHtml}
 
     <div class="sec-head">
-      <h2>推荐学习</h2>
-      <button class="sec-link" onclick="switchTab('growth')">全部课程 ›</button>
+      <h2>最新上新</h2>
+      <button class="sec-link" onclick="openCourseLibrary()">全部课程 ›</button>
     </div>
-    <div class="glass-card learn-card" onclick="openReelByVideoId('${sc==='onboarding'?'V_ON2':sc==='retrain'?'V_RET1':'V02'}')">
-      <div class="learn-thumb"><span class="play">▶</span><span class="dur">${sc==='retrain'?'05:30':'08:45'}</span></div>
+    <div class="glass-card learn-card" onclick="openReelByVideoId('V02')">
+      <div class="learn-thumb"><span class="play">▶</span><span class="dur">08:45</span></div>
       <div class="learn-body">
-        <div class="learn-title">${sc==='onboarding'?'孕妇、醉酒与出房请房服务红线':sc==='retrain'?'顾客觉得力度太轻：30 秒二次确认示范':'新品热石温养原理、试温标准与话术'}</div>
-        <div class="learn-meta"><span>${sc==='onboarding'?'服务风险管理':sc==='retrain'?'用户需求与沟通':'项目交付技术'}</span><span class="chip ${sc==='retrain'?'chip-danger':'chip-warn'}">${sc==='retrain'?'复训':'必学'}</span></div>
+        <div class="learn-title">新品热石温养原理、试温标准与话术</div>
+        <div class="learn-meta"><span class="chip chip-new">上新</span><span>项目交付技术</span>${getCourseStatusChip(DATA.videos[0])}</div>
       </div>
     </div>
     <div class="glass-card learn-card" onclick="openReelByVideoId('V_ADV1')">
       <div class="learn-thumb"><span class="play">▶</span><span class="dur">09:40</span></div>
       <div class="learn-body">
         <div class="learn-title">深层筋膜释放与慢沉节奏控制</div>
-        <div class="learn-meta"><span>分部位专业技术</span><span class="chip chip-purple">进阶</span></div>
+        <div class="learn-meta"><span class="chip chip-purple">进阶</span><span>分部位专业技术</span>${getCourseStatusChip(DATA.videos[1])}</div>
       </div>
     </div>
 
@@ -737,7 +763,7 @@ function renderArtisanHomePage() {
   `;
 }
 
-/* 能力成长独立 Tab：清爽真实 App 界面 */
+/* 能力成长 Tab 主页：轻导航 + 最新上新 + 课程库 & 考试中心双板块清晰分离 */
 function renderGrowthPage() {
   const roleName = currentRole().roleName;
   const sc = appState.sceneKey;
@@ -745,8 +771,13 @@ function renderGrowthPage() {
   const visibleExams = DATA.exams.filter(e => e.roles.includes(roleName));
   const visibleArticles = DATA.articles.filter(a => a.roles.includes(roleName));
 
+  const newVideos = visibleVideos.filter(v => v.isNew).slice(0, 3);
+  const pendingExams = visibleExams.filter(e => !appState.examScores[e.id]?.passed);
+  const featuredExams = visibleExams.slice(0, 2);
+
   let html = '';
 
+  // 1. Top urgent tasks by scenario
   if (sc === 'retrain') {
     const retVidDone = appState.watchedVideos.has('V_RET1');
     const retExamRec = appState.examScores['E_RETRAIN'];
@@ -756,9 +787,9 @@ function renderGrowthPage() {
           <div class="focus-title">我的复训</div>
           <span style="font-size:11.5px;color:var(--danger);font-weight:600;">截止 12-20</span>
         </div>
-        <div class="focus-sub">力度沟通与二次确认补训 · 12 月 20 日 14:00 门店线下复训</div>
+        <div class="focus-sub">力度沟通与二次确认补训 · 12 月 20 日 14:00 线下复训</div>
         <div class="focus-step" onclick="openReelByVideoId('V_RET1')">
-          <div><strong>顾客觉得力度太轻：30 秒二次确认示范</strong><small>5分30秒 · 必看视频</small></div>
+          <div><strong>顾客觉得力度太轻：30 秒二次确认示范</strong><small>5分30秒 · 看完可做配套测验</small></div>
           <span class="chip ${retVidDone?'chip-success':'chip-danger'}">${retVidDone?'已学完':'去观看'}</span>
         </div>
         <div class="focus-step" onclick="openExam('E_RETRAIN')">
@@ -775,7 +806,7 @@ function renderGrowthPage() {
           <div class="focus-title">岗前必修课</div>
           <span style="font-size:11.5px;color:var(--theme-color);font-weight:600;">下店前完成</span>
         </div>
-        <div class="focus-sub">完成以下线上课程与测验后，即可安排线下手法验收</div>
+        <div class="focus-sub">完成线上课程与测验后，即可安排线下手法验收</div>
         <div class="focus-step" onclick="openReelByVideoId('V_ON1')">
           <div><strong>四款核心精油香型与一句话推荐</strong><small>6分10秒 · 芳香专业知识</small></div>
           <span class="chip ${v1?'chip-success':'chip-warn'}">${v1?'已学完':'待学习'}</span>
@@ -791,18 +822,6 @@ function renderGrowthPage() {
       </section>
     `;
   } else {
-    const ongoingTasks = [
-      ...visibleExams.filter(e => e.id !== 'E_ON1' && e.id !== 'E_RETRAIN').map(e => ({
-        kind: 'exam', id: e.id, title: e.title, cat: e.category, deadline: e.deadline,
-        done: Boolean(appState.examScores[e.id]?.passed),
-        status: appState.examScores[e.id] ? (appState.examScores[e.id].passed ? `已通过 ${appState.examScores[e.id].score}分` : `未通过`) : '待考试'
-      })),
-      ...visibleVideos.filter(v => v.scene === 'ongoing' && v.required).map(v => ({
-        kind: 'video', id: v.id, title: v.title, cat: v.category, deadline: v.deadline,
-        done: appState.watchedVideos.has(v.id),
-        status: appState.watchedVideos.has(v.id) ? '已学完' : '待学习'
-      }))
-    ];
     html += `
       <div class="glass-card notice-card" onclick="openAnnouncement('AN01')">
         <div style="min-width:0;flex:1;">
@@ -811,95 +830,176 @@ function renderGrowthPage() {
         </div>
         <button class="btn-soft">查看</button>
       </div>
-      <div class="sec-head" style="margin-top:4px;">
-        <h2>待完成</h2>
-        <span style="font-size:12px;color:var(--text-2);">${ongoingTasks.filter(x=>!x.done).length} 项</span>
-      </div>
-      <div class="task-strip">
-        ${ongoingTasks.map(t => `
-          <div class="glass-card task-card" onclick="${t.kind==='exam'?`openExam('${t.id}')`:`openReelByVideoId('${t.id}')`}">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="chip chip-theme">${t.kind==='exam'?'考卷':'必修课'}</span>
-              <span class="chip ${t.done?'chip-success':'chip-warn'}">${t.status}</span>
-            </div>
-            <div class="task-title">${escapeHtml(t.title)}</div>
-            <div class="task-meta"><span>${t.cat}</span><span>截止 ${t.deadline}</span></div>
-          </div>
-        `).join('')}
-      </div>
     `;
   }
 
-  const matchLevel = (lv) => !appState.onlyAdvance || lv === '进阶';
-  const filteredVideos = visibleVideos.filter(v => (appState.cat === '全部' || v.category === appState.cat) && matchLevel(v.level));
-  const filteredExams = visibleExams.filter(e => (appState.cat === '全部' || e.category === appState.cat) && matchLevel(e.level));
-  const filteredArticles = visibleArticles.filter(a => (appState.cat === '全部' || a.category === appState.cat) && matchLevel(a.level));
-
+  // 2. Two Clear Top-Level Entry Cards: 全部课程 vs 考试中心
   html += `
-    <div class="sec-head">
-      <h2>全部课程</h2>
-      <div class="sec-head-actions">
-        <button class="adv-toggle ${appState.onlyAdvance?'active':''}" onclick="appState.onlyAdvance=!appState.onlyAdvance;renderAll()">只看进阶</button>
-        <button class="sec-link" onclick="openAllCategories()">分类 ›</button>
+    <div class="portal-grid">
+      <div class="glass-card portal-card" onclick="openCourseLibrary()">
+        <div class="portal-top">
+          <span class="portal-icon">课</span>
+          <span style="font-size:12px;color:var(--theme-color);font-weight:600;">进入 ›</span>
+        </div>
+        <div>
+          <div class="portal-title">全部课程</div>
+          <div class="portal-sub">${visibleVideos.length + visibleArticles.length} 节视频与文章</div>
+        </div>
       </div>
-    </div>
-    <div class="cat-scroll">
-      ${['全部', ...CATEGORIES].map(c => `<button class="cat-btn ${appState.cat===c?'active':''}" onclick="appState.cat='${c}';renderAll()">${c}</button>`).join('')}
-    </div>
-    <div class="sub-tabs">
-      <button class="sub-tab ${appState.subTab==='videos'?'active':''}" onclick="appState.subTab='videos';renderAll()">短视频</button>
-      <button class="sub-tab ${appState.subTab==='exams'?'active':''}" onclick="appState.subTab='exams';renderAll()">考题</button>
-      <button class="sub-tab ${appState.subTab==='articles'?'active':''}" onclick="appState.subTab='articles';renderAll()">文章</button>
+      <div class="glass-card portal-card" onclick="openExamCenter()">
+        <div class="portal-top">
+          <span class="portal-icon">考</span>
+          ${pendingExams.length ? `<span class="chip chip-warn">${pendingExams.length} 场待考</span>` : '<span class="chip chip-success">已全通过</span>'}
+        </div>
+        <div>
+          <div class="portal-title">考试中心</div>
+          <div class="portal-sub">课后测验与独立考题</div>
+        </div>
+      </div>
     </div>
   `;
 
-  if (appState.subTab === 'videos') {
-    html += filteredVideos.length ? filteredVideos.map(v => `
+  // 3. 最新上新 (Only latest 2-3 new courses, click "全部课程 ›" for full catalog!)
+  html += `
+    <div class="sec-head">
+      <h2>最新上新</h2>
+      <button class="sec-link" onclick="openCourseLibrary()">全部课程 ›</button>
+    </div>
+    ${newVideos.map(v => `
       <div class="glass-card learn-card" onclick="openReelByVideoId('${v.id}')">
         <div class="learn-thumb"><span class="play">▶</span><span class="dur">${v.duration}</span></div>
         <div class="learn-body">
           <div class="learn-title">${escapeHtml(v.title)}</div>
           <div class="learn-meta">
+            <span class="chip chip-new">上新</span>
             <span>${v.category}</span>
             ${v.level==='进阶' ? '<span class="chip chip-purple">进阶</span>' : ''}
-            ${appState.watchedVideos.has(v.id) ? '<span class="chip chip-success">已学完</span>' : ''}
+            ${getCourseStatusChip(v)}
           </div>
         </div>
       </div>
-    `).join('') : `<div class="glass-card" style="text-align:center;color:var(--text-2);padding:24px;font-size:13px;">暂无相关课程</div>`;
-  } else if (appState.subTab === 'exams') {
-    html += filteredExams.length ? filteredExams.map(e => {
+    `).join('')}
+  `;
+
+  // 4. 近期考试 (Clear separation from courses!)
+  html += `
+    <div class="sec-head">
+      <h2>近期考试</h2>
+      <button class="sec-link" onclick="openExamCenter()">全部考试 ›</button>
+    </div>
+    ${featuredExams.map(e => {
       const rec = appState.examScores[e.id];
       return `
         <div class="glass-card learn-card" onclick="openExam('${e.id}')">
-          <div class="learn-thumb"><span class="play" style="font-size:14px;">题</span><span class="dur">${e.questions.length}题</span></div>
+          <div class="learn-thumb"><span class="play" style="font-size:14px;">考</span><span class="dur">${e.questions.length}题</span></div>
           <div class="learn-body">
             <div class="learn-title">${escapeHtml(e.title)}</div>
             <div class="learn-meta">
-              <span>${e.category}</span>
-              ${e.level==='进阶' ? '<span class="chip chip-purple">进阶</span>' : ''}
-              <span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-theme'}">${rec?(rec.passed?`${rec.score}分`:`未通过`):'去答题'}</span>
+              <span class="chip chip-theme">${e.videoId ? '课后测验' : '独立测验'}</span>
+              <span>截止 ${e.deadline}</span>
+              <span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-warn'}">${rec?(rec.passed?`${rec.score}分`:`未通过`):'去答题'}</span>
             </div>
           </div>
         </div>
       `;
-    }).join('') : `<div class="glass-card" style="text-align:center;color:var(--text-2);padding:24px;font-size:13px;">暂无相关考题</div>`;
-  } else {
-    html += filteredArticles.length ? filteredArticles.map(a => `
-      <div class="glass-card learn-card" onclick="openArticle('${a.id}')">
-        <div class="learn-thumb"><span class="play" style="font-size:14px;">文</span><span class="dur">阅读</span></div>
-        <div class="learn-body">
-          <div class="learn-title">${escapeHtml(a.title)}</div>
-          <div class="learn-meta">
-            <span>${a.category}</span>
-            ${a.level==='进阶' ? '<span class="chip chip-purple">进阶</span>' : ''}
-          </div>
-        </div>
-      </div>
-    `).join('') : `<div class="glass-card" style="text-align:center;color:var(--text-2);padding:24px;font-size:13px;">暂无相关文章</div>`;
-  }
+    }).join('')}
+  `;
 
   return html;
+}
+
+/* 二级详情页 1：全部课程库（搜索 + 9 大分类 + 短视频/文章 + 纯学/含考清晰标识） */
+function openCourseLibrary() {
+  const roleName = currentRole().roleName;
+  const kw = appState.courseKeyword.trim();
+  const matchCat = (c) => appState.courseCat === '全部' || c === appState.courseCat;
+  const matchAdv = (lv) => !appState.onlyAdvance || lv === '进阶';
+  const matchKw = (t) => !kw || t.includes(kw);
+
+  const vids = DATA.videos.filter(v => v.roles.includes(roleName) && matchCat(v.category) && matchAdv(v.level) && matchKw(v.title));
+  const arts = DATA.articles.filter(a => a.roles.includes(roleName) && matchCat(a.category) && matchAdv(a.level) && matchKw(a.title));
+
+  const listHtml = appState.courseKind === 'videos'
+    ? (vids.length ? vids.map(v => `
+        <div class="q-card" style="display:flex;align-items:center;gap:11px;cursor:pointer;" onclick="openReelByVideoId('${v.id}')">
+          <div class="learn-thumb"><span class="play">▶</span><span class="dur">${v.duration}</span></div>
+          <div class="learn-body">
+            <div class="learn-title">${escapeHtml(v.title)}</div>
+            <div class="learn-meta">
+              ${v.isNew ? '<span class="chip chip-new">上新</span>' : ''}
+              <span>${v.category}</span>
+              ${v.level==='进阶' ? '<span class="chip chip-purple">进阶</span>' : ''}
+              ${getCourseStatusChip(v)}
+            </div>
+          </div>
+        </div>
+      `).join('') : `<div style="text-align:center;color:var(--text-3);padding:32px;font-size:13px;">没有找到匹配的课程</div>`)
+    : (arts.length ? arts.map(a => `
+        <div class="q-card" style="display:flex;align-items:center;gap:11px;cursor:pointer;" onclick="openArticle('${a.id}')">
+          <div class="learn-thumb"><span class="play" style="font-size:14px;">文</span><span class="dur">文章</span></div>
+          <div class="learn-body">
+            <div class="learn-title">${escapeHtml(a.title)}</div>
+            <div class="learn-meta">
+              ${a.isNew ? '<span class="chip chip-new">上新</span>' : ''}
+              <span>${a.category}</span>
+              ${a.level==='进阶' ? '<span class="chip chip-purple">进阶</span>' : ''}
+            </div>
+          </div>
+        </div>
+      `).join('') : `<div style="text-align:center;color:var(--text-3);padding:32px;font-size:13px;">没有找到匹配的文章</div>`);
+
+  openOverlay('全部课程', `
+    <input class="search-input" placeholder="搜索课程或文章关键词..." value="${escapeHtml(appState.courseKeyword)}" oninput="appState.courseKeyword=this.value;openCourseLibrary()" />
+    <div class="cat-scroll">
+      ${['全部', ...CATEGORIES].map(c => `<button class="cat-btn ${appState.courseCat===c?'active':''}" onclick="appState.courseCat='${c}';openCourseLibrary()">${c}</button>`).join('')}
+    </div>
+    <div class="seg-tabs">
+      <button class="seg-tab ${appState.courseKind==='videos'?'active':''}" onclick="appState.courseKind='videos';openCourseLibrary()">短视频 (${vids.length})</button>
+      <button class="seg-tab ${appState.courseKind==='articles'?'active':''}" onclick="appState.courseKind='articles';openCourseLibrary()">专业文章 (${arts.length})</button>
+      <button class="adv-toggle ${appState.onlyAdvance?'active':''}" onclick="appState.onlyAdvance=!appState.onlyAdvance;openCourseLibrary()">只看进阶</button>
+    </div>
+    ${listHtml}
+  `);
+}
+
+/* 二级详情页 2：独立考试中心（清晰区分课后测验 vs 独立测验，支持看课衔接） */
+function openExamCenter() {
+  const roleName = currentRole().roleName;
+  let exams = DATA.exams.filter(e => e.roles.includes(roleName));
+  if (appState.examFilter === 'pending') exams = exams.filter(e => !appState.examScores[e.id]?.passed);
+  if (appState.examFilter === 'passed') exams = exams.filter(e => appState.examScores[e.id]?.passed);
+
+  openOverlay('考试中心', `
+    <div class="seg-tabs">
+      <button class="seg-tab ${appState.examFilter==='all'?'active':''}" onclick="appState.examFilter='all';openExamCenter()">全部</button>
+      <button class="seg-tab ${appState.examFilter==='pending'?'active':''}" onclick="appState.examFilter='pending';openExamCenter()">待考试</button>
+      <button class="seg-tab ${appState.examFilter==='passed'?'active':''}" onclick="appState.examFilter='passed';openExamCenter()">已通过</button>
+    </div>
+    ${exams.length ? exams.map(e => {
+      const rec = appState.examScores[e.id];
+      const linkedVideo = e.videoId ? DATA.videos.find(v => v.id === e.videoId) : null;
+      return `
+        <div class="q-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div>
+              <span class="chip chip-theme">${linkedVideo ? '课后测验' : '独立测验'}</span>
+              <span style="font-size:11.5px;color:var(--text-2);margin-left:4px;">${e.category}</span>
+            </div>
+            <span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-warn'}">${rec?(rec.passed?`已通过 ${rec.score}分`:`未通过 ${rec.score}分`):'待考试'}</span>
+          </div>
+          <div style="font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:6px;">${escapeHtml(e.title)}</div>
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:10px;">
+            共 ${e.questions.length} 题 · ${e.passScore} 分及格 · 截止 ${e.deadline}
+            ${linkedVideo ? `<br>配套课程：《${escapeHtml(linkedVideo.title)}》` : ''}
+          </div>
+          <div style="display:flex;gap:8px;">
+            ${linkedVideo ? `<button class="btn-soft" style="flex:1;" onclick="openReelByVideoId('${linkedVideo.id}')">先看课程</button>` : ''}
+            <button class="btn-cta" style="flex:1;" onclick="openExam('${e.id}')">${rec ? '再考一次' : '开始答题'}</button>
+          </div>
+        </div>
+      `;
+    }).join('') : `<div style="text-align:center;color:var(--text-3);padding:34px;font-size:13px;">暂无相关考试</div>`}
+  `);
 }
 
 function renderMinePage() {
@@ -938,13 +1038,7 @@ function renderHostContextPage(tabKey) {
   const p = currentRole();
   if (p.key === 'artisan' && tabKey === 'workbench') {
     if (appState.sceneKey === 'onboarding') {
-      return `
-        <div class="glass-card" style="text-align:center;padding:34px 16px;">
-          <div style="font-weight:700;font-size:15.5px;margin-bottom:6px;">暂未开启门店排班</div>
-          <div style="font-size:12.5px;color:var(--text-2);margin-bottom:16px;">完成岗前课程与手法验收下店后，即可查看门店排班与个人提成</div>
-          <button class="btn-cta" onclick="switchTab('growth')">去完成岗前课程</button>
-        </div>
-      `;
+      return `<div class="glass-card" style="text-align:center;padding:34px 16px;"><div style="font-weight:700;font-size:15.5px;margin-bottom:6px;">暂未开启门店排班</div><div style="font-size:12.5px;color:var(--text-2);margin-bottom:16px;">完成岗前课程与手法验收下店后，即可查看门店排班</div><button class="btn-cta" onclick="switchTab('growth')">去完成岗前课程</button></div>`;
     }
     return `
       <div class="glass-card" style="padding:14px;margin-bottom:12px;">
@@ -955,10 +1049,6 @@ function renderHostContextPage(tabKey) {
           <div style="background:rgba(255,255,255,0.88);padding:10px;border-radius:10px;"><strong>小雨</strong><div style="font-size:11px;color:var(--text-2);">余20′</div></div>
         </div>
       </div>
-      <div class="glass-card notice-card" onclick="switchTab('growth')">
-        <div><div class="notice-label">学习提醒</div><div class="notice-title">新品热石测验尚未完成</div></div>
-        <button class="btn-soft">去学习</button>
-      </div>
     `;
   }
   if (p.key === 'captain' && tabKey === 'home') {
@@ -966,20 +1056,9 @@ function renderHostContextPage(tabKey) {
       <div class="role-hero">
         <div class="role-hero-top"><span>杭州城西银泰店</span><span>12 月经营</span></div>
         <h2>本月营收进度 78.4%</h2>
-        <div class="hero-stats">
-          <div class="hero-stat"><strong>¥24.6万</strong><span>本月累计</span></div>
-          <div class="hero-stat"><strong>94.2%</strong><span>好评率</span></div>
-          <div class="hero-stat"><strong>16人</strong><span>在编人数</span></div>
-        </div>
+        <div class="hero-stats"><div class="hero-stat"><strong>¥24.6万</strong><span>本月累计</span></div><div class="hero-stat"><strong>94.2%</strong><span>好评率</span></div><div class="hero-stat"><strong>16人</strong><span>在编人数</span></div></div>
       </div>
-      <div class="glass-card notice-card" onclick="openAnnouncement('AN01')">
-        <div><div class="notice-label">最新公告</div><div class="notice-title">1 月 25 日前 · 新品热石课考截止</div></div>
-        <button class="btn-soft">查看</button>
-      </div>
-      <div class="glass-card notice-card" onclick="switchTab('growth')">
-        <div><div class="notice-label">能力成长</div><div class="notice-title">有 2 项课程与测验待完成</div></div>
-        <button class="btn-soft">去学习</button>
-      </div>
+      <div class="glass-card notice-card" onclick="switchTab('growth')"><div><div class="notice-label">能力成长</div><div class="notice-title">查看上新课程与近期考试</div></div><button class="btn-soft">去学习</button></div>
     `;
   }
   if (p.key === 'receptionist' && tabKey === 'reception') {
@@ -987,25 +1066,12 @@ function renderHostContextPage(tabKey) {
       <div class="role-hero">
         <div class="role-hero-top"><span>杭州城西银泰店</span><span>今日接待</span></div>
         <h2>今日预约 28 单</h2>
-        <div class="hero-stats">
-          <div class="hero-stat"><strong>28单</strong><span>今日预约</span></div>
-          <div class="hero-stat"><strong>96%</strong><span>留资填写率</span></div>
-          <div class="hero-stat"><strong>3位</strong><span>待闻香选油</span></div>
-        </div>
+        <div class="hero-stats"><div class="hero-stat"><strong>28单</strong><span>今日预约</span></div><div class="hero-stat"><strong>96%</strong><span>留资填写率</span></div><div class="hero-stat"><strong>3位</strong><span>待闻香选油</span></div></div>
       </div>
-      <div class="glass-card notice-card" onclick="switchTab('growth')">
-        <div><div class="notice-label">培训公告</div><div class="notice-title">新品热石接待话术课已上新</div></div>
-        <button class="btn-soft">去学习</button>
-      </div>
+      <div class="glass-card notice-card" onclick="switchTab('growth')"><div><div class="notice-label">培训公告</div><div class="notice-title">新品热石接待话术课已上新</div></div><button class="btn-soft">去学习</button></div>
     `;
   }
-  return `
-    <div class="glass-card" style="padding:16px;">
-      <div style="font-weight:700;margin-bottom:6px;">杭州城西银泰店</div>
-      <div style="font-size:13px;color:var(--text-2);margin-bottom:14px;">本月个人复购率 32% · 点钟 14 次 · 品质账户 98 分</div>
-      <button class="btn-soft" onclick="switchTab('growth')">去能力成长</button>
-    </div>
-  `;
+  return `<div class="glass-card" style="padding:16px;"><div style="font-weight:700;margin-bottom:6px;">杭州城西银泰店</div><div style="font-size:13px;color:var(--text-2);">本月个人复购率 32% · 点钟 14 次 · 品质账户 98 分</div></div>`;
 }
 
 function openOverlay(title, html) {
@@ -1017,41 +1083,19 @@ function closeOverlay() { document.getElementById('overlay').classList.remove('o
 
 function openMessagesOverlay() {
   openOverlay('消息', `
-    <div class="q-card" style="cursor:pointer;" onclick="openAnnouncement('AN_RETRAIN')">
-      <div style="margin-bottom:5px;"><span class="chip chip-danger">复训通知</span> <span class="chip chip-warn">未读</span></div>
-      <div style="font-weight:700;font-size:14px;">力度沟通与服务红线复训（12-20）</div>
-      <div style="font-size:12px;color:var(--text-2);margin-top:4px;">请先完成线上示范课与复训测验</div>
-    </div>
-    <div class="q-card" style="cursor:pointer;" onclick="openAnnouncement('AN01')">
-      <div style="margin-bottom:5px;"><span class="chip chip-theme">培训公告</span></div>
-      <div style="font-weight:700;font-size:14px;">《新品热石温养原理与话术》已上新</div>
-      <div style="font-size:12px;color:var(--text-2);margin-top:4px;">请于 1 月 25 日前完成学习与考核</div>
-    </div>
+    <div class="q-card" style="cursor:pointer;" onclick="openAnnouncement('AN_RETRAIN')"><div style="margin-bottom:5px;"><span class="chip chip-danger">复训通知</span> <span class="chip chip-warn">未读</span></div><div style="font-weight:700;font-size:14px;">力度沟通与服务红线复训（12-20）</div></div>
+    <div class="q-card" style="cursor:pointer;" onclick="openAnnouncement('AN01')"><div style="margin-bottom:5px;"><span class="chip chip-theme">培训公告</span></div><div style="font-weight:700;font-size:14px;">《新品热石温养原理与话术》已上新</div></div>
   `);
 }
-
-function openAllCategories() {
-  openOverlay('课程分类', `
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-      ${['全部', ...CATEGORIES].map(c => `
-        <button onclick="appState.cat='${c}';closeOverlay();renderAll()" style="padding:12px 10px;border-radius:12px;border:1px solid ${appState.cat===c?'var(--theme-color)':'#dfe8f4'};background:${appState.cat===c?'var(--theme-soft-bg)':'#fff'};color:${appState.cat===c?'var(--theme-soft-text)':'var(--text)'};font-weight:600;font-size:13px;cursor:pointer;">${c}</button>
-      `).join('')}
-    </div>
-  `);
-}
-
 function openAllBriefings() {
-  openOverlay('手艺人短报', `
-    ${DATA.briefings.map(b => `
-      <div class="q-card" style="cursor:pointer;" onclick="openBriefing('${b.id}')">
-        <div style="margin-bottom:6px;"><span class="chip chip-theme">${b.issue}</span> <span class="chip chip-warn">${b.tag}</span></div>
-        <div style="font-weight:700;font-size:14.5px;margin-bottom:4px;">${escapeHtml(b.title)}</div>
-        <div style="font-size:12px;color:var(--text-2);">${b.author} · ${b.date}</div>
-      </div>
-    `).join('')}
-  `);
+  openOverlay('手艺人短报', DATA.briefings.map(b => `
+    <div class="q-card" style="cursor:pointer;" onclick="openBriefing('${b.id}')">
+      <div style="margin-bottom:6px;"><span class="chip chip-theme">${b.issue}</span> <span class="chip chip-warn">${b.tag}</span></div>
+      <div style="font-weight:700;font-size:14.5px;margin-bottom:4px;">${escapeHtml(b.title)}</div>
+      <div style="font-size:12px;color:var(--text-2);">${b.author} · ${b.date}</div>
+    </div>
+  `).join(''));
 }
-
 function openAnnouncement(id) {
   const a = DATA.announcements.find(x => x.id === id);
   const isRead = appState.readAnnouncements.has(id);
@@ -1064,6 +1108,7 @@ function openAnnouncement(id) {
   `);
 }
 
+/* Video Reel: Seamless Study -> Exam Handoff for courses with exams, pure finish for pure-study courses! */
 function openReelByVideoId(vid) {
   const roleName = currentRole().roleName;
   appState.reelList = DATA.videos.filter(v => v.roles.includes(roleName));
@@ -1076,12 +1121,14 @@ function closeReel() { document.getElementById('reel-overlay').classList.remove(
 function renderReel() {
   const v = appState.reelList[appState.reelIdx];
   const watched = appState.watchedVideos.has(v.id);
+  const examRec = v.examId ? appState.examScores[v.examId] : null;
   document.getElementById('reel-counter').textContent = `${appState.reelIdx + 1} / ${appState.reelList.length}`;
   document.getElementById('reel-stage').innerHTML = `
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
       <span class="chip" style="background:rgba(255,255,255,0.16);color:#fff;">${v.category}</span>
       <span class="chip" style="background:rgba(255,255,255,0.22);color:#fff;">${v.duration}</span>
-      ${watched ? '<span class="chip" style="background:rgba(31,138,82,0.45);color:#b9f6ca;">✓ 已学完</span>' : ''}
+      ${v.examId ? '<span class="chip" style="background:rgba(255,180,60,0.3);color:#ffe0a3;">含课后测验</span>' : '<span class="chip" style="background:rgba(255,255,255,0.16);color:#dbeafe;">纯学习课</span>'}
+      ${watched ? '<span class="chip" style="background:rgba(31,138,82,0.5);color:#b9f6ca;">✓ 已学完</span>' : ''}
     </div>
     <div class="reel-center">
       <button class="reel-play-btn" onclick="appState.reelPlaying=!appState.reelPlaying;renderReel()">${appState.reelPlaying ? '❚❚' : '▶'}</button>
@@ -1094,14 +1141,23 @@ function renderReel() {
       <div class="reel-controls">
         <button class="reel-btn" onclick="switchReel(-1)">↑ 上一个</button>
         <button class="reel-btn" onclick="switchReel(1)">↓ 下一个</button>
-        <button class="reel-btn primary" onclick="markVideoDone('${v.id}')">${watched ? '✓ 已学完' : '标记学完'}</button>
+        <button class="reel-btn ${!watched ? 'primary' : ''}" onclick="markVideoDone('${v.id}')">${watched ? '✓ 已学完' : '标记学完'}</button>
       </div>
-      ${v.examId ? `<button class="reel-btn" style="width:100%;margin-top:8px;" onclick="closeReel();openExam('${v.examId}')">去完成配套测验 ›</button>` : ''}
+      ${v.examId ? `
+        <button class="reel-btn ${watched && !examRec?.passed ? 'primary' : ''}" style="width:100%;margin-top:8px;" onclick="closeReel();openExam('${v.examId}')">
+          ${examRec?.passed ? `课后测验已通过（${examRec.score}分）· 再考一次 ›` : watched ? '已完成看课 · 立即去做课后测验 ›' : '去做本课配套测验 ›'}
+        </button>
+      ` : ''}
     </div>
   `;
 }
 function switchReel(delta) { appState.reelIdx = (appState.reelIdx + delta + appState.reelList.length) % appState.reelList.length; appState.reelPlaying = true; renderReel(); }
-function markVideoDone(id) { appState.watchedVideos.add(id); showToast('已标记学完'); renderReel(); }
+function markVideoDone(id) {
+  appState.watchedVideos.add(id);
+  const v = DATA.videos.find(x => x.id === id);
+  showToast(v?.examId ? '已学完，可点击下方去做课后测验' : '已学完本节课程');
+  renderReel();
+}
 
 let examDraft = {};
 let examSubmitted = false;
@@ -1118,7 +1174,7 @@ function renderExamView(e) {
     appState.lastScore = score;
   }
   openOverlay('线上答题', `
-    <div style="margin-bottom:10px;"><span class="chip chip-theme">${e.category}</span> <span class="chip chip-warn">${e.passScore} 分及格</span></div>
+    <div style="margin-bottom:10px;"><span class="chip chip-theme">${e.videoId ? '课后测验' : '独立测验'}</span> <span class="chip chip-warn">${e.passScore} 分及格</span></div>
     <h2 style="font-size:15.5px;margin-bottom:12px;">${escapeHtml(e.title)}</h2>
     ${examSubmitted ? `<div style="padding:12px;border-radius:12px;margin-bottom:14px;background:${score>=e.passScore?'var(--success-bg)':'var(--danger-bg)'};color:${score>=e.passScore?'var(--success)':'var(--danger)'};font-weight:700;text-align:center;">本次得分：${score} 分 · ${score>=e.passScore ? '已通过' : '未及格，可查看解析后重考'}</div>` : ''}
     ${e.questions.map((q, idx) => `
@@ -1170,7 +1226,7 @@ function openRecordsOverlay() {
     </div>
     ${exams.map(e => {
       const rec = appState.examScores[e.id];
-      return `<div class="q-card" style="cursor:pointer;" onclick="openExam('${e.id}')"><div style="font-size:13.5px;font-weight:700;">${escapeHtml(e.title)}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--text-2);"><span>${e.category}</span><span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-theme'}">${rec?`${rec.score}分 · ${rec.passed?'已通过':'未通过'}`:'待考试'}</span></div></div>`;
+      return `<div class="q-card" style="cursor:pointer;" onclick="openExam('${e.id}')"><div style="font-size:13.5px;font-weight:700;">${escapeHtml(e.title)}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--text-2);"><span>${e.videoId?'课后测验':'独立测验'} · ${e.category}</span><span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-theme'}">${rec?`${rec.score}分 · ${rec.passed?'已通过':'未通过'}`:'待考试'}</span></div></div>`;
     }).join('')}
   `);
 }
