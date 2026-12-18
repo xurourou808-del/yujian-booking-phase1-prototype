@@ -1177,6 +1177,17 @@
           </div>
         </label>
       </div>
+
+      <div class="form-section-title">排除条件</div>
+      <div class="rule-card checked" id="rcExcludeNoContact">
+        <label class="rule-check-row">
+          <input type="checkbox" id="cfgExcludeNoContact" checked onchange="previewRuleImpact()" />
+          <div>
+            <div class="rule-card-title">排除「用户拒绝发消息/打电话」的顾客</div>
+            <div class="rule-card-desc">在满意度回访中勾选拒收消息/电话后，后续不再生成关怀回访任务</div>
+          </div>
+        </label>
+      </div>
     </div>
     <div class="modal-foot">
       <button class="btn" onclick="closeRuleDrawer()">取消</button>
@@ -1194,16 +1205,20 @@
     includeMissed: true,
     missedDeadline: '12:00',
     includeBrandNew: true,
-    includeOldRegular: false
+    includeOldRegular: false,
+    excludeNoContact: true
   };
+
+  // 已标记“拒绝发消息/打电话”的顾客手机号集合
+  const noContactPhones = new Set();
 
   // 模拟七堡花园店 2026-12-18 真实任务池
   const tasks = [
-    // 当天满意度回访（8 条）
-    { taskId: 101, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '林晚晴', phone: '13858014421', profile: '已完善', taskType: 'SATISFACTION', reasons: [], companion: '单人', room: '102 听竹', project: '深度舒压精油SPA 90分钟', serviceTime: '12-18 10:30-12:00', artisan: '苏木', deadline: '12-18 离店前', status: 'COMPLETED_ON_TIME', result: '满意（10分）', content: '手法很到位，肩颈放松很多' },
-    { taskId: 102, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '陈明轩', phone: '13957128830', profile: '已完善', taskType: 'SATISFACTION', reasons: [], companion: '双人同行', room: '201 栖云', project: '热石能量舒缓 75分钟', serviceTime: '12-18 11:00-12:15', artisan: '青禾', deadline: '12-18 离店前', status: 'READY', result: '', content: '' },
-    { taskId: 103, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '周思琪', phone: '13777819204', profile: '待完善', taskType: 'SATISFACTION', reasons: [], companion: '双人同行', room: '201 栖云', project: '热石能量舒缓 75分钟', serviceTime: '12-18 11:00-12:15', artisan: '念安', deadline: '12-18 离店前', status: 'READY', result: '', content: '' },
-    { taskId: 104, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '吴景行', phone: '18668103391', profile: '已完善', taskType: 'SATISFACTION', reasons: [], companion: '单人', room: '105 见山', project: '头疗减压焕活 60分钟', serviceTime: '12-18 10:00-11:00', artisan: '微光', deadline: '12-18 离店前', status: 'COMPLETED_ON_TIME', result: '满意（9分）', content: '环境安静，下次还来' },
+    // 当天满意度回访（4 条）
+    { taskId: 101, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '林晚晴', phone: '13858014421', profile: '已完善', taskType: 'SATISFACTION', reasons: [], companion: '单人', room: '102 听竹', project: '深度舒压精油SPA 90分钟', serviceTime: '12-18 10:30-12:00', artisan: '苏木', deadline: '12-18 离店前', status: 'COMPLETED_ON_TIME', result: '满意（10分）', content: '手法很到位，肩颈放松很多', noContact: false },
+    { taskId: 102, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '陈明轩', phone: '13957128830', profile: '已完善', taskType: 'SATISFACTION', reasons: ['NEW_BRAND'], companion: '双人同行', room: '201 栖云', project: '热石能量舒缓 75分钟', serviceTime: '12-18 11:00-12:15', artisan: '青禾', deadline: '12-18 离店前', status: 'READY', result: '', content: '', noContact: false },
+    { taskId: 103, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '周思琪', phone: '13777819204', profile: '待完善', taskType: 'SATISFACTION', reasons: [], companion: '双人同行', room: '201 栖云', project: '热石能量舒缓 75分钟', serviceTime: '12-18 11:00-12:15', artisan: '念安', deadline: '12-18 离店前', status: 'READY', result: '', content: '', noContact: false },
+    { taskId: 104, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '吴景行', phone: '18668103391', profile: '已完善', taskType: 'SATISFACTION', reasons: [], companion: '单人', room: '105 见山', project: '头疗减压焕活 60分钟', serviceTime: '12-18 10:00-11:00', artisan: '微光', deadline: '12-18 离店前', status: 'COMPLETED_ON_TIME', result: '满意（9分）', content: '环境安静，下次还来', noContact: false },
 
     // 次日关怀回访（新规则精准命中的 6 条：漏访 + 品牌新客 + 双标签去重）
     { taskId: 201, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '沈嘉宁', phone: '13605719920', profile: '已完善', taskType: 'CARE', reasons: ['MISSED', 'NEW_BRAND'], companion: '单人', room: '103 松风', project: '隅间定制芳香舒压 90分钟', serviceTime: '12-17 22:00-23:30', artisan: '苏木', deadlineType: 'MISSED', status: 'OVERDUE', result: '', content: '' },
@@ -1245,6 +1260,8 @@
   function getActiveTasks() {
     return tasks.filter(t => {
       if (t.taskType === 'SATISFACTION') return true;
+      // 排除已标记“拒绝发消息/打电话”的顾客
+      if (ruleConfig.excludeNoContact && noContactPhones.has(t.phone)) return false;
       // 关怀回访按规则过滤
       const matchMissed = ruleConfig.includeMissed && t.reasons.includes('MISSED');
       const matchNew = ruleConfig.includeBrandNew && t.reasons.includes('NEW_BRAND');
@@ -1422,7 +1439,11 @@
       }
       return `
         <tr>
-          <td><strong>${t.customerName}</strong><span class="sub-text">${t.phone}</span></td>
+          <td>
+            <strong>${t.customerName}</strong>
+            ${noContactPhones.has(t.phone) ? '<span class="tag tag-old" style="margin-left:4px;">拒收消息/电话</span>' : ''}
+            <span class="sub-text">${t.phone}</span>
+          </td>
           <td>${t.profile}</td>
           <td>
             <div style="display:flex;align-items:center;gap:8px;">
@@ -1501,6 +1522,16 @@
             </select>
           </div>
         </div>
+        ${!isCare ? `
+        <div style="margin:4px 0 12px;padding:10px 12px;background:#fafbfd;border:1px solid var(--border-light);border-radius:6px;">
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;color:var(--text);">
+            <input type="checkbox" id="fmNoContact" ${dis} ${t.noContact || noContactPhones.has(t.phone) ? 'checked' : ''} style="margin-top:3px;accent-color:var(--brand);width:15px;height:15px;" />
+            <span>
+              <strong style="font-weight:500;">用户拒绝发消息/打电话</strong>
+              <span style="display:block;font-size:12px;color:var(--muted);margin-top:2px;">勾选后，该用户后续不再进入关怀回访清单</span>
+            </span>
+          </label>
+        </div>` : ''}
       `;
     }
 
@@ -1582,6 +1613,10 @@
 
     if (!isCare) {
       t.result = document.getElementById('fmSatResult').value;
+      const refuse = Boolean(document.getElementById('fmNoContact')?.checked);
+      t.noContact = refuse;
+      if (refuse) noContactPhones.add(t.phone);
+      else noContactPhones.delete(t.phone);
     } else if (hasMissed) {
       const sat = document.getElementById('fmSatResult').value;
       const body = document.getElementById('fmBody').value;
@@ -1597,7 +1632,11 @@
 
     closeModal('followupModal');
     renderPad();
-    showToast(hasMissed ? '提交成功：已同步补齐满意度闭环与关怀记录' : '回访记录已提交');
+    if (!isCare && t.noContact) {
+      showToast('已保存，该用户后续不再生成关怀回访');
+    } else {
+      showToast(hasMissed ? '提交成功：已同步补齐满意度闭环与关怀记录' : '回访记录已提交');
+    }
   }
 
   function openScriptModal(taskId) {
@@ -1723,7 +1762,11 @@
       return `
         <tr>
           <td>${t.storeName}</td>
-          <td><strong>${t.customerName}</strong><span class="sub-text">${t.phone}</span></td>
+          <td>
+            <strong>${t.customerName}</strong>
+            ${noContactPhones.has(t.phone) ? '<span class="tag tag-old" style="margin-left:4px;">拒收消息/电话</span>' : ''}
+            <span class="sub-text">${t.phone}</span>
+          </td>
           <td>${t.taskType === 'CARE' ? '关怀回访' : '满意度回访'}${renderReasonTags(t.reasons)}</td>
           <td>${t.project}<span class="sub-text">${t.serviceTime}</span></td>
           <td>${t.artisan}</td>
@@ -1743,6 +1786,7 @@
     document.getElementById('cfgDeadline').value = ruleConfig.missedDeadline;
     document.getElementById('cfgNewBrand').checked = ruleConfig.includeBrandNew;
     document.getElementById('cfgOldRegular').checked = ruleConfig.includeOldRegular;
+    document.getElementById('cfgExcludeNoContact').checked = ruleConfig.excludeNoContact;
     previewRuleImpact();
     document.getElementById('ruleDrawer').classList.add('open');
   }
@@ -1755,10 +1799,12 @@
     const m = document.getElementById('cfgMissed').checked;
     const n = document.getElementById('cfgNewBrand').checked;
     const o = document.getElementById('cfgOldRegular').checked;
+    const e = document.getElementById('cfgExcludeNoContact').checked;
 
     document.getElementById('rcMissed').classList.toggle('checked', m);
     document.getElementById('rcNewBrand').classList.toggle('checked', n);
     document.getElementById('rcOldRegular').classList.toggle('checked', o);
+    document.getElementById('rcExcludeNoContact').classList.toggle('checked', e);
   }
 
   function saveRuleConfig() {
@@ -1767,6 +1813,7 @@
     ruleConfig.missedDeadline = document.getElementById('cfgDeadline').value;
     ruleConfig.includeBrandNew = document.getElementById('cfgNewBrand').checked;
     ruleConfig.includeOldRegular = document.getElementById('cfgOldRegular').checked;
+    ruleConfig.excludeNoContact = document.getElementById('cfgExcludeNoContact').checked;
     closeRuleDrawer();
     renderCms();
     renderPad();
