@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>隅间 · 关怀回访规则优化原型（基于现有 yujian-pad / yujian-cms）</title>
+<title>隅间 · 服务回访</title>
 <style>
   :root {
     --brand: #ff8800;
@@ -40,37 +40,21 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* 顶部极简原型切换条（不遮挡原系统布局） */
+  /* 顶部端切换栏 */
   .proto-banner {
-    background: #1f2430;
-    color: #e6e8f0;
-    padding: 8px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border-light);
+    padding: 6px 20px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    font-size: 12px;
+    justify-content: flex-end;
     position: sticky;
     top: 0;
     z-index: 100;
   }
-  .proto-banner-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .proto-pill {
-    background: rgba(255, 136, 0, 0.2);
-    color: #ffad4d;
-    border: 1px solid rgba(255, 136, 0, 0.45);
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-weight: 600;
-  }
   .proto-switch {
     display: inline-flex;
-    background: #2c3344;
+    background: #f2f3f7;
     border-radius: 6px;
     padding: 2px;
     gap: 2px;
@@ -78,8 +62,8 @@
   .proto-switch button {
     border: 0;
     background: transparent;
-    color: #b7bfd1;
-    padding: 5px 14px;
+    color: var(--text-body);
+    padding: 4px 12px;
     border-radius: 4px;
     cursor: pointer;
     font-size: 12px;
@@ -91,7 +75,7 @@
     color: #fff;
   }
   .proto-switch button:hover:not(.active) {
-    color: #fff;
+    color: var(--brand);
   }
 
   /* 通用应用壳子（沿用现有 ProLayout 风格） */
@@ -880,13 +864,9 @@
 <body>
 
 <div class="proto-banner">
-  <div class="proto-banner-left">
-    <span class="proto-pill">原型预览 · 非生产环境</span>
-    <span>严格基于现有 <strong>yujian-pad</strong>（门店端）与 <strong>yujian-cms</strong>（回访执行看板）代码改造，未新建独立后台</span>
-  </div>
   <div class="proto-switch" role="tablist">
-    <button id="switchPad" class="active" onclick="switchEnd('pad')">门店端（yujian-pad）</button>
-    <button id="switchCms" onclick="switchEnd('cms')">运营后台（yujian-cms）</button>
+    <button id="switchPad" class="active" onclick="switchEnd('pad')">门店端</button>
+    <button id="switchCms" onclick="switchEnd('cms')">运营后台</button>
   </div>
 </div>
 
@@ -928,16 +908,10 @@
 
     <main class="page-container">
       <div class="page-header">
-        <div>
-          <div class="page-title">服务回访</div>
-          <div class="page-sub">原「补充满意度回访」已合并至次日「关怀回访」，同一服务自动去重</div>
-        </div>
-        <button class="btn" onclick="switchEnd('cms'); openRuleDrawer();">去后台查看/调整回访规则 →</button>
+        <div class="page-title">服务回访</div>
       </div>
 
-      <div class="rule-tip" id="padRuleBanner"></div>
-
-      <!-- 复刻 TaskTypeTabs.tsx：原 4 个 Tab 收敛为 3 个（取消独立补充满意度 Tab） -->
+      <!-- 复刻 TaskTypeTabs.tsx -->
       <div class="tabs-bar" id="padTabs"></div>
 
       <!-- 复刻 TaskMetrics.tsx：4 张统计卡片 -->
@@ -969,7 +943,7 @@
               <option value="">全部原因</option>
               <option value="MISSED">漏访补访（12:00前）</option>
               <option value="NEW_BRAND">品牌新客</option>
-              <option value="OLD_REGULAR">常规老客（旧规则）</option>
+              <option value="OLD_REGULAR">常规老客</option>
             </select>
           </div>
           <div style="margin-left:auto;display:flex;gap:8px;">
@@ -1036,11 +1010,8 @@
 
     <main class="page-container">
       <div class="page-header">
-        <div>
-          <div class="page-title">回访执行看板</div>
-          <div class="page-sub">复用现有 `/bizData/customerFollowup`，在页面右上角直接挂载「回访规则设置」抽屉</div>
-        </div>
-        <button class="btn btn-primary" onclick="openRuleDrawer()">⚙ 回访规则设置</button>
+        <div class="page-title">回访执行看板</div>
+        <button class="btn btn-primary" onclick="openRuleDrawer()">回访规则设置</button>
       </div>
 
       <!-- 复刻 CustomerFollowupDashboard/index.tsx 双层 Tabs -->
@@ -1053,15 +1024,12 @@
         <button class="tab-btn" id="cmsViewTasks" onclick="setCmsView('tasks')">回访明细</button>
       </div>
 
-      <div class="rule-tip" id="cmsRuleSummary"></div>
-
       <div id="cmsBoardView">
         <div class="metrics-grid" id="cmsMetrics"></div>
         <div class="cms-grid">
           <div class="cms-panel">
             <div class="cms-panel-head">
               <span class="cms-panel-title">回访任务构成与执行状态</span>
-              <span class="cms-panel-hint">按当前规则实时汇总</span>
             </div>
             <div id="cmsComposition"></div>
           </div>
@@ -1075,8 +1043,7 @@
         </div>
         <div class="cms-panel">
           <div class="cms-panel-head">
-            <span class="cms-panel-title">门店执行排行（昨日应关怀任务数对比）</span>
-            <span class="cms-panel-hint">切换规则可实时看门店任务量变化</span>
+            <span class="cms-panel-title">门店执行排行</span>
           </div>
           <div class="table-wrap">
             <table style="min-width:720px;">
@@ -1155,18 +1122,15 @@
 <div class="drawer-overlay" id="ruleDrawer">
   <div class="drawer">
     <div class="modal-head">
-      <div>
-        <div class="modal-title">关怀回访规则设置</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:2px;">配置后作用于全部门店次日任务生成（同一服务自动去重为 1 条）</div>
-      </div>
+      <div class="modal-title">关怀回访规则设置</div>
       <button class="close-btn" onclick="closeRuleDrawer()">×</button>
     </div>
     <div class="modal-body">
-      <div class="form-section-title" style="margin-top:0;">1. 触发时机</div>
-      <div style="display:flex;gap:12px;margin-bottom:16px;">
+      <div class="form-section-title" style="margin-top:0;">触发时机</div>
+      <div style="display:flex;gap:16px;margin-bottom:18px;">
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="radio" name="ruleTiming" value="T+1" checked style="accent-color:var(--brand);" onchange="previewRuleImpact()" />
-          <span>服务结束后 <strong>T+1 天</strong>（推荐）</span>
+          <span>服务结束后 T+1 天</span>
         </label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="radio" name="ruleTiming" value="T+2" style="accent-color:var(--brand);" onchange="previewRuleImpact()" />
@@ -1174,24 +1138,23 @@
         </label>
       </div>
 
-      <div class="form-section-title">2. 生成范围（多选，命中多项自动合并为 1 条任务）</div>
+      <div class="form-section-title">生成人群（多选，同一服务自动去重）</div>
 
       <div class="rule-card checked" id="rcMissed">
         <label class="rule-check-row">
           <input type="checkbox" id="cfgMissed" checked onchange="previewRuleImpact()" />
           <div>
-            <div class="rule-card-title">前一日未完成「满意度回访」的顾客（漏访补访）</div>
-            <div class="rule-card-desc">不区分新老客，重点覆盖 23:00 体验经理下班后离店及现场忙碌漏访顾客；提交时同步补齐满意度闭环。</div>
+            <div class="rule-card-title">前一日未完成满意度回访的顾客</div>
+            <div class="rule-card-desc">不区分新老客，提交时同步补齐满意度结果</div>
           </div>
         </label>
         <div class="rule-sub-config">
-          <span>优先完成截止时间：次日</span>
+          <span>完成截止时间：次日</span>
           <select id="cfgDeadline" class="select" style="min-width:96px;height:28px;" onchange="previewRuleImpact()">
             <option value="12:00" selected>12:00 前</option>
             <option value="14:00">14:00 前</option>
             <option value="18:00">18:00 前</option>
           </select>
-          <span style="color:var(--muted);">（超时标为「逾期待处理」）</span>
         </div>
       </div>
 
@@ -1199,8 +1162,8 @@
         <label class="rule-check-row">
           <input type="checkbox" id="cfgNewBrand" checked onchange="previewRuleImpact()" />
           <div>
-            <div class="rule-card-title">品牌新客（整个隅间首次消费）</div>
-            <div class="rule-card-desc">即使前一日离店前已完成满意度回访，次日仍生成关怀回访，关注首次护理后的身体酸痛与恢复情况。</div>
+            <div class="rule-card-title">品牌新客（首次消费）</div>
+            <div class="rule-card-desc">无论前一日是否已完成满意度回访，次日均生成关怀任务</div>
           </div>
         </label>
       </div>
@@ -1209,26 +1172,15 @@
         <label class="rule-check-row">
           <input type="checkbox" id="cfgOldRegular" onchange="previewRuleImpact()" />
           <div>
-            <div class="rule-card-title">前一日已完成满意度回访的老客（全量覆盖 · 默认关闭）</div>
-            <div class="rule-card-desc">开启后将对所有正常老客触发次日回访；建议仅在特殊活动期按需开启。</div>
+            <div class="rule-card-title">前一日已完成满意度回访的老客</div>
+            <div class="rule-card-desc">已登记「不满意」的老客仍留在客诉处理中跟进，不重复生成</div>
           </div>
         </label>
-        <div class="warn-box hidden" id="oldRegularWarn">
-          ⚠️ 开启此项后，高频老客每次到店次日都会被回访，可能导致老客体感下降且门店任务量大幅增加（七堡花园店将从 6 单增至 22 单）。
-        </div>
       </div>
-
-      <div class="form-section-title">3. 固定不重复规则</div>
-      <div style="background:#f7f8fb;border-radius:6px;padding:10px 12px;font-size:12px;color:var(--text-body);line-height:1.7;">
-        • <strong>自动去重合并</strong>：若品牌新客前一日也漏访，次日仅生成 1 条任务并同时打上 <span class="tag tag-missed">漏访补访</span> <span class="tag tag-new">品牌新客</span> 双标签。<br/>
-        • <strong>不满意老客分流</strong>：前一日当面回访已登记「不满意」的老客，保留在「反馈分析 / 不满意处理」中跟进，不重复生成关怀回访。
-      </div>
-
-      <div class="impact-preview" id="ruleImpactPreview"></div>
     </div>
     <div class="modal-foot">
       <button class="btn" onclick="closeRuleDrawer()">取消</button>
-      <button class="btn btn-primary" onclick="saveRuleConfig()">保存规则并同步门店端</button>
+      <button class="btn btn-primary" onclick="saveRuleConfig()">保存</button>
     </div>
   </div>
 </div>
@@ -1397,17 +1349,7 @@
       </button>
     `;
 
-    // 2. 顶部规则提示条
-    const activeRuleParts = [];
-    if (ruleConfig.includeMissed) activeRuleParts.push(`昨日漏访补访（${ruleConfig.missedDeadline}前）`);
-    if (ruleConfig.includeBrandNew) activeRuleParts.push('品牌新客');
-    if (ruleConfig.includeOldRegular) activeRuleParts.push('已完成回访的老客（全量）');
-    document.getElementById('padRuleBanner').innerHTML = `
-      <span>当前关怀回访生效规则（${ruleConfig.timing}）：<strong>${activeRuleParts.join(' + ') || '未开启'}</strong>；昨日已登记不满意的老客不重复生成，留存客诉模块跟进。</span>
-      <span style="color:#ad4e00;">七堡花园店今日应关怀：<strong>${careTasks.length} 人</strong>${!ruleConfig.includeOldRegular ? '（已自动过滤 16 位昨日已访常规老客）' : '（当前为旧规则全量模式）'}</span>
-    `;
-
-    // 3. Tabs（3个：全部 / 满意度回访 / 关怀回访）
+    // 2. Tabs（3个：全部 / 满意度回访 / 关怀回访）
     const pendingSat = satTasks.filter(t => !isCompleted(t.status)).length;
     const pendingCare = careTasks.filter(t => !isCompleted(t.status)).length;
     document.getElementById('padTabs').innerHTML = [
@@ -1539,23 +1481,9 @@
       </div>
     `;
 
-    if (isCare && hasMissed) {
-      html += `
-        <div class="merge-alert">
-          <strong>合并回访提示：</strong>该顾客昨日未完成满意度回访${hasNew ? '，且为<strong>品牌新客</strong>' : ''}。本次提交将<strong>一次完成满意度补访闭环 + 身体感受关怀</strong>，满意度结果会自动计入总部满意度统计与反馈中心。
-        </div>
-      `;
-    } else if (isCare && hasNew) {
-      html += `
-        <div class="merge-alert" style="background:var(--blue-soft);border-color:var(--blue-border);color:#0958d9;">
-          <strong>品牌新客关怀：</strong>该顾客昨日已完成当面满意度回访，本次重点关注首次护理后的身体酸痛与恢复情况。
-        </div>
-      `;
-    }
-
     if (!isCare || hasMissed) {
       html += `
-        <div class="form-section-title">${isCare ? '一、补齐昨日满意度结果（同步进入满意度统计）' : '满意度回访记录'}</div>
+        <div class="form-section-title">${isCare ? '满意度回访' : '满意度回访记录'}</div>
         <div class="form-grid">
           <div class="form-field">
             <label class="req">回访方式</label>
@@ -1568,8 +1496,8 @@
             <select id="fmSatResult" class="select" ${dis}>
               <option value="满意（10分）">满意（9–10分）</option>
               <option value="满意（8分）">满意（7–8分）</option>
-              <option value="不满意">不满意（转入反馈/客诉闭环）</option>
-              <option value="无结果">无结果（已联系未回复）</option>
+              <option value="不满意">不满意</option>
+              <option value="无结果">无结果</option>
             </select>
           </div>
         </div>
@@ -1578,7 +1506,7 @@
 
     if (isCare) {
       html += `
-        <div class="form-section-title">${hasMissed ? '二、护理后身体关怀（写入关怀记录）' : '关怀回访记录'}</div>
+        <div class="form-section-title">${hasMissed ? '关怀回访' : '关怀回访记录'}</div>
         <div class="form-grid">
           ${!hasMissed ? `
           <div class="form-field">
@@ -1629,8 +1557,8 @@
         <div class="upload-box">
           <div class="upload-thumb">微信截图</div>
           <div>
-            <div style="color:var(--text);font-weight:500;">已附模拟沟通截图（原型演示）</div>
-            <div>沿用现有 CareFields 必填校验，支持上传微信/短信回访截图</div>
+            <div style="color:var(--text);font-weight:500;">wechat_20261218.png</div>
+            <div>支持上传微信、短信等沟通截图</div>
           </div>
         </div>
       </div>` : ''}
@@ -1719,21 +1647,12 @@
     const oldCnt = active.filter(t => t.reasons.includes('OLD_REGULAR')).length;
     const rate = active.length ? Math.round((done / active.length) * 100) : 0;
 
-    const parts = [];
-    if (ruleConfig.includeMissed) parts.push(`昨日漏访补访（${ruleConfig.missedDeadline}前）`);
-    if (ruleConfig.includeBrandNew) parts.push('品牌新客');
-    if (ruleConfig.includeOldRegular) parts.push('已完成满意度回访的老客');
-    document.getElementById('cmsRuleSummary').innerHTML = `
-      <span>当前关怀回访配置：<strong>${ruleConfig.timing}</strong> · 覆盖 <strong>${parts.join(' + ') || '无'}</strong>（同服务自动去重，不满意老客走客诉闭环）</span>
-      <button class="btn" style="height:26px;font-size:12px;" onclick="openRuleDrawer()">修改规则</button>
-    `;
-
     // Metrics
     document.getElementById('cmsMetrics').innerHTML = [
-      { cls: 'metric-expected', label: cmsTab === 'CARE' ? '应关怀回访' : '应满意度回访', val: active.length, desc: '按当前生效规则统计' },
+      { cls: 'metric-expected', label: cmsTab === 'CARE' ? '应关怀回访' : '应满意度回访', val: active.length, desc: '按任务完成期限统计' },
       { cls: 'metric-completed', label: '已完成任务', val: done, desc: `完成率 ${rate}%` },
-      { cls: 'metric-overdue', label: '逾期待处理', val: overdue, desc: cmsTab === 'CARE' ? `漏访补访超时（${ruleConfig.missedDeadline}前）` : '超期未回访' },
-      { cls: 'metric-ready', label: cmsTab === 'CARE' ? '含漏访补访任务' : '当日当面完成', val: cmsTab === 'CARE' ? missedCnt : done, desc: cmsTab === 'CARE' ? '提交后同步补齐满意度闭环' : '离店前当场完成' }
+      { cls: 'metric-overdue', label: '逾期待处理', val: overdue, desc: '超期未完成' },
+      { cls: 'metric-ready', label: cmsTab === 'CARE' ? '含漏访补访任务' : '当日当面完成', val: cmsTab === 'CARE' ? missedCnt : done, desc: cmsTab === 'CARE' ? `${ruleConfig.missedDeadline} 前截止` : '离店前完成' }
     ].map(m => `
       <div class="metric-card" style="cursor:default;">
         <span class="metric-label">${m.label}</span>
@@ -1793,7 +1712,7 @@
           <td>${cmsTab === 'CARE' ? s.brandNew : '—'}</td>
           <td>${s.done}</td>
           <td>${r}%</td>
-          <td><button class="btn-link visit" onclick="${idx === 0 ? "setCmsView('tasks')" : "showToast('原型明细以七堡花园店为示例数据')"}">查看明细</button></td>
+          <td><button class="btn-link visit" onclick="setCmsView('tasks')">查看明细</button></td>
         </tr>
       `;
     }).join('');
@@ -1840,20 +1759,6 @@
     document.getElementById('rcMissed').classList.toggle('checked', m);
     document.getElementById('rcNewBrand').classList.toggle('checked', n);
     document.getElementById('rcOldRegular').classList.toggle('checked', o);
-    document.getElementById('oldRegularWarn').classList.toggle('hidden', !o);
-
-    // 模拟七堡花园店昨日 22 单消费的圈人结果（漏访 3 人，品牌新客 4 人，其中 1 人重叠 → 合并后 6 人；常规已访老客 16 人）
-    let count = 0;
-    if (m && n) count = 6; // 3 + 4 - 1(去重)
-    else if (m) count = 3;
-    else if (n) count = 4;
-    if (o) count += 16;
-
-    document.getElementById('ruleImpactPreview').innerHTML = `
-      <div style="font-weight:600;color:var(--text);margin-bottom:4px;">规则影响预估（以七堡花园店昨日 22 单服务为例）</div>
-      <div>次日预计生成关怀回访任务：<strong>${count} 条</strong> ${m && n ? '（含 1 位漏访+品牌新客自动合并去重）' : ''}</div>
-      <div style="color:var(--muted);margin-top:2px;">相比原全量 22 条，减少 ${Math.max(0, 22 - count)} 条常规老客重复打扰。</div>
-    `;
   }
 
   function saveRuleConfig() {
@@ -1865,7 +1770,7 @@
     closeRuleDrawer();
     renderCms();
     renderPad();
-    showToast('回访规则已保存，门店端任务列表与进度条已同步更新');
+    showToast('回访规则已保存');
   }
 
   let toastTimer = null;
