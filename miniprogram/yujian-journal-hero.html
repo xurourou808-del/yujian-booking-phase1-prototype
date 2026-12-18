@@ -7629,14 +7629,14 @@
     const STORE_GOODS = [
       // 当季新品（均可直接预约）
       { id: '100126091203', cat: 'SEASONAL', title: '「桂与山茶」粉晶盐石舒压SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '桂与山茶植物精油 + 喜马拉雅粉晶盐石热疗', price: 208, origin: 378, addCardUses: 1, bookable: true, oilId: 'camellia', projId: 'proj_crystal_90', img: './assets/osmanthus-crystal-rock-card.jpg' },
-      { id: '100125815610', cat: 'SEASONAL', title: '「桂与山茶」植物香气舒压SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '温润花香 · 全身植物精油舒压抚触', price: 188, origin: 338, addCardUses: 1, bookable: true, oilId: 'camellia', projId: 'proj_camellia_90', img: './assets/realbottle-oil-camellia.jpg' },
-      { id: '100071767574', cat: 'SEASONAL', title: '「艾草与姜」植物香气舒压SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '草木辛香暖而不燥 · 温通驱寒舒压', price: 188, origin: 338, addCardUses: 1, bookable: true, oilId: 'mugwort', projId: 'proj_camellia_90', img: './assets/realbottle-oil-mugwort.jpg' },
+      { id: '100125815610', cat: 'SEASONAL', title: '「桂与山茶」植物香气舒压SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '温润花香 · 全身植物精油舒压抚触', price: 188, origin: 338, addCardUses: 1, bookable: true, oilId: 'camellia', projId: 'proj_camellia_90', img: './assets/nobg-camellia.png' },
+      { id: '100071767574', cat: 'SEASONAL', title: '「艾草与姜」植物香气舒压SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '草木辛香暖而不燥 · 温通驱寒舒压', price: 188, origin: 338, addCardUses: 1, bookable: true, oilId: 'mugwort', projId: 'proj_camellia_90', img: './assets/nobg-mugwort.png' },
 
-      // 经典香气（均可直接预约）
-      { id: '100023827726', cat: 'CLASSIC', title: '植物香气舒压SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '门店 6 款植物复方精油任选 · 全身深度放松', price: 178, origin: 328, addCardUses: 1, bookable: true, oilId: 'lullaby', projId: 'proj_camellia_90', img: './assets/realbottle-oil-lullaby.jpg' },
-      { id: '100023828856', cat: 'CLASSIC', title: '植物香气舒压SPA', minutes: 60, regionMode: '全身 / 躺式', memo: '核心肩颈腰背植物精油舒压', price: 158, origin: 228, addCardUses: 1, bookable: true, oilId: 'rainbow', projId: 'proj_camellia_60', img: './assets/realbottle-oil-rainbow.jpg' },
-      { id: '100107909825', cat: 'CLASSIC', title: '「新店特惠」植物香气舒压SPA', minutes: 90, regionMode: '全身 / 躺式', memo: '新店专享 · 全身植物香气舒压', price: 168, origin: 328, addCardUses: 1, bookable: true, oilId: 'forest', projId: 'proj_camellia_90', img: './assets/realbottle-oil-forest.jpg' },
-      { id: '100088504209', cat: 'CLASSIC', title: '项目加时券', minutes: 30, regionMode: '全身 / 躺式', memo: '需搭配主服务项目延长 30 分钟', price: 68, origin: 108, addCardUses: 0, bookable: false, img: './assets/realbottle-oil-rose.jpg' },
+      // 经典香气（均可直接预约，默认支持到店闻香选油）
+      { id: '100023827726', cat: 'CLASSIC', title: '植物香气舒压SPA', minutes: 90, regionMode: '全身 / 躺式 · 可到店选香', memo: '门店 6 款植物复方精油任选 · 全身深度放松', price: 178, origin: 328, addCardUses: 1, bookable: true, oilId: 'instore', projId: 'proj_camellia_90', img: './assets/nobg-lullaby.png' },
+      { id: '100023828856', cat: 'CLASSIC', title: '植物香气舒压SPA', minutes: 60, regionMode: '全身 / 躺式 · 可到店选香', memo: '核心肩颈腰背植物精油舒压', price: 158, origin: 228, addCardUses: 1, bookable: true, oilId: 'instore', projId: 'proj_camellia_60', img: './assets/nobg-rainbow.png' },
+      { id: '100107909825', cat: 'CLASSIC', title: '「新店特惠」植物香气舒压SPA', minutes: 90, regionMode: '全身 / 躺式 · 可到店选香', memo: '新店专享 · 全身植物香气舒压', price: 168, origin: 328, addCardUses: 1, bookable: true, oilId: 'instore', projId: 'proj_camellia_90', img: './assets/nobg-forest.png' },
+      { id: '100088504209', cat: 'CLASSIC', title: '项目加时券', minutes: 30, regionMode: '全身 / 躺式', memo: '需搭配主服务项目延长 30 分钟', price: 68, origin: 108, addCardUses: 0, bookable: false, img: './assets/nobg-rose.png' },
 
       // 超值次卡（组合商品，直接选购）
       { id: '100084469156', cat: 'CARD', title: '三次卡·精油任选', minutes: 90, regionMode: '90min × 3次', memo: '3次 90分钟植物香气舒压SPA · 全国门店通用', price: 520, origin: 984, addCardUses: 3, bookable: false, img: './assets/card-face-classic.jpg' },
@@ -8996,7 +8996,10 @@
     }
 
     function openCustomizeWithOil(oilId, detailProjOverride, fromTab = 'home', preboundTherapistId = '') {
-      state.activeOilId = oilId || 'camellia';
+      const isInStoreOil = oilId === 'instore';
+      if (!isInStoreOil) {
+        state.activeOilId = oilId || 'camellia';
+      }
       let targetProjId = detailProjOverride || 'proj_crystal_90';
       if (!detailProjOverride) {
         if (oilId === 'wanfeng') targetProjId = 'proj_wanfeng_90';
@@ -9011,8 +9014,11 @@
         preboundTherapistId && !state.bookingBag.some((b) => b.therapistId === preboundTherapistId);
       state.pureBooking = {
         mode: canUsePrebound ? 'by_therapist' : 'by_time',
+        oilChoice: isInStoreOil ? 'instore' : (oilId || state.activeOilId || 'camellia'),
         seriesKey: targetProj.seriesKey || 'crystal',
         detailProjId: targetProjId,
+        guestCount: 1,
+        roomPlan: 'single_1',
         freeIds: [],
         paidIds: targetProj.defaultCrystal ? ['paid_crystal'] : [],
         selectedTherapistIds: canUsePrebound ? [preboundTherapistId] : ['auto'],
@@ -10679,6 +10685,8 @@
       const pb = state.pureBooking;
       state.pendingBookingOilId = state.activeOilId || 'camellia';
       state.pendingDetailProjId = pb.detailProjId || 'proj_camellia_90';
+      pb.oilChoice = state.activeOilId || 'camellia';
+      state.customizeFrom = 'productDetail';
       state.tab = 'customize';
       window.scrollTo(0, 0);
       render();
@@ -10811,7 +10819,9 @@
     function iosSubmitDirectBooking() {
       const pb = state.pureBooking;
       const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
-      const oil = COCREATE_HOME_OILS.find((o) => o.id === state.activeOilId) || COCREATE_HOME_OILS[0];
+      const isInStoreOil = pb.oilChoice === 'instore';
+      const chosenOilId = !isInStoreOil && pb.oilChoice ? pb.oilChoice : state.activeOilId;
+      const oil = COCREATE_HOME_OILS.find((o) => o.id === chosenOilId) || COCREATE_HOME_OILS[0];
       const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
       const qty = Math.max(1, Number(pb.guestCount || 1));
       const roster = getStoreTherapists(store.id, false);
@@ -10852,7 +10862,9 @@
           return {
             title: `第 ${i + 1} 位`,
             therapistName: th ? `${th.name}（已指定）` : '到店顺位安排',
-            projectText: `「${oil.name}」${proj.min}分钟${hasStone ? ' + 粉晶盐石' : ''}`,
+            projectText: isInStoreOil
+              ? `植物香气舒压SPA（到店选香）· ${proj.min}分钟${hasStone ? ' + 粉晶盐石' : ''}`
+              : `「${oil.name}」${proj.min}分钟${hasStone ? ' + 粉晶盐石' : ''}`,
             toppingsText: pb.freeIds.length ? '已选免费舒享小项' : '基础舒压流程'
           };
         })
@@ -11008,12 +11020,15 @@
 
     function renderCustomize() {
       const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
-      const oil = COCREATE_HOME_OILS.find((o) => o.id === state.activeOilId) || COCREATE_HOME_OILS[0];
       const pb = state.pureBooking;
+      const oilChoice = pb.oilChoice || state.activeOilId || 'camellia';
+      const isInStoreOil = oilChoice === 'instore';
+      const oil = COCREATE_HOME_OILS.find((o) => o.id === (isInStoreOil ? state.activeOilId : oilChoice)) || COCREATE_HOME_OILS[0];
       const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
       const qty = Math.max(1, Number(pb.guestCount || 1));
       const hasStone = pb.paidIds.includes('paid_crystal');
       const total = Number((((proj.min === 60 ? 158 : 188) + (hasStone ? 39.9 : 0)) * qty).toFixed(1));
+      const backTab = state.customizeFrom === 'goods' ? 'goods' : 'productDetail';
       const freeOpts = [
         { id: 'free_eyemask', label: '蒸汽眼罩' },
         { id: 'free_warmer', label: '暖宝宝' },
@@ -11023,7 +11038,7 @@
       return `
         <div class="ios-flow-page">
           <header class="ios-nav">
-            <button type="button" class="ios-nav__btn" aria-label="返回" onclick="state.tab='productDetail';window.scrollTo(0,0);render()">
+            <button type="button" class="ios-nav__btn" aria-label="返回" onclick="state.tab='${backTab}';window.scrollTo(0,0);render()">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
             <span class="ios-nav__title">定制服务项目</span>
@@ -11032,14 +11047,27 @@
 
           <div class="ios-stack">
             <section class="ios-card" style="padding:14px 12px;display:flex;align-items:center;gap:12px">
-              <img src="${oil.bottleImg}" alt="${oil.name}" style="height:52px;width:auto" />
-              <div>
-                <div style="font-size:15px;font-weight:600;color:#1a1a1a">「${oil.name}」植物香气舒压SPA</div>
-                <div style="font-size:12px;color:#aba7b6;margin-top:3px">${store.name} · ${oil.top} × ${oil.mid}</div>
+              <img src="${oil.bottleImg}" alt="${isInStoreOil ? '植物香气舒压SPA' : oil.name}" style="height:52px;width:auto" />
+              <div style="min-width:0;flex:1">
+                <div style="font-size:15px;font-weight:600;color:#1a1a1a">${isInStoreOil ? '植物香气舒压SPA' : `「${oil.name}」植物香气舒压SPA`}</div>
+                <div style="font-size:12px;color:#aba7b6;margin-top:3px">${store.name} · ${isInStoreOil ? '到店闻香任选 6 款植物精油' : `${oil.top} × ${oil.mid}`}</div>
               </div>
             </section>
 
             <section class="ios-card" style="padding:16px 12px;display:flex;flex-direction:column;gap:16px">
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span class="ios-label">选择精油</span>
+                  <span style="font-size:11px;color:#aba7b6">${isInStoreOil ? '到店试闻 6 款精油，多人可各选' : '也可改到店闻香再选'}</span>
+                </div>
+                <div class="ios-chip-row">
+                  <button type="button" class="ios-chip ${isInStoreOil ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.oilChoice='instore'})">到店闻香选择</button>
+                  ${COCREATE_HOME_OILS.map((o) => `
+                    <button type="button" class="ios-chip ${!isInStoreOil && oilChoice === o.id ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.oilChoice='${o.id}';state.activeOilId='${o.id}'})">${o.name}</button>
+                  `).join('')}
+                </div>
+              </div>
+
               <div style="display:flex;align-items:center;justify-content:space-between">
                 <span class="ios-label">预约人数</span>
                 <div class="ios-stepper">
@@ -12381,7 +12409,7 @@
                           style="cursor:pointer"
                           onclick="${isBookableSpa ? `openSelectStoreForBooking('${mappedOilId}', '${mappedProjId}', 'goods')` : ''}"
                         >
-                          <img class="bb-goods-thumb" src="${thumb}" alt="${item.title}" />
+                          <img class="bb-goods-thumb" src="${thumb}" alt="${item.title}" style="${thumb.includes('nobg-') ? 'object-fit:contain;background:#f9f9fb;padding:4px;box-sizing:border-box' : ''}" />
                           <div class="bb-goods-info">
                             <div class="bb-goods-en">${enSub}</div>
                             <div class="bb-goods-title">${item.title}</div>
