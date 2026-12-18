@@ -826,13 +826,15 @@
         if (seg >= 13) {
           clearInterval(progressTimer);
           setTimeout(() => {
-            phase = 'ready';
             paperEl.classList.remove('is-printing');
             paperEl.classList.add('is-ready');
             lcdTopEl.textContent = 'READY';
             lcdBottomEl.className = 'lcd-main';
             lcdBottomEl.textContent = 'TEAR OFF';
-            setButton(ICON_TEAR, '撕下预约单', { depressed: false, muted: false });
+            setButton(ICON_TEAR, '自动撕纸中…', { depressed: false, muted: true });
+            setTimeout(() => {
+              tearOffReceipt();
+            }, 320);
           }, 180);
         }
       }, 190);
