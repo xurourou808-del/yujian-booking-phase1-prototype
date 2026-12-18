@@ -10819,9 +10819,10 @@
     function iosSubmitDirectBooking() {
       const pb = state.pureBooking;
       const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
-      const isInStoreOil = pb.oilChoice === 'instore';
-      const chosenOilId = !isInStoreOil && pb.oilChoice ? pb.oilChoice : state.activeOilId;
-      const oil = COCREATE_HOME_OILS.find((o) => o.id === chosenOilId) || COCREATE_HOME_OILS[0];
+      const oilChoice = pb.oilChoice || state.activeOilId || 'instore';
+      const isUpgradedOil = oilChoice === 'camellia' || oilChoice === 'mugwort';
+      const isInStoreOil = oilChoice === 'instore';
+      const oil = COCREATE_HOME_OILS.find((o) => o.id === (isInStoreOil ? state.activeOilId : oilChoice)) || COCREATE_HOME_OILS[0];
       const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
       const qty = Math.max(1, Number(pb.guestCount || 1));
       const roster = getStoreTherapists(store.id, false);
@@ -10838,7 +10839,7 @@
       }
 
       const hasStone = pb.paidIds.includes('paid_crystal');
-      const unitPrice = (proj.min === 60 ? 158 : 188) + (hasStone ? 39.9 : 0);
+      const unitPrice = (proj.min === 60 ? 158 : 178) + (isUpgradedOil ? 10 : 0) + (hasStone ? 39.9 : 0);
       const total = Number((unitPrice * qty).toFixed(1));
       const dayObj = getIosDayObj();
       const slot = state.selectedStartSlot || '16:30';
@@ -10862,9 +10863,11 @@
           return {
             title: `第 ${i + 1} 位`,
             therapistName: th ? `${th.name}（已指定）` : '到店顺位安排',
-            projectText: isInStoreOil
-              ? `植物香气舒压SPA（到店选香）· ${proj.min}分钟${hasStone ? ' + 粉晶盐石' : ''}`
-              : `「${oil.name}」${proj.min}分钟${hasStone ? ' + 粉晶盐石' : ''}`,
+            projectText: isUpgradedOil
+              ? `「${oil.name}」功效升级 · ${proj.min}分钟${hasStone ? ' + 粉晶盐石' : ''}`
+              : isInStoreOil
+              ? `经典香气（到店闻香选）· ${proj.min}分钟${hasStone ? ' + 粉晶盐石' : ''}`
+              : `经典香气（意向：${oil.name}）· ${proj.min}分钟${hasStone ? ' + 粉晶盐石' : ''}`,
             toppingsText: pb.freeIds.length ? '已选免费舒享小项' : '基础舒压流程'
           };
         })
@@ -10883,7 +10886,7 @@
       const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
       const qty = Math.max(1, Number(pb.guestCount || 1));
       const hasStone = pb.paidIds.includes('paid_crystal');
-      const unitPrice = (proj.min === 60 ? 158 : 188) + (hasStone ? 39.9 : 0);
+      const unitPrice = (proj.min === 60 ? 158 : 178) + (isUpgradedOil ? 10 : 0) + (hasStone ? 39.9 : 0);
       const totalPrice = Number((unitPrice * qty).toFixed(1));
       const backTarget = state.prevDetailFrom === 'goods' ? 'goods' : state.prevDetailFrom === 'mine' ? 'mine' : 'home';
       _aromaBgActiveSlot = 'A';
@@ -11021,14 +11024,22 @@
     function renderCustomize() {
       const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
       const pb = state.pureBooking;
-      const oilChoice = pb.oilChoice || state.activeOilId || 'camellia';
+      const oilChoice = pb.oilChoice || state.activeOilId || 'instore';
+      const isUpgradedOil = oilChoice === 'camellia' || oilChoice === 'mugwort';
       const isInStoreOil = oilChoice === 'instore';
       const oil = COCREATE_HOME_OILS.find((o) => o.id === (isInStoreOil ? state.activeOilId : oilChoice)) || COCREATE_HOME_OILS[0];
       const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
       const qty = Math.max(1, Number(pb.guestCount || 1));
       const hasStone = pb.paidIds.includes('paid_crystal');
-      const total = Number((((proj.min === 60 ? 158 : 188) + (hasStone ? 39.9 : 0)) * qty).toFixed(1));
+      const basePrice = proj.min === 60 ? 158 : 178;
+      const oilAdd = isUpgradedOil ? 10 : 0;
+      const total = Number(((basePrice + oilAdd + (hasStone ? 39.9 : 0)) * qty).toFixed(1));
       const backTab = state.customizeFrom === 'goods' ? 'goods' : 'productDetail';
+      const baseOils = COCREATE_HOME_OILS.filter((o) => o.id !== 'camellia' && o.id !== 'mugwort');
+      const upgradeOils = [
+        { id: 'camellia', name: '桂与山茶', badge: '当季热选', efficacy: '温润肌肤 · 舒缓肩颈紧绷', img: './assets/nobg-camellia.png?v=2' },
+        { id: 'mugwort', name: '艾草与姜', badge: '暖身驱寒', efficacy: '温通经络 · 驱散秋冬湿冷', img: './assets/nobg-mugwort.png?v=2' }
+      ];
       const freeOpts = [
         { id: 'free_eyemask', label: '蒸汽眼罩' },
         { id: 'free_warmer', label: '暖宝宝' },
@@ -11047,10 +11058,10 @@
 
           <div class="ios-stack">
             <section class="ios-card" style="padding:14px 12px;display:flex;align-items:center;gap:12px">
-              <img src="${oil.bottleImg}" alt="${isInStoreOil ? '植物香气舒压SPA' : oil.name}" style="height:52px;width:auto" />
+              <img src="${oil.bottleImg}" alt="${isUpgradedOil ? oil.name : '植物香气舒压SPA'}" style="height:52px;width:auto" />
               <div style="min-width:0;flex:1">
-                <div style="font-size:15px;font-weight:600;color:#1a1a1a">${isInStoreOil ? '植物香气舒压SPA' : `「${oil.name}」植物香气舒压SPA`}</div>
-                <div style="font-size:12px;color:#aba7b6;margin-top:3px">${store.name} · ${isInStoreOil ? '到店闻香任选 6 款植物精油' : `${oil.top} × ${oil.mid}`}</div>
+                <div style="font-size:15px;font-weight:600;color:#1a1a1a">${isUpgradedOil ? `「${oil.name}」功效精油舒压SPA` : '植物香气舒压SPA'}</div>
+                <div style="font-size:12px;color:#aba7b6;margin-top:3px">${store.name} · ${isUpgradedOil ? '已升级功效精油（+¥10）' : (isInStoreOil ? '基础含 4 款经典精油，到店试闻任选' : `意向「${oil.name}」· 到店可试闻更换`)}</div>
               </div>
             </section>
 
@@ -11058,13 +11069,52 @@
               <div>
                 <div style="display:flex;align-items:center;justify-content:space-between">
                   <span class="ios-label">选择精油</span>
-                  <span style="font-size:11px;color:#aba7b6">${isInStoreOil ? '到店试闻 6 款精油，多人可各选' : '也可改到店闻香再选'}</span>
+                  <span style="font-size:11px;color:#aba7b6">基础含 4 款经典香，支持到店试闻</span>
                 </div>
                 <div class="ios-chip-row">
                   <button type="button" class="ios-chip ${isInStoreOil ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.oilChoice='instore'})">到店闻香选择</button>
-                  ${COCREATE_HOME_OILS.map((o) => `
-                    <button type="button" class="ios-chip ${!isInStoreOil && oilChoice === o.id ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.oilChoice='${o.id}';state.activeOilId='${o.id}'})">${o.name}</button>
+                  ${baseOils.map((o) => `
+                    <button type="button" class="ios-chip ${!isUpgradedOil && !isInStoreOil && oilChoice === o.id ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.oilChoice='${o.id}';state.activeOilId='${o.id}'})">${o.name}</button>
                   `).join('')}
+                </div>
+
+                <!-- 功效精油营销加价引导区 -->
+                <div style="margin-top:12px;padding:11px 10px 10px;border-radius:4px;background:#faf1e8;border:0.5px solid rgba(181,121,80,0.28)">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px">
+                    <div style="display:flex;align-items:center;gap:6px;min-width:0">
+                      <span style="padding:1px 5px;border-radius:2px;background:#b57950;color:#ffffff;font-size:10px;font-weight:600;letter-spacing:0.03em;flex-shrink:0">限时升级</span>
+                      <span style="font-size:12.5px;font-weight:600;color:#2a2a2d">+¥10 升级功效精油</span>
+                    </div>
+                    <div class="ios-tnum" style="display:flex;align-items:center;gap:4px;font-size:10.5px;color:#8a6a53;flex-shrink:0">
+                      <span style="text-decoration:line-through;opacity:0.65">原价¥39.9</span>
+                      <span style="color:#b57950;font-weight:600">立省¥29.9</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:7px">
+                    ${upgradeOils.map((u) => {
+                      const picked = oilChoice === u.id;
+                      return `
+                        <button
+                          type="button"
+                          onclick="detailQuickUpdateSpec(d=>{if(d.oilChoice==='${u.id}'){d.oilChoice='instore'}else{d.oilChoice='${u.id}';state.activeOilId='${u.id}'}})"
+                          style="width:100%;padding:9px 10px;border-radius:4px;background:#ffffff;border:${picked ? '1.5px solid #b57950' : '1px solid rgba(181,121,80,0.16)'};display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;transition:border-color 140ms ease"
+                        >
+                          <img src="${u.img}" alt="${u.name}" style="height:36px;width:28px;object-fit:contain;flex-shrink:0" />
+                          <div style="min-width:0;flex:1">
+                            <div style="display:flex;align-items:center;gap:6px">
+                              <span style="font-size:13px;font-weight:600;color:#1a1a1a">${u.name}</span>
+                              <span style="padding:1px 5px;border-radius:2px;background:#faf1e8;color:#b57950;font-size:10px;font-weight:500">${u.badge}</span>
+                            </div>
+                            <div style="font-size:11px;color:#534f63;margin-top:2px">${u.efficacy}</div>
+                          </div>
+                          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0">
+                            <span class="ios-tnum" style="font-size:13px;font-weight:600;color:#b57950">+¥10</span>
+                            <span style="padding:2px 7px;border-radius:2px;font-size:10px;font-weight:500;background:${picked ? '#b57950' : '#faf1e8'};color:${picked ? '#ffffff' : '#b57950'}">${picked ? '已升级 ✓' : '点击升级'}</span>
+                          </div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
                 </div>
               </div>
 
@@ -11097,7 +11147,7 @@
               <div>
                 <div class="ios-label">项目时长</div>
                 <div class="ios-chip-row">
-                  <button type="button" class="ios-chip ios-tnum ${proj.min === 90 ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.detailProjId='proj_camellia_90'})">90 分钟 · ¥188</button>
+                  <button type="button" class="ios-chip ios-tnum ${proj.min === 90 ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.detailProjId='proj_camellia_90'})">90 分钟 · ¥178</button>
                   <button type="button" class="ios-chip ios-tnum ${proj.min === 60 ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.detailProjId='proj_camellia_60'})">60 分钟 · ¥158</button>
                 </div>
               </div>
