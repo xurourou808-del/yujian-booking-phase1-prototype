@@ -8985,7 +8985,8 @@
         preboundTherapistId && !state.bookingBag.some((b) => b.therapistId === preboundTherapistId);
       state.pureBooking = {
         mode: canUsePrebound ? 'by_therapist' : 'by_time',
-        oilChoice: isInStoreOil ? 'instore' : (oilId || state.activeOilId || 'camellia'),
+        entryType: (oilId === 'camellia' || oilId === 'mugwort') ? 'upgraded' : 'classic',
+        oilChoice: isInStoreOil ? 'instore' : (oilId || state.activeOilId || 'instore'),
         seriesKey: targetProj.seriesKey || 'crystal',
         detailProjId: targetProjId,
         guestCount: 1,
@@ -10654,9 +10655,11 @@
 
     function startBookingFromAromaDetail() {
       const pb = state.pureBooking;
-      state.pendingBookingOilId = state.activeOilId || 'camellia';
+      const curOil = state.activeOilId || 'camellia';
+      state.pendingBookingOilId = curOil;
       state.pendingDetailProjId = pb.detailProjId || 'proj_camellia_90';
-      pb.oilChoice = state.activeOilId || 'camellia';
+      pb.entryType = (curOil === 'camellia' || curOil === 'mugwort') ? 'upgraded' : 'classic';
+      pb.oilChoice = curOil;
       state.customizeFrom = 'productDetail';
       state.tab = 'customize';
       window.scrollTo(0, 0);
@@ -10991,6 +10994,7 @@
       const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
       const pb = state.pureBooking;
       const oilChoice = pb.oilChoice || state.activeOilId || 'instore';
+      const isUpgradedEntry = pb.entryType === 'upgraded' || (!pb.entryType && (oilChoice === 'camellia' || oilChoice === 'mugwort'));
       const isUpgradedOil = oilChoice === 'camellia' || oilChoice === 'mugwort';
       const isInStoreOil = oilChoice === 'instore';
       const oil = COCREATE_HOME_OILS.find((o) => o.id === (isInStoreOil ? state.activeOilId : oilChoice)) || COCREATE_HOME_OILS[0];
@@ -11000,6 +11004,8 @@
       const basePrice = proj.min === 60 ? 158 : 178;
       const oilAdd = isUpgradedOil ? 10 : 0;
       const total = Number(((basePrice + oilAdd + (hasStone ? 39.9 : 0)) * qty).toFixed(1));
+      const show90Price = isUpgradedEntry ? 188 : 178;
+      const show60Price = isUpgradedEntry ? 168 : 158;
       const backTab = state.customizeFrom === 'goods' ? 'goods' : 'productDetail';
       const baseOils = COCREATE_HOME_OILS.filter((o) => o.id !== 'camellia' && o.id !== 'mugwort');
       const upgradeOils = [
@@ -11027,11 +11033,12 @@
               <img src="${oil.bottleImg}" alt="${isUpgradedOil ? oil.name : '植物香气舒压SPA'}" style="height:52px;width:auto" />
               <div style="min-width:0;flex:1">
                 <div style="font-size:15px;font-weight:600;color:#1a1a1a">${isUpgradedOil ? `「${oil.name}」功效精油舒压SPA` : '植物香气舒压SPA'}</div>
-                <div style="font-size:12px;color:#aba7b6;margin-top:3px">${store.name} · ${isUpgradedOil ? '已升级功效精油（+¥10）' : (isInStoreOil ? '基础含 4 款经典精油，到店试闻任选' : `意向「${oil.name}」· 到店可试闻更换`)}</div>
+                <div style="font-size:12px;color:#aba7b6;margin-top:3px">${store.name} · ${isUpgradedEntry ? `${oil.top} × ${oil.mid} · 当季功效精油` : isUpgradedOil ? '已升级功效精油（+¥10）' : (isInStoreOil ? '基础含 4 款经典精油，到店试闻任选' : `意向「${oil.name}」· 到店可试闻更换`)}</div>
               </div>
             </section>
 
             <section class="ios-card" style="padding:16px 12px;display:flex;flex-direction:column;gap:16px">
+              ${isUpgradedEntry ? '' : `
               <div>
                 <div style="display:flex;align-items:center;justify-content:space-between">
                   <span class="ios-label">选择精油</span>
@@ -11083,6 +11090,7 @@
                   </div>
                 </div>
               </div>
+              `}
 
               <div style="display:flex;align-items:center;justify-content:space-between">
                 <span class="ios-label">预约人数</span>
@@ -11113,8 +11121,8 @@
               <div>
                 <div class="ios-label">项目时长</div>
                 <div class="ios-chip-row">
-                  <button type="button" class="ios-chip ios-tnum ${proj.min === 90 ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.detailProjId='proj_camellia_90'})">90 分钟 · ¥178</button>
-                  <button type="button" class="ios-chip ios-tnum ${proj.min === 60 ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.detailProjId='proj_camellia_60'})">60 分钟 · ¥158</button>
+                  <button type="button" class="ios-chip ios-tnum ${proj.min === 90 ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.detailProjId='proj_camellia_90'})">90 分钟 · ¥${show90Price}</button>
+                  <button type="button" class="ios-chip ios-tnum ${proj.min === 60 ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.detailProjId='proj_camellia_60'})">60 分钟 · ¥${show60Price}</button>
                 </div>
               </div>
 
