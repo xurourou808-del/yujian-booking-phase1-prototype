@@ -10844,6 +10844,7 @@
         phoneMasked: '138****8088',
         withinOneHour: false,
         status: '待到店履约',
+        roomLabel: getSelectedIosRoom(pb).cur.label,
         prefSummary: '',
         paySummary: `微信直接支付 ¥${total}`,
         guests: Array.from({ length: qty }).map((_, i) => {
@@ -10980,6 +10981,31 @@
       `;
     }
 
+
+    function getIosRoomOptions(qty) {
+      if (qty >= 3) {
+        return [
+          { id: 'double_1_single_1', label: '双人间 × 1 + 单人间 × 1' },
+          { id: 'single_3', label: '单人间 × 3' }
+        ];
+      }
+      if (qty === 2) {
+        return [
+          { id: 'double_1', label: '双人间 × 1' },
+          { id: 'single_2', label: '单人间 × 2' }
+        ];
+      }
+      return [{ id: 'single_1', label: '单人间 × 1' }];
+    }
+
+    function getSelectedIosRoom(pb) {
+      const qty = Math.max(1, Number((pb && pb.guestCount) || 1));
+      const opts = getIosRoomOptions(qty);
+      const cur = opts.find((o) => o.id === (pb && pb.roomPlan)) || opts[0];
+      if (pb) pb.roomPlan = cur.id;
+      return { opts, cur };
+    }
+
     function renderCustomize() {
       const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
       const oil = COCREATE_HOME_OILS.find((o) => o.id === state.activeOilId) || COCREATE_HOME_OILS[0];
@@ -11017,11 +11043,28 @@
               <div style="display:flex;align-items:center;justify-content:space-between">
                 <span class="ios-label">预约人数</span>
                 <div class="ios-stepper">
-                  <button type="button" class="ios-step-btn" onclick="detailQuickUpdateSpec(d=>{d.guestCount=Math.max(1,(d.guestCount||1)-1)})">−</button>
+                  <button type="button" class="ios-step-btn" onclick="detailQuickUpdateSpec(d=>{d.guestCount=Math.max(1,(d.guestCount||1)-1);d.roomPlan=getIosRoomOptions(d.guestCount)[0].id;})">−</button>
                   <span class="ios-tnum" style="min-width:18px;text-align:center;font-weight:600">${qty}</span>
-                  <button type="button" class="ios-step-btn plus" onclick="detailQuickUpdateSpec(d=>{d.guestCount=Math.min(3,(d.guestCount||1)+1)})">+</button>
+                  <button type="button" class="ios-step-btn plus" onclick="detailQuickUpdateSpec(d=>{d.guestCount=Math.min(3,(d.guestCount||1)+1);d.roomPlan=getIosRoomOptions(d.guestCount)[0].id;})">+</button>
                 </div>
               </div>
+
+              ${(() => {
+                const { opts, cur } = getSelectedIosRoom(pb);
+                return `
+                  <div>
+                    <div style="display:flex;align-items:center;justify-content:space-between">
+                      <span class="ios-label">选择房型</span>
+                      ${qty >= 2 ? '<span style="font-size:11px;color:#aba7b6">支持按需分房</span>' : ''}
+                    </div>
+                    <div class="ios-chip-row">
+                      ${opts.map((opt) => `
+                        <button type="button" class="ios-chip ios-tnum ${cur.id === opt.id ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.roomPlan='${opt.id}'})">${opt.label}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              })()}
 
               <div>
                 <div class="ios-label">项目时长</div>
@@ -13015,8 +13058,12 @@
                   <strong style="color:#1a1a1a;text-align:right">${projectSummary}</strong>
                 </div>
                 <div style="display:flex;justify-content:space-between;gap:8px">
-                  <span style="color:#aba7b6;flex-shrink:0">人数 · 芳疗师</span>
-                  <strong class="ios-tnum" style="color:#1a1a1a;text-align:right">${guestCount} 人 · ${therapistNames}</strong>
+                  <span style="color:#aba7b6;flex-shrink:0">人数 · 房型</span>
+                  <strong class="ios-tnum" style="color:#1a1a1a;text-align:right">${guestCount} 人 · ${ord.roomLabel || getIosRoomOptions(guestCount)[0].label}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;gap:8px">
+                  <span style="color:#aba7b6;flex-shrink:0">芳疗师</span>
+                  <strong style="color:#1a1a1a;text-align:right">${therapistNames}</strong>
                 </div>
               </div>
 
