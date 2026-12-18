@@ -9678,15 +9678,11 @@
 
     function handleCoBottleTap(oilId) {
       const target = COCREATE_HOME_OILS.find((o) => o.id === oilId) || COCREATE_HOME_OILS[0];
-      if (state.activeOilId === oilId) {
-        state.showMolecules = false;
-        state.activeMoleculeIdx = -1;
-        openPureProductDetail(target.id, target.detailProjId, 'home');
-        return;
-      }
-      state.activeOilId = oilId;
+      state.activeOilId = target.id;
+      state.showMolecules = false;
+      state.activeMoleculeIdx = -1;
       if (state.audioPlaying) playAmbientChord();
-      render();
+      openPureProductDetail(target.id, target.detailProjId, 'home');
     }
 
     function claimNoteGiftCoupon(key, name, discount) {
@@ -9736,7 +9732,7 @@
             <div style="flex:1"></div>
 
             <div>
-              <div class="co-home-oil-head" style="padding:0 2px 4px">
+              <div class="co-home-oil-head" style="padding:0 2px 4px;cursor:pointer" onclick="handleCoBottleTap('${activeOil.id}')">
                 <div>
                   <div class="co-home-oil-title" style="font-size:20px;font-weight:500">${activeOil.name}</div>
                   <div class="co-home-oil-quote" style="font-size:12px;color:#6f5f53">${activeOil.impression}</div>
