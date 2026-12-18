@@ -1228,28 +1228,40 @@ function renderGrowthPage() {
     `;
   }
 
-  // 2. 我的待考情况卡片（一进来先看考试进度 + 1 条最近待考 + 右上角进全部考试）
-  html += `
-    <section class="glass-card" style="padding:14px;margin-bottom:14px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:15.5px;font-weight:700;color:var(--text);">我的考试</span>
-          ${pendingExams.length ? `<span class="chip chip-warn">待考 ${pendingExams.length} 场</span>` : '<span class="chip chip-success">已全部通过</span>'}
-          <span style="font-size:12px;color:var(--text-3);">已通过 ${passedExams.length}/${visibleExams.length}</span>
-        </div>
-        <button class="sec-link" onclick="openExamCenter()">全部考试 ›</button>
-      </div>
-      ${nextExam ? `
-        <div style="background:rgba(255,255,255,0.86);border:1px solid rgba(14,24,49,0.06);border-radius:12px;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;" onclick="openExam('${nextExam.id}')">
-          <div style="min-width:0;flex:1;">
-            <div style="font-size:13.5px;font-weight:700;color:var(--text);line-height:1.38;">${escapeHtml(nextExam.title)}</div>
-            <div style="font-size:11.5px;color:var(--text-2);margin-top:4px;">${nextExam.videoId ? '课后测验' : '独立测验'} · ${nextExam.questions.length} 题 · 截止 ${nextExam.deadline}</div>
+  // 2. 我的考试（方案A：有待考时直接展示最紧急1-2场；无待考时自动收成一行轻量条，把空间让给全部课程）
+  if (pendingExams.length > 0) {
+    const topPending = pendingExams.slice(0, 2);
+    html += `
+      <section class="glass-card" style="padding:14px;margin-bottom:18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:15.5px;font-weight:700;color:var(--text);">我的考试</span>
+            <span class="chip chip-warn">待考 ${pendingExams.length} 场</span>
           </div>
-          <button class="btn-cta" style="padding:7px 13px;font-size:12.5px;" onclick="event.stopPropagation();openExam('${nextExam.id}')">${appState.examScores[nextExam.id]?.passed ? '再考' : '去答题'}</button>
+          <button class="sec-link" onclick="openExamCenter()">全部考试 ›</button>
         </div>
-      ` : ''}
-    </section>
-  `;
+        ${topPending.map((ex, idx) => `
+          <div style="background:rgba(255,255,255,0.88);border:1px solid rgba(14,24,49,0.06);border-radius:10px;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;${idx>0?'margin-top:8px;':''}" onclick="openExam('${ex.id}')">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:13.5px;font-weight:700;color:var(--text);line-height:1.38;">${escapeHtml(ex.title)}</div>
+              <div style="font-size:11.5px;color:var(--text-2);margin-top:4px;">${ex.videoId ? '课后测验' : '独立测验'} · ${ex.questions.length} 题 · 截止 ${ex.deadline}</div>
+            </div>
+            <button class="btn-cta" style="padding:7px 13px;font-size:12.5px;" onclick="event.stopPropagation();openExam('${ex.id}')">去答题</button>
+          </div>
+        `).join('')}
+      </section>
+    `;
+  } else {
+    html += `
+      <div class="glass-card" style="padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;" onclick="openExamCenter()">
+        <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+          <span style="width:18px;height:18px;border-radius:50%;background:var(--success-bg);color:var(--success);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">✓</span>
+          <span style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">必考已全部通过（已通过 ${passedExams.length} 场）</span>
+        </div>
+        <button class="sec-link" style="flex-shrink:0;font-size:12px;" onclick="event.stopPropagation();openExamCenter()">查看历史 ›</button>
+      </div>
+    `;
+  }
 
   // 3. 全部课程（默认按最新上线倒序展示，右上角进左侧 4 字分类 + 搜索详情页）
   html += `
