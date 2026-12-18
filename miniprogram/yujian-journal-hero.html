@@ -9757,8 +9757,8 @@
               </div>
             </div>
 
-            <!-- 中部大面积纯净呼吸留白 -->
-            <div style="flex:1"></div>
+            <!-- 中部大面积纯净呼吸留白（点击背景也可直接进入当前精油详情） -->
+            <div style="flex:1;cursor:pointer" onclick="handleCoBottleTap('${activeOil.id}')"></div>
 
             <div>
               <div class="co-home-oil-head" style="padding:0 2px 4px;cursor:pointer" onclick="handleCoBottleTap('${activeOil.id}')">
@@ -10885,6 +10885,7 @@
       const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
       const qty = Math.max(1, Number(pb.guestCount || 1));
       const hasStone = pb.paidIds.includes('paid_crystal');
+      const isUpgradedOil = oil.id === 'camellia' || oil.id === 'mugwort';
       const unitPrice = (proj.min === 60 ? 158 : 178) + (isUpgradedOil ? 10 : 0) + (hasStone ? 39.9 : 0);
       const totalPrice = Number((unitPrice * qty).toFixed(1));
       const backTarget = state.prevDetailFrom === 'goods' ? 'goods' : state.prevDetailFrom === 'mine' ? 'mine' : 'home';
