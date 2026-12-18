@@ -9740,7 +9740,7 @@
       return `
         <main class="bb-home-scroll">
           <!-- 第 1 屏：极简全屏植物香气选香（点一下切氛围与配乐，再点进详情） -->
-          <section class="bb-slide bb-slide--photo" style="background-image:url('${activeOil.bgImg}')">
+          <section class="bb-slide bb-slide--photo" style="background-image:url('${activeOil.bgImg}');cursor:pointer" onclick="handleCoBottleTap('${activeOil.id}')">
             <div>
               <div class="bb-top-bar">
                 <div class="bb-headline" style="color:#261f1a;margin-top:0">撷取<br/>片刻松弛</div>
@@ -9748,7 +9748,7 @@
                   type="button"
                   class="bb-audio-btn ${state.audioPlaying ? 'playing' : ''}"
                   aria-label="疗愈音乐开关"
-                  onclick="toggleHealingAudio()"
+                  onclick="event.stopPropagation();toggleHealingAudio()"
                 >
                   <span class="wave-bar" style="height:6px;background:#6b4f3d"></span>
                   <span class="wave-bar" style="height:12px;background:#6b4f3d"></span>
@@ -9757,11 +9757,11 @@
               </div>
             </div>
 
-            <!-- 中部大面积纯净呼吸留白（点击背景也可直接进入当前精油详情） -->
-            <div style="flex:1;cursor:pointer" onclick="handleCoBottleTap('${activeOil.id}')"></div>
+            <!-- 中部大面积纯净呼吸留白 -->
+            <div style="flex:1"></div>
 
             <div>
-              <div class="co-home-oil-head" style="padding:0 2px 4px;cursor:pointer" onclick="handleCoBottleTap('${activeOil.id}')">
+              <div class="co-home-oil-head" style="padding:0 2px 4px;cursor:pointer">
                 <div>
                   <div class="co-home-oil-title" style="font-size:20px;font-weight:500">${activeOil.name}</div>
                   <div class="co-home-oil-quote" style="font-size:12px;color:#6f5f53">${activeOil.impression}</div>
@@ -9770,13 +9770,13 @@
               </div>
 
               <!-- 回到无框真实精油瓶：默认平铺 4 款，横滑出现「遇见彩虹」 -->
-              <div class="co-bottle-rail" aria-label="横向滑动选择植物精油">
+              <div class="co-bottle-rail" aria-label="横向滑动选择植物精油" onclick="event.stopPropagation()">
                 ${COCREATE_HOME_OILS.map(
                   (oil) => `
                   <button
                     type="button"
                     class="co-bottle-item ${oil.id === activeOil.id ? 'active' : ''}"
-                    onclick="handleCoBottleTap('${oil.id}')"
+                    onclick="event.stopPropagation();handleCoBottleTap('${oil.id}')"
                   >
                     <div class="co-bottle-fig">
                       <img class="co-bottle-img" src="${oil.bottleImg}" alt="${oil.name}" />
