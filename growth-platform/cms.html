@@ -376,37 +376,43 @@ const state = {
     { id: 'Q04', type: '判断题', category: '服务风险管理', stem: '顾客自称怀孕 2 个月但平时一直做按摩，芳疗师可以在签免责后正常承接全身热石项目。', answer: '错误（孕妇属高危禁忌客群，严禁承接热石及深层按压）', hasImage: false }
   ],
 
-  // 3. 统一培训计划引擎（入职岗前 / 在职上新 / 定向复训 全是同一种可配计划！）
+  // 2.5 平时单独发布的限时考试批次（直接从试卷库发出，对应员工App中层「我的考试」）
+  publishedExams: [
+    { id: 'PUB01', paperId: 'EX01', title: '1月新品热石话术与安全红线限时考', target: '全部门店 · 芳疗师 / 前台', deadline: '2027-01-25 23:59', passScore: 100, targetCount: 86, passCount: 58, status: '进行中' },
+    { id: 'PUB02', paperId: 'EX02', title: '12月肩颈与背部肌肉看图抽考', target: '全部门店 · 芳疗师 / 主理人', deadline: '2026-12-30 22:00', passScore: 80, targetCount: 64, passCount: 51, status: '进行中' }
+  ],
+
+  // 3. 阶段性培训计划（专门承接「新员工岗前计划 / 定向复训计划 / 专项通关计划」，对应员工App顶层通关卡）
   plans: [
     {
-      id: 'P01', title: '新人入职岗前必修计划', triggerType: 'event', triggerText: '事件自动触发 · 新员工入职建档',
+      id: 'P01', planType: '新员工岗前', title: '新人入职岗前必修通关计划', triggerType: 'event', triggerText: '事件自动触发 · 新员工入职建档',
       target: '新入职芳疗师 / 前台（未上岗）', materialIds: ['M03', 'M04'], paperIds: ['EX03'],
-      orderRule: '先学资料再考试', deadlineText: '入职触发后 3 天内', remindLevel: '首页岗前引导', syncNotice: false,
+      orderRule: '先学完资料再解锁考试', deadlineText: '入职后 3 天内（第3天 23:59 截止）', remindLevel: 'App顶层 · 岗前通关卡', syncNotice: false,
       status: '运行中', targetCount: 12, doneCount: 10, passCount: 9,
       records: [
-        { name: '天天', store: '杭州城西银泰店', role: '芳疗师', matProgress: '1/2 份', score: null, attempts: 0, status: '学习中', finishedAt: '--' },
-        { name: '小满', store: '杭州宝龙城店', role: '芳疗师', matProgress: '2/2 份', score: 90, attempts: 1, status: '已通过', finishedAt: '12-16 18:20' }
+        { name: '天天', store: '杭州城西银泰店', role: '芳疗师', matProgress: '1/2 份', score: null, attempts: 0, status: '学习中', finishedAt: '截止 12-20 23:59' },
+        { name: '小满', store: '杭州宝龙城店', role: '芳疗师', matProgress: '2/2 份', score: 90, attempts: 1, status: '已通关', finishedAt: '12-16 18:20' }
       ]
     },
     {
-      id: 'P02', title: '1月新品热石全员课考计划', triggerType: 'manual', triggerText: '手动立即下发',
-      target: '全部门店 · 芳疗师 / 主理人 / 前台', materialIds: ['M01'], paperIds: ['EX01'],
-      orderRule: '资料与试卷可自由顺序', deadlineText: '截止 2027-01-25', remindLevel: '常规任务 + 培训公告', syncNotice: true,
-      status: '运行中', targetCount: 86, doneCount: 64, passCount: 58,
-      records: [
-        { name: '天天', store: '杭州城西银泰店', role: '芳疗师', matProgress: '1/1 份', score: 100, attempts: 2, status: '已通过', finishedAt: '12-17 19:42' },
-        { name: '林青', store: '杭州城西银泰店', role: '芳疗师', matProgress: '1/1 份', score: 100, attempts: 1, status: '已通过', finishedAt: '12-16 21:05' },
-        { name: '贝贝', store: '杭州宝龙城店', role: '芳疗师', matProgress: '0/1 份', score: 60, attempts: 1, status: '未通过', finishedAt: '12-17 14:18' }
-      ]
-    },
-    {
-      id: 'P03', title: '力度沟通定向复训（指定2人）', triggerType: 'manual', triggerText: '手动精准派发',
+      id: 'P03', planType: '定向复训', title: '力度沟通与二次确认复训计划（指定2人）', triggerType: 'manual', triggerText: '手动精准指派',
       target: '指定人员：贝贝、小周（2人）', materialIds: ['M06'], paperIds: ['EX04'],
-      orderRule: '先学资料再考试', deadlineText: '派发后 48 小时内', remindLevel: '首页顶部强置顶', syncNotice: true,
+      orderRule: '先学完资料再解锁考试', deadlineText: '2026-12-20 18:00 前必过（48h）', remindLevel: 'App顶层 · 复训强置顶', syncNotice: true,
       status: '运行中', targetCount: 2, doneCount: 1, passCount: 1,
       records: [
-        { name: '贝贝', store: '杭州宝龙城店', role: '芳疗师', matProgress: '1/1 份', score: null, attempts: 0, status: '待考试', finishedAt: '--' },
-        { name: '小周', store: '杭州城西银泰店', role: '芳疗师', matProgress: '1/1 份', score: 100, attempts: 1, status: '已通过', finishedAt: '12-17 16:30' }
+        { name: '贝贝', store: '杭州宝龙城店', role: '芳疗师', matProgress: '1/1 份', score: null, attempts: 0, status: '待考试', finishedAt: '截止 12-20 18:00' },
+        { name: '小周', store: '杭州城西银泰店', role: '芳疗师', matProgress: '1/1 份', score: 100, attempts: 1, status: '已通关', finishedAt: '12-17 16:30' }
+      ]
+    },
+    {
+      id: 'P02', planType: '专项通关', title: '新品热石项目上岗认证计划', triggerType: 'manual', triggerText: '手动立即下发',
+      target: '全部门店 · 芳疗师 / 主理人', materialIds: ['M01'], paperIds: ['EX01'],
+      orderRule: '先学完资料再解锁考试', deadlineText: '2027-01-25 23:59 前完成', remindLevel: '常规通关计划', syncNotice: true,
+      status: '运行中', targetCount: 86, doneCount: 64, passCount: 58,
+      records: [
+        { name: '天天', store: '杭州城西银泰店', role: '芳疗师', matProgress: '1/1 份', score: 100, attempts: 2, status: '已通关', finishedAt: '12-17 19:42' },
+        { name: '林青', store: '杭州城西银泰店', role: '芳疗师', matProgress: '1/1 份', score: 100, attempts: 1, status: '已通关', finishedAt: '12-16 21:05' },
+        { name: '贝贝', store: '杭州宝龙城店', role: '芳疗师', matProgress: '0/1 份', score: 60, attempts: 1, status: '未通过', finishedAt: '12-17 14:18' }
       ]
     }
   ],
@@ -726,13 +732,13 @@ function saveMaterialDrawer() {
   render();
 }
 
-/* ==================== 2. 题库与试卷（独立考核池） ==================== */
+/* ==================== 2. 题库与试卷（可直接发布单场限时考试） ==================== */
 function renderExams() {
   return `
     <div class="page-head">
       <div>
         <div class="page-title">题库与试卷</div>
-        <div class="page-desc">题库按分类沉淀可复用；试卷自带及格线、重考次数与乱序等考核参数，既可关联资料随堂自测，也可在「培训计划」里独立派考。</div>
+        <div class="page-desc">平时单独考试无需建培训计划：直接在试卷上点「发布考试」设定必考截止时间，一键推送至员工 App「我的考试」。</div>
       </div>
       <div style="display:flex;gap:8px;">
         <button class="btn" onclick="openNewQuestionModal()">+ 录入新题（含看图题）</button>
@@ -741,7 +747,8 @@ function renderExams() {
     </div>
     <div class="card">
       <div class="tabs">
-        <div class="tab ${state.examTab==='papers'?'active':''}" onclick="state.examTab='papers';render()">试卷管理（${state.papers.length}）</div>
+        <div class="tab ${state.examTab==='papers'?'active':''}" onclick="state.examTab='papers';render()">试卷模板（${state.papers.length}）</div>
+        <div class="tab ${state.examTab==='published'?'active':''}" onclick="state.examTab='published';render()">已发布限时考试（${state.publishedExams.length}）</div>
         <div class="tab ${state.examTab==='questions'?'active':''}" onclick="state.examTab='questions';render()">题库明细（${state.questions.length}）</div>
       </div>
       ${state.examTab === 'papers' ? `
@@ -762,9 +769,35 @@ function renderExams() {
                     ${p.shuffle?'<span class="tag tag-gray">选项乱序</span>':''}
                     ${p.showAnalysis?'<span class="tag tag-gray">交卷看解析</span>':''}
                   </td>
-                  <td><button class="btn-link" onclick="showToast('已打开试卷「${escapeHtml(p.title)}」的组卷与规则配置')">编辑规则</button></td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-sm btn-primary" style="margin-right:6px;" onclick="openPublishExamModal('${p.id}')">发布考试</button>
+                    <button class="btn-link" onclick="showToast('已打开试卷「${escapeHtml(p.title)}」的组卷与规则配置')">编辑规则</button>
+                  </td>
                 </tr>
               `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : state.examTab === 'published' ? `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>考试名称（对应员工App「我的考试」）</th><th>参加对象</th><th>必考截止时间</th><th>及格线</th><th>通过进度</th><th>状态</th></tr></thead>
+            <tbody>
+              ${state.publishedExams.map(pe => {
+                const rate = pe.targetCount ? Math.round((pe.passCount / pe.targetCount) * 100) : 0;
+                return `
+                <tr>
+                  <td><strong>${escapeHtml(pe.title)}</strong></td>
+                  <td>${escapeHtml(pe.target)}</td>
+                  <td><span class="tag tag-danger">截止 ${escapeHtml(pe.deadline)}</span></td>
+                  <td><span class="tag tag-gray">${pe.passScore} 分</span></td>
+                  <td>
+                    <div class="progress-bar"><div class="progress-fill ${rate>=80?'good':''}" style="width:${rate}%"></div></div>
+                    <span style="font-size:12px;font-weight:600;">${pe.passCount}/${pe.targetCount} 人通过（${rate}%）</span>
+                  </td>
+                  <td><span class="tag tag-success">${pe.status}</span></td>
+                </tr>`;
+              }).join('')}
             </tbody>
           </table>
         </div>
@@ -790,6 +823,50 @@ function renderExams() {
       `}
     </div>
   `;
+}
+
+function openPublishExamModal(paperId) {
+  const p = state.papers.find(x => x.id === paperId);
+  if (!p) return;
+  openModal(`发布单独限时考试 · ${p.title}`, `
+    <div class="form-row"><label class="form-label">考试通知名称 *</label><input id="pe-title" class="input" style="width:100%;" value="${escapeHtml(p.title)}" /></div>
+    <div class="grid-2">
+      <div class="form-row">
+        <label class="form-label">参加对象 *</label>
+        <select id="pe-target" class="select" style="width:100%;">
+          <option>全部门店 · 芳疗师 / 主理人</option>
+          <option>全部门店 · 芳疗师 / 前台</option>
+          <option>全部门店 · 仅芳疗师</option>
+          <option>指定门店 / 指定人员</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">必考截止时间 *（精确到时分）</label>
+        <input id="pe-ddl" class="input" style="width:100%;" value="2027-01-28 23:59" />
+      </div>
+    </div>
+    <div class="form-hint" style="margin-bottom:10px;">员工 App「首页·能力提升专区」与「能力成长·我的考试」将醒目展示截止时间与倒计时。</div>
+    <label class="check-item"><input type="checkbox" id="pe-notice" checked /> 同步生成一条「培训公告」提醒按时完成考试</label>
+  `, `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="savePublishExam('${p.id}')">立即发布考试</button>
+  `);
+}
+
+function savePublishExam(paperId) {
+  const p = state.papers.find(x => x.id === paperId);
+  const title = document.getElementById('pe-title').value.trim();
+  const ddl = document.getElementById('pe-ddl').value.trim();
+  const target = document.getElementById('pe-target').value;
+  if (!title || !ddl) return showToast('请填写考试名称与必考截止时间');
+  state.publishedExams.unshift({
+    id: 'PUB0' + (state.publishedExams.length + 1), paperId, title, target, deadline: ddl,
+    passScore: p.passScore, targetCount: 64, passCount: 0, status: '进行中'
+  });
+  if (document.getElementById('pe-notice').checked) {
+    state.notices.unshift({ id: 'N' + Date.now(), title: `【限时必考】请于 ${ddl} 前完成《${title}》`, type: '培训公告', roles: ['对应岗位'], source: '单独发布考试自动生成', readRate: '0%', time: '刚刚' });
+  }
+  closeModal(); state.examTab = 'published'; showToast(`已发布限时考试（截止 ${ddl}）`); render();
 }
 
 function openNewPaperModal() {
@@ -859,8 +936,8 @@ function renderPlans() {
   return `
     <div class="page-head">
       <div>
-        <div class="page-title">培训计划与派发规则</div>
-        <div class="page-desc">一套通用配置覆盖所有学习与考核场景（入职自动派、新品限时考、定向复训等），自由组合「触发方式 × 对象 × 资料/试卷 × 提醒级别」。</div>
+        <div class="page-title">培训计划（新员工岗前 / 定向复训 / 专项通关）</div>
+        <div class="page-desc">专门管理「多门资料 + 考试成套通关」的阶段性计划（对应员工 App 最上层通关卡）；平时单场考试请在「题库与试卷」直接发布。</div>
       </div>
       <button class="btn btn-primary" onclick="openPlanDrawer()">+ 新建培训计划</button>
     </div>
@@ -874,15 +951,16 @@ function renderPlans() {
       ${state.planTab === 'list' ? `
         <div class="table-wrap">
           <table>
-            <thead><tr><th>计划名称与提醒级别</th><th>触发方式</th><th>适用对象</th><th>内容编排（资料 + 试卷）</th><th>完成时限</th><th>完成 / 通过率</th><th>操作</th></tr></thead>
+            <thead><tr><th>计划类型 / 名称</th><th>触发方式</th><th>适用对象</th><th>通关编排（资料 + 试卷）</th><th>通关截止时限</th><th>通关率</th><th>操作</th></tr></thead>
             <tbody>
               ${state.plans.map(p => {
                 const rate = p.targetCount ? Math.round((p.passCount / p.targetCount) * 100) : 0;
+                const pTagCls = p.planType === '定向复训' ? 'tag-danger' : p.planType === '新员工岗前' ? 'tag-info' : 'tag-primary';
                 return `
                 <tr>
                   <td>
-                    <div style="font-weight:600;">${escapeHtml(p.title)}</div>
-                    <div style="margin-top:3px;"><span class="tag ${p.remindLevel.includes('强置顶')?'tag-danger':'tag-primary'}">${escapeHtml(p.remindLevel)}</span></div>
+                    <div style="display:flex;align-items:center;gap:6px;"><span class="tag ${pTagCls}">${escapeHtml(p.planType || '专项通关')}</span><span style="font-weight:600;">${escapeHtml(p.title)}</span></div>
+                    <div style="margin-top:3px;font-size:11.5px;color:var(--text-3);">${escapeHtml(p.remindLevel)}</div>
                   </td>
                   <td><span class="tag ${p.triggerType==='event'?'tag-purple':'tag-info'}">${escapeHtml(p.triggerText)}</span></td>
                   <td style="font-size:12.5px;">${escapeHtml(p.target)}</td>
@@ -944,8 +1022,18 @@ function openPlanDrawer() {
 function renderPlanDrawer() {
   openDrawer('新建培训计划（通用派发规则）', `
     <div class="sec-box">
-      <div class="sec-box-title"><span>1. 基本信息与触发方式</span></div>
-      <div class="form-row"><label class="form-label">计划名称 *</label><input id="pl-title" class="input" style="width:100%;" placeholder="例如：春季新品全员培训 / 店长晋升考核 / 单人复训" /></div>
+      <div class="sec-box-title"><span>1. 计划类型与触发方式</span></div>
+      <div class="grid-2">
+        <div class="form-row">
+          <label class="form-label">计划类型 *</label>
+          <select id="pl-type" class="select" style="width:100%;" onchange="if(this.value==='新员工岗前'){_planTrigger='event';renderPlanDrawer();}">
+            <option value="定向复训" ${_planTrigger==='manual'?'selected':''}>定向复训计划（指定人员限期通关）</option>
+            <option value="新员工岗前" ${_planTrigger==='event'?'selected':''}>新员工岗前计划（入职自动触发）</option>
+            <option value="专项通关">专项通关计划（新品/晋升成套认证）</option>
+          </select>
+        </div>
+        <div class="form-row"><label class="form-label">计划名称 *</label><input id="pl-title" class="input" style="width:100%;" placeholder="例如：热石试温红线定向复训 / 新人岗前必修" /></div>
+      </div>
       <div class="form-label">触发方式 *</div>
       <div class="trigger-grid">
         <div class="trigger-opt ${_planTrigger==='manual'?'active':''}" onclick="_planTrigger='manual';renderPlanDrawer()">
@@ -1033,7 +1121,9 @@ function savePlanDrawer() {
   const triggerMap = { manual: '手动立即下发', event: '事件自动触发 · 新员工入职', schedule: '定时自动下发' };
   const syncNotice = document.getElementById('pl-notice').checked;
   state.plans.unshift({
-    id: 'P0' + (state.plans.length + 1), title,
+    id: 'P0' + (state.plans.length + 1),
+    planType: document.getElementById('pl-type')?.value || '专项通关',
+    title,
     triggerType: _planTrigger, triggerText: triggerMap[_planTrigger],
     target: document.getElementById('pl-target').value,
     materialIds, paperIds,

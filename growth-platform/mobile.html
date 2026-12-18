@@ -686,8 +686,16 @@ const DATA = {
   /* videoId = null 表示独立考题；有值表示课后测验（与对应课程衔接） */
   exams: [
     {
-      id: 'E02', title: '肩颈与背部肌肉看图识别测试', category: '人体知识', level: '进阶', hasImageQ: true,
-      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '01-30', videoId: 'V01',
+      id: 'E01', title: '新品热石话术与安全红线测验', category: '项目交付', level: '基础', examSource: 'standalone',
+      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 100, deadline: '01月25日 23:59 前必考', remain: '剩 3 天', videoId: null,
+      questions: [
+        { id: 'q1', type: '单选题', stem: '操作新品「热石温养」前，试温与沟通的中心思想以下哪项最准确？', options: ['A. 先在芳疗师手腕内侧试温，再隔毛巾轻触顾客确认体感，强调“温润渗透”而非越烫越好', 'B. 热石越烫效果越好，不需要提前告知顾客', 'C. 只要加热箱温度正常即可直接贴皮肤，不用试温'], answer: 0, analysis: '必须双重试温，严防低温烫伤。' },
+        { id: 'q2', type: '判断题', stem: '皮肤破损或严重静脉曲张部位严禁使用热石操作。', options: ['正确', '错误'], answer: 0, analysis: '属于热石禁忌红线，严禁操作。' }
+      ]
+    },
+    {
+      id: 'E02', title: '肩颈与背部肌肉看图识别测试', category: '人体知识', level: '进阶', hasImageQ: true, examSource: 'standalone',
+      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '12月30日 22:00 前必考', remain: '剩 5 天', videoId: null,
       questions: [
         { id: 'q3', type: '看图答题', hasMuscleImg: 'trapezius', stem: '请看下图背部高亮区域，这块肌肉叫什么名称？主要功能是什么？', options: ['A. 上斜方肌 —— 负责耸肩与稳定肩胛骨，久坐伏案最易僵硬酸痛', 'B. 竖脊肌 —— 负责脊柱后伸与维持躯干直立', 'C. 臀中肌 —— 负责髋关节外展与骨盆稳定'], answer: 0, analysis: '颈侧延伸至肩峰上方的三角形肌群为上斜方肌，是白领久坐肩颈僵硬的首要靶区。' },
         { id: 'q3b', type: '看图答题', hasMuscleImg: 'levator', stem: '请看下图颈侧连至肩胛骨上角的高亮肌肉，这块肌肉叫什么？', options: ['A. 肩胛提肌 —— 负责上提肩胛骨，低头看手机与落枕的高发肌群', 'B. 背阔肌 —— 负责肩关节内收与后伸', 'C. 菱形肌 —— 负责双侧肩胛骨向脊柱靠拢'], answer: 0, analysis: '肩胛提肌起自颈椎横突、止于肩胛骨上角，顾客反馈“转头牵拉痛/落枕”时重点放松此肌。' },
@@ -695,31 +703,23 @@ const DATA = {
       ]
     },
     {
-      id: 'E01', title: '新品热石话术与安全红线测验', category: '项目交付', level: '基础',
-      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '01-25', videoId: 'V02',
-      questions: [
-        { id: 'q1', type: '单选题', stem: '操作新品「热石温养」前，试温与沟通的中心思想以下哪项最准确？', options: ['A. 先在芳疗师手腕内侧试温，再隔毛巾轻触顾客确认体感，强调“温润渗透”而非越烫越好', 'B. 热石越烫效果越好，不需要提前告知顾客', 'C. 只要加热箱温度正常即可直接贴皮肤，不用试温'], answer: 0, analysis: '必须双重试温，严防低温烫伤。' },
-        { id: 'q2', type: '判断题', stem: '皮肤破损或严重静脉曲张部位严禁使用热石操作。', options: ['正确', '错误'], answer: 0, analysis: '属于热石禁忌红线，严禁操作。' }
-      ]
-    },
-    {
-      id: 'E_ON1', title: '岗前精油知识与服务红线测验', category: '服务风控', level: '基础',
-      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '下店前', videoId: 'V_ON1',
+      id: 'E_ON1', title: '岗前精油知识与服务红线测验', category: '服务风控', level: '基础', examSource: 'onboarding',
+      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 80, deadline: '12月20日 23:59 前必过', remain: '入职3天内', videoId: 'V_ON1',
       questions: [
         { id: 'qo1', type: '判断题', stem: '孕妇顾客到店要求做精油 SPA，应温和说明安全红线婉拒，并主动叫车送回、约定产后赠 30 分钟。', options: ['正确', '错误'], answer: 0, analysis: '安全红线不可突破，同时用贴心服务传递隅间温度。' },
         { id: 'qo2', type: '单选题', stem: '四款核心精油中，主打柔和花香、适合睡眠浅与压力大女性客群的是？', options: ['A. 奥斯汀玫瑰', 'B. 沉香木韵', 'C. 雪松柑橘'], answer: 0, analysis: '奥斯汀玫瑰偏情绪疗愈与柔和花香，最契合压力大、睡眠浅客群。' }
       ]
     },
     {
-      id: 'E_RETRAIN', title: '力度沟通与二次确认复训测验', category: '需求沟通', level: '基础',
-      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 90, deadline: '12-20', videoId: 'V_RET1',
+      id: 'E_RETRAIN', title: '力度沟通与二次确认复训测验', category: '需求沟通', level: '基础', examSource: 'retrain',
+      roles: ['芳疗师', '主理人（技师长）', '前台'], passScore: 90, deadline: '12月20日 18:00 前必过', remain: '剩 28 小时', videoId: 'V_RET1',
       questions: [
         { id: 'qr1', type: '单选题', stem: '顾客反馈“力度稍微轻了一点”，芳疗师调整加大力度后，最关键的动作是？', options: ['A. 调整后持续按压 30 秒，轻声二次确认“现在这个力度合适吗？”', 'B. 直接用力按完剩下时间，不再打扰顾客', 'C. 结束送客时再问一句“今天力度行不行”'], answer: 0, analysis: '调整后 30 秒内必须二次确认体感。' }
       ]
     },
     {
-      id: 'E04', title: '门店客诉复盘与留存经营测验', category: '用户经营', level: '进阶',
-      roles: ['主理人（技师长）'], passScore: 80, deadline: '01-31', videoId: 'V07',
+      id: 'E04', title: '门店客诉复盘与留存经营测验', category: '用户经营', level: '进阶', examSource: 'standalone',
+      roles: ['主理人（技师长）'], passScore: 80, deadline: '01月31日 23:59 前必考', remain: '剩 9 天', videoId: null,
       questions: [
         { id: 'q7', type: '单选题', stem: '本周门店出现 2 条“力度沟通不足”差评，主理人最有效的纠偏方式是？', options: ['A. 定位具体订单和芳疗师，班前会演练“力度二次确认”并抽查当日执行', 'B. 在微信群发一句“大家注意力度”', 'C. 等月底稽查再处理'], answer: 0, analysis: '必须落到具体人、具体动作演练和当日抽查。' }
       ]
@@ -1036,29 +1036,30 @@ function renderArtisanHomePage() {
     growthZoneHtml = `
       <div class="sec-head">
         <h2>能力提升专区</h2>
-        <button class="sec-link" onclick="switchTab('growth')">全部 ›</button>
+        <button class="sec-link" onclick="switchTab('growth')">去完成复训 ›</button>
       </div>
-      <div class="glass-card notice-card retrain-alert" onclick="openAnnouncement('AN_RETRAIN')">
+      <div class="glass-card notice-card retrain-alert" onclick="switchTab('growth')">
         <div style="min-width:0;flex:1;">
-          <div class="notice-label danger">复训通知 <span class="notice-dot"></span></div>
-          <div class="notice-title">力度沟通与二次确认复训（截止 12-20）</div>
-          <div style="font-size:12px;color:var(--text-2);margin-top:3px;">含示范课 + 复训测验 + 12月20日 14:00 线下复训</div>
+          <div class="notice-label danger">定向复训计划 · 剩 28 小时 <span class="notice-dot"></span></div>
+          <div class="notice-title">力度沟通与二次确认复训</div>
+          <div style="font-size:12px;color:var(--danger);font-weight:600;margin-top:4px;">请于 12月20日 18:00 前完成课程与测验通关</div>
         </div>
-        <button class="btn-soft danger" onclick="event.stopPropagation();switchTab('growth')">${retPassed ? '已达标' : '去复训'}</button>
+        <button class="btn-soft danger" onclick="event.stopPropagation();switchTab('growth')">${retPassed ? '已通关' : '去复训'}</button>
       </div>
     `;
   } else if (sc === 'onboarding') {
     growthZoneHtml = `
       <div class="sec-head">
         <h2>能力提升专区</h2>
-        <button class="sec-link" onclick="switchTab('growth')">全部 ›</button>
+        <button class="sec-link" onclick="switchTab('growth')">查看计划 ›</button>
       </div>
       <div class="glass-card notice-card" onclick="switchTab('growth')">
         <div style="min-width:0;flex:1;">
-          <div class="notice-label">岗前必修 <span class="notice-dot"></span></div>
-          <div class="notice-title">下店前请完成岗前课程与理论测验</div>
+          <div class="notice-label">新员工岗前计划 · 入职限 3 天 <span class="notice-dot"></span></div>
+          <div class="notice-title">岗前必修资料与服务红线测验（共 3 步）</div>
+          <div style="font-size:12px;color:var(--theme-color);font-weight:600;margin-top:4px;">请于 12月20日 23:59 前完成全部通关</div>
         </div>
-        <button class="btn-cta" style="padding:7px 13px;font-size:12.5px;" onclick="event.stopPropagation();switchTab('growth')">去学习</button>
+        <button class="btn-cta" style="padding:7px 13px;font-size:12.5px;" onclick="event.stopPropagation();switchTab('growth')">去通关</button>
       </div>
     `;
   } else if (nextExam) {
@@ -1067,15 +1068,18 @@ function renderArtisanHomePage() {
         <h2>能力提升专区</h2>
         <button class="sec-link" onclick="switchTab('growth')">全部 ›</button>
       </div>
-      <div class="glass-card" style="padding:13px 14px;margin-bottom:13px;">
+      <div class="glass-card" style="padding:14px;margin-bottom:18px;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <span class="chip chip-warn">待考 ${pendingExams.length} 场</span>
-          <button class="sec-link" style="font-size:12px;" onclick="openAnnouncement('AN01')">查看培训公告 ›</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="chip chip-warn">待考 ${pendingExams.length} 场</span>
+            <span class="chip chip-danger">${nextExam.remain || '限时必考'}</span>
+          </div>
+          <button class="sec-link" style="font-size:12px;" onclick="openAnnouncement('AN01')">查看公告 ›</button>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;" onclick="openExam('${nextExam.id}')">
           <div style="min-width:0;flex:1;">
             <div style="font-size:14.5px;font-weight:700;color:var(--text);line-height:1.4;">${escapeHtml(nextExam.title)}</div>
-            <div style="font-size:12px;color:var(--text-2);margin-top:3px;">${nextExam.category} · ${nextExam.questions.length} 题 · 截止 ${nextExam.deadline}</div>
+            <div style="font-size:12px;color:var(--danger);font-weight:600;margin-top:4px;">截止：${nextExam.deadline}</div>
           </div>
           <button class="btn-cta" style="padding:7px 14px;font-size:12.5px;" onclick="event.stopPropagation();openExam('${nextExam.id}')">去答题</button>
         </div>
@@ -1163,56 +1167,64 @@ function renderGrowthPage() {
   const roleName = currentRole().roleName;
   const sc = appState.sceneKey;
   const visibleVideos = DATA.videos.filter(v => v.roles.includes(roleName));
-  const visibleExams = DATA.exams.filter(e => e.roles.includes(roleName));
+  // 平时单独发布的考试（与岗前/复训培训计划彻底区分，不重复堆叠）
+  const standaloneExams = DATA.exams.filter(e => e.roles.includes(roleName) && e.examSource === 'standalone');
   const visibleArticles = DATA.articles.filter(a => a.roles.includes(roleName));
 
-  const passedExams = visibleExams.filter(e => appState.examScores[e.id]?.passed);
-  const pendingExams = visibleExams.filter(e => !appState.examScores[e.id]?.passed);
-  const nextExam = pendingExams[0] || visibleExams[0];
+  const passedExams = standaloneExams.filter(e => appState.examScores[e.id]?.passed);
+  const pendingExams = standaloneExams.filter(e => !appState.examScores[e.id]?.passed);
 
   let html = '';
 
-  // 1. Top urgent notice (Retrain / Onboarding / Announcement)
+  // 第 1 层：阶段培训计划卡（仅在「新员工岗前」或「定向复训」时出现，成套通关，有明确截止时间）
   if (sc === 'retrain') {
     const retVidDone = appState.watchedVideos.has('V_RET1');
     const retExamRec = appState.examScores['E_RETRAIN'];
+    const retStepsDone = (retVidDone ? 1 : 0) + (retExamRec?.passed ? 1 : 0);
     html += `
       <section class="focus-box retrain">
         <div class="focus-head">
-          <div class="focus-title">我的复训</div>
-          <span style="font-size:11.5px;color:var(--danger);font-weight:600;">截止 12-20</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="chip chip-danger">复训计划</span>
+            <div class="focus-title">力度沟通与二次确认复训</div>
+          </div>
+          <span style="font-size:12px;color:var(--danger);font-weight:700;">进度 ${retStepsDone}/2</span>
         </div>
-        <div class="focus-sub">力度沟通与二次确认补训 · 12 月 20 日 14:00 线下复训</div>
+        <div style="font-size:12px;color:var(--danger);font-weight:700;margin:4px 0 8px;">⏰ 必过截止：12月20日 18:00 前（剩 28 小时）</div>
         <div class="focus-step" onclick="openReelByVideoId('V_RET1')">
-          <div><strong>顾客觉得力度太轻：30 秒二次确认示范</strong><small>5分30秒 · 看完可做配套测验</small></div>
-          <span class="chip ${retVidDone?'chip-success':'chip-danger'}">${retVidDone?'已学完':'去观看'}</span>
+          <div><strong>步骤 1 · 观看《力度 30 秒二次确认示范》</strong><small>需求沟通 · 5分30秒</small></div>
+          <span class="chip ${retVidDone?'chip-success':'chip-danger'}">${retVidDone?'已学完 ✓':'去学习'}</span>
         </div>
         <div class="focus-step" onclick="openExam('E_RETRAIN')">
-          <div><strong>力度沟通与二次确认复训测验</strong><small>90 分及格</small></div>
-          <span class="chip ${retExamRec?.passed?'chip-success':'chip-danger'}">${retExamRec?(retExamRec.passed?`${retExamRec.score}分`:`未通过`):'去答题'}</span>
+          <div><strong>步骤 2 · 通过《力度沟通复训测验》</strong><small>90 分及格 · 12月20日 18:00 截止</small></div>
+          <span class="chip ${retExamRec?.passed?'chip-success':'chip-danger'}">${retExamRec?(retExamRec.passed?`${retExamRec.score}分 已过`:`未过 重考`):'去答题'}</span>
         </div>
       </section>
     `;
   } else if (sc === 'onboarding') {
     const v1 = appState.watchedVideos.has('V_ON1'), v2 = appState.watchedVideos.has('V_ON2'), ex = appState.examScores['E_ON1'];
+    const obDone = (v1 ? 1 : 0) + (v2 ? 1 : 0) + (ex?.passed ? 1 : 0);
     html += `
       <section class="focus-box onboarding">
         <div class="focus-head">
-          <div class="focus-title">岗前必修课</div>
-          <span style="font-size:11.5px;color:var(--theme-color);font-weight:600;">下店前完成</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="chip chip-theme">新员工计划</span>
+            <div class="focus-title">新人岗前必修通关计划</div>
+          </div>
+          <span style="font-size:12px;color:var(--theme-color);font-weight:700;">进度 ${obDone}/3</span>
         </div>
-        <div class="focus-sub">完成线上课程与测验后，即可安排线下手法验收</div>
+        <div style="font-size:12px;color:var(--theme-color);font-weight:700;margin:4px 0 8px;">⏰ 通关截止：12月20日 23:59 前（入职 3 天内完成方可上岗）</div>
         <div class="focus-step" onclick="openReelByVideoId('V_ON1')">
-          <div><strong>四款核心精油香型与一句话推荐</strong><small>6分10秒 · 芳香知识</small></div>
-          <span class="chip ${v1?'chip-success':'chip-warn'}">${v1?'已学完':'待学习'}</span>
+          <div><strong>步骤 1 · 四款核心精油香型与一句话推荐</strong><small>芳香知识 · 6分10秒</small></div>
+          <span class="chip ${v1?'chip-success':'chip-warn'}">${v1?'已学完 ✓':'去学习'}</span>
         </div>
         <div class="focus-step" onclick="openReelByVideoId('V_ON2')">
-          <div><strong>孕妇、醉酒与出房请房服务红线</strong><small>6分50秒 · 服务风控</small></div>
-          <span class="chip ${v2?'chip-success':'chip-warn'}">${v2?'已学完':'待学习'}</span>
+          <div><strong>步骤 2 · 孕妇、醉酒与出房请房服务红线</strong><small>服务风控 · 6分50秒</small></div>
+          <span class="chip ${v2?'chip-success':'chip-warn'}">${v2?'已学完 ✓':'去学习'}</span>
         </div>
         <div class="focus-step" onclick="openExam('E_ON1')">
-          <div><strong>岗前精油知识与服务红线测验</strong><small>80 分及格</small></div>
-          <span class="chip ${ex?.passed?'chip-success':'chip-warn'}">${ex?(ex.passed?`${ex.score}分`:`未通过`):'去答题'}</span>
+          <div><strong>步骤 3 · 岗前精油知识与服务红线测验</strong><small>80 分及格 · 12月20日 23:59 截止</small></div>
+          <span class="chip ${ex?.passed?'chip-success':'chip-warn'}">${ex?(ex.passed?`${ex.score}分 已过`:`未过 重考`):'去答题'}</span>
         </div>
       </section>
     `;
@@ -1221,46 +1233,52 @@ function renderGrowthPage() {
       <div class="glass-card notice-card" onclick="openAnnouncement('AN01')">
         <div style="min-width:0;flex:1;">
           <div class="notice-label">培训公告 <span class="notice-dot"></span></div>
-          <div class="notice-title">1 月 25 日前 · 新品热石课考截止</div>
+          <div class="notice-title">01月25日 23:59 前 · 请完成新品热石限时考试</div>
         </div>
         <button class="btn-soft">查看</button>
       </div>
     `;
   }
 
-  // 2. 我的考试（方案A：有待考时直接展示最紧急1-2场；无待考时自动收成一行轻量条，把空间让给全部课程）
-  if (pendingExams.length > 0) {
-    const topPending = pendingExams.slice(0, 2);
-    html += `
-      <section class="glass-card" style="padding:14px;margin-bottom:18px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="font-size:15.5px;font-weight:700;color:var(--text);">我的考试</span>
-            <span class="chip chip-warn">待考 ${pendingExams.length} 场</span>
-          </div>
-          <button class="sec-link" onclick="openExamCenter()">全部考试 ›</button>
-        </div>
-        ${topPending.map((ex, idx) => `
-          <div style="background:rgba(255,255,255,0.88);border:1px solid rgba(14,24,49,0.06);border-radius:10px;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;${idx>0?'margin-top:8px;':''}" onclick="openExam('${ex.id}')">
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:13.5px;font-weight:700;color:var(--text);line-height:1.38;">${escapeHtml(ex.title)}</div>
-              <div style="font-size:11.5px;color:var(--text-2);margin-top:4px;">${ex.videoId ? '课后测验' : '独立测验'} · ${ex.questions.length} 题 · 截止 ${ex.deadline}</div>
+  // 第 2 层：我的考试（专门承接平时单独发布的限时考试；新员工未上岗前隐藏日常在职抽考，专注完成岗前计划）
+  if (sc !== 'onboarding') {
+    if (pendingExams.length > 0) {
+      const topPending = pendingExams.slice(0, 2);
+      html += `
+        <section class="glass-card" style="padding:14px;margin-bottom:18px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:15.5px;font-weight:700;color:var(--text);">我的考试</span>
+              <span class="chip chip-warn">待考 ${pendingExams.length} 场</span>
             </div>
-            <button class="btn-cta" style="padding:7px 13px;font-size:12.5px;" onclick="event.stopPropagation();openExam('${ex.id}')">去答题</button>
+            <button class="sec-link" onclick="openExamCenter()">全部考试 ›</button>
           </div>
-        `).join('')}
-      </section>
-    `;
-  } else {
-    html += `
-      <div class="glass-card" style="padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;" onclick="openExamCenter()">
-        <div style="display:flex;align-items:center;gap:7px;min-width:0;">
-          <span style="width:18px;height:18px;border-radius:50%;background:var(--success-bg);color:var(--success);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">✓</span>
-          <span style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">必考已全部通过（已通过 ${passedExams.length} 场）</span>
+          ${topPending.map((ex, idx) => `
+            <div style="background:rgba(255,255,255,0.90);border:1px solid rgba(14,24,49,0.06);border-radius:10px;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;${idx>0?'margin-top:8px;':''}" onclick="openExam('${ex.id}')">
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+                  <span class="chip chip-danger" style="font-size:10px;padding:1px 6px;">${ex.remain || '限时必考'}</span>
+                  <span style="font-size:11.5px;color:var(--danger);font-weight:600;">${ex.deadline}</span>
+                </div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--text);line-height:1.38;">${escapeHtml(ex.title)}</div>
+                <div style="font-size:11.5px;color:var(--text-2);margin-top:3px;">${ex.category} · ${ex.questions.length} 题 · ${ex.passScore} 分及格</div>
+              </div>
+              <button class="btn-cta" style="padding:7px 13px;font-size:12.5px;" onclick="event.stopPropagation();openExam('${ex.id}')">去答题</button>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    } else {
+      html += `
+        <div class="glass-card" style="padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;" onclick="openExamCenter()">
+          <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+            <span style="width:18px;height:18px;border-radius:50%;background:var(--success-bg);color:var(--success);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">✓</span>
+            <span style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">平时考试已全部通过（已通过 ${passedExams.length} 场）</span>
+          </div>
+          <button class="sec-link" style="flex-shrink:0;font-size:12px;" onclick="event.stopPropagation();openExamCenter()">查看历史 ›</button>
         </div>
-        <button class="sec-link" style="flex-shrink:0;font-size:12px;" onclick="event.stopPropagation();openExamCenter()">查看历史 ›</button>
-      </div>
-    `;
+      `;
+    }
   }
 
   // 3. 全部课程（默认按最新上线倒序展示，右上角进左侧 4 字分类 + 搜索详情页）
@@ -1408,8 +1426,11 @@ function openExamCenter() {
             <div style="font-size:14.5px;font-weight:700;color:var(--text);line-height:1.4;flex:1;">${escapeHtml(e.title)}</div>
             <span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-warn'}" style="flex-shrink:0;">${rec?(rec.passed?`${rec.score}分`:`未过 ${rec.score}分`):'待考试'}</span>
           </div>
-          <div style="font-size:12px;color:var(--text-3);margin-bottom:10px;">
-            ${e.category} · ${e.questions.length} 题 · 截止 ${e.deadline}
+          <div style="font-size:12px;color:var(--text-3);margin-bottom:6px;">
+            ${e.category} · ${e.questions.length} 题 · ${e.passScore} 分及格
+          </div>
+          <div style="font-size:12px;color:${rec?.passed?'var(--success)':'var(--danger)'};font-weight:600;margin-bottom:10px;">
+            ${rec?.passed ? '✓ 已按时通过' : `⏰ 必考截止：${e.deadline}（${e.remain || '限时'}）`}
           </div>
           <div style="display:flex;gap:8px;">
             ${hist.length ? `<button class="btn-soft" style="padding:7px 11px;font-size:12px;" onclick="openExamHistoryModal('${e.id}')">历史(${hist.length})</button>` : ''}
@@ -1732,7 +1753,10 @@ function renderExamView(e) {
   const histCount = (appState.examHistory[e.id] || []).length;
   const rightBtn = `<button class="sec-link" style="font-size:12.5px;" onclick="openExamHistoryModal('${e.id}')">历史${histCount ? `(${histCount})` : ''}</button>`;
   openOverlay('线上答题', `
-    <div style="font-size:12px;color:var(--text-3);margin-bottom:6px;">${e.category} · ${e.passScore} 分及格</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;background:#fff4f2;border:1px solid #ffd5cf;border-radius:8px;padding:7px 10px;margin-bottom:10px;font-size:12px;color:var(--danger);font-weight:600;">
+      <span>⏰ 截止：${e.deadline}</span>
+      <span>${e.passScore} 分及格</span>
+    </div>
     <h2 style="font-size:15.5px;margin-bottom:12px;">${escapeHtml(e.title)}</h2>
     ${examSubmitted ? `<div style="padding:12px;border-radius:12px;margin-bottom:14px;background:${score>=e.passScore?'var(--success-bg)':'var(--danger-bg)'};color:${score>=e.passScore?'var(--success)':'var(--danger)'};font-weight:700;text-align:center;">本次得分：${score} 分 · ${score>=e.passScore ? '已通过' : '未及格，可查看解析后重考'}</div>` : ''}
     ${e.questions.map((q, idx) => `
