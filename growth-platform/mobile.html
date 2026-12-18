@@ -344,6 +344,46 @@
   .overlay-body { flex: 1; overflow-y: auto; padding: 12px 14px 28px; }
   .overlay-body.split-mode { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 
+  /* Mobile Customer Portrait (adapted from CRM 3D Body Figure) */
+  .cp-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+  .cp-tabs::-webkit-scrollbar { display: none; }
+  .cp-tab {
+    border: 1px solid #dfe8f5; background: #fff; color: var(--text-2); padding: 5px 11px;
+    border-radius: 14px; font-size: 12px; white-space: nowrap; cursor: pointer; font-weight: 500;
+  }
+  .cp-tab.active { background: var(--theme-color); border-color: var(--theme-color); color: #fff; font-weight: 700; }
+  .cp-stage {
+    position: relative; border-radius: 14px; padding: 14px 10px 12px; margin-bottom: 14px;
+    background: linear-gradient(180deg, #dff0ff 0%, #eef7ff 55%, #e5f2ff 100%);
+    border: 1.5px solid rgba(255,255,255,0.96); box-shadow: 0 8px 22px rgba(38, 92, 175, 0.10);
+    text-align: center; overflow: hidden;
+  }
+  .cp-figure-wrap { position: relative; height: 248px; display: flex; align-items: center; justify-content: center; }
+  .cp-figure-img { height: 238px; width: auto; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(25, 79, 204, 0.16)); }
+  .cp-pin {
+    position: absolute; display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.95); padding: 4px 9px; border-radius: 14px;
+    font-size: 11px; font-weight: 700; box-shadow: 0 4px 12px rgba(14,24,49,0.10);
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.95); white-space: nowrap;
+  }
+  .cp-pin.blue { color: #194fcc; }
+  .cp-pin.red { color: #d93025; }
+  .cp-pin-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .cp-pin.blue .cp-pin-dot { background: #194fcc; box-shadow: 0 0 0 3px rgba(25,79,204,0.18); }
+  .cp-pin.red .cp-pin-dot { background: #d93025; box-shadow: 0 0 0 3px rgba(217,48,37,0.18); }
+  .cp-legend {
+    display: flex; justify-content: center; gap: 14px; font-size: 11.5px; margin-top: 6px;
+    padding-top: 8px; border-top: 1px dashed rgba(25,79,204,0.14);
+  }
+  .cp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cp-mod {
+    background: rgba(255,255,255,0.92); border: 1px solid #e5eef9; border-radius: 12px;
+    padding: 11px 12px; cursor: pointer; box-shadow: 0 4px 12px rgba(38,92,175,0.05);
+  }
+  .cp-mod-k { font-size: 10.5px; color: var(--theme-color); font-weight: 600; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .cp-mod-t { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .cp-mod-d { font-size: 11.5px; color: var(--text-2); line-height: 1.45; }
+
   .course-top-bar { padding: 10px 14px 8px; background: #fff; border-bottom: 1px solid #e9eef6; flex-shrink: 0; }
   .course-split { flex: 1; display: flex; min-height: 0; overflow: hidden; }
   .course-side {
@@ -915,9 +955,9 @@ function renderArtisanHomePage() {
     </section>
   `;
 
-  // 2. 即将服务提醒（仅开钟前 30 分钟内展示该客户画像与偏好）
+  // 2. 即将服务提醒（仅开钟前 30 分钟内展示该客户画像与偏好，点击打开手机版 3D 客户画像）
   const guestCardHtml = (sc === 'ongoing_assigned' || sc === 'ongoing_all_passed') ? `
-    <section class="glass-card" style="padding:13px 14px;margin-bottom:13px;">
+    <section class="glass-card" style="padding:13px 14px;margin-bottom:18px;cursor:pointer;" onclick="openCustomerPortrait('overview')">
       <div class="guest-hero-head" style="margin-bottom:8px;">
         <span class="guest-status-pill">● 25 分钟后上钟 · 14:30</span>
         <span class="guest-room-tag">302 房</span>
@@ -929,15 +969,18 @@ function renderArtisanHomePage() {
           <span class="chip chip-warn">细节敏感</span>
         </div>
       </div>
-      <div class="guest-service-line" style="margin-bottom:9px;">桂语山茶热石舒缓 · 90 分钟</div>
+      <div class="guest-service-line" style="margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;">
+        <span>桂语山茶热石舒缓 · 90 分钟</span>
+        <span style="font-size:12px;color:var(--theme-color);font-weight:700;">完整画像 ›</span>
+      </div>
       <div class="guest-portrait-box">
         <div class="portrait-grid">
-          <div class="portrait-item"><small>受力偏好</small><strong>偏重（肩颈可加重）</strong></div>
-          <div class="portrait-item"><small>重点部位</small><strong>右肩颈、上背部</strong></div>
-          <div class="portrait-item"><small>避开与禁忌</small><strong>避开颈前 · 怕痒</strong></div>
-          <div class="portrait-item"><small>偏好精油</small><strong>桂语山茶（淡花香）</strong></div>
+          <div class="portrait-item"><small>受力偏好</small><strong>偏轻 · 肩颈中轻</strong></div>
+          <div class="portrait-item"><small>重点部位</small><strong>右肩胛、上斜方肌</strong></div>
+          <div class="portrait-item"><small>避开与禁忌</small><strong>忌腰椎按压 · 怕冷</strong></div>
+          <div class="portrait-item"><small>偏好精油</small><strong>桂语山茶（淡香）</strong></div>
         </div>
-        <div class="portrait-note">服务提示：习惯房间偏暖，进房前先调高空调 1°C；上次特别表扬热石温度舒适。</div>
+        <div class="portrait-note">服务提示：热石先手腕试温（50–55°C），进房前提前调高空调 1°C。</div>
       </div>
     </section>
   ` : '';
@@ -1725,6 +1768,107 @@ function openRecordsOverlay() {
       const rec = appState.examScores[e.id];
       return `<div class="q-card" style="cursor:pointer;" onclick="openExam('${e.id}')"><div style="font-size:13.5px;font-weight:700;">${escapeHtml(e.title)}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--text-2);"><span>${e.videoId?'课后测验':'独立测验'} · ${e.category}</span><span class="chip ${rec?(rec.passed?'chip-success':'chip-danger'):'chip-theme'}">${rec?`${rec.score}分 · ${rec.passed?'已通过':'未通过'}`:'待考试'}</span></div></div>`;
     }).join('')}
+  `);
+}
+
+function openCustomerPortrait(tab = 'overview') {
+  const tabs = [
+    { id: 'overview', label: '画像概览' },
+    { id: 'pref', label: '服务偏好' },
+    { id: 'history', label: '服务历史' },
+    { id: 'feedback', label: '评价与回访' },
+    { id: 'companion', label: '同行关系' }
+  ];
+  let content = '';
+  if (tab === 'overview') {
+    content = `
+      <div class="cp-stage">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px 4px;font-size:11.5px;color:#505e75;">
+          <span>身体标注 · 点击标签查看要点</span>
+          <span style="color:#194fcc;font-weight:600;">302 房 · 14:30</span>
+        </div>
+        <div class="cp-figure-wrap">
+          <img src="./assets/customer-portrait.png" alt="客户身体画像" class="cp-figure-img" />
+          <div class="cp-pin blue" style="top:64px;right:10px;" onclick="showToast('肩颈·加强：久坐办公易酸僵，上斜方肌可中轻力度重点放松')"><span class="cp-pin-dot"></span>肩颈 · 加强</div>
+          <div class="cp-pin blue" style="top:116px;left:8px;" onclick="showToast('手臂·加强：鼠标手明显，前臂伸肌群可轻柔拉伸')">手臂 · 加强<span class="cp-pin-dot"></span></div>
+          <div class="cp-pin red" style="top:148px;right:10px;" onclick="showToast('腰部·避免：客户明确反馈腰椎敏感，严禁直接按压腰椎')"><span class="cp-pin-dot"></span>腰部 · 避免</div>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:#0e1831;">林女士</div>
+        <div class="cp-legend">
+          <span style="color:#194fcc;font-weight:600;">● 加强：肩颈、手臂</span>
+          <span style="color:#d93025;font-weight:600;">● 避免：腰部</span>
+        </div>
+      </div>
+      <div class="cp-grid">
+        <div class="cp-mod" onclick="openCustomerPortrait('pref')">
+          <div class="cp-mod-k"><span>已登记偏好</span><span>↗</span></div>
+          <div class="cp-mod-t">服务偏好</div>
+          <div class="cp-mod-d">受力偏轻 · 桂语山茶淡香 · 怕冷需提前暖床</div>
+        </div>
+        <div class="cp-mod" onclick="openCustomerPortrait('history')">
+          <div class="cp-mod-k"><span>最近一次服务</span><span>↗</span></div>
+          <div class="cp-mod-t">服务历史</div>
+          <div class="cp-mod-d">11-28 · 城西银泰店<br/>桂语山茶热石 · 90分钟</div>
+        </div>
+        <div class="cp-mod" onclick="openCustomerPortrait('feedback')">
+          <div class="cp-mod-k"><span>反馈与处理</span><span>↗</span></div>
+          <div class="cp-mod-t">评价与回访</div>
+          <div class="cp-mod-d">上次 5.0 分 · 表扬热石试温细致、不推销</div>
+        </div>
+        <div class="cp-mod" onclick="openCustomerPortrait('companion')">
+          <div class="cp-mod-k"><span>同行登记</span><span>↗</span></div>
+          <div class="cp-mod-t">同行关系</div>
+          <div class="cp-mod-d">常与闺蜜陈女士同行（历史同行 2 次）</div>
+        </div>
+      </div>
+      <div class="q-card" style="margin-top:10px;background:#fffaf0;border-color:#ffe5b4;">
+        <div style="font-size:12px;font-weight:700;color:#c77b06;margin-bottom:4px;">本次上钟核心提醒</div>
+        <div style="font-size:12.5px;color:#3f5270;line-height:1.55;">1. 进房前先调高空调 1°C 并开启暖床；<br/>2. 热石务必手腕内侧试温（50–55°C）后再上背；<br/>3. 严禁按压腰椎，右肩胛可多停留 5 分钟。</div>
+      </div>
+    `;
+  } else if (tab === 'pref') {
+    content = `
+      <div class="q-card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px;">详细服务偏好（同步自门店工作台）</div>
+        <div class="portrait-grid" style="gap:12px;">
+          <div class="portrait-item"><small>受力偏好</small><strong>偏轻 · 肩颈中轻</strong></div>
+          <div class="portrait-item"><small>偏好精油</small><strong>桂语山茶（淡花香）</strong></div>
+          <div class="portrait-item"><small>加强部位</small><strong style="color:#194fcc;">肩颈、右肩胛、手臂</strong></div>
+          <div class="portrait-item"><small>避免部位</small><strong style="color:#d93025;">腰椎（严禁按压）</strong></div>
+          <div class="portrait-item"><small>环境与沟通</small><strong>怕冷 · 喜欢安静少聊天</strong></div>
+          <div class="portrait-item"><small>冥想需求</small><strong>开场 3 分钟深呼吸引导</strong></div>
+        </div>
+      </div>
+    `;
+  } else if (tab === 'history') {
+    content = `
+      <div class="q-card"><div style="font-size:13.5px;font-weight:700;">2026-11-28 · 杭州城西银泰店</div><div style="font-size:12.5px;color:var(--text-2);margin-top:4px;">桂语山茶热石舒缓 · 90分钟 · 芳疗师：天天（点钟）</div><div style="font-size:12px;color:#194fcc;margin-top:4px;">用油：桂语山茶 · 备注：热石温度反馈很舒适</div></div>
+      <div class="q-card"><div style="font-size:13.5px;font-weight:700;">2026-11-07 · 杭州城西银泰店</div><div style="font-size:12.5px;color:var(--text-2);margin-top:4px;">植物香气舒压 SPA · 90分钟 · 芳疗师：贝贝</div><div style="font-size:12px;color:#194fcc;margin-top:4px;">用油：大地摇篮曲 · 备注：提醒肩颈可略加重</div></div>
+      <div class="q-card"><div style="font-size:13.5px;font-weight:700;">2026-10-19 · 杭州宝龙城店</div><div style="font-size:12.5px;color:var(--text-2);margin-top:4px;">肩颈深度释压调理 · 60分钟 · 芳疗师：林青</div></div>
+    `;
+  } else if (tab === 'feedback') {
+    content = `
+      <div class="q-card"><div style="display:flex;justify-content:space-between;"><strong style="font-size:13.5px;">2026-11-28 门店评价</strong><span class="chip chip-success">5.0 分</span></div><div style="font-size:12.5px;color:var(--text-2);margin-top:6px;line-height:1.5;">“房间提前开了暖风很贴心，热石温度刚刚好，全程很安静放松，完全没有推销。”</div></div>
+      <div class="q-card"><div style="display:flex;justify-content:space-between;"><strong style="font-size:13.5px;">2026-11-08 客服回访</strong><span class="chip chip-theme">满意</span></div><div style="font-size:12.5px;color:var(--text-2);margin-top:6px;line-height:1.5;">反馈下次希望继续保持轻柔力度，并避开腰部旧伤区域。</div></div>
+    `;
+  } else {
+    content = `
+      <div class="q-card"><div style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:14px;">陈女士</strong><div style="font-size:12px;color:var(--text-2);margin-top:3px;">关系：闺蜜 · 最近同行：2026-11-28（城西银泰店）</div></div><span class="chip chip-theme">同行 2 次</span></div></div>
+    `;
+  }
+
+  openOverlay('客户画像', `
+    <div class="glass-card" style="padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--text);">林女士 <span style="font-size:12px;font-weight:500;color:var(--text-3);margin-left:4px;">152****9890</span></div>
+        <div style="font-size:11.5px;color:var(--text-2);margin-top:3px;">老客 · 到店 5 次 · 本次：桂语山茶热石 90 分钟</div>
+      </div>
+      <span class="chip chip-warn">细节敏感</span>
+    </div>
+    <div class="cp-tabs">
+      ${tabs.map(t => `<button class="cp-tab ${tab===t.id?'active':''}" onclick="openCustomerPortrait('${t.id}')">${t.label}</button>`).join('')}
+    </div>
+    ${content}
   `);
 }
 
