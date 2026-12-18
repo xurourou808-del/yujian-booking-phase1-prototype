@@ -274,11 +274,11 @@
       <div class="menu-item" data-page="exams" onclick="nav('exams')">
         考试配置 <span class="menu-badge" id="cnt-exams">4</span>
       </div>
+      <div class="menu-item" data-page="tasks" onclick="nav('tasks')">
+        派发与成绩追踪
+      </div>
       <div class="menu-item" data-page="rules" onclick="nav('rules')">
         规则配置 <span class="menu-badge ext">一期</span>
-      </div>
-      <div class="menu-item" data-page="tasks" onclick="nav('tasks')">
-        任务与成绩追踪
       </div>
 
       <div class="menu-group-title">配套触达与文化（分批）</div>
@@ -287,9 +287,6 @@
       </div>
       <div class="menu-item" data-page="briefings" onclick="nav('briefings')">
         手艺人短报 <span class="menu-badge">文化</span>
-      </div>
-      <div class="menu-item" data-page="articles" onclick="nav('articles')">
-        图文稿件（MD导入）
       </div>
 
       <div class="menu-group-title">二期衔接（已拆期）</div>
@@ -1040,54 +1037,203 @@ function renderVideos() {
   return `
     <div class="page-header">
       <div>
-        <div class="page-title">短视频课程库</div>
-        <div class="page-desc">面向隅间全员的 5–10 分钟碎片化专业课（按 9 大正式分类组织，按角色精准分发至芳疗师端 / 主理人端 / 前台端 / 总部）</div>
+        <div class="page-title">课程配置（6 因子统一课程库）</div>
+        <div class="page-desc">纯内容资产层：课程本身不写死「必学/截止日」，由「基础元数据 + 1~N课时 + 3素材槽（视频/文稿/PPT）+ 可见岗位 + 随堂测验 + 更新通知」6 因子灵活组合。</div>
       </div>
-      <button class="btn btn-primary" onclick="openNewVideoModal()">+ 新建短视频课程</button>
+      <button class="btn btn-primary" onclick="openCourseFactorDrawer(null)">+ 新建课程（6 因子配置）</button>
+    </div>
+    <div class="notice-bar">
+      <span><strong>3 层解耦说明：</strong>课程库只管内容本身（支持多课时 + 自由组合视频/Markdown文稿/PPT，已取消独立文章库）；岗前必学、在职限时、定向复训统一在「派发与成绩追踪」里按需勾选课程与考卷组合下发。</span>
     </div>
     <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-label">已上架短视频</div><div class="kpi-val">${state.videos.filter(v=>v.status==='已上架').length}</div><div class="kpi-sub">覆盖 9 大正式分类</div></div>
-      <div class="kpi-card"><div class="kpi-label">指派必学课程</div><div class="kpi-val">${state.videos.filter(v=>v.mode==='指派必学').length}</div><div class="kpi-sub">含乐刻首批课考内容</div></div>
-      <div class="kpi-card"><div class="kpi-label">自由选学课程</div><div class="kpi-val">${state.videos.filter(v=>v.mode==='自由选学').length}</div><div class="kpi-sub">员工按弱项自助刷课</div></div>
-      <div class="kpi-card"><div class="kpi-label">累计观看人次</div><div class="kpi-val">${state.videos.reduce((s,v)=>s+v.views,0)}</div><div class="kpi-sub">多端学习数据统一汇总</div></div>
+      <div class="kpi-card"><div class="kpi-label">已上架课程</div><div class="kpi-val">${state.videos.filter(v=>v.status==='已上架').length}</div><div class="kpi-sub">覆盖 9 大分类 · 自动14天打新标</div></div>
+      <div class="kpi-card"><div class="kpi-label">多载体融合课</div><div class="kpi-val">${state.videos.length - 1}</div><div class="kpi-sub">同时挂载视频 + 文稿 / PPT</div></div>
+      <div class="kpi-card"><div class="kpi-label">关联随堂测验</div><div class="kpi-val">${state.videos.filter(v=>v.mode==='指派必学').length}</div><div class="kpi-sub">支持纯学习或学完顺手自测</div></div>
+      <div class="kpi-card"><div class="kpi-label">累计学习人次</div><div class="kpi-val">${state.videos.reduce((s,v)=>s+v.views,0)}</div><div class="kpi-sub">静默小修保留已学完状态</div></div>
     </div>
     <div class="card">
       ${renderCatBar()}
       <div class="filter-bar">
-        <input class="input" style="width:240px;" placeholder="搜索课程标题..." value="${escapeHtml(state.keyword)}" oninput="state.keyword=this.value;render()" />
+        <input class="input" style="width:240px;" placeholder="搜索课程标题 / 讲师..." value="${escapeHtml(state.keyword)}" oninput="state.keyword=this.value;render()" />
         <select class="select" onchange="state.roleFilter=this.value;render()">
           <option ${state.roleFilter==='全部角色'?'selected':''}>全部角色</option>
           ${ROLES.map(r=>`<option ${state.roleFilter===r?'selected':''}>${r}</option>`).join('')}
         </select>
-        <span style="margin-left:auto;color:var(--text-3);font-size:12.5px;">共 ${list.length} 条课程</span>
+        <span style="margin-left:auto;color:var(--text-3);font-size:12.5px;">共 ${list.length} 门课程</span>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>课程标题</th><th>课程分类</th><th>适用角色（移动端按角色展示）</th><th>时长</th><th>学习方式</th><th>状态</th><th>观看</th><th>操作</th></tr></thead>
+          <thead><tr><th>课程名称与课时/素材槽</th><th>9 大分类</th><th>可见岗位</th><th>课考衔接</th><th>版本与状态</th><th>操作</th></tr></thead>
           <tbody>
-            ${list.map(v => `
+            ${list.map((v, i) => {
+              const lessonCnt = v.lessons ? v.lessons.length : (i < 2 ? 3 : 1);
+              const ver = v.version || (i === 0 ? 'v1.2' : 'v1.0');
+              const linkedExam = v.linkedExam || (v.mode === '指派必学' ? '随堂测验' : '纯学习');
+              return `
               <tr>
                 <td>
                   <div style="font-weight:600;color:var(--text);">${escapeHtml(v.title)}</div>
-                  <div style="font-size:12px;color:var(--text-3);margin-top:2px;">来源：${escapeHtml(v.source)} · 更新 ${v.updatedAt}</div>
+                  <div style="font-size:12px;color:var(--text-3);margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="tag tag-gray">${lessonCnt} 课时</span>
+                    <span class="tag tag-info">视频 ${v.duration}</span>
+                    <span class="tag tag-primary">文稿 MD</span>
+                    ${i < 3 ? '<span class="tag tag-purple">PPT 讲义</span>' : ''}
+                    <span>· ${escapeHtml(v.source)}</span>
+                  </div>
                 </td>
                 <td><span class="tag tag-primary">${escapeHtml(v.category)}</span></td>
                 <td>${roleTags(v.roles)}</td>
-                <td style="white-space:nowrap;">${v.duration}</td>
-                <td><span class="tag ${v.mode==='指派必学'?'tag-warning':'tag-info'}">${v.mode}</span></td>
-                <td><span class="tag ${v.status==='已上架'?'tag-success':'tag-gray'}">${v.status}</span></td>
-                <td>${v.views}</td>
+                <td><span class="tag ${linkedExam==='纯学习'?'tag-gray':'tag-info'}">${escapeHtml(linkedExam)}</span></td>
+                <td>
+                  <span class="tag ${v.status==='已上架'?'tag-success':'tag-gray'}">${v.status}</span>
+                  <div style="font-size:11.5px;color:var(--text-3);margin-top:2px;">${ver} · ${v.updatedAt}</div>
+                </td>
                 <td style="white-space:nowrap;">
-                  <button class="btn-link" onclick="previewVideo('${v.id}')">预览</button>
+                  <button class="btn-link" onclick="openCourseFactorDrawer('${v.id}')">6因子编辑</button>
                   <button class="btn-link" onclick="toggleVideoStatus('${v.id}')">${v.status==='已上架'?'下架':'上架'}</button>
                 </td>
               </tr>
-            `).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--text-3);padding:28px;">该筛选条件下暂无课程</td></tr>`}
+            `;}).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:28px;">该筛选条件下暂无课程</td></tr>`}
           </tbody>
         </table>
       </div>
     </div>
   `;
+}
+
+let _editingLessons = [];
+function openCourseFactorDrawer(id) {
+  const v = id ? state.videos.find(x => x.id === id) : null;
+  _editingLessons = v && v.lessons ? JSON.parse(JSON.stringify(v.lessons)) : [
+    { name: '1. 核心原理与适用场景拆解', hasVideo: true, videoFile: 'hotstone_01.mp4 (03:10)', hasMd: true, mdText: '## 核心要点\n- 温度控制红线：50–55°C 手腕内侧试温', hasPpt: true, pptFile: '热石标准讲义.pdf (8页)' },
+    { name: '2. 标准试温与防烫伤红线示范', hasVideo: true, videoFile: 'hotstone_02.mp4 (05:35)', hasMd: true, mdText: '## 沟通话术\n- 先问体感温度，再缓慢落背', hasPpt: false, pptFile: '' }
+  ];
+  window._editingCourseId = id;
+  renderCourseFactorDrawerBody(v);
+}
+
+function renderCourseFactorDrawerBody(v) {
+  const isNew = !v;
+  const title = v ? v.title : '';
+  const cat = v ? v.category : CATEGORIES[0];
+  const source = v ? v.source : '乐刻教研老师录制';
+  const roles = v ? v.roles : ['芳疗师', '主理人（技师长）'];
+  openDrawer(isNew ? '新建课程（6 因子模块化配置）' : `编辑课程配置 · ${v.id}`, `
+    <div class="card" style="background:#faf8f6;">
+      <div class="card-title"><span>因子 1 · 基础元数据（课程身份卡）</span><span class="tag tag-primary">一期必填</span></div>
+      <div class="form-row"><label class="form-label">课程标题 *</label><input id="cf-title" class="input" style="width:100%;" value="${escapeHtml(title)}" placeholder="例如：新品热石温养原理、试温标准与话术" /></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-row"><label class="form-label">所属 9 大分类 *（移动端自动映射4字）</label><select id="cf-cat" class="select" style="width:100%;">${CATEGORIES.map(c=>`<option ${c===cat?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="form-row"><label class="form-label">讲师 / 内容来源</label><input id="cf-source" class="input" style="width:100%;" value="${escapeHtml(source)}" /></div>
+      </div>
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+        <label class="check-item"><input type="checkbox" checked /> 上架 14 天内自动打「新」标（到期自动摘标）</label>
+        <label class="check-item"><input type="checkbox" /> 标记为「进阶课程」</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>因子 2 & 3 · 课时结构 + 3 素材槽（视频 / 文稿 / PPT 至少填 1 槽）</span>
+        <button class="btn btn-sm" onclick="addEditingLesson()">+ 添加课时</button>
+      </div>
+      <div class="form-hint" style="margin-bottom:10px;">单节短课只留 1 个课时（前台自动隐藏目录）；多节系列课点「+ 添加课时」自动出现横向目录。</div>
+      ${_editingLessons.map((ls, idx) => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;background:#fcfbfa;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <input class="input" style="flex:1;font-weight:600;" value="${escapeHtml(ls.name)}" onchange="_editingLessons[${idx}].name=this.value" />
+            ${_editingLessons.length > 1 ? `<button class="btn-link danger" onclick="_editingLessons.splice(${idx},1);renderCourseFactorDrawerBody(window._editingCourseId?state.videos.find(x=>x.id===window._editingCourseId):null)">删除</button>` : ''}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12.5px;">
+            <div style="border:1px dashed ${ls.hasVideo?'var(--info)':'var(--border)'};border-radius:6px;padding:8px;background:${ls.hasVideo?'var(--info-bg)':'#fff'};">
+              <div style="font-weight:600;margin-bottom:4px;">① 视频槽（选填）</div>
+              <div style="color:var(--text-2);">${ls.hasVideo ? escapeHtml(ls.videoFile) : '未上传 · 点击上传 MP4'}</div>
+            </div>
+            <div style="border:1px dashed ${ls.hasMd?'var(--primary)':'var(--border)'};border-radius:6px;padding:8px;background:${ls.hasMd?'var(--primary-bg)':'#fff'};">
+              <div style="font-weight:600;margin-bottom:4px;">② 文稿槽（MD 导入）</div>
+              <div style="color:var(--text-2);">${ls.hasMd ? '已配置 Markdown 文稿' : '未填写 · 支持在线编辑'}</div>
+            </div>
+            <div style="border:1px dashed ${ls.hasPpt?'var(--purple)':'var(--border)'};border-radius:6px;padding:8px;background:${ls.hasPpt?'var(--purple-bg)':'#fff'};">
+              <div style="font-weight:600;margin-bottom:4px;">③ PPT 讲义槽（选填）</div>
+              <div style="color:var(--text-2);">${ls.hasPpt ? escapeHtml(ls.pptFile) : '未上传 · 支持 PDF/图片'}</div>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card" style="background:#faf8f6;">
+      <div class="card-title"><span>因子 4 & 5 · 可见范围、上架与课考衔接</span></div>
+      <div class="form-row">
+        <label class="form-label">可见岗位（勾选后员工可在「全部课程」自由浏览）*</label>
+        <div class="check-group">${ROLES.slice(0,3).map(r=>`<label class="check-item"><input type="checkbox" name="cf-role" value="${r}" ${roles.includes(r)?'checked':''}/> ${r}</label>`).join('')}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-row">
+          <label class="form-label">关联随堂自测考卷（可选）</label>
+          <select id="cf-exam" class="select" style="width:100%;">
+            <option value="纯学习">纯学习（不挂考卷）</option>
+            ${state.papers.map(p=>`<option value="随堂测验">${escapeHtml(p.title)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="form-label">完课判定口径</label>
+          <select class="select" style="width:100%;">
+            <option>视频播完 ≥80% 或点击「标记已学完」</option>
+            <option>点击「标记已学完」即可</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:var(--primary-border);background:#fffaf5;">
+      <div class="card-title"><span>因子 6 · 内容更新与通知策略（高频更新专用）</span><span class="tag tag-warning">防打扰 / 强触达</span></div>
+      <div class="check-group" style="flex-direction:column;gap:8px;">
+        <label class="check-item"><input type="radio" name="cf-upd" value="silent" checked /> <strong>静默小修</strong>（改错字/微调 PPT）：直接更新，保留老员工「已学完」状态，不发公告</label>
+        <label class="check-item"><input type="radio" name="cf-upd" value="major" /> <strong>重要更新</strong>（手法/红线调整）：版本号自动 +0.1，记录更新说明，并<strong>一键同步发培训公告</strong></label>
+      </div>
+      <input id="cf-note" class="input" style="width:100%;margin-top:8px;" placeholder="选填更新说明，例如：v1.3 更新热石手腕试温标准至 50–55°C" />
+    </div>
+  `, `
+    <button class="btn" onclick="closeDrawer()">取消</button>
+    <button class="btn btn-primary" onclick="saveCourseFactorDrawer()">保存课程配置</button>
+  `);
+}
+
+function addEditingLesson() {
+  _editingLessons.push({ name: `${_editingLessons.length + 1}. 新增课时标题`, hasVideo: false, videoFile: '', hasMd: true, mdText: '## 课时要点', hasPpt: false, pptFile: '' });
+  renderCourseFactorDrawerBody(window._editingCourseId ? state.videos.find(x => x.id === window._editingCourseId) : null);
+}
+
+function saveCourseFactorDrawer() {
+  const title = document.getElementById('cf-title').value.trim();
+  const cat = document.getElementById('cf-cat').value;
+  const source = document.getElementById('cf-source').value.trim() || '隅间教研沉淀';
+  const roles = [...document.querySelectorAll('input[name="cf-role"]:checked')].map(x => x.value);
+  const linkedExam = document.getElementById('cf-exam').value;
+  const updMode = document.querySelector('input[name="cf-upd"]:checked')?.value || 'silent';
+  if (!title) return showToast('请输入课程标题');
+  if (!roles.length) return showToast('请至少勾选一个可见岗位');
+  if (window._editingCourseId) {
+    const v = state.videos.find(x => x.id === window._editingCourseId);
+    if (v) {
+      v.title = title; v.category = cat; v.source = source; v.roles = roles;
+      v.lessons = JSON.parse(JSON.stringify(_editingLessons));
+      v.linkedExam = linkedExam;
+      v.version = updMode === 'major' ? 'v1.3' : (v.version || 'v1.0');
+      v.updatedAt = '2026-12-18';
+    }
+  } else {
+    state.videos.unshift({
+      id: 'V0' + (state.videos.length + 1), title, category: cat, roles, duration: '06:30',
+      mode: linkedExam === '纯学习' ? '自由选学' : '指派必学', source, status: '已上架', views: 0,
+      updatedAt: '2026-12-18', lessons: JSON.parse(JSON.stringify(_editingLessons)), linkedExam, version: 'v1.0',
+      summary: '通过 6 因子课程配置新建的统一课程。'
+    });
+  }
+  closeDrawer();
+  showToast(updMode === 'major' ? '课程已重要更新并同步推送培训公告' : '课程配置已保存（静默更新）');
+  render();
 }
 
 function renderExams() {
