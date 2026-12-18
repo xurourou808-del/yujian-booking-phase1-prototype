@@ -137,6 +137,36 @@
     box-shadow: var(--card-shadow); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
   }
 
+  /* Service Guest Portrait Card (Artisan 2.0 Light-Blue Glass Style) */
+  .guest-hero {
+    position: relative; margin-top: 6px; margin-bottom: 14px; border-radius: 20px;
+    border: 1.5px solid rgba(255, 255, 255, 0.94);
+    background: #cfe6ff url('./assets/learning-card-bg.png') center / cover no-repeat;
+    box-shadow: 0 10px 28px rgba(38, 92, 175, 0.14); padding: 14px 14px 13px;
+  }
+  .guest-hero-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .guest-status-pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
+    color: #fff; background: linear-gradient(90deg, #2869db 0%, #2556d1 100%);
+    padding: 4px 10px; border-radius: 12px;
+  }
+  .guest-room-tag { font-size: 12px; font-weight: 600; color: #194fcc; background: rgba(255,255,255,0.78); padding: 3px 9px; border-radius: 10px; }
+  .guest-main-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .guest-name { font-size: 20px; font-weight: 700; color: #0e1831; }
+  .guest-tag-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .guest-service-line { font-size: 13px; font-weight: 600; color: #2b3f63; margin-bottom: 11px; }
+  .guest-portrait-box {
+    background: rgba(248, 252, 255, 0.92); border: 1px solid rgba(255, 255, 255, 0.98);
+    border-radius: 14px; padding: 11px 12px; backdrop-filter: blur(12px);
+  }
+  .portrait-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .portrait-item small { display: block; font-size: 11px; color: #6d7d96; margin-bottom: 2px; }
+  .portrait-item strong { display: block; font-size: 13px; font-weight: 700; color: #0e1831; }
+  .portrait-note {
+    margin-top: 9px; padding-top: 8px; border-top: 1px dashed rgba(25, 79, 204, 0.14);
+    font-size: 12px; color: #3f5270; line-height: 1.5;
+  }
+
   /* Artisan Hero */
   .artisan-hero {
     position: relative; margin-top: 16px; margin-bottom: 14px; border-radius: 20px;
@@ -504,8 +534,9 @@ const CATEGORY_GROUPS = [
 ];
 
 const SCENES = [
+  { key: 'ongoing_assigned', label: '待上钟(顾客画像)' },
+  { key: 'ongoing', label: '空闲等钟' },
   { key: 'onboarding', label: '入职前期' },
-  { key: 'ongoing', label: '在职学习' },
   { key: 'retrain', label: '复训中' }
 ];
 
@@ -638,8 +669,8 @@ const DATA = {
 
 const appState = {
   roleKey: 'artisan',
-  sceneKey: 'ongoing',
-  activeTab: 'growth',
+  sceneKey: 'ongoing_assigned',
+  activeTab: 'artisanHome',
   courseCat: '全部',
   courseKind: 'videos', // videos | articles
   courseKeyword: '',
@@ -763,7 +794,7 @@ function renderSwitchers() {
 
 function switchRole(key) {
   appState.roleKey = key;
-  appState.activeTab = 'growth';
+  appState.activeTab = key === 'artisan' ? 'artisanHome' : 'growth';
   appState.courseCat = '全部';
   document.getElementById('phone-root').setAttribute('data-theme', key);
   closeOverlay(); closeReel(); renderAll();
@@ -811,12 +842,14 @@ function renderAll() {
   else scroll.innerHTML = renderHostContextPage(appState.activeTab);
 }
 
-/* 芳疗师端首页 */
+/* 芳疗师端首页：3 层清晰定位（① 当下服务态/顾客画像 → ② 培训与复训强提醒 → ③ 手艺人短报），零课程列表重复 */
 function renderArtisanHomePage() {
   const sc = appState.sceneKey;
   const topStory = DATA.briefings[0];
+  const roleName = currentRole().roleName;
+  const pendingExamCount = DATA.exams.filter(e => e.roles.includes(roleName) && !appState.examScores[e.id]?.passed).length;
 
-  let heroTitle = '理论题库与必学', heroSub = `待完成 2 项 · 上一次得分 ${appState.lastScore} 分`, heroBtn = '继续学习', heroBtnCls = 'btn-cta';
+  let topHeroHtml = '';
   let noticeHtml = `
     <div class="glass-card notice-card" onclick="openAnnouncement('AN01')">
       <div style="min-width:0;flex:1;">
@@ -827,10 +860,52 @@ function renderArtisanHomePage() {
     </div>
   `;
 
-  if (sc === 'onboarding') {
+  if (sc === 'ongoing_assigned') {
+    topHeroHtml = `
+      <section class="guest-hero">
+        <div class="guest-hero-head">
+          <span class="guest-status-pill">● 即将服务 · 14:30 上钟</span>
+          <span class="guest-room-tag">302 房</span>
+        </div>
+        <div class="guest-main-row">
+          <div class="guest-name">林女士</div>
+          <div class="guest-tag-row">
+            <span class="chip chip-theme">老客 · 第 5 次</span>
+            <span class="chip chip-warn">细节敏感</span>
+          </div>
+        </div>
+        <div class="guest-service-line">桂语山茶热石舒缓 · 90 分钟</div>
+        <div class="guest-portrait-box">
+          <div class="portrait-grid">
+            <div class="portrait-item"><small>受力偏好</small><strong>偏重（肩颈可加重）</strong></div>
+            <div class="portrait-item"><small>重点部位</small><strong>右肩颈、上背部</strong></div>
+            <div class="portrait-item"><small>避开与禁忌</small><strong>避开颈前 · 怕痒</strong></div>
+            <div class="portrait-item"><small>偏好精油</small><strong>桂语山茶（淡花香）</strong></div>
+          </div>
+          <div class="portrait-note">服务提示：习惯房间偏暖，进房前先调高空调 1°C；上次特别表扬热石温度温润舒适。</div>
+        </div>
+      </section>
+    `;
+  } else if (sc === 'onboarding') {
     const onDone = (appState.watchedVideos.has('V_ON1')?1:0) + (appState.watchedVideos.has('V_ON2')?1:0);
-    heroTitle = '岗前必修课';
-    heroSub = `已完成 ${onDone}/2 节 · 测验${appState.examScores['E_ON1']?.passed ? '已通过' : '待完成'}`;
+    topHeroHtml = `
+      <section class="artisan-hero">
+        <div class="artisan-hero-top">
+          <img class="artisan-char" src="./assets/learning-character.png" alt="芳疗师形象" />
+          <div class="artisan-greeting">
+            <strong>天天，下午好</strong>
+            <span>欢迎加入隅间</span>
+          </div>
+        </div>
+        <div class="artisan-hero-inner">
+          <div>
+            <h2>岗前必修课</h2>
+            <p>已完成 ${onDone}/2 节 · 测验${appState.examScores['E_ON1']?.passed ? '已通过' : '待完成'}</p>
+          </div>
+          <button class="btn-cta" onclick="switchTab('growth')">继续学习</button>
+        </div>
+      </section>
+    `;
     noticeHtml = `
       <div class="glass-card notice-card" onclick="switchTab('growth')">
         <div style="min-width:0;flex:1;">
@@ -842,10 +917,24 @@ function renderArtisanHomePage() {
     `;
   } else if (sc === 'retrain') {
     const retPassed = appState.examScores['E_RETRAIN']?.passed;
-    heroTitle = retPassed ? '线上复训已完成' : '复训待完成';
-    heroSub = retPassed ? '请按时参加 12 月 20 日线下复训' : '力度沟通纠偏课 · 截止 12 月 20 日';
-    heroBtn = retPassed ? '看记录' : '去复训';
-    heroBtnCls = retPassed ? 'btn-cta' : 'btn-cta danger';
+    topHeroHtml = `
+      <section class="artisan-hero">
+        <div class="artisan-hero-top">
+          <img class="artisan-char" src="./assets/learning-character.png" alt="芳疗师形象" />
+          <div class="artisan-greeting">
+            <strong>天天，下午好</strong>
+            <span>预计 16:30 排到 · 前面 1 位</span>
+          </div>
+        </div>
+        <div class="artisan-hero-inner">
+          <div>
+            <h2>${retPassed ? '线上复训已完成' : '复训待完成'}</h2>
+            <p>${retPassed ? '请按时参加 12 月 20 日线下复训' : '力度沟通纠偏课 · 截止 12 月 20 日'}</p>
+          </div>
+          <button class="${retPassed ? 'btn-cta' : 'btn-cta danger'}" onclick="switchTab('growth')">${retPassed ? '看记录' : '去复训'}</button>
+        </div>
+      </section>
+    `;
     noticeHtml = `
       <div class="glass-card notice-card retrain-alert" onclick="openAnnouncement('AN_RETRAIN')">
         <div style="min-width:0;flex:1;">
@@ -855,46 +944,30 @@ function renderArtisanHomePage() {
         <button class="btn-soft danger" onclick="event.stopPropagation();openAnnouncement('AN_RETRAIN')">查看</button>
       </div>
     `;
+  } else {
+    topHeroHtml = `
+      <section class="artisan-hero">
+        <div class="artisan-hero-top">
+          <img class="artisan-char" src="./assets/learning-character.png" alt="芳疗师形象" />
+          <div class="artisan-greeting">
+            <strong>天天，下午好</strong>
+            <span>预计 16:30 排到 · 前面 1 位</span>
+          </div>
+        </div>
+        <div class="artisan-hero-inner">
+          <div>
+            <h2>等钟空档 · 能力成长</h2>
+            <p>${pendingExamCount ? `当前有 ${pendingExamCount} 场测验待完成` : '全部测验已通过，去逛逛进阶课'}</p>
+          </div>
+          <button class="btn-cta" onclick="switchTab('growth')">去学习</button>
+        </div>
+      </section>
+    `;
   }
 
   return `
-    <section class="artisan-hero">
-      <div class="artisan-hero-top">
-        <img class="artisan-char" src="./assets/learning-character.png" alt="芳疗师形象" />
-        <div class="artisan-greeting">
-          <strong>天天，下午好</strong>
-          <span>${sc==='onboarding'?'欢迎加入隅间':'又是美好的一天'}</span>
-        </div>
-      </div>
-      <div class="artisan-hero-inner">
-        <div>
-          <h2>${heroTitle}</h2>
-          <p>${heroSub}</p>
-        </div>
-        <button class="${heroBtnCls}" onclick="switchTab('growth')">${heroBtn}</button>
-      </div>
-    </section>
-
+    ${topHeroHtml}
     ${noticeHtml}
-
-    <div class="sec-head">
-      <h2>最新上新</h2>
-      <button class="sec-link" onclick="openCourseLibrary()">全部课程 ›</button>
-    </div>
-    <div class="glass-card learn-card" onclick="openReelByVideoId('V02')">
-      <div class="learn-thumb"><span class="play">▶</span><span class="dur">08:45</span></div>
-      <div class="learn-body">
-        <div class="learn-title">新品热石温养原理、试温标准与话术</div>
-        <div class="learn-meta"><span class="chip chip-new">上新</span><span>项目交付</span>${getCourseStatusChip(DATA.videos[0])}</div>
-      </div>
-    </div>
-    <div class="glass-card learn-card" onclick="openReelByVideoId('V_ADV1')">
-      <div class="learn-thumb"><span class="play">▶</span><span class="dur">09:40</span></div>
-      <div class="learn-body">
-        <div class="learn-title">深层筋膜释放与慢沉节奏控制</div>
-        <div class="learn-meta"><span class="chip chip-purple">进阶</span><span>部位技术</span>${getCourseStatusChip(DATA.videos[1])}</div>
-      </div>
-    </div>
 
     <div class="sec-head">
       <h2>手艺人短报</h2>
