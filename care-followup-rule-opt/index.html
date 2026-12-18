@@ -1031,7 +1031,7 @@
             <label>触发原因</label>
             <select id="padReason" class="select" onchange="renderPad()">
               <option value="">全部原因</option>
-              <option value="MISSED">漏访补访（12:00前）</option>
+              <option value="MISSED">漏访补访</option>
               <option value="NEW_BRAND">品牌新客</option>
               <option value="OLD_REGULAR">常规老客</option>
             </select>
@@ -1235,17 +1235,9 @@
           <input type="checkbox" id="cfgMissed" checked onchange="previewRuleImpact()" />
           <div>
             <div class="rule-card-title">前一日未完成满意度回访的顾客</div>
-            <div class="rule-card-desc">不区分新老客，提交时同步补齐满意度结果</div>
+            <div class="rule-card-desc">不区分新老客，次日内完成，提交时同步补齐满意度结果</div>
           </div>
         </label>
-        <div class="rule-sub-config">
-          <span>完成截止时间：次日</span>
-          <select id="cfgDeadline" class="select" style="min-width:96px;height:28px;" onchange="previewRuleImpact()">
-            <option value="12:00" selected>12:00 前</option>
-            <option value="14:00">14:00 前</option>
-            <option value="18:00">18:00 前</option>
-          </select>
-        </div>
       </div>
 
       <div class="rule-card checked" id="rcNewBrand">
@@ -1311,7 +1303,7 @@
     { taskId: 104, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '吴景行', phone: '18668103391', profile: '已完善', taskType: 'SATISFACTION', reasons: [], companion: '单人', room: '105 见山', project: '头疗减压焕活 60分钟', serviceTime: '12-18 10:00-11:00', artisan: '微光', deadline: '12-18 离店前', status: 'COMPLETED_ON_TIME', result: '满意（9分）', content: '环境安静，下次还来', noContact: false },
 
     // 次日关怀回访（新规则精准命中的 6 条：漏访 + 品牌新客 + 双标签去重）
-    { taskId: 201, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '沈嘉宁', phone: '13605719920', profile: '已完善', taskType: 'CARE', reasons: ['MISSED', 'NEW_BRAND'], companion: '单人', room: '103 松风', project: '隅间定制芳香舒压 90分钟', serviceTime: '12-17 22:00-23:30', artisan: '苏木', deadlineType: 'MISSED', status: 'OVERDUE', result: '', content: '' },
+    { taskId: 201, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '沈嘉宁', phone: '13605719920', profile: '已完善', taskType: 'CARE', reasons: ['MISSED', 'NEW_BRAND'], companion: '单人', room: '103 松风', project: '隅间定制芳香舒压 90分钟', serviceTime: '12-17 22:00-23:30', artisan: '苏木', deadlineType: 'NORMAL', status: 'READY', result: '', content: '' },
     { taskId: 202, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '陆知远', phone: '15868124408', profile: '已完善', taskType: 'CARE', reasons: ['MISSED'], companion: '单人', room: '106 浮岚', project: '肩颈深度理疗 60分钟', serviceTime: '12-17 22:15-23:15', artisan: '青禾', deadlineType: 'MISSED', status: 'READY', result: '', content: '' },
     { taskId: 203, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '许清欢', phone: '18857190312', profile: '已完善', taskType: 'CARE', reasons: ['MISSED'], companion: '双人同行', room: '202 望月', project: '古法经络疏通 90分钟', serviceTime: '12-17 21:40-23:10', artisan: '念安', deadlineType: 'MISSED', status: 'COMPLETED_ON_TIME', result: '满意（9分）· 恢复良好', content: '昨晚走得急没来得及说，今天睡醒肩颈轻松很多' },
     { taskId: 204, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '唐语嫣', phone: '13588451129', profile: '已完善', taskType: 'CARE', reasons: ['NEW_BRAND'], companion: '单人', room: '101 归林', project: '隅间定制芳香舒压 75分钟', serviceTime: '12-17 15:00-16:15', artisan: '微光', deadlineType: 'NORMAL', status: 'READY', result: '', content: '' },
@@ -1521,13 +1513,9 @@
     tbody.innerHTML = filtered.map(t => {
       const st = getStatusMeta(t.status);
       const isDone = isCompleted(t.status);
-      let deadlineHtml = t.deadline || '12-18 23:59 前';
+      let deadlineHtml = t.deadline || '今日 23:59 前';
       if (t.taskType === 'CARE') {
-        if (t.reasons.includes('MISSED')) {
-          deadlineHtml = `<span class="${t.status === 'OVERDUE' ? 'deadline-overdue' : 'deadline-urgent'}">今日 ${ruleConfig.missedDeadline} 前</span>`;
-        } else {
-          deadlineHtml = `<span>今日 23:59 前</span>`;
-        }
+        deadlineHtml = `<span>今日 23:59 前</span>`;
       }
       return `
         <tr>
@@ -1920,7 +1908,7 @@
       { cls: 'metric-expected', label: cmsTab === 'CARE' ? '应关怀回访' : '应满意度回访', val: active.length, desc: '按任务完成期限统计' },
       { cls: 'metric-completed', label: '已完成任务', val: done, desc: `完成率 ${rate}%` },
       { cls: 'metric-overdue', label: '逾期待处理', val: overdue, desc: '超期未完成' },
-      { cls: 'metric-ready', label: cmsTab === 'CARE' ? '含漏访补访任务' : '当日当面完成', val: cmsTab === 'CARE' ? missedCnt : done, desc: cmsTab === 'CARE' ? `${ruleConfig.missedDeadline} 前截止` : '离店前完成' }
+      { cls: 'metric-ready', label: cmsTab === 'CARE' ? '含漏访补访任务' : '当日当面完成', val: cmsTab === 'CARE' ? missedCnt : done, desc: cmsTab === 'CARE' ? '次日内完成' : '离店前完成' }
     ].map(m => `
       <div class="metric-card" style="cursor:default;">
         <span class="metric-label">${m.label}</span>
@@ -1932,7 +1920,7 @@
     // 左图：任务构成
     if (cmsTab === 'CARE') {
       const rows = [
-        { label: `昨日漏访补访（${ruleConfig.missedDeadline}前）`, count: missedCnt, color: '#ff8800' },
+        { label: '昨日漏访补访', count: missedCnt, color: '#ff8800' },
         { label: '品牌新客关怀', count: newCnt, color: '#1677ff' },
         { label: '昨日已访常规老客', count: oldCnt, color: '#9ba8b7' }
       ];
@@ -1999,7 +1987,7 @@
           <td>${t.taskType === 'CARE' ? '关怀回访' : '满意度回访'}${renderReasonTags(t.reasons)}</td>
           <td>${t.project}<span class="sub-text">${t.serviceTime}</span></td>
           <td>${t.artisan}</td>
-          <td>${t.taskType === 'CARE' ? (t.reasons.includes('MISSED') ? `今日 ${ruleConfig.missedDeadline} 前` : '今日 23:59 前') : t.deadline}</td>
+          <td>${t.taskType === 'CARE' ? '今日 23:59 前' : t.deadline}</td>
           <td><span class="status-badge"><span class="status-dot" style="background:${st.color}"></span>${st.text}</span></td>
           <td>${t.result || '—'}</td>
           <td>${t.content || '—'}</td>
@@ -2012,7 +2000,6 @@
   function openRuleDrawer() {
     document.querySelector(`input[name="ruleTiming"][value="${ruleConfig.timing}"]`).checked = true;
     document.getElementById('cfgMissed').checked = ruleConfig.includeMissed;
-    document.getElementById('cfgDeadline').value = ruleConfig.missedDeadline;
     document.getElementById('cfgNewBrand').checked = ruleConfig.includeBrandNew;
     document.getElementById('cfgOldRegular').checked = ruleConfig.includeOldRegular;
     document.getElementById('cfgExcludeNoContact').checked = ruleConfig.excludeNoContact;
@@ -2039,7 +2026,6 @@
   function saveRuleConfig() {
     ruleConfig.timing = document.querySelector('input[name="ruleTiming"]:checked').value;
     ruleConfig.includeMissed = document.getElementById('cfgMissed').checked;
-    ruleConfig.missedDeadline = document.getElementById('cfgDeadline').value;
     ruleConfig.includeBrandNew = document.getElementById('cfgNewBrand').checked;
     ruleConfig.includeOldRegular = document.getElementById('cfgOldRegular').checked;
     ruleConfig.excludeNoContact = document.getElementById('cfgExcludeNoContact').checked;
