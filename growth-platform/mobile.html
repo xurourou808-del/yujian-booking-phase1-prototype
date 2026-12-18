@@ -167,6 +167,33 @@
     font-size: 12px; color: #3f5270; line-height: 1.5;
   }
 
+  .hero-metrics-bar {
+    position: relative; z-index: 2; background: rgba(248, 252, 255, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.98); border-radius: 14px;
+    padding: 11px 8px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
+    backdrop-filter: blur(12px);
+  }
+  .hero-metric { cursor: pointer; position: relative; }
+  .hero-metric + .hero-metric::before {
+    content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: rgba(25, 79, 204, 0.10);
+  }
+  .hero-metric strong { display: block; font-size: 18px; font-weight: 700; color: #0e1831; font-variant-numeric: tabular-nums; }
+  .hero-metric strong em { font-style: normal; font-size: 11px; font-weight: 500; color: #505e75; margin-left: 2px; }
+  .hero-metric span { display: block; font-size: 11px; color: #505e75; margin-top: 2px; }
+
+  .sched-card { padding: 13px 14px; margin-bottom: 13px; }
+  .sched-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+  .sched-shift { font-size: 11.5px; color: var(--theme-color); background: var(--theme-soft-bg); padding: 2px 8px; border-radius: 8px; font-weight: 600; }
+  .sched-slots { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+  .sched-slots::-webkit-scrollbar { display: none; }
+  .sched-slot {
+    min-width: 112px; padding: 8px 10px; border-radius: 11px; flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(25, 79, 204, 0.08);
+  }
+  .sched-slot.soon { border-color: rgba(25, 79, 204, 0.35); background: #f2f7ff; }
+  .sched-slot strong { display: block; font-size: 13px; color: #0e1831; font-variant-numeric: tabular-nums; }
+  .sched-slot span { display: block; font-size: 11.5px; color: #505e75; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
   /* Artisan Hero */
   .artisan-hero {
     position: relative; margin-top: 16px; margin-bottom: 14px; border-radius: 20px;
@@ -843,7 +870,7 @@ function renderAll() {
   else scroll.innerHTML = renderHostContextPage(appState.activeTab);
 }
 
-/* 芳疗师端首页：始终保留顶部 3D 人物情绪问候 + 智能学习/考试栏（有待考优先露待考，无待考自动露推荐课程）+ 即将服务顾客画像 + 通知提醒 + 手艺人短报 */
+/* 芳疗师端首页：1.情绪问候+核心数据 → 2.开钟前30分钟顾客画像提醒 → 3.我的排班与预约 → 4.能力提升专区 → 5.手艺人短报 */
 function renderArtisanHomePage() {
   const sc = appState.sceneKey;
   const topStory = DATA.briefings[0];
@@ -851,46 +878,17 @@ function renderArtisanHomePage() {
   const roleExams = DATA.exams.filter(e => e.roles.includes(roleName));
   const roleVideos = DATA.videos.filter(v => v.roles.includes(roleName));
 
-  // In "ongoing_all_passed" preview scene, simulate 0 pending exams so PM can directly see course fallback!
   const pendingExams = sc === 'ongoing_all_passed'
     ? []
     : roleExams.filter(e => !appState.examScores[e.id]?.passed);
   const nextExam = pendingExams[0];
   const recCourse = roleVideos.find(v => v.id === 'V_ADV1') || roleVideos[0];
 
-  // 1. Top Hero Card (Always keeps 3D character + warm greeting + smart Exam-or-Course inner bar!)
-  let greetSub = '又是美好的一天';
-  let innerTitle = '', innerSub = '', innerBtn = '', innerBtnCls = 'btn-cta', innerAction = '';
-
-  if (sc === 'onboarding') {
-    const onDone = (appState.watchedVideos.has('V_ON1')?1:0) + (appState.watchedVideos.has('V_ON2')?1:0);
-    greetSub = '欢迎加入隅间，开启手艺人之旅';
-    innerTitle = '岗前必修课与测验';
-    innerSub = `已完成 ${onDone}/2 节 · 测验${appState.examScores['E_ON1']?.passed ? '已通过' : '待完成'}`;
-    innerBtn = '继续学习';
-    innerAction = `switchTab('growth')`;
-  } else if (sc === 'retrain') {
-    const retPassed = appState.examScores['E_RETRAIN']?.passed;
-    greetSub = '加油，把细节再打磨得更稳';
-    innerTitle = retPassed ? '线上复训已完成' : '待复训：力度沟通与二次确认';
-    innerSub = retPassed ? '请按时参加 12 月 20 日线下复训' : '截止 12 月 20 日 · 含示范课与测验';
-    innerBtn = retPassed ? '看记录' : '去复训';
-    innerBtnCls = retPassed ? 'btn-cta' : 'btn-cta danger';
-    innerAction = `switchTab('growth')`;
-  } else {
-    greetSub = sc === 'ongoing' ? '预计 16:30 排到 · 又是美好的一天' : '又是美好的一天，祝今天上钟顺心';
-    if (nextExam) {
-      innerTitle = `待考：${nextExam.title}`;
-      innerSub = `共 ${pendingExams.length} 场待考 · 截止 ${nextExam.deadline}`;
-      innerBtn = '去答题';
-      innerAction = `openExam('${nextExam.id}')`;
-    } else {
-      innerTitle = `推荐学习：${recCourse.title}`;
-      innerSub = `全部测验已通过 · ${recCourse.category} · ${recCourse.duration}`;
-      innerBtn = '去学习';
-      innerAction = `openReelByVideoId('${recCourse.id}')`;
-    }
-  }
+  // 1. 顶部情绪价值问候 + 最关心的 3 项核心数据（不在这里硬塞考试！）
+  const isOnboarding = sc === 'onboarding';
+  const greetSub = isOnboarding
+    ? '欢迎加入隅间，祝你在培训期收获满满'
+    : '又是美好的一天，感谢你的每一次用心服务';
 
   const heroHtml = `
     <section class="artisan-hero">
@@ -901,24 +899,30 @@ function renderArtisanHomePage() {
           <span>${greetSub}</span>
         </div>
       </div>
-      <div class="artisan-hero-inner">
-        <div style="min-width:0;flex:1;">
-          <h2 style="font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(innerTitle)}</h2>
-          <p>${escapeHtml(innerSub)}</p>
+      ${isOnboarding ? `
+        <div class="hero-metrics-bar">
+          <div class="hero-metric" onclick="switchTab('growth')"><strong>2<em>天</em></strong><span>已入职</span></div>
+          <div class="hero-metric" onclick="switchTab('growth')"><strong>1/2<em>节</em></strong><span>岗前课程</span></div>
+          <div class="hero-metric" onclick="switchTab('growth')"><strong>待考</strong><span>岗前测验</span></div>
         </div>
-        <button class="${innerBtnCls}" onclick="${innerAction}">${innerBtn}</button>
-      </div>
+      ` : `
+        <div class="hero-metrics-bar">
+          <div class="hero-metric" onclick="openScheduleOverlay()"><strong>4<em>人</em></strong><span>今日预计服务</span></div>
+          <div class="hero-metric" onclick="openScheduleOverlay()"><strong>26<em>人</em></strong><span>本月被预约</span></div>
+          <div class="hero-metric" onclick="openScheduleOverlay()"><strong>14<em>天</em></strong><span>本月已出勤</span></div>
+        </div>
+      `}
     </section>
   `;
 
-  // 2. Upcoming Service Guest Portrait Card (Shown when assigned a guest!)
+  // 2. 即将服务提醒（仅开钟前 30 分钟内展示该客户画像与偏好）
   const guestCardHtml = (sc === 'ongoing_assigned' || sc === 'ongoing_all_passed') ? `
     <section class="glass-card" style="padding:13px 14px;margin-bottom:13px;">
       <div class="guest-hero-head" style="margin-bottom:8px;">
-        <span class="guest-status-pill">● 即将服务 · 14:30 上钟</span>
+        <span class="guest-status-pill">● 25 分钟后上钟 · 14:30</span>
         <span class="guest-room-tag">302 房</span>
       </div>
-      <div class="guest-main-row" style="margin-bottom:6px;">
+      <div class="guest-main-row" style="margin-bottom:5px;">
         <div class="guest-name" style="font-size:18px;">林女士</div>
         <div class="guest-tag-row">
           <span class="chip chip-theme">老客 · 第 5 次</span>
@@ -938,36 +942,101 @@ function renderArtisanHomePage() {
     </section>
   ` : '';
 
-  // 3. Notice Card (Only shown when there is an active alert / announcement)
-  let noticeHtml = '';
+  // 3. 排班与预约展示（在职展示今日班次、被预约场次与查看完整排班入口）
+  const scheduleHtml = !isOnboarding ? `
+    <section class="glass-card sched-card">
+      <div class="sched-head">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <strong style="font-size:15px;color:var(--text);">我的排班与预约</strong>
+          <span class="sched-shift">今日 10:00–21:00</span>
+        </div>
+        <button class="sec-link" onclick="openScheduleOverlay()">完整排班 ›</button>
+      </div>
+      <div class="sched-slots">
+        <div class="sched-slot soon" onclick="openScheduleOverlay()">
+          <strong>14:30</strong>
+          <span>林女士 · 预约</span>
+        </div>
+        <div class="sched-slot" onclick="openScheduleOverlay()">
+          <strong>16:30</strong>
+          <span>张女士 · 预约</span>
+        </div>
+        <div class="sched-slot" onclick="openScheduleOverlay()">
+          <strong>19:00</strong>
+          <span>陈女士 · 预约</span>
+        </div>
+        <div class="sched-slot" onclick="openScheduleOverlay()">
+          <strong>20:30</strong>
+          <span>可预约 / 轮钟</span>
+        </div>
+      </div>
+    </section>
+  ` : '';
+
+  // 4. 能力提升专区（独立模块：复训/岗前/待考优先，无待考则展示可学习课程）
+  let growthZoneHtml = '';
   if (sc === 'retrain') {
-    noticeHtml = `
+    const retPassed = appState.examScores['E_RETRAIN']?.passed;
+    growthZoneHtml = `
+      <div class="sec-head">
+        <h2>能力提升专区</h2>
+        <button class="sec-link" onclick="switchTab('growth')">全部 ›</button>
+      </div>
       <div class="glass-card notice-card retrain-alert" onclick="openAnnouncement('AN_RETRAIN')">
         <div style="min-width:0;flex:1;">
           <div class="notice-label danger">复训通知 <span class="notice-dot"></span></div>
-          <div class="notice-title">12 月 20 日 14:00 · 力度沟通与手法复训</div>
+          <div class="notice-title">力度沟通与二次确认复训（截止 12-20）</div>
+          <div style="font-size:12px;color:var(--text-2);margin-top:3px;">含示范课 + 复训测验 + 12月20日 14:00 线下复训</div>
         </div>
-        <button class="btn-soft danger" onclick="event.stopPropagation();openAnnouncement('AN_RETRAIN')">查看</button>
+        <button class="btn-soft danger" onclick="event.stopPropagation();switchTab('growth')">${retPassed ? '已达标' : '去复训'}</button>
       </div>
     `;
   } else if (sc === 'onboarding') {
-    noticeHtml = `
+    growthZoneHtml = `
+      <div class="sec-head">
+        <h2>能力提升专区</h2>
+        <button class="sec-link" onclick="switchTab('growth')">全部 ›</button>
+      </div>
       <div class="glass-card notice-card" onclick="switchTab('growth')">
         <div style="min-width:0;flex:1;">
-          <div class="notice-label">入职培训 <span class="notice-dot"></span></div>
+          <div class="notice-label">岗前必修 <span class="notice-dot"></span></div>
           <div class="notice-title">下店前请完成岗前课程与理论测验</div>
         </div>
-        <button class="btn-soft">去学习</button>
+        <button class="btn-cta" style="padding:7px 13px;font-size:12.5px;" onclick="event.stopPropagation();switchTab('growth')">去学习</button>
       </div>
     `;
-  } else if (sc !== 'ongoing_all_passed') {
-    noticeHtml = `
-      <div class="glass-card notice-card" onclick="openAnnouncement('AN01')">
-        <div style="min-width:0;flex:1;">
-          <div class="notice-label">培训公告 <span class="notice-dot"></span></div>
-          <div class="notice-title">1 月 25 日前 · 新品热石课考截止</div>
+  } else if (nextExam) {
+    growthZoneHtml = `
+      <div class="sec-head">
+        <h2>能力提升专区</h2>
+        <button class="sec-link" onclick="switchTab('growth')">全部 ›</button>
+      </div>
+      <div class="glass-card" style="padding:13px 14px;margin-bottom:13px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span class="chip chip-warn">待考 ${pendingExams.length} 场</span>
+          <button class="sec-link" style="font-size:12px;" onclick="openAnnouncement('AN01')">查看培训公告 ›</button>
         </div>
-        <button class="btn-soft" onclick="event.stopPropagation();openAnnouncement('AN01')">查看</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;" onclick="openExam('${nextExam.id}')">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:14.5px;font-weight:700;color:var(--text);line-height:1.4;">${escapeHtml(nextExam.title)}</div>
+            <div style="font-size:12px;color:var(--text-2);margin-top:3px;">${nextExam.category} · ${nextExam.questions.length} 题 · 截止 ${nextExam.deadline}</div>
+          </div>
+          <button class="btn-cta" style="padding:7px 14px;font-size:12.5px;" onclick="event.stopPropagation();openExam('${nextExam.id}')">去答题</button>
+        </div>
+      </div>
+    `;
+  } else {
+    growthZoneHtml = `
+      <div class="sec-head">
+        <h2>能力提升专区</h2>
+        <button class="sec-link" onclick="switchTab('growth')">全部 ›</button>
+      </div>
+      <div class="glass-card learn-card" onclick="openReelByVideoId('${recCourse.id}')">
+        <div class="learn-thumb"><span class="play">▶</span><span class="dur">${recCourse.duration}</span></div>
+        <div class="learn-body">
+          <div class="learn-title">${escapeHtml(recCourse.title)}</div>
+          <div class="learn-meta"><span>${recCourse.category}</span><span class="chip chip-purple">推荐学习</span></div>
+        </div>
       </div>
     `;
   }
@@ -975,7 +1044,8 @@ function renderArtisanHomePage() {
   return `
     ${heroHtml}
     ${guestCardHtml}
-    ${noticeHtml}
+    ${scheduleHtml}
+    ${growthZoneHtml}
 
     <div class="sec-head">
       <h2>手艺人短报</h2>
@@ -991,6 +1061,45 @@ function renderArtisanHomePage() {
       </div>
     </div>
   `;
+}
+
+function openScheduleOverlay() {
+  openOverlay('我的排班与预约', `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
+      <div style="background:#fff;border:1px solid #e5edf8;border-radius:12px;padding:11px;text-align:center;">
+        <div style="font-size:19px;font-weight:700;color:var(--theme-color);">26</div>
+        <div style="font-size:11px;color:var(--text-2);margin-top:2px;">本月被预约(人)</div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5edf8;border-radius:12px;padding:11px;text-align:center;">
+        <div style="font-size:19px;font-weight:700;color:var(--text);">14</div>
+        <div style="font-size:11px;color:var(--text-2);margin-top:2px;">本月已出勤(天)</div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5edf8;border-radius:12px;padding:11px;text-align:center;">
+        <div style="font-size:19px;font-weight:700;color:var(--success);">4</div>
+        <div style="font-size:11px;color:var(--text-2);margin-top:2px;">今日预计服务</div>
+      </div>
+    </div>
+    <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:8px;">近期排班</div>
+    <div class="q-card">
+      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #eef2f8;margin-bottom:8px;font-size:13px;"><strong>今天 12月18日（周五）</strong><span style="color:var(--theme-color);font-weight:600;">10:00–21:00 · 3单预约</span></div>
+      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #eef2f8;margin-bottom:8px;font-size:13px;"><span>明天 12月19日（周六）</span><span style="color:var(--text-2);">10:00–21:00 · 4单预约</span></div>
+      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #eef2f8;margin-bottom:8px;font-size:13px;"><span>12月20日（周日）</span><span style="color:var(--text-2);">12:00–22:00 · 2单预约</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;"><span>12月21日（周一）</span><span style="color:var(--success);font-weight:600;">排休</span></div>
+    </div>
+    <div style="font-size:13.5px;font-weight:700;color:var(--text);margin:12px 0 8px;">今日预约明细</div>
+    <div class="q-card">
+      <div style="font-size:13.5px;font-weight:700;">14:30 · 林女士 · 302 房</div>
+      <div style="font-size:12px;color:var(--text-2);margin-top:3px;">桂语山茶热石舒缓 · 90 分钟 · 提前 30 分钟首页展示画像</div>
+    </div>
+    <div class="q-card">
+      <div style="font-size:13.5px;font-weight:700;">16:30 · 张女士</div>
+      <div style="font-size:12px;color:var(--text-2);margin-top:3px;">奥斯汀玫瑰舒缓 SPA · 60 分钟</div>
+    </div>
+    <div class="q-card">
+      <div style="font-size:13.5px;font-weight:700;">19:00 · 陈女士</div>
+      <div style="font-size:12px;color:var(--text-2);margin-top:3px;">肩颈深层释放 · 60 分钟</div>
+    </div>
+  `);
 }
 
 /* 能力成长 Tab 主页：上半区「我的考试（待考情况）」+ 下半区「全部课程（按最新倒序，点击进左侧分类详情页）」 */
