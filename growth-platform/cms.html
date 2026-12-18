@@ -267,26 +267,29 @@
       <div class="menu-item muted" onclick="showToast('现有生产模块：员工管理（芳疗师/前台/编制）')">员工管理</div>
       <div class="menu-item muted" onclick="showToast('现有生产模块：稽查管理')">稽查管理</div>
 
-      <div class="menu-group-title">能力成长平台 1.0 <span style="color:var(--primary)">NEW</span></div>
+      <div class="menu-group-title">能力成长平台 · 一期核心 <span style="color:var(--primary)">P1</span></div>
       <div class="menu-item active" data-page="videos" onclick="nav('videos')">
-        短视频课程库 <span class="menu-badge" id="cnt-videos">7</span>
+        课程配置 <span class="menu-badge" id="cnt-videos">7</span>
       </div>
       <div class="menu-item" data-page="exams" onclick="nav('exams')">
-        线上考题与考卷 <span class="menu-badge" id="cnt-exams">4</span>
+        考试配置 <span class="menu-badge" id="cnt-exams">4</span>
       </div>
-      <div class="menu-item" data-page="articles" onclick="nav('articles')">
-        专业文章库（MD导入）
+      <div class="menu-item" data-page="rules" onclick="nav('rules')">
+        规则配置 <span class="menu-badge ext">一期</span>
       </div>
       <div class="menu-item" data-page="tasks" onclick="nav('tasks')">
-        限时任务与完成追踪
+        任务与成绩追踪
       </div>
 
-      <div class="menu-group-title">消息通知与文化建设</div>
+      <div class="menu-group-title">配套触达与文化（分批）</div>
       <div class="menu-item" data-page="announcements" onclick="nav('announcements')">
         公告管理 <span class="menu-badge ext">扩角色</span>
       </div>
       <div class="menu-item" data-page="briefings" onclick="nav('briefings')">
         手艺人短报 <span class="menu-badge">文化</span>
+      </div>
+      <div class="menu-item" data-page="articles" onclick="nav('articles')">
+        图文稿件（MD导入）
       </div>
 
       <div class="menu-group-title">二期衔接（已拆期）</div>
@@ -342,7 +345,50 @@ const state = {
   catFilter: '全部',
   roleFilter: '全部角色',
   examSubTab: 'papers', // papers | questions
+  ruleSubTab: 'category', // category | exam | trigger | role
   keyword: '',
+  rules: {
+    courseDefaultSort: 'latest',
+    categoryGroups: [
+      { group: '专业理论', items: [
+        { full: '人体专业知识', short: '人体知识', enabled: true, order: 1 },
+        { full: '芳香专业知识', short: '芳香知识', enabled: true, order: 2 }
+      ]},
+      { group: '手法项目', items: [
+        { full: '身体操作技术', short: '身体操作', enabled: true, order: 3 },
+        { full: '分部位专业技术', short: '部位技术', enabled: true, order: 4 },
+        { full: '项目交付技术', short: '项目交付', enabled: true, order: 5 }
+      ]},
+      { group: '服务经营', items: [
+        { full: '用户体验管理', short: '用户体验', enabled: true, order: 6 },
+        { full: '用户需求与沟通', short: '需求沟通', enabled: true, order: 7 },
+        { full: '服务风险管理', short: '服务风控', enabled: true, order: 8 },
+        { full: '用户经营能力', short: '用户经营', enabled: true, order: 9 }
+      ]}
+    ],
+    defaultPassScore: 80,
+    redlinePassScore: 100,
+    maxRetakes: '不限次数',
+    retakeCooldown: '立即重考',
+    scoreStrategy: '取最高分（保留全部历史成绩）',
+    shuffleOptions: true,
+    imageZoom: true,
+    showAnalysisAfterSubmit: true,
+    courseExamMode: '支持纯学 / 学完考 / 独立发题',
+    onboardingAutoAssign: true,
+    onboardingDeadlineDays: 3,
+    onboardingCourses: ['四款核心精油香型与一句话推荐法', '高危客群拒接与妥善安抚红线'],
+    onboardingPaper: '岗前精油知识与服务红线测验',
+    autoSyncNotice: true,
+    retrainDefaultHours: 48,
+    retrainTopPin: true,
+    captainStoreView: true,
+    roleVisibility: {
+      '芳疗师端': ['专业理论', '手法项目', '服务经营'],
+      '主理人端': ['专业理论', '手法项目', '服务经营'],
+      '前台端': ['专业理论（芳香）', '项目交付', '服务经营']
+    }
+  },
   videos: [
     {
       id: 'V01',
@@ -813,10 +859,176 @@ function render() {
   const root = document.getElementById('main-content');
   if (state.page === 'videos') root.innerHTML = renderVideos();
   else if (state.page === 'exams') root.innerHTML = renderExams();
+  else if (state.page === 'rules') root.innerHTML = renderRules();
   else if (state.page === 'articles') root.innerHTML = renderArticles();
   else if (state.page === 'tasks') root.innerHTML = renderTasks();
   else if (state.page === 'announcements') root.innerHTML = renderAnnouncements();
   else if (state.page === 'briefings') root.innerHTML = renderBriefings();
+}
+
+function renderRules() {
+  const r = state.rules;
+  let body = '';
+  if (state.ruleSubTab === 'category') {
+    body = `
+      <div class="card">
+        <div class="card-title">
+          <span>移动端 3 组 9 类目映射（一级竖排分组 + 4 字简称）</span>
+          <span class="tag tag-primary">实时同步移动端「全部课程」侧边栏</span>
+        </div>
+        <div class="form-row" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
+          <label class="form-label" style="margin:0;">全部课程默认排序：</label>
+          <select class="select" onchange="state.rules.courseDefaultSort=this.value;showToast('已切换课程默认排序')">
+            <option value="latest" ${r.courseDefaultSort==='latest'?'selected':''}>按最新上架时间倒序（一期默认）</option>
+            <option value="manual" ${r.courseDefaultSort==='manual'?'selected':''}>按人工权重置顶排序</option>
+          </select>
+          <span class="form-hint" style="margin:0;">一期不按短视频/文章载体拆 Tab，统一按学习类目与最新上架展示。</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>移动端分组标签</th><th>后台标准 9 大分类</th><th>移动端 4 字简称</th><th>排序</th><th>状态</th></tr></thead>
+            <tbody>
+              ${r.categoryGroups.flatMap(g => g.items.map((it, idx) => `
+                <tr>
+                  <td>${idx===0 ? `<span class="tag tag-info">${g.group}</span>` : '<span style="color:var(--text-3);">同上</span>'}</td>
+                  <td><strong>${it.full}</strong></td>
+                  <td><input class="input" style="width:110px;" value="${it.short}" onchange="this.value=this.value.slice(0,4);showToast('已更新移动端简称：'+this.value)" /></td>
+                  <td>${it.order}</td>
+                  <td><label class="check-item"><input type="checkbox" ${it.enabled?'checked':''} onchange="showToast('已切换类目启用状态')"/> 启用</label></td>
+                </tr>
+              `)).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  } else if (state.ruleSubTab === 'exam') {
+    body = `
+      <div class="card">
+        <div class="card-title"><span>考试评分、重考与历史成绩留档规则</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-row">
+            <label class="form-label">常规考卷默认及格线</label>
+            <select class="select" style="width:100%;" onchange="state.rules.defaultPassScore=Number(this.value)">
+              <option value="60" ${r.defaultPassScore===60?'selected':''}>60 分及格</option>
+              <option value="80" ${r.defaultPassScore===80?'selected':''}>80 分及格（推荐默认）</option>
+              <option value="90" ${r.defaultPassScore===90?'selected':''}>90 分及格</option>
+            </select>
+            <div class="form-hint">新建考卷时自动带入，单份考卷可单独覆盖。</div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">红线/安全类考卷及格线</label>
+            <select class="select" style="width:100%;" onchange="state.rules.redlinePassScore=Number(this.value)">
+              <option value="90" ${r.redlinePassScore===90?'selected':''}>90 分</option>
+              <option value="100" ${r.redlinePassScore===100?'selected':''}>100 分满分通过（热石试温/禁忌红线）</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">允许补考次数</label>
+            <select class="select" style="width:100%;" onchange="state.rules.maxRetakes=this.value">
+              <option ${r.maxRetakes==='不限次数'?'selected':''}>不限次数（直到通过）</option>
+              <option ${r.maxRetakes==='最多3次'?'selected':''}>最多 3 次（超限需主理人重置）</option>
+              <option ${r.maxRetakes==='仅1次'?'selected':''}>仅允许 1 次正式作答</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">成绩认定与历史记录</label>
+            <select class="select" style="width:100%;" onchange="state.rules.scoreStrategy=this.value">
+              <option ${r.scoreStrategy.includes('最高分')?'selected':''}>取最高分（保留全部历史成绩）</option>
+              <option ${r.scoreStrategy.includes('最近')?'selected':''}>取最近一次成绩（保留全部历史成绩）</option>
+            </select>
+            <div class="form-hint">移动端「我的考试」与答题页顶部「历史」均展示历次分数与交卷时间（月/日 时:分）。</div>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border-light);padding-top:14px;margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <label class="check-item"><input type="checkbox" ${r.shuffleOptions?'checked':''} onchange="state.rules.shuffleOptions=this.checked"/> 开启选项随机乱序（防背选项字母）</label>
+          <label class="check-item"><input type="checkbox" ${r.imageZoom?'checked':''} onchange="state.rules.imageZoom=this.checked"/> 看图识别题支持点击放大原图</label>
+          <label class="check-item"><input type="checkbox" ${r.showAnalysisAfterSubmit?'checked':''} onchange="state.rules.showAnalysisAfterSubmit=this.checked"/> 交卷后立即展示错题解析</label>
+          <label class="check-item"><input type="checkbox" checked disabled/> 支持「纯学不考 / 课后考 / 独立发题」三模式</label>
+        </div>
+      </div>`;
+  } else if (state.ruleSubTab === 'trigger') {
+    body = `
+      <div class="card">
+        <div class="card-title"><span>1. 入职前期自动派课规则（未上岗状态）</span><span class="tag tag-info">场景一</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-row">
+            <label class="check-item"><input type="checkbox" ${r.onboardingAutoAssign?'checked':''} onchange="state.rules.onboardingAutoAssign=this.checked"/> <strong>员工入职建档后自动下发岗前必修包</strong></label>
+            <div class="form-hint">员工首次登录芳疗师端/前台端时，首页自动呈现岗前学习与测验进度。</div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">要求完成时限</label>
+            <input class="input" style="width:120px;" type="number" value="${r.onboardingDeadlineDays}" onchange="state.rules.onboardingDeadlineDays=Number(this.value)" /> 天内完成岗前课考
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">默认绑定的岗前课程与考卷</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            ${r.onboardingCourses.map(c=>`<span class="tag tag-primary">课程 · ${c}</span>`).join('')}
+            <span class="tag tag-warning">必考 · ${r.onboardingPaper}</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>2. 在职上新与定向复训触发规则</span><span class="tag tag-danger">场景二 / 四</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-row">
+            <label class="check-item"><input type="checkbox" ${r.autoSyncNotice?'checked':''} onchange="state.rules.autoSyncNotice=this.checked"/> <strong>发布限时课考时自动生成培训公告</strong></label>
+            <div class="form-hint">自动同步至对应岗位端「能力提升专区」与公告栏，点击直达课程或考试。</div>
+          </div>
+          <div class="form-row">
+            <label class="check-item"><input type="checkbox" ${r.retrainTopPin?'checked':''} onchange="state.rules.retrainTopPin=this.checked"/> <strong>定向复训未通过前，移动端首页置顶强提醒</strong></label>
+            <div class="form-hint">复训默认完成时限：<input class="input" style="width:72px;padding:2px 6px;" type="number" value="${r.retrainDefaultHours}" onchange="state.rules.retrainDefaultHours=Number(this.value)" /> 小时内。</div>
+          </div>
+        </div>
+      </div>`;
+  } else {
+    body = `
+      <div class="card">
+        <div class="card-title"><span>岗位可见范围与门店数据权限</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>移动端角色端</th><th>默认可见课程分组</th><th>自由进阶学习</th><th>数据查看权限</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>芳疗师端</strong></td>
+                <td><span class="tag tag-info">专业理论</span><span class="tag tag-info">手法项目</span><span class="tag tag-info">服务经营</span></td>
+                <td><span class="tag tag-success">全部开放</span></td>
+                <td>仅看本人学习进度与历次考试成绩</td>
+              </tr>
+              <tr>
+                <td><strong>主理人端</strong></td>
+                <td><span class="tag tag-info">专业理论</span><span class="tag tag-info">手法项目</span><span class="tag tag-info">服务经营</span></td>
+                <td><span class="tag tag-success">全部开放</span></td>
+                <td><label class="check-item"><input type="checkbox" ${r.captainStoreView?'checked':''} onchange="state.rules.captainStoreView=this.checked"/> 查看本门店全员课考完成率与未通过名单</label></td>
+              </tr>
+              <tr>
+                <td><strong>前台端</strong></td>
+                <td><span class="tag tag-info">芳香知识</span><span class="tag tag-info">项目交付</span><span class="tag tag-info">服务经营</span></td>
+                <td><span class="tag tag-success">按角色标签开放</span></td>
+                <td>仅看本人学习进度与历次考试成绩</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">规则配置（成长平台一期）</div>
+        <div class="page-desc">统一配置课程类目映射、考试及格与重考策略、入职/复训触发机制及多端可见权限，一期优先保障课考闭环落地。</div>
+      </div>
+      <button class="btn btn-primary" onclick="showToast('一期规则配置已保存并生效')">保存全部规则</button>
+    </div>
+    <div class="tabs">
+      <div class="tab ${state.ruleSubTab==='category'?'active':''}" onclick="state.ruleSubTab='category';render()">分类与排序规则</div>
+      <div class="tab ${state.ruleSubTab==='exam'?'active':''}" onclick="state.ruleSubTab='exam';render()">考试与重考规则</div>
+      <div class="tab ${state.ruleSubTab==='trigger'?'active':''}" onclick="state.ruleSubTab='trigger';render()">入职与复训触发</div>
+      <div class="tab ${state.ruleSubTab==='role'?'active':''}" onclick="state.ruleSubTab='role';render()">岗位可见与权限</div>
+    </div>
+    ${body}
+  `;
 }
 
 function renderVideos() {
