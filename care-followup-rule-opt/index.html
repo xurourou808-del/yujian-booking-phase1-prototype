@@ -1266,7 +1266,7 @@
           <input type="checkbox" id="cfgExcludeNoContact" checked onchange="previewRuleImpact()" />
           <div>
             <div class="rule-card-title">排除「用户拒绝发消息/打电话」的顾客</div>
-            <div class="rule-card-desc">在满意度回访中勾选拒收消息/电话后，后续不再生成关怀回访任务</div>
+            <div class="rule-card-desc">在满意度回访中勾选后，本次服务不再生成次日关怀回访任务</div>
           </div>
         </label>
       </div>
@@ -1765,7 +1765,7 @@
             <input type="checkbox" id="fmNoContact" ${dis} ${d.noContact ? 'checked' : ''} onchange="syncModalDraftFromDom()" style="margin-top:3px;accent-color:var(--brand);width:15px;height:15px;" />
             <span>
               <strong style="font-weight:500;">用户拒绝发消息/打电话</strong>
-              <span style="display:block;font-size:12px;color:var(--muted);margin-top:2px;">勾选后，该用户后续不再进入关怀回访清单</span>
+              <span style="display:block;font-size:12px;color:var(--muted);margin-top:2px;">勾选后，本次服务不再生成次日关怀回访</span>
             </span>
           </label>
         </div>
@@ -1880,7 +1880,7 @@
     closeModal('followupModal');
     renderPad();
     if (!isCare && t.noContact) {
-      showToast('已保存，该用户后续不再生成关怀回访');
+      showToast('已保存，本次服务不再生成次日关怀回访');
     } else {
       showToast('已保存');
     }
