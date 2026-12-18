@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>隅间 YUJIAN SPA · 预约单热敏打印交互</title>
+  <style>
+    :root {
+      --bg-canvas: #F2EFE9;
+      --paper: #FAF8F4;
+      --ink: #2E2723;
+      --sub: #6F675E;
+      --muted: #9C9389;
+      --line: #E4DDD3;
+      --brand: #B57950;
+      --brand-soft: #F7EDE4;
+
+      /* Printer chassis theme (default: Yujian Terracotta Clay) */
+      --chassis-top: #C7895F;
+      --chassis-mid: #B57950;
+      --chassis-bot: #9A623C;
+      --chassis-lip: #8A5532;
+      --chassis-edge: rgba(255, 245, 232, 0.36);
+      --chassis-label: rgba(66, 36, 17, 0.56);
+    }
+
+    body.theme-walnut {
+      --chassis-top: #4B3529;
+      --chassis-mid: #3A271D;
+      --chassis-bot: #271912;
+      --chassis-lip: #1D120C;
+      --chassis-edge: rgba(255, 241, 224, 0.18);
+      --chassis-label: rgba(255, 244, 230, 0.42);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #E8E3DA;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: radial-gradient(circle at 50% 24%, #FCFBF8 0%, var(--bg-canvas) 68%, #EAE4DA 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(46, 39, 35, 0.12);
+    }
+
+    /* Top bar */
+    .topbar {
+      position: relative;
+      z-index: 30;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .topbar-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+    .theme-switch {
+      display: inline-flex;
+      background: rgba(250, 248, 244, 0.85);
+      border: 0.5px solid var(--line);
+      border-radius: 4px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .theme-pill {
+      border: 0;
+      background: transparent;
+      color: var(--sub);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .theme-pill.active {
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 500;
+    }
+
+    /* Upper success header (fades gently as receipt rises over it) */
+    .success-hero {
+      position: absolute;
+      top: 16%;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 28px;
+      z-index: 5;
+      transition: opacity 420ms ease, transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .success-hero.dimmed {
+      opacity: 0;
+      transform: translateY(-16px) scale(0.96);
+    }
+    .badge-seal {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #4F8F64;
+      color: #FAF8F4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(79, 143, 100, 0.22), 0 0 0 6px rgba(79, 143, 100, 0.1);
+      margin-bottom: 16px;
+    }
+    .success-title {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+    .success-sub {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: var(--sub);
+      font-variant-numeric: tabular-nums;
+    }
+    .success-hint {
+      margin-top: 18px;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Printer + rising receipt assembly anchored to bottom */
+    .assembly {
+      position: relative;
+      width: 100%;
+      margin-top: auto;
+      padding: 0 20px calc(28px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Receipt extrusion viewport: sits directly above the printer slot */
+    .receipt-stage {
+      position: relative;
+      width: 286px;
+      height: 458px;
+      margin-bottom: -18px;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    /* Clip window so receipt emerges cleanly out of the slot mouth */
+    .receipt-clip {
+      position: absolute;
+      left: -18px;
+      right: -18px;
+      top: -80px;
+      bottom: 6px;
+      overflow: hidden;
+      padding: 80px 18px 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .receipt-clip.unclipped {
+      overflow: visible;
+    }
+
+    /* Fresh pre-cut stub peeking out of the slot */
+    .paper-stub {
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      transform: translateX(-50%);
+      width: 266px;
+      height: 18px;
+      background: var(--paper);
+      z-index: 11;
+      opacity: 1;
+      transition: opacity 220ms ease;
+      filter: drop-shadow(0 -1px 3px rgba(46, 39, 35, 0.08));
+    }
+    .paper-stub::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -6px;
+      height: 6px;
+      background:
+        linear-gradient(135deg, transparent 50%, var(--paper) 50%) 0 0 / 12px 6px repeat-x,
+        linear-gradient(225deg, transparent 50%, var(--paper) 50%) 0 0 / 12px 6px repeat-x;
+    }
+    .paper-stub.hidden { opacity: 0; }
+
+    /* Actual rising receipt paper */
+    .receipt-paper {
+      position: relative;
+      width: 268px;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 18px 16px 14px;
+      box-shadow: 0 12px 32px rgba(46, 39, 35, 0.12), 0 2px 6px rgba(46, 39, 35, 0.06);
+      transform: translateY(100%);
+      transform-origin: 14% 92%;
+      will-change: transform, opacity;
+      pointer-events: auto;
+      z-index: 14;
+    }
+
+    /* Top serrated edge */
+    .receipt-paper::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -6px;
+      height: 6px;
+      background:
+        linear-gradient(135deg, transparent 50%, var(--paper) 50%) 0 0 / 12px 6px repeat-x,
+        linear-gradient(225deg, transparent 50%, var(--paper) 50%) 0 0 / 12px 6px repeat-x;
+    }
+
+    /* Bottom serrated edge (revealed cleanly upon tear-off) */
+    .receipt-paper::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 6px;
+      background:
+        linear-gradient(45deg, transparent 50%, var(--paper) 50%) 0 0 / 12px 6px repeat-x,
+        linear-gradient(315deg, transparent 50%, var(--paper) 50%) 0 0 / 12px 6px repeat-x;
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+    .receipt-paper.torn::after { opacity: 1; }
+
+    /* Recess contact shadow at bottom while still inside slot */
+    .slot-contact-shadow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 22px;
+      background: linear-gradient(180deg, rgba(46, 39, 35, 0) 0%, rgba(46, 39, 35, 0.14) 100%);
+      pointer-events: none;
+      transition: opacity 260ms ease;
+    }
+    .receipt-paper.torn .slot-contact-shadow { opacity: 0; }
+
+    /* Motion states */
+    .receipt-paper.is-printing {
+      transition: transform 2.55s cubic-bezier(0.22, 0.84, 0.32, 1);
+      transform: translateY(0%);
+    }
+    .receipt-paper.is-ready {
+      transform: translateY(0%);
+    }
+    .receipt-paper.torn {
+      animation: tearOffLift 540ms cubic-bezier(0.22, 1.18, 0.36, 1) forwards;
+    }
+    .receipt-paper.dismissed {
+      transition: transform 520ms cubic-bezier(0.4, 0, 0.2, 1), opacity 420ms ease;
+      transform: translateY(-135%) rotate(-2.5deg) !important;
+      opacity: 0;
+    }
+
+    @keyframes tearOffLift {
+      0%   { transform: translateY(0%) rotate(0deg); }
+      38%  { transform: translateY(-18px) rotate(-2.4deg); }
+      72%  { transform: translateY(-28px) rotate(-1.1deg); }
+      100% { transform: translateY(-24px) rotate(-1.3deg); box-shadow: 0 22px 44px rgba(46, 39, 35, 0.16), 0 4px 10px rgba(46, 39, 35, 0.08); }
+    }
+
+    /* Receipt typography */
+    .rcp-brand {
+      text-align: center;
+      padding-bottom: 9px;
+      border-bottom: 1px dashed var(--line);
+    }
+    .rcp-brand-title {
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      padding-left: 0.2em;
+      color: var(--ink);
+    }
+    .rcp-brand-no {
+      margin-top: 3px;
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .rcp-rows {
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 5.5px;
+      font-size: 11.5px;
+    }
+    .rcp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .rcp-k { color: var(--muted); flex-shrink: 0; }
+    .rcp-v { color: var(--ink); font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+    .rcp-v.accent { color: var(--brand); font-weight: 600; }
+
+    .rcp-addr {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 4px;
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--ink);
+      border: 0;
+      width: 100%;
+      cursor: pointer;
+    }
+    .rcp-tips {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+    }
+    .rcp-tips-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .rcp-tips-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 10px;
+      line-height: 1.55;
+      color: var(--sub);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .rcp-barcode {
+      width: 158px;
+      height: 22px;
+      margin: 10px auto 3px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--ink) 0 2px, transparent 2px 4px,
+        var(--ink) 4px 5px, transparent 5px 8px,
+        var(--ink) 8px 11px, transparent 11px 13px,
+        var(--ink) 13px 14px, transparent 14px 17px
+      );
+      opacity: 0.85;
+    }
+    .rcp-phone {
+      text-align: center;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tactile Skeuomorphic Thermal Printer (Bottom Anchored, Dribbble KL-80 inspired) */
+    .printer-wrap {
+      position: relative;
+      width: 326px;
+      z-index: 20;
+    }
+    .printer-feet {
+      position: absolute;
+      left: 26px;
+      right: 26px;
+      bottom: -8px;
+      height: 12px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 1;
+    }
+    .printer-foot {
+      width: 48px;
+      height: 10px;
+      border-radius: 0 0 8px 8px;
+      background: #2C2420;
+      box-shadow: 0 6px 14px rgba(46, 39, 35, 0.28);
+    }
+
+    .printer-body {
+      position: relative;
+      z-index: 2;
+      border-radius: 22px;
+      background: linear-gradient(180deg, var(--chassis-top) 0%, var(--chassis-mid) 22%, var(--chassis-bot) 100%);
+      padding: 12px 14px 16px;
+      box-shadow:
+        0 18px 34px rgba(46, 39, 35, 0.22),
+        0 4px 10px rgba(46, 39, 35, 0.14),
+        inset 0 1.5px 0 var(--chassis-edge),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.22);
+      transition: background 240ms ease;
+    }
+
+    /* Recessed paper slot with serrated cutter bar */
+    .printer-slot {
+      position: relative;
+      height: 14px;
+      margin: 0 8px 10px;
+      border-radius: 7px;
+      background: #1A130F;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.8), 0 1px 0 var(--chassis-edge);
+      overflow: hidden;
+    }
+    /* Tiny metallic cutter teeth along front lip */
+    .printer-slot::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 4px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 245, 232, 0.26) 0 3px,
+        transparent 3px 6px
+      );
+    }
+
+    .printer-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 7px;
+    }
+    .printer-model {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--chassis-label);
+    }
+    .printer-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(24, 15, 10, 0.55);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+      transition: background 180ms ease, box-shadow 180ms ease;
+    }
+    .printer-led.on {
+      background: #5EE084;
+      box-shadow: 0 0 8px rgba(94, 224, 132, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+
+    .printer-face {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 11px;
+      align-items: stretch;
+    }
+
+    /* Recessed sage-parchment LCD */
+    .lcd-bezel {
+      border-radius: 11px;
+      padding: 3px;
+      background: rgba(22, 14, 9, 0.26);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35), 0 1px 0 var(--chassis-edge);
+    }
+    .lcd-screen {
+      height: 72px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #CFD6C4 0%, #DCE2D3 100%);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+      color: #2B3326;
+      box-shadow: inset 0 2px 6px rgba(34, 44, 28, 0.18);
+    }
+    .lcd-top {
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      opacity: 0.72;
+    }
+    .lcd-main {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .lcd-bars {
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      gap: 2.5px;
+      height: 11px;
+      align-items: end;
+    }
+    .lcd-seg {
+      height: 100%;
+      border-radius: 1px;
+      background: rgba(43, 51, 38, 0.14);
+      transition: background 90ms ease;
+    }
+    .lcd-seg.filled {
+      background: #2B3326;
+    }
+
+    /* Raised 3D tactile ivory action button */
+    .tactile-well {
+      border-radius: 13px;
+      padding: 3px;
+      background: rgba(22, 14, 9, 0.28);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 1px 0 var(--chassis-edge);
+      display: flex;
+    }
+    .tactile-btn {
+      flex: 1;
+      height: 72px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F5F2EC 100%);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow:
+        0 4px 0 #D5CFC5,
+        0 7px 12px rgba(24, 16, 10, 0.25),
+        inset 0 1px 0 #FFFFFF;
+      transform: translateY(-2px);
+      transition: transform 110ms ease, box-shadow 110ms ease, color 160ms ease;
+    }
+    .tactile-btn:active,
+    .tactile-btn.depressed {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 #D5CFC5,
+        0 2px 4px rgba(24, 16, 10, 0.2),
+        inset 0 1px 3px rgba(46, 39, 35, 0.08);
+    }
+    .tactile-btn.muted {
+      color: var(--muted);
+      cursor: default;
+    }
+
+    /* Speaker / vent slots at bottom-left */
+    .printer-vents {
+      margin-top: 10px;
+      padding-left: 6px;
+      display: flex;
+      gap: 5px;
+    }
+    .printer-vent {
+      width: 4px;
+      height: 7px;
+      border-radius: 2px;
+      background: rgba(20, 12, 8, 0.38);
+      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6), 0 0.5px 0 var(--chassis-edge);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(46, 39, 35, 0.92);
+      color: var(--paper);
+      font-size: 12px;
+      padding: 8px 14px;
+      border-radius: 4px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <header class="topbar">
+      <button type="button" class="topbar-btn" onclick="window.location.href='./yujian-final.html'">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>返回原型</span>
+      </button>
+      <div class="theme-switch" role="group" aria-label="机身材质">
+        <button type="button" id="pillClay" class="theme-pill active" onclick="setChassisTheme('clay')">陶土棕</button>
+        <button type="button" id="pillWalnut" class="theme-pill" onclick="setChassisTheme('walnut')">深胡桃木</button>
+      </div>
+    </header>
+
+    <section id="successHero" class="success-hero">
+      <div class="badge-seal" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="success-title">预约已成功</div>
+      <div class="success-sub">¥455.8 · 隅间杭州中心店 · 12月15日 14:00</div>
+      <div class="success-hint">轻按下方机身按键，打印您的专属预约单</div>
+    </section>
+
+    <section class="assembly">
+      <div class="receipt-stage">
+        <div id="paperStub" class="paper-stub"></div>
+        <div id="receiptClip" class="receipt-clip">
+          <article id="receiptPaper" class="receipt-paper" aria-label="隅间预约单">
+            <div class="rcp-brand">
+              <div class="rcp-brand-title">隅 间 · YUJIAN SPA</div>
+              <div class="rcp-brand-no">RESERVATION SLIP · NO.20261215</div>
+            </div>
+
+            <div class="rcp-rows">
+              <div class="rcp-row">
+                <span class="rcp-k">门店</span>
+                <span class="rcp-v">隅间杭州中心店</span>
+              </div>
+              <div class="rcp-row">
+                <span class="rcp-k">时间</span>
+                <span class="rcp-v accent">12月15日 14:00（保留10分钟）</span>
+              </div>
+              <div class="rcp-row">
+                <span class="rcp-k">项目</span>
+                <span class="rcp-v">「桂与山茶」限定精油 · 90分钟</span>
+              </div>
+              <div class="rcp-row">
+                <span class="rcp-k">叠加</span>
+                <span class="rcp-v">喜马拉雅粉晶盐石</span>
+              </div>
+              <div class="rcp-row">
+                <span class="rcp-k">人数 · 房型</span>
+                <span class="rcp-v">2 人 · 双人间 × 1</span>
+              </div>
+              <div class="rcp-row">
+                <span class="rcp-k">芳疗师</span>
+                <span class="rcp-v">莹莹、小雪</span>
+              </div>
+            </div>
+
+            <button type="button" class="rcp-addr" onclick="showToast('已打开地图导航：拱墅区杭州中心L6-603')">
+              <span>📍 拱墅区杭州中心L6-603</span>
+              <span style="color:var(--brand);font-weight:500">导航 →</span>
+            </button>
+
+            <div class="rcp-tips">
+              <div class="rcp-tips-head">
+                <span style="font-size:10.5px;font-weight:600;color:var(--ink)">温馨提示</span>
+                <span style="font-size:10px;color:var(--brand);cursor:pointer" onclick="showToast('孕期/生理期、65岁以上及术后未满半年不宜体验')">完整护理禁忌 →</span>
+              </div>
+              <ol class="rcp-tips-list">
+                <li>1. 纯绿色正规芳疗，进店请轻声交谈、勿携带宠物</li>
+                <li>2. 体验前请勿饮酒，离店请随身携带贵重物品</li>
+                <li>3. 敏感肌/花粉过敏、孕期哺乳期请提前告知</li>
+                <li>4. 高血压、骨质疏松或皮肤破损请提前告知</li>
+              </ol>
+            </div>
+
+            <div class="rcp-barcode" aria-hidden="true"></div>
+            <div class="rcp-phone">13069397271</div>
+            <div class="slot-contact-shadow"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Bottom-anchored skeuomorphic thermal printer -->
+      <div class="printer-wrap">
+        <div class="printer-feet">
+          <div class="printer-foot"></div>
+          <div class="printer-foot"></div>
+        </div>
+        <div class="printer-body">
+          <div class="printer-slot"></div>
+          <div class="printer-meta-row">
+            <span class="printer-model">YJ-80 THERMAL</span>
+            <span id="printerLed" class="printer-led"></span>
+          </div>
+          <div class="printer-face">
+            <div class="lcd-bezel">
+              <div class="lcd-screen">
+                <div id="lcdTop" class="lcd-top">BOOKED</div>
+                <div id="lcdBottom" class="lcd-main">¥455.8</div>
+              </div>
+            </div>
+            <div class="tactile-well">
+              <button type="button" id="actionBtn" class="tactile-btn" onclick="handlePrinterTap()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span>打印预约单</span>
+              </button>
+            </div>
+          </div>
+          <div class="printer-vents" aria-hidden="true">
+            <span class="printer-vent"></span>
+            <span class="printer-vent"></span>
+            <span class="printer-vent"></span>
+            <span class="printer-vent"></span>
+            <span class="printer-vent"></span>
+            <span class="printer-vent"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let phase = 'idle'; // 'idle' | 'printing' | 'ready' | 'torn' | 'dismissing'
+    let progressTimer = null;
+    let toastTimer = null;
+
+    const heroEl = document.getElementById('successHero');
+    const stubEl = document.getElementById('paperStub');
+    const clipEl = document.getElementById('receiptClip');
+    const paperEl = document.getElementById('receiptPaper');
+    const ledEl = document.getElementById('printerLed');
+    const lcdTopEl = document.getElementById('lcdTop');
+    const lcdBottomEl = document.getElementById('lcdBottom');
+    const btnEl = document.getElementById('actionBtn');
+
+    function setChassisTheme(mode) {
+      document.body.classList.toggle('theme-walnut', mode === 'walnut');
+      document.getElementById('pillClay').classList.toggle('active', mode === 'clay');
+      document.getElementById('pillWalnut').classList.toggle('active', mode === 'walnut');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function renderLcdProgress(filledCount) {
+      lcdTopEl.textContent = 'PRINTING';
+      let html = '<div class="lcd-bars">';
+      for (let i = 0; i < 13; i++) {
+        html += `<span class="lcd-seg ${i < filledCount ? 'filled' : ''}"></span>`;
+      }
+      html += '</div>';
+      lcdBottomEl.className = '';
+      lcdBottomEl.innerHTML = html;
+    }
+
+    function setButton(iconSvg, label, opts = {}) {
+      btnEl.innerHTML = `${iconSvg}<span>${label}</span>`;
+      btnEl.classList.toggle('depressed', !!opts.depressed);
+      btnEl.classList.toggle('muted', !!opts.muted);
+    }
+
+    const ICON_PRINT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
+    const ICON_TEAR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>';
+    const ICON_DONE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    function handlePrinterTap() {
+      if (phase === 'idle') {
+        startPrinting();
+      } else if (phase === 'ready') {
+        tearOffReceipt();
+      } else if (phase === 'torn') {
+        dismissAndReset();
+      }
+    }
+
+    function startPrinting() {
+      phase = 'printing';
+      ledEl.classList.add('on');
+      heroEl.classList.add('dimmed');
+      stubEl.classList.add('hidden');
+      clipEl.classList.remove('unclipped');
+
+      setButton(ICON_PRINT, '打印中…', { depressed: true, muted: true });
+
+      // Trigger smooth upward extrusion
+      paperEl.classList.remove('is-ready', 'torn', 'dismissed');
+      void paperEl.offsetWidth;
+      paperEl.classList.add('is-printing');
+
+      // 13-segment LCD progress bar synced with 2.55s paper feed
+      let seg = 0;
+      renderLcdProgress(0);
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        seg += 1;
+        renderLcdProgress(seg);
+        if (seg >= 13) {
+          clearInterval(progressTimer);
+          setTimeout(() => {
+            phase = 'ready';
+            paperEl.classList.remove('is-printing');
+            paperEl.classList.add('is-ready');
+            lcdTopEl.textContent = 'READY';
+            lcdBottomEl.className = 'lcd-main';
+            lcdBottomEl.textContent = 'TEAR OFF';
+            setButton(ICON_TEAR, '撕下预约单', { depressed: false, muted: false });
+          }, 180);
+        }
+      }, 190);
+    }
+
+    function tearOffReceipt() {
+      phase = 'torn';
+      // Briefly depress button to give tactile click feel
+      btnEl.classList.add('depressed');
+      setTimeout(() => btnEl.classList.remove('depressed'), 140);
+
+      // Expose fresh pre-cut stub in slot & lift tilted detached slip
+      clipEl.classList.add('unclipped');
+      stubEl.classList.remove('hidden');
+      paperEl.classList.remove('is-ready');
+      paperEl.classList.add('torn');
+
+      lcdTopEl.textContent = 'DONE';
+      lcdBottomEl.className = 'lcd-main';
+      lcdBottomEl.textContent = 'THANK YOU';
+      setButton(ICON_DONE, '完成收好', { depressed: false, muted: false });
+    }
+
+    function dismissAndReset() {
+      phase = 'dismissing';
+      btnEl.classList.add('depressed');
+      setTimeout(() => btnEl.classList.remove('depressed'), 130);
+
+      paperEl.classList.add('dismissed');
+      showToast('预约单已收进「我的 · 预约凭证」');
+
+      setTimeout(() => {
+        // Reset smoothly to initial state for easy replay
+        paperEl.classList.remove('is-printing', 'is-ready', 'torn', 'dismissed');
+        clipEl.classList.remove('unclipped');
+        ledEl.classList.remove('on');
+        heroEl.classList.remove('dimmed');
+        lcdTopEl.textContent = 'BOOKED';
+        lcdBottomEl.className = 'lcd-main';
+        lcdBottomEl.textContent = '¥455.8';
+        setButton(ICON_PRINT, '打印预约单', { depressed: false, muted: false });
+        phase = 'idle';
+      }, 560);
+    }
+  </script>
+</body>
+</html>
