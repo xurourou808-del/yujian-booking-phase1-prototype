@@ -1,0 +1,1986 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#eceeff" />
+<title>隅间 · 芳疗师端（视觉升级对比版）</title>
+<style>
+  @font-face {
+    font-family: 'DIN-Medium';
+    src: url('https://img.leoao.com/Din-Medium.1665554117.otf') format('opentype');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'DIN-Bold';
+    src: local('DINAlternate-Bold'), local('DIN Alternate Bold'), url('https://cdn.leoao.com/m/font/DIN-Bold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root, [data-theme="artisan"], [data-theme="captain"] {
+    --brand: #5856ef;
+    --brand-strong: #4e4ce6;
+    --brand-soft: #f0efff;
+    --brand-tint: #f4f5ff;
+    --brand-border: #dedcff;
+    --hero-bg: linear-gradient(143.23deg, #8e80fc 0%, #6361f7 48%, #5051eb 100%);
+    --hero-border: #b5adff;
+    --hero-shadow: 0 10px 22px rgba(99, 97, 247, 0.16);
+    --page-bg:
+      radial-gradient(circle at -36px 520px, rgba(255, 232, 222, 0.72), rgba(255, 232, 222, 0) 260px),
+      linear-gradient(168deg, #e9e8fc 0%, #f3f4fe 24%, #f6f7fc 60%, #f4f5fb 100%);
+  }
+
+  [data-theme="receptionist"] {
+    --brand: #0e8a74;
+    --brand-strong: #0a7562;
+    --brand-soft: #e6f6f2;
+    --brand-tint: #eff9f6;
+    --brand-border: #c5ebe2;
+    --hero-bg: linear-gradient(143.23deg, #29b89e 0%, #10967e 50%, #0b7d68 100%);
+    --hero-border: #7adbc9;
+    --hero-shadow: 0 10px 22px rgba(14, 138, 116, 0.16);
+    --page-bg: linear-gradient(168deg, #e1f4ef 0%, #f1faf7 26%, #f6f9f8 100%);
+  }
+
+  :root {
+    --ink: #2a2a2d;
+    --ink-2: #534f63;
+    --ink-3: #9795a6;
+    --line: #f0f0f6;
+    --card: #ffffff;
+    --danger: #f03842;
+    --danger-soft: #fff0f1;
+    --warn: #ee8200;
+    --warn-soft: #feeee4;
+    --ok: #1d9458;
+    --ok-soft: #eaf7f0;
+
+    --r-card: 12px;
+    --r-inner: 10px;
+    --r-tag: 4px;
+    --r-btn: 8px;
+
+    --din: 'DIN-Medium', -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+    --din-bold: 'DIN-Bold', 'DIN-Medium', -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-push: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: #e4e6f1;
+    color: var(--ink);
+    font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  button, input { font-family: inherit; color: inherit; }
+  .din { font-family: var(--din); font-variant-numeric: tabular-nums; }
+  .din-b { font-family: var(--din-bold); font-variant-numeric: tabular-nums; }
+
+  /* ── Clean Mobile Viewport (No bulky thick black toy phone bezel) ── */
+  .phone {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--page-bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  @media (min-width: 520px) {
+    body {
+      background: linear-gradient(135deg, #dfe2f2 0%, #eceef7 100%);
+    }
+    .phone {
+      width: 390px;
+      height: min(852px, 95vh);
+      border-radius: 28px;
+      box-shadow: 0 24px 64px -16px rgba(34, 36, 76, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.85);
+    }
+  }
+
+  /* Desktop switcher dock */
+  .env-dock { display: none; }
+  @media (min-width: 900px) {
+    .env-dock {
+      display: flex; flex-direction: column; gap: 10px;
+      position: fixed; left: 24px; bottom: 24px; z-index: 90;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 14px; padding: 12px 14px; color: var(--ink);
+      font-size: 12px; box-shadow: 0 12px 32px -10px rgba(38, 40, 82, 0.12);
+      max-width: 224px;
+    }
+    .env-dock-badge {
+      display: inline-block; font-size: 10px; font-weight: 600;
+      color: var(--brand); background: var(--brand-soft);
+      padding: 2px 6px; border-radius: 4px; width: fit-content;
+    }
+    .env-dock-label { font-size: 11px; color: var(--ink-3); font-weight: 500; margin-bottom: 5px; }
+    .env-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .env-pill {
+      border: 1px solid #e6e6f0; background: #f7f8fc;
+      color: var(--ink-2); border-radius: 6px; padding: 4px 9px;
+      font-size: 11.5px; cursor: pointer; transition: all 140ms ease;
+    }
+    .env-pill:hover { border-color: var(--brand-border); color: var(--brand); }
+    .env-pill.on { background: var(--brand); color: #fff; border-color: var(--brand); font-weight: 600; }
+    .env-link {
+      display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2);
+      text-decoration: none; font-size: 11.5px; padding-top: 6px; border-top: 1px solid var(--line);
+    }
+    .env-link:hover { color: var(--brand); }
+  }
+
+  /* ── Stage & Views ── */
+  .stage {
+    position: relative; z-index: 5; flex: 1; overflow: hidden;
+  }
+  .view {
+    position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden;
+    padding: calc(env(safe-area-inset-top) + 14px) 12px calc(env(safe-area-inset-bottom) + 92px);
+    display: none;
+  }
+  .view::-webkit-scrollbar { width: 0; height: 0; }
+  .view.on { display: block; }
+
+  /* ── 1. Clean Store Header (Matches "隅间 · 武林店") ── */
+  .store-header {
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 36px; padding: 0 2px 10px;
+  }
+  .store-title {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 0; background: transparent; cursor: pointer;
+    font-size: 17px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em;
+  }
+  .store-caret {
+    width: 0; height: 0;
+    border-top: 5px solid var(--ink);
+    border-left: 3.5px solid transparent;
+    border-right: 3.5px solid transparent;
+    opacity: 0.75;
+  }
+  .header-meta {
+    display: inline-flex; align-items: center; gap: 4px;
+    border: 0; background: rgba(255, 255, 255, 0.66);
+    padding: 4px 9px; border-radius: 99px;
+    font-size: 11.5px; color: var(--ink-2); cursor: pointer;
+  }
+  .header-meta svg { width: 12px; height: 12px; stroke: var(--brand); fill: none; stroke-width: 1.8; }
+
+  /* ── 2. Brand Gradient Overview Hero Card (Matches MonthlyOverviewCard) ── */
+  .overview-hero {
+    background: var(--hero-bg);
+    border: 1px solid var(--hero-border);
+    border-radius: var(--r-card);
+    box-shadow: var(--hero-shadow);
+    padding: 15px 14px 14px;
+    color: #ffffff;
+  }
+  .overview-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .overview-eyebrow {
+    font-size: 11px; color: rgba(255, 255, 255, 0.82); font-weight: 500;
+  }
+  .overview-main {
+    display: flex; align-items: baseline; gap: 6px; margin-top: 3px;
+  }
+  .overview-main strong {
+    font-size: 19px; font-weight: 600; letter-spacing: -0.01em;
+  }
+  .overview-main span {
+    font-size: 11.5px; color: rgba(255, 255, 255, 0.84);
+  }
+  .overview-glass-box {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 11px; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.13);
+    font-size: 11px; line-height: 1.35;
+  }
+  .overview-glass-box > div + div {
+    padding-left: 10px;
+    border-left: 1px solid rgba(255, 255, 255, 0.34);
+  }
+  .overview-glass-box small {
+    display: block; font-size: 10px; color: rgba(255, 255, 255, 0.78);
+  }
+  .overview-glass-box b {
+    display: block; font-family: var(--din); font-size: 13px; font-weight: 600; margin-top: 1px;
+  }
+
+  .overview-progress {
+    margin-top: 12px;
+    display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center;
+    font-size: 11px; color: rgba(255, 255, 255, 0.86);
+  }
+  .overview-track {
+    height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.22); overflow: hidden;
+  }
+  .overview-fill {
+    display: block; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg, #ffc178 0%, #ffd29d 100%);
+  }
+
+  .overview-stats {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    margin-top: 13px; padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.24);
+  }
+  .overview-stat { cursor: pointer; }
+  .overview-stat small {
+    display: block; font-size: 11px; color: rgba(255, 255, 255, 0.8);
+  }
+  .overview-stat p {
+    display: flex; align-items: baseline; gap: 2px; margin-top: 3px;
+  }
+  .overview-stat strong {
+    font-family: var(--din); font-size: 20px; font-weight: 500; line-height: 1.15;
+  }
+  .overview-stat span {
+    font-size: 11px; color: rgba(255, 255, 255, 0.82);
+  }
+
+  /* ── 3. Pure White Flat Cards & Tinted Inner Well (Matches DailyMetricsCard) ── */
+  .w-card {
+    background: var(--card);
+    border-radius: var(--r-card);
+    padding: 13px 13px;
+    margin-top: 11px;
+  }
+  .tappable { cursor: pointer; transition: opacity 130ms ease; }
+  .tappable:active { opacity: 0.78; }
+
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-head-title {
+    display: flex; align-items: baseline; gap: 5px;
+  }
+  .card-head-title strong {
+    font-size: 14.5px; font-weight: 600; color: var(--ink);
+  }
+  .card-head-title span {
+    font-size: 11px; color: var(--ink-3);
+  }
+
+  /* Restrained micro tags (Matches "大众点评差评" / "回访客诉" — single soft tint, 4px radius) */
+  .m-tag {
+    display: inline-flex; align-items: center; gap: 3px;
+    height: 19px; padding: 0 6px; border-radius: var(--r-tag);
+    font-size: 10.5px; font-weight: 500; white-space: nowrap;
+  }
+  .m-tag.brand { background: var(--brand-soft); color: var(--brand); }
+  .m-tag.warn  { background: var(--warn-soft); color: var(--warn); }
+  .m-tag.danger{ background: var(--danger-soft); color: var(--danger); }
+  .m-tag.ok    { background: var(--ok-soft); color: var(--ok); }
+  .m-tag.gray  { background: #f2f2f7; color: var(--ink-2); }
+
+  /* Upcoming Guest Inner Tinted Box */
+  .next-guest-well {
+    margin-top: 10px;
+    padding: 11px 12px;
+    border-radius: var(--r-inner);
+    background: var(--brand-tint);
+  }
+  .next-guest-top {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  }
+  .next-guest-time {
+    display: flex; align-items: baseline; gap: 7px;
+  }
+  .next-guest-time strong {
+    font-family: var(--din-bold); font-size: 22px; color: var(--ink); line-height: 1;
+  }
+  .next-guest-time b {
+    font-size: 15px; font-weight: 600; color: var(--ink);
+  }
+  .next-guest-room {
+    font-family: var(--din); font-size: 13px; font-weight: 600; color: var(--brand);
+  }
+  .next-guest-svc {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 5px; font-size: 12px; color: var(--ink-2);
+  }
+  .text-action {
+    display: inline-flex; align-items: center; gap: 2px;
+    color: var(--brand); font-size: 12px; font-weight: 500;
+    border: 0; background: transparent; cursor: pointer; white-space: nowrap;
+  }
+  .text-action svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  /* 4-column clean metrics row under tinted well */
+  .guest-pref-row {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+    margin-top: 11px;
+  }
+  .guest-pref-item small {
+    display: block; font-size: 11px; color: var(--ink-3); white-space: nowrap;
+  }
+  .guest-pref-item strong {
+    display: block; font-size: 12.5px; font-weight: 600; color: var(--ink);
+    margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .guest-pref-item strong.is-danger { color: var(--danger); }
+
+  /* ── 4. Soft Alert Banner (Matches "健康证到期消息预警") ── */
+  .alert-banner {
+    margin-top: 11px;
+    padding: 12px 13px;
+    border-radius: 10px;
+    border: 1px solid #ffffff;
+    background: linear-gradient(137deg, #ffecee 0%, #ffffff 78%);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .alert-banner.is-done {
+    background: linear-gradient(137deg, #eaf8f0 0%, #ffffff 80%);
+  }
+  .alert-copy { min-width: 0; flex: 1; }
+  .alert-copy strong {
+    display: block; font-size: 12.5px; font-weight: 600; color: var(--danger);
+  }
+  .alert-banner.is-done .alert-copy strong { color: var(--ok); }
+  .alert-copy p {
+    font-size: 12px; color: var(--ink-2); margin-top: 3px; line-height: 1.4;
+  }
+  .btn-compact {
+    height: 28px; padding: 0 11px; border-radius: 6px; border: 0;
+    background: var(--brand); color: #fff; font-size: 11.5px; font-weight: 500;
+    cursor: pointer; flex-shrink: 0; white-space: nowrap;
+  }
+  .btn-compact.ghost {
+    background: var(--ok-soft); color: var(--ok);
+  }
+  .btn-compact.danger {
+    background: var(--danger); color: #fff;
+  }
+
+  /* ── 5. External Section Headings + Unified List Card (Matches "每日一清" & "客户待处理") ── */
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 18px 2px 9px;
+  }
+  .sec-head h2 {
+    font-size: 16px; font-weight: 600; color: var(--ink);
+  }
+  .sec-more {
+    display: inline-flex; align-items: center; gap: 2px;
+    border: 0; background: transparent; color: var(--ink-3);
+    font-size: 12px; cursor: pointer;
+  }
+  .sec-more svg { width: 13px; height: 13px; stroke: #c0bfd0; fill: none; stroke-width: 2; }
+
+  .list-card {
+    background: var(--card);
+    border-radius: var(--r-card);
+    padding: 2px 13px;
+  }
+  .list-row {
+    padding: 12px 0;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .list-row + .list-row {
+    border-top: 1px solid var(--line);
+  }
+  .list-row-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .list-row-who {
+    display: flex; align-items: baseline; gap: 7px; min-width: 0;
+  }
+  .list-row-who b {
+    font-family: var(--din-bold); font-size: 14.5px; color: var(--ink);
+  }
+  .list-row-who strong {
+    font-size: 14px; font-weight: 600; color: var(--ink);
+  }
+  .list-row-who span {
+    font-size: 12px; color: var(--ink-3);
+  }
+  .list-row-mid {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 12.5px; color: var(--ink-2);
+  }
+  .list-row-foot {
+    font-size: 11px; color: var(--ink-3);
+  }
+  .list-row-foot em {
+    font-style: normal; color: var(--danger);
+  }
+
+  /* 4-column DIN numbers strip (Matches "每日一清" card) */
+  .four-grid-card {
+    background: var(--card);
+    border-radius: var(--r-card);
+    padding: 12px 13px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  }
+  .four-cell { cursor: pointer; min-width: 0; }
+  .four-cell > span {
+    display: block; font-size: 11px; color: var(--ink-3); white-space: nowrap;
+  }
+  .four-cell > p {
+    display: flex; align-items: baseline; gap: 1px; margin-top: 5px;
+    color: var(--brand); font-family: var(--din-bold);
+  }
+  .four-cell > p strong { font-size: 20px; line-height: 1; }
+  .four-cell > p small { font-size: 11px; font-weight: 500; }
+  .four-cell > em {
+    display: block; font-style: normal; font-size: 10px; color: var(--ink-3);
+    margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Announcement single-row card (Matches "公司公告") */
+  .notice-card {
+    background: var(--card);
+    border-radius: var(--r-card);
+    padding: 12px 13px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .notice-badge {
+    height: 20px; padding: 0 6px; border-radius: 4px;
+    background: var(--brand-soft); color: var(--brand);
+    font-size: 10.5px; font-weight: 600;
+    display: inline-flex; align-items: center; flex-shrink: 0;
+  }
+  .notice-copy { flex: 1; min-width: 0; }
+  .notice-copy strong {
+    display: block; font-size: 13.5px; font-weight: 600; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .notice-copy span {
+    display: block; font-size: 11px; color: var(--ink-3); margin-top: 2px;
+  }
+  .unread-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #fc5c5c; flex-shrink: 0;
+  }
+  .row-chev { width: 14px; height: 14px; stroke: #c4c3cf; fill: none; stroke-width: 2; flex-shrink: 0; }
+
+  /* Segmented Filter Pills (Matches "负面评价跟进 / 回访跟进 / 顾客地图") */
+  .seg-pills {
+    display: flex; gap: 8px; margin-bottom: 10px;
+  }
+  .seg-pill {
+    flex: 1; height: 32px; border: 0; border-radius: 7px;
+    background: var(--brand-tint); color: var(--ink-2);
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    transition: all 140ms ease;
+  }
+  .seg-pill.on {
+    background: var(--brand); color: #ffffff; font-weight: 600;
+    box-shadow: 0 4px 10px rgba(88, 86, 239, 0.22);
+  }
+
+  /* Buttons */
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 36px; padding: 0 14px; border: none; border-radius: var(--r-btn);
+    background: var(--brand); color: #ffffff;
+    font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .btn-primary.danger { background: var(--danger); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 36px; padding: 0 13px; border: none; border-radius: var(--r-btn);
+    background: var(--brand-tint); color: var(--brand);
+    font-size: 12.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  }
+
+  /* ── Growth Tab Cards ── */
+  .plan-box {
+    background: var(--card); border-radius: var(--r-card); padding: 13px; margin-bottom: 12px;
+    border: 1px solid var(--brand-border);
+  }
+  .plan-box.retrain { border-color: #ffd5d7; background: linear-gradient(180deg, #fff6f6 0%, #ffffff 42%); }
+  .step-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 11px; border-radius: 8px; background: #f8f8fc; margin-top: 8px; cursor: pointer;
+  }
+  .step-idx {
+    width: 20px; height: 20px; border-radius: 5px;
+    background: var(--brand-soft); color: var(--brand);
+    font-family: var(--din-bold); font-size: 11px;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .plan-box.retrain .step-idx { background: var(--danger-soft); color: var(--danger); }
+  .step-idx.done { background: var(--ok-soft); color: var(--ok); }
+
+  .course-row {
+    padding: 11px 0; display: flex; align-items: center; gap: 11px; cursor: pointer;
+  }
+  .course-row + .course-row { border-top: 1px solid var(--line); }
+  .course-thumb {
+    width: 46px; height: 46px; border-radius: 8px; flex-shrink: 0;
+    background: var(--brand-tint); color: var(--brand);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .course-thumb svg { width: 15px; height: 15px; fill: currentColor; stroke: none; margin-left: 1px; }
+  .course-thumb span { font-family: var(--din); font-size: 10px; color: var(--ink-2); }
+
+  /* ── 6. Bottom Docked Capsule TabBar (Exact match to reference bottom bar, never clips cards) ── */
+  .tabbar-wrap {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
+    padding: 6px 12px calc(env(safe-area-inset-bottom) + 8px);
+    background: linear-gradient(180deg, rgba(244, 245, 251, 0) 0%, rgba(244, 245, 251, 0.92) 35%, rgba(244, 245, 251, 0.98) 100%);
+    pointer-events: none;
+  }
+  .tabbar {
+    pointer-events: auto;
+    height: 56px; border-radius: 999px;
+    background: rgba(237, 239, 250, 0.92);
+    border: 1px solid #ffffff;
+    box-shadow: 0 6px 20px rgba(45, 46, 94, 0.08);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    display: flex; align-items: center; justify-content: space-around;
+    padding: 4px 6px;
+  }
+  .tab-btn {
+    flex: 1; height: 46px; border: 0; border-radius: 999px; background: transparent;
+    color: #534f63; font-size: 10.5px; font-weight: 500; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    position: relative; transition: all 160ms ease;
+  }
+  .tab-btn svg {
+    width: 19px; height: 19px; stroke: currentColor; fill: none;
+    stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .tab-btn.on {
+    color: var(--brand); font-weight: 600;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(88, 86, 239, 0.08);
+  }
+  .tab-dot {
+    position: absolute; top: 6px; right: calc(50% - 14px);
+    width: 6px; height: 6px; border-radius: 50%; background: #fc5c5c;
+  }
+
+  /* ── Secondary Push Pages ── */
+  .push-page {
+    position: absolute; inset: 0; z-index: 45;
+    background: #f6f7fc;
+    display: flex; flex-direction: column;
+    transform: translateX(102%);
+    transition: transform 320ms var(--ease-push);
+    box-shadow: -12px 0 32px rgba(28, 28, 56, 0.10);
+  }
+  .push-page.on { transform: none; }
+  .push-bar {
+    height: calc(env(safe-area-inset-top) + 46px);
+    padding: env(safe-area-inset-top) 10px 0;
+    background: #ffffff; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; flex: none;
+  }
+  .back-btn {
+    min-width: 64px; height: 38px; border: 0; background: transparent;
+    display: inline-flex; align-items: center; gap: 2px;
+    color: var(--ink); font-size: 14px; cursor: pointer;
+  }
+  .back-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .push-title { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+  .push-right { min-width: 64px; display: flex; justify-content: flex-end; }
+  .push-body { flex: 1; overflow-y: auto; padding: 12px 12px calc(env(safe-area-inset-bottom) + 28px); }
+  .push-body::-webkit-scrollbar { width: 0; }
+  .push-body.flush { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Split Catalog */
+  .search-wrap { padding: 9px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+  .search-field {
+    display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 10px;
+    border-radius: 8px; background: #f4f5fa;
+  }
+  .search-field svg { width: 14px; height: 14px; stroke: var(--ink-3); fill: none; stroke-width: 1.9; }
+  .search-field input { flex: 1; border: 0; background: transparent; outline: none; font-size: 13px; }
+  .cat-split { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+  .cat-rail { width: 92px; background: #f3f4fa; overflow-y: auto; padding: 6px 0 24px; }
+  .cat-rail::-webkit-scrollbar, .cat-list::-webkit-scrollbar { width: 0; }
+  .rail-grp { font-size: 10px; font-weight: 600; color: var(--ink-3); padding: 12px 8px 4px 12px; }
+  .rail-item {
+    width: 100%; min-height: 40px; border: 0; background: transparent;
+    padding: 7px 8px 7px 12px; text-align: left; font-size: 12.5px; color: var(--ink-2);
+    cursor: pointer; position: relative;
+  }
+  .rail-item.on { background: #ffffff; color: var(--brand); font-weight: 600; }
+  .rail-item.on::before {
+    content: ""; position: absolute; left: 0; top: 11px; bottom: 11px; width: 3px;
+    border-radius: 0 2px 2px 0; background: var(--brand);
+  }
+  .cat-list { flex: 1; background: #ffffff; overflow-y: auto; padding: 10px 12px 28px; }
+
+  /* Player & Exam */
+  .player-stage {
+    position: relative; width: 100%; height: 204px; flex: none;
+    background: linear-gradient(145deg, #27254c 0%, #191830 100%);
+    color: #fff; padding: calc(env(safe-area-inset-top) + 10px) 14px 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .player-top { display: flex; align-items: center; justify-content: space-between; }
+  .glass-circle {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1); color: #fff; display: grid; place-items: center; cursor: pointer;
+  }
+  .glass-circle svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .play-orb {
+    width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.7);
+    background: rgba(255,255,255,0.16); color: #fff; display: grid; place-items: center; margin: 0 auto; cursor: pointer;
+  }
+  .play-orb svg { width: 18px; height: 18px; fill: currentColor; }
+  .prog-bar { display: flex; align-items: center; gap: 8px; font-family: var(--din); font-size: 11px; color: rgba(255,255,255,0.82); }
+  .prog-track { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.24); overflow: hidden; }
+  .prog-fill { height: 100%; background: #fff; }
+
+  .line-tabs {
+    display: flex; gap: 24px; padding: 0 16px; height: 42px; background: #fff;
+    border-bottom: 1px solid var(--line); flex: none;
+  }
+  .line-tab {
+    border: 0; background: transparent; height: 42px; font-size: 13.5px;
+    color: var(--ink-3); cursor: pointer; position: relative;
+  }
+  .line-tab.on { color: var(--ink); font-weight: 600; }
+  .line-tab.on::after {
+    content: ""; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+    width: 18px; height: 2.5px; border-radius: 2px; background: var(--brand);
+  }
+  .chap-rail { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .chap-rail::-webkit-scrollbar { display: none; }
+  .chap-card {
+    min-width: 168px; max-width: 200px; padding: 10px 11px; border-radius: 8px;
+    border: 1px solid var(--line); background: #f8f9fc; flex-shrink: 0; cursor: pointer;
+  }
+  .chap-card.on { border-color: var(--brand-border); background: var(--brand-tint); }
+  .bottom-bar {
+    padding: 9px 14px calc(env(safe-area-inset-bottom) + 10px);
+    background: #ffffff; border-top: 1px solid var(--line); display: flex; gap: 10px; flex: none;
+  }
+
+  .q-box {
+    background: #ffffff; border-radius: var(--r-card); padding: 13px; margin-bottom: 10px;
+  }
+  .opt-btn {
+    width: 100%; text-align: left; padding: 10px 12px; margin-top: 7px;
+    border-radius: 8px; border: 1px solid #e8e8f2; background: #fafafe;
+    font-size: 12.5px; line-height: 1.45; color: var(--ink); cursor: pointer;
+  }
+  .opt-btn.sel { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .opt-btn.ok  { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .opt-btn.bad { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+  /* 3D Customer Portrait Stage */
+  .cp-stage {
+    position: relative; border-radius: var(--r-card); padding: 12px; margin-bottom: 10px;
+    background: linear-gradient(180deg, #ecebff 0%, #f7f7ff 65%, #ffffff 100%);
+    border: 1px solid #ffffff; text-align: center;
+  }
+  .cp-fig-box { position: relative; height: 228px; display: flex; align-items: center; justify-content: center; }
+  .cp-fig-box img { height: 218px; width: auto; object-fit: contain; }
+  .body-pin {
+    position: absolute; display: inline-flex; align-items: center; gap: 5px;
+    height: 25px; padding: 0 9px; border-radius: 99px;
+    background: #ffffff; border: 1px solid var(--line);
+    font-size: 11px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(34, 34, 72, 0.08);
+  }
+  .body-pin.blue { color: var(--brand); }
+  .body-pin.red  { color: var(--danger); }
+  .pin-dot { width: 5.5px; height: 5.5px; border-radius: 50%; }
+  .body-pin.blue .pin-dot { background: var(--brand); }
+  .body-pin.red .pin-dot  { background: var(--danger); }
+
+  /* Bottom Sheet & Toast */
+  .scrim {
+    position: absolute; inset: 0; z-index: 60; background: rgba(24, 24, 42, 0.42);
+    opacity: 0; pointer-events: none; transition: opacity 220ms ease;
+  }
+  .scrim.on { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 65;
+    background: #ffffff; border-radius: 16px 16px 0 0;
+    padding: 10px 16px calc(env(safe-area-inset-bottom) + 20px);
+    transform: translateY(102%); transition: transform 320ms var(--ease-push);
+    max-height: 78%; overflow-y: auto;
+  }
+  .sheet.on { transform: none; }
+  .grab-handle { width: 34px; height: 4px; border-radius: 99px; background: #e2e2ec; margin: 0 auto 12px; }
+
+  .toast {
+    position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 78px);
+    transform: translate(-50%, 8px); opacity: 0; pointer-events: none; z-index: 80;
+    background: rgba(34, 34, 52, 0.92); color: #fff;
+    padding: 8px 14px; border-radius: 8px; font-size: 12px;
+    white-space: nowrap; transition: all 180ms ease;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+
+<aside class="env-dock" aria-label="原型演示切换">
+  <span class="env-dock-badge">原型演示 · 视觉升级版</span>
+  <div>
+    <div class="env-dock-label">岗位视角</div>
+    <div class="env-pills" id="dock-roles">
+      <button class="env-pill on" data-role="artisan" onclick="setRole('artisan')">芳疗师端</button>
+      <button class="env-pill" data-role="captain" onclick="setRole('captain')">主理人端</button>
+      <button class="env-pill" data-role="receptionist" onclick="setRole('receptionist')">前台端</button>
+    </div>
+  </div>
+  <div>
+    <div class="env-dock-label">员工状态</div>
+    <div class="env-pills" id="dock-scenes">
+      <button class="env-pill on" data-scene="ongoing_assigned" onclick="setScene('ongoing_assigned')">在职 · 待考</button>
+      <button class="env-pill" data-scene="ongoing_all_passed" onclick="setScene('ongoing_all_passed')">在职 · 全过</button>
+      <button class="env-pill" data-scene="onboarding" onclick="setScene('onboarding')">新人岗前</button>
+      <button class="env-pill" data-scene="retrain" onclick="setScene('retrain')">定向复训</button>
+    </div>
+  </div>
+  <a class="env-link" href="./mobile.html">查看旧版对比 ↗</a>
+</aside>
+
+<div class="phone" id="phone" data-theme="artisan">
+  <div class="stage" id="stage">
+    <div class="view on" id="view-home"></div>
+    <div class="view" id="view-growth"></div>
+    <div class="view" id="view-data"></div>
+    <div class="view" id="view-mine"></div>
+  </div>
+
+  <div class="tabbar-wrap">
+    <nav class="tabbar" id="tabbar" aria-label="底部主导航"></nav>
+  </div>
+
+  <section class="push-page" id="push-1" aria-hidden="true"></section>
+  <section class="push-page" id="push-2" style="z-index:52;" aria-hidden="true"></section>
+
+  <div class="scrim" id="scrim" onclick="closeSheet()"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+const IC = {
+  chevR: `<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>`,
+  chevL: `<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.9"/></svg>`,
+  check: `<svg viewBox="0 0 24 24"><path d="M5 12.5 9.6 17 19 7.5"/></svg>`,
+  play:  `<svg viewBox="0 0 24 24"><path d="M7.5 5.6v12.8L18.2 12z"/></svg>`,
+  pause: `<svg viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.5" height="13" rx="1"/><rect x="13.5" y="5.5" width="3.5" height="13" rx="1"/></svg>`,
+  search:`<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.8"/><path d="m16.2 16.2 4 4"/></svg>`,
+  switch:`<svg viewBox="0 0 24 24"><path d="M7 10h11l-3.2-3.2M17 14H6l3.2 3.2"/></svg>`,
+  home:  `<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12.5" rx="2.2"/><path d="M8.5 20h7M12 17v3"/></svg>`,
+  book:  `<svg viewBox="0 0 24 24"><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12.5H6.5A1.5 1.5 0 0 1 5 18z"/><path d="M8.5 8.5h6.5M8.5 12h4.5"/></svg>`,
+  chart: `<svg viewBox="0 0 24 24"><path d="M4 19.5h16"/><rect x="5.5" y="11" width="3.2" height="8.5" rx="0.8"/><rect x="10.4" y="5.5" width="3.2" height="14" rx="0.8"/><rect x="15.3" y="8.5" width="3.2" height="11" rx="0.8"/></svg>`,
+  user:  `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 10.2h.01M15 10.2h.01"/><path d="M8.8 14.2a4 4 0 0 0 6.4 0"/></svg>`
+};
+
+const CATEGORY_GROUPS = [
+  { group: '专业理论', items: ['人体知识', '芳香知识'] },
+  { group: '手法项目', items: ['身体操作', '部位技术', '项目交付'] },
+  { group: '服务经营', items: ['用户体验', '需求沟通', '服务风控', '用户经营'] }
+];
+
+const ROLE_CONFIG = {
+  artisan: { key: 'artisan', name: '天天', roleName: '芳疗师', store: '隅间 · 城西银泰店', homeLabel: '首页', thirdLabel: '数据' },
+  captain: { key: 'captain', name: '林青', roleName: '主理人', store: '隅间 · 城西银泰店', homeLabel: '首页', thirdLabel: '经营' },
+  receptionist: { key: 'receptionist', name: '小雅', roleName: '前台', store: '隅间 · 城西银泰店', homeLabel: '首页', thirdLabel: '排房' }
+};
+
+const DATA = {
+  courses: [
+    { id: 'V02', title: '新品热石温养原理、试温标准与话术', category: '项目交付', level: '基础', isNew: true, roles: ['芳疗师', '主理人', '前台'], duration: '08:45', lecturer: '乐刻教研老师 · 隅间项目研发组', summary: '拆解热石温养核心卖点、50–55°C 手腕内侧试温标准、防烫伤红线及前厅与房内统一沟通话术。', examId: 'E01',
+      chapters: [{ title: '1. 核心原理与适用客群', dur: '03:10' }, { title: '2. 50–55°C 手腕试温与防烫红线', dur: '03:20' }, { title: '3. 上钟沟通话术示范', dur: '02:15' }],
+      md: `### 一、双重试温铁律\n- 加热箱恒温控制在 **55°C–60°C**\n- 接触顾客皮肤前，必须在**芳疗师手腕内侧试温（50°C–55°C）**，再隔毛巾轻触背部确认体感。\n\n### 二、标准开场话术\n> “林姐，热石我刚在手腕试过温度了，先隔着毛巾帮您敷一下肩胛，您感受下这个温润度合不合适？”`,
+      slides: [{ p: '01 / 03', h: '热石温养原理与禁忌红线', b: ['温润渗透深层筋膜，严禁追求高温刺激', '皮肤破损、静脉曲张、孕期客群严禁操作'] }, { p: '02 / 03', h: '50–55°C 双重试温流程', b: ['第一步：芳疗师手腕内侧贴石 2 秒确认', '第二步：隔毛巾轻触顾客背部并口头确认'] }, { p: '03 / 03', h: '余温收尾与离店叮嘱', b: ['下钟前提醒毛孔张开注意防风保暖', '引导饮用温热花草茶补充水分'] }]
+    },
+    { id: 'V01', title: '肩颈核心肌群：斜方肌与肩胛提肌定位', category: '人体知识', level: '基础', isNew: true, roles: ['芳疗师', '主理人'], duration: '07:20', lecturer: '外聘解剖导师 · 现场实录', summary: '结合无标注解剖图拆解久坐伏案客群最易劳损的上斜方肌与肩胛提肌起止点。', examId: 'E02',
+      chapters: [{ title: '1. 上斜方肌起止点与酸痛靶区', dur: '04:00' }, { title: '2. 肩胛提肌触诊与落枕调理', dur: '03:20' }],
+      md: `### 上斜方肌触诊要点\n- 位于颈侧至肩峰上方的三角形区域，久坐耸肩客群最易出现条索感。\n- 严禁直接重抠颈前斜角肌敏感区，避免手麻不适。`,
+      slides: [{ p: '01 / 02', h: '上斜方肌解剖与发力方向', b: ['起自枕外隆凸与项韧带，止于锁骨外侧', '顺肌纤维走向缓沉掌推，忌猛力弹拨'] }, { p: '02 / 02', h: '肩胛提肌与肩胛骨上角', b: ['低头看手机与转头受限的首要责任肌', '侧卧位托肩放松效果最佳'] }]
+    },
+    { id: 'V_ADV1', title: '深层筋膜释放与慢沉节奏控制', category: '部位技术', level: '进阶', isNew: true, roles: ['芳疗师', '主理人'], duration: '09:40', lecturer: '外籍大师工作坊实录', summary: '利用身体重心转移替代手腕硬压，在保持深层渗透感的同时保护手艺人关节。', examId: null,
+      chapters: [{ title: '1. 弓步重心前送与沉肩示范', dur: '05:10' }, { title: '2. 与顾客呼吸同频的慢沉节奏', dur: '04:30' }],
+      md: `### 慢沉发力三要素\n- 沉肩坠肘，借弓步前移送出身体重量\n- 在顾客**呼气末段**缓慢加深渗透，不抢节奏。`,
+      slides: [{ p: '01 / 02', h: '防手腕代偿站姿要点', b: ['前弓后蹬，脊柱保持中立位', '手腕角度不超过 35°，靠躯干推送'] }]
+    },
+    { id: 'V_ADV2', title: '高敏感顾客情绪共情与细节收尾', category: '用户体验', level: '进阶', isNew: false, roles: ['芳疗师', '主理人', '前台'], duration: '08:15', lecturer: '隅间服务教研组', summary: '针对细节敏感型老客的房温预调、静音沟通与拖鞋对折收尾标准。', examId: null,
+      chapters: [{ title: '1. 开钟前 30 分钟环境预调', dur: '04:15' }, { title: '2. 离房前无声温度细节', dur: '04:00' }],
+      md: `### 细节敏感客群接待清单\n- 提前 30 分钟进房调高空调 1°C 并开启暖床\n- 全程以轻声确认为主，绝不主动推销办卡。`,
+      slides: [{ p: '01 / 01', h: '高复购背后的三个无声细节', b: ['暖床预热、手腕试温、拖鞋顺向摆好'] }]
+    },
+    { id: 'V_ON1', title: '四款核心精油香型与一句话推荐', category: '芳香知识', level: '基础', isNew: false, roles: ['芳疗师', '主理人', '前台'], duration: '06:10', lecturer: '隅间芳香教研组', summary: '桂语山茶、奥斯汀玫瑰、沉香木韵、雪松柑橘四款核心精油适用客群速记。', examId: 'E_ON1',
+      chapters: [{ title: '1. 四款主油前中后调与人群匹配', dur: '06:10' }],
+      md: `### 一句话推荐速记\n- **桂语山茶**：清雅温润，适合偏爱淡香的老客\n- **奥斯汀玫瑰**：柔和花香，适合压力大、睡眠浅女性客群`,
+      slides: [{ p: '01 / 01', h: '四款核心精油速查卡', b: ['桂语山茶 / 奥斯汀玫瑰 / 沉香木韵 / 雪松柑橘'] }]
+    },
+    { id: 'V_ON2', title: '孕妇、醉酒与高危客群服务红线', category: '服务风控', level: '基础', isNew: false, roles: ['芳疗师', '主理人', '前台'], duration: '06:50', lecturer: '隅间风控教研组', summary: '上岗必会安全红线及高危客群温和婉拒与妥善送客流程。', examId: 'E_ON1',
+      chapters: [{ title: '1. 四类高危禁忌客群判定与安抚', dur: '06:50' }],
+      md: `### 高危客群红线\n- 孕期、严重醉酒、皮肤破损及急性扭伤期严禁承接热石与深层按压\n- 温和说明健康考量并协助叫车，传递品牌温度。`,
+      slides: [{ p: '01 / 01', h: '安全红线零容忍清单', b: ['宁可礼貌婉拒一单，绝不触碰健康安全红线'] }]
+    },
+    { id: 'V_RET1', title: '顾客反馈力度偏轻：30 秒二次确认示范', category: '需求沟通', level: '基础', isNew: false, roles: ['芳疗师', '主理人', '前台'], duration: '05:30', lecturer: '隅间服务教研组', summary: '调整力度后持续按压 30 秒再轻声确认体感，避免盲目加力或无效沟通。', examId: 'E_RETRAIN',
+      chapters: [{ title: '1. 调整后 30 秒二次确认标准动作', dur: '05:30' }],
+      md: `### 二次确认标准节奏\n- 顾客提出“稍微轻了点” → 缓沉加力一档 → **稳定操作 30 秒后轻声问一句“现在这个力度合适吗？”**`,
+      slides: [{ p: '01 / 01', h: '力度沟通闭环', b: ['听反馈 → 缓加一档 → 30 秒二次确认'] }]
+    }
+  ],
+
+  exams: [
+    {
+      id: 'E01', title: '新品热石话术与安全红线测验', category: '项目交付', examSource: 'standalone',
+      roles: ['芳疗师', '主理人', '前台'], passScore: 100, deadline: '01月25日 23:59 截止', remain: '剩 3 天', videoId: 'V02',
+      questions: [
+        { id: 'q1', stem: '操作新品「热石温养」前，试温与沟通的标准做法是？', options: ['A. 先在芳疗师手腕内侧试温（50–55°C），再隔毛巾轻触顾客确认体感', 'B. 热石越烫效果越好，不需要提前试温', 'C. 加热箱温度正常即可直接贴皮肤操作'], answer: 0, analysis: '必须执行手腕内侧 + 隔毛巾双重试温，严防低温烫伤。' },
+        { id: 'q2', stem: '皮肤破损、孕期或严重静脉曲张部位严禁使用热石操作。', options: ['A. 正确', 'B. 错误'], answer: 0, analysis: '属于安全禁忌红线，严禁操作。' }
+      ]
+    },
+    {
+      id: 'E02', title: '肩颈与背部肌肉看图识别测试', category: '人体知识', examSource: 'standalone',
+      roles: ['芳疗师', '主理人'], passScore: 80, deadline: '12月30日 22:00 截止', remain: '剩 5 天', videoId: 'V01',
+      questions: [
+        { id: 'q3', muscle: 'trapezius', stem: '观察下方背部无标注示意图，高亮区域对应的肌肉名称与功能是？', options: ['A. 上斜方肌 —— 上提与稳定肩胛骨，久坐伏案最易僵硬酸痛', 'B. 竖脊肌 —— 维持躯干直立与脊柱后伸', 'C. 背阔肌 —— 负责肩关节内收与后伸'], answer: 0, analysis: '颈侧延伸至肩峰上方的三角形肌群为上斜方肌，是久坐肩颈酸胀的首要靶区。' },
+        { id: 'q4', muscle: 'levator', stem: '观察下图颈侧连至肩胛骨上角的高亮条状肌肉，该肌肉是？', options: ['A. 肩胛提肌 —— 上提肩胛骨，低头与落枕高发肌群', 'B. 菱形肌 —— 牵引肩胛骨向脊柱靠拢', 'C. 三角肌 —— 负责肩关节外展'], answer: 0, analysis: '肩胛提肌止于肩胛骨上角，顾客转头牵拉痛或落枕时重点放松该部位。' },
+        { id: 'q5', muscle: 'erector', stem: '观察下图沿脊柱两侧纵向分布的高亮肌群，该肌肉是？', options: ['A. 竖脊肌 —— 维持脊柱直立与腰背伸展', 'B. 冈下肌 —— 辅助肩关节外旋', 'C. 臀中肌 —— 稳定骨盆'], answer: 0, analysis: '沿脊柱两侧纵行的核心肌群为竖脊肌，久站或腰背疲劳客群需温润舒缓。' }
+      ]
+    },
+    {
+      id: 'E_ON1', title: '岗前精油知识与服务红线测验', category: '服务风控', examSource: 'onboarding',
+      roles: ['芳疗师', '主理人', '前台'], passScore: 80, deadline: '12月20日 23:59 截止', remain: '入职限3天', videoId: 'V_ON1',
+      questions: [
+        { id: 'qo1', stem: '孕妇顾客到店要求做全身热石精油 SPA，应温和说明健康红线婉拒并妥善协助送客。', options: ['A. 正确', 'B. 错误'], answer: 0, analysis: '安全红线不可突破，同时保持温和体贴的服务态度。' },
+        { id: 'qo2', stem: '四款核心精油中，主打柔和花香、适合睡眠浅与压力大女性客群的是？', options: ['A. 奥斯汀玫瑰', 'B. 沉香木韵', 'C. 雪松柑橘'], answer: 0, analysis: '奥斯汀玫瑰以柔和花香舒缓情绪，最契合睡眠浅客群。' }
+      ]
+    },
+    {
+      id: 'E_RETRAIN', title: '力度沟通与二次确认复训测验', category: '需求沟通', examSource: 'retrain',
+      roles: ['芳疗师', '主理人', '前台'], passScore: 90, deadline: '12月20日 18:00 截止', remain: '剩 28 小时', videoId: 'V_RET1',
+      questions: [
+        { id: 'qr1', stem: '顾客反馈“力度稍微轻了一点”，芳疗师调整力度后最关键的动作是？', options: ['A. 调整后稳定按压 30 秒，再轻声确认“现在这个力度合适吗？”', 'B. 直接大力按完剩余时间，不再询问', 'C. 下钟送客时再补问一句'], answer: 0, analysis: '调整力度后 30 秒内必须做二次体感确认。' }
+      ]
+    }
+  ]
+};
+
+const st = {
+  role: 'artisan',
+  scene: 'ongoing_assigned',
+  tab: 'home',
+  prepDone: false,
+  schedFilter: 'today',
+  cat: '全部',
+  kw: '',
+  examTab: 'all',
+  watched: new Set(['V_ON1']),
+  scores: {
+    'E02': { score: 67, passed: false, time: '12月15日 14:20' }
+  },
+  history: {
+    'E02': [
+      { score: 67, passed: false, time: '12月15日 14:20' },
+      { score: 67, passed: false, time: '12月14日 19:05' }
+    ]
+  },
+  curCourseId: 'V02',
+  curChap: 0,
+  curCourseTab: 'intro',
+  playing: true,
+  speedIdx: 0,
+  cpTab: 'overview',
+  curExamId: null,
+  draft: {},
+  submitted: false
+};
+
+const SPEEDS = ['1.0x', '1.25x', '1.5x'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(window._tm);
+  window._tm = setTimeout(() => el.classList.remove('on'), 2100);
+}
+
+function setRole(r) {
+  st.role = r;
+  document.getElementById('phone').setAttribute('data-theme', r);
+  document.querySelectorAll('#dock-roles .env-pill').forEach(b => b.classList.toggle('on', b.dataset.role === r));
+  closePush(2); closePush(1); closeSheet();
+  renderAll();
+}
+
+function setScene(sc) {
+  st.scene = sc;
+  if (sc === 'ongoing_all_passed') {
+    st.scores['E01'] = { score: 100, passed: true, time: '12月17日 19:42' };
+    st.scores['E02'] = { score: 100, passed: true, time: '12月16日 20:15' };
+    st.history['E01'] = [{ score: 100, passed: true, time: '12月17日 19:42' }];
+    st.history['E02'] = [{ score: 100, passed: true, time: '12月16日 20:15' }, { score: 67, passed: false, time: '12月15日 14:20' }];
+  } else if (sc === 'ongoing_assigned') {
+    delete st.scores['E01'];
+    st.scores['E02'] = { score: 67, passed: false, time: '12月15日 14:20' };
+  }
+  document.querySelectorAll('#dock-scenes .env-pill').forEach(b => b.classList.toggle('on', b.dataset.scene === sc));
+  closePush(2); closePush(1); closeSheet();
+  renderAll();
+}
+
+function switchTab(t) {
+  st.tab = t;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + t));
+  renderTabbar();
+}
+
+function openPush(level, title, bodyHtml, rightHtml = '', flush = false) {
+  const el = document.getElementById('push-' + level);
+  el.innerHTML = `
+    <header class="push-bar">
+      <button class="back-btn" onclick="closePush(${level})">${IC.chevL}<span>返回</span></button>
+      <div class="push-title">${esc(title)}</div>
+      <div class="push-right">${rightHtml}</div>
+    </header>
+    <div class="push-body ${flush ? 'flush' : ''}">${bodyHtml}</div>
+  `;
+  el.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => el.classList.add('on'));
+}
+function closePush(level) {
+  const el = document.getElementById('push-' + level);
+  if (el) { el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); }
+}
+
+function openSheet(html) {
+  const sheet = document.getElementById('sheet');
+  sheet.innerHTML = `<div class="grab-handle"></div>${html}`;
+  document.getElementById('scrim').classList.add('on');
+  sheet.classList.add('on');
+}
+function closeSheet() {
+  document.getElementById('scrim').classList.remove('on');
+  document.getElementById('sheet').classList.remove('on');
+}
+
+function openEnvSheet() {
+  openSheet(`
+    <div style="font-size:15px;font-weight:600;margin-bottom:12px;">切换演示视角与员工状态</div>
+    <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:6px;">岗位视角</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      ${Object.values(ROLE_CONFIG).map(r => `<button class="${st.role===r.key?'btn-primary':'btn-secondary'}" style="flex:1;" onclick="setRole('${r.key}')">${r.roleName}端</button>`).join('')}
+    </div>
+    <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:6px;">员工培训状态</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      ${[
+        ['ongoing_assigned', '在职 · 有待考'],
+        ['ongoing_all_passed', '在职 · 全部通过'],
+        ['onboarding', '新员工岗前计划'],
+        ['retrain', '定向复训计划']
+      ].map(([k, lbl]) => `<button class="${st.scene===k?'btn-primary':'btn-secondary'}" onclick="setScene('${k}')">${lbl}</button>`).join('')}
+    </div>
+  `);
+}
+
+function renderAll() {
+  renderHome();
+  renderGrowth();
+  renderData();
+  renderMine();
+  renderTabbar();
+}
+
+function renderTabbar() {
+  const rc = ROLE_CONFIG[st.role];
+  const standalone = DATA.exams.filter(e => e.roles.includes(rc.roleName) && e.examSource === 'standalone');
+  const hasUrgent = st.scene === 'retrain' || st.scene === 'onboarding' || standalone.some(e => !st.scores[e.id]?.passed);
+  const tabs = [
+    { id: 'home', label: rc.homeLabel, icon: IC.home },
+    { id: 'growth', label: '能力成长', icon: IC.book, dot: hasUrgent },
+    { id: 'data', label: rc.thirdLabel, icon: IC.chart },
+    { id: 'mine', label: '我的', icon: IC.user }
+  ];
+  document.getElementById('tabbar').innerHTML = tabs.map(t => `
+    <button class="tab-btn ${st.tab===t.id?'on':''}" onclick="switchTab('${t.id}')">
+      ${t.icon}
+      <span>${t.label}</span>
+      ${t.dot ? '<i class="tab-dot"></i>' : ''}
+    </button>
+  `).join('');
+}
+
+function renderHome() {
+  const rc = ROLE_CONFIG[st.role];
+  const sc = st.scene;
+  const isOb = sc === 'onboarding';
+  const standalone = DATA.exams.filter(e => e.roles.includes(rc.roleName) && e.examSource === 'standalone');
+  const pending = standalone.filter(e => !st.scores[e.id]?.passed);
+  const nextExam = pending[0];
+  const recCourse = DATA.courses.find(c => c.roles.includes(rc.roleName)) || DATA.courses[0];
+  const sceneText = { ongoing_assigned: '在职', ongoing_all_passed: '在职', onboarding: '岗前新人', retrain: '复训跟进' }[sc];
+
+  // 1. Clean Store Header ("隅间 · 城西银泰店 ▾")
+  let html = `
+    <header class="store-header">
+      <button class="store-title" onclick="openEnvSheet()">
+        <span>${rc.store}</span>
+        <i class="store-caret"></i>
+      </button>
+      <button class="header-meta" onclick="openEnvSheet()">
+        ${IC.switch}
+        <span>${rc.name} · ${sceneText}</span>
+      </button>
+    </header>
+  `;
+
+  // 2. Top Brand Gradient Overview Card (Structured like reference MonthlyOverviewCard)
+  if (st.role === 'artisan') {
+    const obDone = (st.watched.has('V_ON1')?1:0) + (st.watched.has('V_ON2')?1:0) + (st.scores['E_ON1']?.passed?1:0);
+    html += `
+      <section class="overview-hero">
+        <div class="overview-top">
+          <div>
+            <div class="overview-eyebrow">${isOb ? '岗前通关期 · 暂未排班' : '今日班次 · 10:00–21:00'}</div>
+            <div class="overview-main">
+              <strong>${rc.name}，下午好</strong>
+            </div>
+          </div>
+          <div class="overview-glass-box">
+            ${isOb ? `
+              <div><small>入职天数</small><b>第 2 天</b></div>
+              <div><small>通关进度</small><b>${obDone} / 3 项</b></div>
+            ` : `
+              <div><small>距下一单</small><b>25 分钟</b></div>
+              <div><small>上钟房间</small><b>14:30 · 302</b></div>
+            `}
+          </div>
+        </div>
+
+        <div class="overview-progress">
+          <span>${isOb ? '岗前进度' : '今日排钟'}</span>
+          <div class="overview-track"><i class="overview-fill" style="width:${isOb ? Math.round(obDone/3*100) : 25}%"></i></div>
+          <span class="din">${isOb ? `${Math.round(obDone/3*100)}%` : '1 / 4 单'}</span>
+        </div>
+
+        <div class="overview-stats">
+          ${isOb ? `
+            <div class="overview-stat" onclick="switchTab('growth')">
+              <small>岗前课程</small>
+              <p><strong>${(st.watched.has('V_ON1')?1:0)+(st.watched.has('V_ON2')?1:0)}</strong><span>/ 2 节</span></p>
+            </div>
+            <div class="overview-stat" onclick="switchTab('growth')">
+              <small>服务红线考</small>
+              <p><strong style="font-size:15px;font-family:inherit;">${st.scores['E_ON1']?.passed ? '已通过' : '待考试'}</strong></p>
+            </div>
+            <div class="overview-stat" onclick="switchTab('growth')">
+              <small>要求时限</small>
+              <p><strong>3</strong><span>天内</span></p>
+            </div>
+          ` : `
+            <div class="overview-stat" onclick="openSchedulePush()">
+              <small>今日预约</small>
+              <p><strong>4</strong><span>/ 5 时段</span></p>
+            </div>
+            <div class="overview-stat" onclick="openSchedulePush()">
+              <small>本月被预约</small>
+              <p><strong>26</strong><span>人</span></p>
+            </div>
+            <div class="overview-stat" onclick="switchTab('data')">
+              <small>本月出勤</small>
+              <p><strong>14</strong><span>/ 22 天</span></p>
+            </div>
+          `}
+        </div>
+      </section>
+    `;
+  } else {
+    html += `
+      <section class="overview-hero">
+        <div class="overview-top">
+          <div>
+            <div class="overview-eyebrow">${rc.roleName}工作台 · 今日在岗</div>
+            <div class="overview-main"><strong>${rc.name}，下午好</strong></div>
+          </div>
+          <div class="overview-glass-box">
+            ${st.role === 'captain'
+              ? `<div><small>本店完成率</small><b>86.0%</b></div><div><small>待复训</small><b>2 人</b></div>`
+              : `<div><small>今日待接待</small><b>18 批</b></div><div><small>当前空房</small><b>5 间</b></div>`
+            }
+          </div>
+        </div>
+        <div class="overview-stats">
+          ${st.role === 'captain'
+            ? `<div class="overview-stat"><small>今日门店预约</small><p><strong>32</strong><span>单</span></p></div>
+               <div class="overview-stat"><small>课考达标率</small><p><strong>86%</strong></p></div>
+               <div class="overview-stat" onclick="switchTab('growth')"><small>待跟进复训</small><p><strong>2</strong><span>人</span></p></div>`
+            : `<div class="overview-stat"><small>今日接待批次</small><p><strong>18</strong><span>批</span></p></div>
+               <div class="overview-stat"><small>空置可排房</small><p><strong>5</strong><span>间</span></p></div>
+               <div class="overview-stat" onclick="switchTab('growth')"><small>我的待考</small><p><strong>${pending.length}</strong><span>场</span></p></div>`
+          }
+        </div>
+      </section>
+    `;
+  }
+
+  // 3. Next Guest Card + Soft Pre-Arrival Banner (Artisan active state — zero rainbow sticker clutter)
+  if (st.role === 'artisan' && !isOb) {
+    html += `
+      <section class="w-card tappable" onclick="openPortraitPush('overview')">
+        <div class="card-head">
+          <div class="card-head-title">
+            <strong>下一单接待</strong>
+            <span>· 25分钟后上钟</span>
+          </div>
+          <span class="m-tag brand">老客 · 第5次</span>
+        </div>
+
+        <div class="next-guest-well">
+          <div class="next-guest-top">
+            <div class="next-guest-time">
+              <strong>14:30</strong>
+              <b>林女士</b>
+            </div>
+            <span class="next-guest-room">302 房</span>
+          </div>
+          <div class="next-guest-svc">
+            <span>桂语山茶热石舒缓 · 90分钟</span>
+            <span class="text-action">客户画像${IC.chevR}</span>
+          </div>
+        </div>
+
+        <div class="guest-pref-row">
+          <div class="guest-pref-item">
+            <small>受力偏好</small>
+            <strong>偏轻力度</strong>
+          </div>
+          <div class="guest-pref-item">
+            <small>重点加强</small>
+            <strong>肩颈/肩胛</strong>
+          </div>
+          <div class="guest-pref-item">
+            <small>禁忌部位</small>
+            <strong class="is-danger">忌按腰椎</strong>
+          </div>
+          <div class="guest-pref-item">
+            <small>环境要求</small>
+            <strong>怕冷暖床</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="alert-banner ${st.prepDone ? 'is-done' : ''}">
+        <div class="alert-copy">
+          <strong>${st.prepDone ? '302 房备房已就绪 · 14:25 大堂迎客' : '到店前备房与迎客提醒'}</strong>
+          <p>${st.prepDone ? '空调 +1°C 与暖床已就绪，提前 5 分钟到大堂迎客' : '空调 +1°C · 开暖床 · 手腕试温 50–55°C'}</p>
+        </div>
+        <button class="btn-compact ${st.prepDone ? 'ghost' : ''}" onclick="st.prepDone=!st.prepDone;renderHome();toast(st.prepDone?'已确认 302 房备房完成':'已恢复待备房状态')">
+          ${st.prepDone ? '已备房' : '确认备房'}
+        </button>
+      </div>
+
+      <!-- 4. Unified Schedule List Card (Structured like reference "客户待处理") -->
+      <div class="sec-head">
+        <h2>今日预约排班</h2>
+        <button class="sec-more" onclick="openSchedulePush()">完整排班${IC.chevR}</button>
+      </div>
+      <section class="list-card">
+        <div class="list-row tappable" onclick="openPortraitPush('overview')">
+          <div class="list-row-top">
+            <div class="list-row-who"><b>14:30</b><strong>林女士</strong><span>152 **** 9890</span></div>
+            <span class="m-tag brand">302房 · 下一单</span>
+          </div>
+          <div class="list-row-mid">
+            <span>桂语山茶热石舒缓 · 90分钟（点钟）</span>
+            <span class="text-action">画像${IC.chevR}</span>
+          </div>
+          <div class="list-row-foot">老客第 5 次 · <em>腰椎忌按压</em></div>
+        </div>
+
+        <div class="list-row tappable" onclick="openSchedulePush()">
+          <div class="list-row-top">
+            <div class="list-row-who"><b>16:30</b><strong>张女士</strong><span>新客首单</span></div>
+            <span class="m-tag gray">305房</span>
+          </div>
+          <div class="list-row-mid">
+            <span>奥斯汀玫瑰精油 SPA · 60分钟</span>
+            <span class="text-action">详情${IC.chevR}</span>
+          </div>
+        </div>
+
+        <div class="list-row tappable" onclick="openSchedulePush()">
+          <div class="list-row-top">
+            <div class="list-row-who"><b>19:00</b><strong>陈女士</strong><span>老客第 3 次</span></div>
+            <span class="m-tag gray">302房</span>
+          </div>
+          <div class="list-row-mid">
+            <span>肩颈深度释压调理 · 90分钟</span>
+            <span class="text-action">详情${IC.chevR}</span>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // 5. Capability Growth Section (Structured like reference "每日一清" + clean task row)
+  const courses = DATA.courses.filter(c => c.roles.includes(rc.roleName));
+  const watchedCnt = courses.filter(c => st.watched.has(c.id)).length;
+  const passedCnt = standalone.filter(e => st.scores[e.id]?.passed).length;
+
+  html += `
+    <div class="sec-head">
+      <h2>能力提升</h2>
+      <button class="sec-more" onclick="switchTab('growth')">全部课程${IC.chevR}</button>
+    </div>
+    <div class="four-grid-card" onclick="switchTab('growth')">
+      <div class="four-cell">
+        <span>待考测验</span>
+        <p><strong style="color:${pending.length ? 'var(--warn)' : 'var(--brand)'};">${pending.length}</strong><small>/${standalone.length}场</small></p>
+        <em>${pending.length ? '近期需完成' : '全部已达标'}</em>
+      </div>
+      <div class="four-cell">
+        <span>已过考试</span>
+        <p><strong>${passedCnt}</strong><small>/${standalone.length}场</small></p>
+        <em>本月累计通过</em>
+      </div>
+      <div class="four-cell">
+        <span>课程学习</span>
+        <p><strong>${watchedCnt}</strong><small>/${courses.length}节</small></p>
+        <em>必修与进阶</em>
+      </div>
+      <div class="four-cell">
+        <span>通关要求</span>
+        <p><strong>100</strong><small>%</small></p>
+        <em>红线考满分过</em>
+      </div>
+    </div>
+  `;
+
+  if (sc === 'retrain') {
+    const passed = st.scores['E_RETRAIN']?.passed;
+    html += `
+      <div class="alert-banner" style="margin-top:9px;" onclick="switchTab('growth')">
+        <div class="alert-copy">
+          <strong>定向复训计划 · 剩 28 小时截止</strong>
+          <p>力度沟通与二次确认复训（12月20日 18:00 前必过）</p>
+        </div>
+        <button class="btn-compact danger">${passed ? '已通关' : '去复训'}</button>
+      </div>
+    `;
+  } else if (isOb) {
+    html += `
+      <div class="w-card tappable" style="margin-top:9px;" onclick="switchTab('growth')">
+        <div class="list-row-top">
+          <strong style="font-size:14px;">新人岗前必修资料与服务红线测验</strong>
+          <span class="m-tag brand">入职限3天</span>
+        </div>
+        <div class="list-row-mid" style="margin-top:5px;">
+          <span>12月20日 23:59 前完成全部 3 步方可排班上钟</span>
+          <span class="text-action">去完成${IC.chevR}</span>
+        </div>
+      </div>
+    `;
+  } else if (nextExam) {
+    html += `
+      <div class="w-card tappable" style="margin-top:9px;" onclick="openExamPush('${nextExam.id}')">
+        <div class="list-row-top">
+          <strong style="font-size:14px;">${esc(nextExam.title)}</strong>
+          <span class="m-tag warn">${nextExam.remain}</span>
+        </div>
+        <div class="list-row-mid" style="margin-top:5px;">
+          <span>${nextExam.category} · ${nextExam.deadline}</span>
+          <span class="text-action">去答题${IC.chevR}</span>
+        </div>
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="w-card tappable" style="margin-top:9px;" onclick="openCoursePlayer('${recCourse.id}')">
+        <div class="list-row-top">
+          <strong style="font-size:14px;">${esc(recCourse.title)}</strong>
+          <span class="m-tag brand">推荐学习</span>
+        </div>
+        <div class="list-row-mid" style="margin-top:5px;">
+          <span>${recCourse.category} · 视频时长 ${recCourse.duration}</span>
+          <span class="text-action">去观看${IC.chevR}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // 6. Craftsman Story Briefing (Exact structure of reference "公司公告")
+  html += `
+    <div class="sec-head">
+      <h2>手艺人短报</h2>
+      <button class="sec-more" onclick="openBriefingSheet()">全部${IC.chevR}</button>
+    </div>
+    <div class="notice-card tappable" onclick="openBriefingSheet()">
+      <span class="notice-badge">匠心</span>
+      <div class="notice-copy">
+        <strong>把每一次 90 分钟都当成客人最放松的时刻</strong>
+        <span>第 18 期 · 高级芳疗师 林青</span>
+      </div>
+      <i class="unread-dot"></i>
+      <svg class="row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+    </div>
+  `;
+
+  document.getElementById('view-home').innerHTML = html;
+}
+
+/* ── Growth Tab ── */
+function renderGrowth() {
+  const rc = ROLE_CONFIG[st.role];
+  const sc = st.scene;
+  const courses = DATA.courses.filter(c => c.roles.includes(rc.roleName));
+  const standalone = DATA.exams.filter(e => e.roles.includes(rc.roleName) && e.examSource === 'standalone');
+  const pending = standalone.filter(e => !st.scores[e.id]?.passed);
+  const passed = standalone.filter(e => st.scores[e.id]?.passed);
+
+  let html = `
+    <header class="store-header">
+      <div class="store-title" style="cursor:default;"><span>能力成长</span></div>
+      <button class="header-meta" onclick="openExamCenterPush('all')">
+        <span>考试记录</span>
+      </button>
+    </header>
+  `;
+
+  if (sc === 'retrain') {
+    const vDone = st.watched.has('V_RET1');
+    const eRec = st.scores['E_RETRAIN'];
+    const doneCnt = (vDone ? 1 : 0) + (eRec?.passed ? 1 : 0);
+    html += `
+      <section class="plan-box retrain">
+        <div class="list-row-top">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="m-tag danger">复训计划</span>
+            <strong style="font-size:14.5px;">力度沟通与二次确认复训</strong>
+          </div>
+          <span class="din" style="font-size:12px;color:var(--danger);font-weight:600;">${doneCnt}/2</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--danger);margin-top:5px;">12月20日 18:00 前必过（剩 28 小时）</div>
+        <div class="step-row" onclick="openCoursePlayer('V_RET1')">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+            <span class="step-idx ${vDone?'done':''}">${vDone ? '✓' : '1'}</span>
+            <div><div style="font-size:13px;font-weight:600;">力度 30 秒二次确认示范</div><div style="font-size:11px;color:var(--ink-3);margin-top:1px;">学习资料 · 05:30</div></div>
+          </div>
+          <span class="text-action">${vDone ? '已学完' : '去学习'}${IC.chevR}</span>
+        </div>
+        <div class="step-row" onclick="openExamPush('E_RETRAIN')">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+            <span class="step-idx ${eRec?.passed?'done':''}">${eRec?.passed ? '✓' : '2'}</span>
+            <div><div style="font-size:13px;font-weight:600;">力度沟通与二次确认复训测验</div><div style="font-size:11px;color:var(--ink-3);margin-top:1px;">90 分及格</div></div>
+          </div>
+          <span class="text-action">${eRec?.passed ? `${eRec.score}分` : '去答题'}${IC.chevR}</span>
+        </div>
+      </section>
+    `;
+  } else if (sc === 'onboarding') {
+    const v1 = st.watched.has('V_ON1'), v2 = st.watched.has('V_ON2'), ex = st.scores['E_ON1'];
+    const doneCnt = (v1?1:0) + (v2?1:0) + (ex?.passed?1:0);
+    html += `
+      <section class="plan-box">
+        <div class="list-row-top">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="m-tag brand">岗前计划</span>
+            <strong style="font-size:14.5px;">新人岗前必修通关计划</strong>
+          </div>
+          <span class="din" style="font-size:12px;color:var(--brand);font-weight:600;">${doneCnt}/3</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--ink-2);margin-top:5px;">12月20日 23:59 前完成（入职 3 天内通关）</div>
+        <div class="step-row" onclick="openCoursePlayer('V_ON1')">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+            <span class="step-idx ${v1?'done':''}">${v1 ? '✓' : '1'}</span>
+            <div><div style="font-size:13px;font-weight:600;">四款核心精油香型与一句话推荐</div><div style="font-size:11px;color:var(--ink-3);margin-top:1px;">芳香知识 · 06:10</div></div>
+          </div>
+          <span class="text-action">${v1 ? '已学完' : '去学习'}${IC.chevR}</span>
+        </div>
+        <div class="step-row" onclick="openCoursePlayer('V_ON2')">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+            <span class="step-idx ${v2?'done':''}">${v2 ? '✓' : '2'}</span>
+            <div><div style="font-size:13px;font-weight:600;">孕妇、醉酒与高危客群服务红线</div><div style="font-size:11px;color:var(--ink-3);margin-top:1px;">服务风控 · 06:50</div></div>
+          </div>
+          <span class="text-action">${v2 ? '已学完' : '去学习'}${IC.chevR}</span>
+        </div>
+        <div class="step-row" onclick="openExamPush('E_ON1')">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+            <span class="step-idx ${ex?.passed?'done':''}">${ex?.passed ? '✓' : '3'}</span>
+            <div><div style="font-size:13px;font-weight:600;">岗前精油知识与服务红线测验</div><div style="font-size:11px;color:var(--ink-3);margin-top:1px;">80 分及格</div></div>
+          </div>
+          <span class="text-action">${ex?.passed ? `${ex.score}分` : '去答题'}${IC.chevR}</span>
+        </div>
+      </section>
+    `;
+  }
+
+  if (sc !== 'onboarding') {
+    if (pending.length > 0) {
+      html += `
+        <div class="sec-head" style="margin-top:6px;">
+          <h2>我的待考</h2>
+          <button class="sec-more" onclick="openExamCenterPush('all')">全部考试${IC.chevR}</button>
+        </div>
+        <section class="list-card">
+          ${pending.map(ex => `
+            <div class="list-row tappable" onclick="openExamPush('${ex.id}')">
+              <div class="list-row-top">
+                <strong style="font-size:14px;">${esc(ex.title)}</strong>
+                <span class="m-tag warn">${ex.remain}</span>
+              </div>
+              <div class="list-row-mid">
+                <span>${ex.category} · ${ex.deadline}</span>
+                <span class="text-action">去答题${IC.chevR}</span>
+              </div>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    } else {
+      html += `
+        <div class="notice-card tappable" style="margin-bottom:4px;" onclick="openExamCenterPush('all')">
+          <span class="m-tag ok">已达标</span>
+          <div class="notice-copy">
+            <strong>平时测验已全部通过（共 ${passed.length} 场）</strong>
+          </div>
+          <span class="text-action">历史${IC.chevR}</span>
+        </div>
+      `;
+    }
+  }
+
+  html += `
+    <div class="sec-head">
+      <h2>课程学习</h2>
+      <button class="sec-more" onclick="openCatalogPush()">分类筛选${IC.chevR}</button>
+    </div>
+    <section class="list-card">
+      ${courses.slice(0, 6).map(c => {
+        const watched = st.watched.has(c.id);
+        return `
+          <div class="course-row" onclick="openCoursePlayer('${c.id}')">
+            <div class="course-thumb">${IC.play}<span>${c.duration}</span></div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.4;">${esc(c.title)}</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11.5px;color:var(--ink-3);">
+                <span>${c.category}</span>
+                ${c.isNew ? '<span class="m-tag brand">新课</span>' : ''}
+                ${watched ? '<span class="m-tag ok">已学完</span>' : ''}
+              </div>
+            </div>
+            <svg class="row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+        `;
+      }).join('')}
+    </section>
+  `;
+
+  document.getElementById('view-growth').innerHTML = html;
+}
+
+function renderData() {
+  const rc = ROLE_CONFIG[st.role];
+  document.getElementById('view-data').innerHTML = `
+    <header class="store-header">
+      <div class="store-title" style="cursor:default;"><span>${rc.thirdLabel}看板</span></div>
+    </header>
+    <section class="w-card" style="margin-top:0;">
+      <div class="card-head">
+        <div class="card-head-title"><strong>服务经营概览</strong><span>· 本月实时</span></div>
+      </div>
+      <div class="next-guest-well" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div>
+          <div style="font-size:11px;color:var(--ink-3);">累计服务客次</div>
+          <div style="margin-top:4px;"><strong class="din-b" style="font-size:24px;">68</strong> <span style="font-size:11.5px;color:var(--ink-2);">人次</span></div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--ink-3);">老客点钟率</div>
+          <div style="margin-top:4px;"><strong class="din-b" style="font-size:24px;">42.6%</strong></div>
+        </div>
+      </div>
+      <div class="guest-pref-row">
+        <div class="guest-pref-item"><small>好评率</small><strong class="din">99.2%</strong></div>
+        <div class="guest-pref-item"><small>本月好评</small><strong class="din">31 条</strong></div>
+        <div class="guest-pref-item"><small>线上差评</small><strong class="din">0 条</strong></div>
+        <div class="guest-pref-item"><small>客诉记录</small><strong class="din">0 条</strong></div>
+      </div>
+    </section>
+  `;
+}
+
+function renderMine() {
+  const rc = ROLE_CONFIG[st.role];
+  const courses = DATA.courses.filter(c => c.roles.includes(rc.roleName));
+  const watchedCnt = courses.filter(c => st.watched.has(c.id)).length;
+  document.getElementById('view-mine').innerHTML = `
+    <header class="store-header">
+      <div class="store-title" style="cursor:default;"><span>我的</span></div>
+    </header>
+    <div class="w-card" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:17px;font-weight:600;">${rc.name}</div>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:3px;">${rc.store} · ${rc.roleName}</div>
+      </div>
+      <button class="btn-secondary" style="min-height:30px;font-size:11.5px;" onclick="openEnvSheet()">切换演示状态</button>
+    </div>
+    <div class="list-card" style="margin-top:11px;">
+      <div class="list-row tappable" style="flex-direction:row;align-items:center;justify-content:space-between;" onclick="openExamCenterPush('all')">
+        <span style="font-size:13.5px;font-weight:500;">考试中心与历次成绩</span>
+        <span class="text-action">查看${IC.chevR}</span>
+      </div>
+      <div class="list-row tappable" style="flex-direction:row;align-items:center;justify-content:space-between;" onclick="openCatalogPush()">
+        <span style="font-size:13.5px;font-weight:500;">已学完课程</span>
+        <span class="din" style="font-size:12.5px;color:var(--ink-3);">${watchedCnt} / ${courses.length} 门</span>
+      </div>
+    </div>
+  `;
+}
+
+/* ── Push 1A: All Courses Catalog ── */
+function openCatalogPush() {
+  openPush(1, '全部课程', `
+    <div class="search-wrap">
+      <div class="search-field">
+        ${IC.search}
+        <input placeholder="搜索课程名称、关键词..." value="${esc(st.kw)}" oninput="st.kw=this.value;updateCatalogList()" />
+      </div>
+    </div>
+    <div class="cat-split">
+      <aside class="cat-rail" id="cat-rail">
+        <button class="rail-item ${st.cat==='全部'?'on':''}" onclick="st.cat='全部';updateCatalogList()">全部</button>
+        ${CATEGORY_GROUPS.map(g => `
+          <div class="rail-grp">${g.group}</div>
+          ${g.items.map(it => `<button class="rail-item ${st.cat===it?'on':''}" onclick="st.cat='${it}';updateCatalogList()">${it}</button>`).join('')}
+        `).join('')}
+      </aside>
+      <div class="cat-list" id="cat-list"></div>
+    </div>
+  `, '', true);
+  updateCatalogList();
+}
+
+function updateCatalogList() {
+  const rc = ROLE_CONFIG[st.role];
+  const items = DATA.courses.filter(c =>
+    c.roles.includes(rc.roleName) &&
+    (st.cat === '全部' || c.category === st.cat) &&
+    (!st.kw || c.title.includes(st.kw) || c.category.includes(st.kw))
+  );
+  document.querySelectorAll('#cat-rail .rail-item').forEach(b => b.classList.toggle('on', b.textContent === st.cat));
+  const box = document.getElementById('cat-list');
+  if (!box) return;
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-bottom:8px;">
+      <span>${st.cat}</span><span class="din">共 ${items.length} 门</span>
+    </div>
+    ${items.map(c => `
+      <div class="course-row" onclick="openCoursePlayer('${c.id}')">
+        <div class="course-thumb" style="width:42px;height:42px;">${IC.play}<span>${c.duration}</span></div>
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:13px;font-weight:600;color:var(--ink);line-height:1.38;">${esc(c.title)}</div>
+          <div style="display:flex;gap:5px;align-items:center;margin-top:4px;font-size:11px;color:var(--ink-3);">
+            <span>${c.category}</span>
+            ${c.isNew ? '<span class="m-tag brand">新</span>' : ''}
+            ${st.watched.has(c.id) ? '<span class="m-tag ok">已学</span>' : ''}
+          </div>
+        </div>
+      </div>
+    `).join('') || `<div style="text-align:center;color:var(--ink-3);padding:36px 12px;font-size:12.5px;">该分类下暂无课程</div>`}
+  `;
+}
+
+/* ── Push 2A: Course Player ── */
+function openCoursePlayer(cid) {
+  st.curCourseId = cid;
+  st.curChap = 0;
+  st.curCourseTab = 'intro';
+  st.playing = true;
+  renderCoursePlayer();
+}
+
+function renderCoursePlayer() {
+  const c = DATA.courses.find(x => x.id === st.curCourseId) || DATA.courses[0];
+  const watched = st.watched.has(c.id);
+  const examRec = c.examId ? st.scores[c.examId] : null;
+  const chap = c.chapters[st.curChap] || c.chapters[0];
+  const el = document.getElementById('push-2');
+
+  let body = '';
+  if (st.curCourseTab === 'intro') {
+    body = `
+      <h2 style="font-size:16px;font-weight:600;line-height:1.4;color:var(--ink);">${esc(c.title)}</h2>
+      <div style="font-size:12px;color:var(--ink-2);margin-top:5px;">${esc(c.lecturer)}</div>
+      <div style="font-size:11px;color:var(--ink-3);margin-top:2px;">${c.category} · 总时长 ${c.duration}</div>
+      <div style="margin-top:12px;padding:11px;border-radius:8px;background:var(--brand-tint);font-size:12.5px;color:var(--ink-2);line-height:1.6;">${esc(c.summary)}</div>
+      ${c.chapters.length > 1 ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 9px;">
+          <strong style="font-size:14px;">课程目录</strong>
+          <span style="font-size:11.5px;color:var(--ink-3);">共 ${c.chapters.length} 节</span>
+        </div>
+        <div class="chap-rail">
+          ${c.chapters.map((ch, idx) => `
+            <div class="chap-card ${idx===st.curChap?'on':''}" onclick="st.curChap=${idx};st.playing=true;renderCoursePlayer()">
+              <div style="font-size:12.5px;font-weight:600;color:${idx===st.curChap?'var(--brand)':'var(--ink)'};line-height:1.38;">${esc(ch.title)}</div>
+              <div class="din" style="font-size:11px;color:${idx===st.curChap?'var(--brand)':'var(--ink-3)'};margin-top:5px;">${ch.dur}${idx===st.curChap?' · 播放中':''}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    `;
+  } else if (st.curCourseTab === 'md') {
+    body = c.md.split('\n').map(line => {
+      const t = line.trim();
+      if (!t) return '';
+      if (t.startsWith('### ')) return `<h3 style="font-size:14px;font-weight:600;margin:12px 0 6px;color:var(--ink);">${esc(t.slice(4))}</h3>`;
+      if (t.startsWith('> ')) return `<blockquote style="border-left:3px solid var(--brand);background:var(--brand-tint);padding:9px 11px;border-radius:0 8px 8px 0;font-size:12.5px;color:var(--ink-2);line-height:1.6;margin:8px 0;">${esc(t.slice(2))}</blockquote>`;
+      if (t.startsWith('- ')) return `<div style="font-size:13px;color:var(--ink-2);line-height:1.65;padding-left:10px;margin:4px 0;">• ${esc(t.slice(2)).replace(/\*\*(.+?)\*\*/g,'<strong style="color:var(--ink);">$1</strong>')}</div>`;
+      return `<p style="font-size:13px;color:var(--ink-2);line-height:1.65;margin:6px 0;">${esc(t)}</p>`;
+    }).join('');
+  } else {
+    body = c.slides.map(s => `
+      <div style="border:1px solid var(--line);border-radius:10px;padding:13px;margin-bottom:10px;background:var(--brand-tint);">
+        <div class="din" style="font-size:10.5px;font-weight:600;color:var(--brand);margin-bottom:4px;">SLIDE ${s.p}</div>
+        <div style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px;">${esc(s.h)}</div>
+        ${s.b.map(x => `<div style="font-size:12px;color:var(--ink-2);line-height:1.6;">• ${esc(x)}</div>`).join('')}
+      </div>
+    `).join('');
+  }
+
+  el.innerHTML = `
+    <div class="player-stage">
+      <div class="player-top">
+        <button class="glass-circle" onclick="closePush(2)" aria-label="返回">${IC.chevL}</button>
+        <button class="glass-circle" style="width:auto;padding:0 10px;border-radius:99px;font-size:11px;" onclick="st.speedIdx=(st.speedIdx+1)%SPEEDS.length;renderCoursePlayer()">${SPEEDS[st.speedIdx]}</button>
+      </div>
+      <div style="text-align:center;">
+        <button class="play-orb" onclick="st.playing=!st.playing;renderCoursePlayer()">${st.playing ? IC.pause : IC.play}</button>
+        <div style="font-size:11px;color:rgba(255,255,255,0.82);margin-top:6px;">${st.playing ? esc(chap.title) : '已暂停'}</div>
+      </div>
+      <div class="prog-bar">
+        <span>${watched ? c.duration : '03:18'}</span>
+        <div class="prog-track"><div class="prog-fill" style="width:${watched?100:42}%"></div></div>
+        <span>${c.duration}</span>
+      </div>
+    </div>
+    <div class="line-tabs">
+      <button class="line-tab ${st.curCourseTab==='intro'?'on':''}" onclick="st.curCourseTab='intro';renderCoursePlayer()">简介</button>
+      <button class="line-tab ${st.curCourseTab==='md'?'on':''}" onclick="st.curCourseTab='md';renderCoursePlayer()">文稿</button>
+      <button class="line-tab ${st.curCourseTab==='ppt'?'on':''}" onclick="st.curCourseTab='ppt';renderCoursePlayer()">PPT</button>
+    </div>
+    <div class="push-body" style="background:#fff;">${body}</div>
+    <div class="bottom-bar">
+      <button class="${c.examId ? 'btn-secondary' : 'btn-primary'}" style="flex:1;min-height:40px;" onclick="st.watched.add('${c.id}');renderCoursePlayer();renderAll();toast('已记录学习完成')">
+        ${watched ? '已学完' : '标记已学完'}
+      </button>
+      ${c.examId ? `
+        <button class="btn-primary" style="flex:1.35;min-height:40px;" onclick="openExamPush('${c.examId}')">
+          ${examRec?.passed ? `已通过 ${examRec.score}分 · 再测` : '去做课后测验'}
+        </button>
+      ` : ''}
+    </div>
+  `;
+  el.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => el.classList.add('on'));
+}
+
+/* ── Push 1B: Exam Center ── */
+function openExamCenterPush(tab = 'all') {
+  st.examTab = tab;
+  const rc = ROLE_CONFIG[st.role];
+  const all = DATA.exams.filter(e => e.roles.includes(rc.roleName));
+  const list = tab === 'pending' ? all.filter(e => !st.scores[e.id]?.passed)
+             : tab === 'passed' ? all.filter(e => st.scores[e.id]?.passed) : all;
+
+  openPush(1, '全部考试', `
+    <div class="seg-pills">
+      ${[['all','全部'],['pending','待完成'],['passed','已通过']].map(([k,l]) => `
+        <button class="seg-pill ${st.examTab===k?'on':''}" onclick="openExamCenterPush('${k}')">${l}</button>
+      `).join('')}
+    </div>
+    ${list.map(e => {
+      const rec = st.scores[e.id];
+      const hist = st.history[e.id] || [];
+      return `
+        <div class="q-box">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div style="font-size:14px;font-weight:600;line-height:1.4;">${esc(e.title)}</div>
+            <span class="m-tag ${rec?(rec.passed?'ok':'danger'):'warn'}">${rec ? `${rec.score}分` : '待考'}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--ink-3);margin:4px 0 10px;">
+            ${e.category} · ${e.questions.length} 题 · ${rec?.passed ? '已按期通过' : e.deadline}
+          </div>
+          <div style="display:flex;gap:8px;">
+            ${hist.length ? `<button class="btn-secondary" style="min-height:32px;font-size:12px;" onclick="openHistorySheet('${e.id}')">历史 (${hist.length})</button>` : ''}
+            <button class="btn-primary" style="flex:1;min-height:32px;font-size:12px;" onclick="openExamPush('${e.id}')">${rec ? '重新作答' : '开始答题'}</button>
+          </div>
+        </div>
+      `;
+    }).join('') || `<div style="text-align:center;color:var(--ink-3);padding:48px 0;font-size:12.5px;">暂无相关考试</div>`}
+  `);
+}
+
+function muscleDiagramSvg(target) {
+  const hi = '#f03842', base = '#d8daf0';
+  return `
+    <div style="margin:9px 0 5px;padding:10px;border-radius:8px;background:var(--brand-tint);text-align:center;" onclick="openMuscleSheet('${target}')">
+      <svg viewBox="0 0 220 150" style="width:168px;height:114px;display:block;margin:0 auto;">
+        <path d="M75 18 C85 12,135 12,145 18 L168 42 L158 135 L62 135 L52 42 Z" fill="#f2f3fc" stroke="#c5c7e4" stroke-width="1.5"/>
+        <line x1="110" y1="16" x2="110" y2="134" stroke="#c0c2df" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <path d="M84 20 L110 20 L108 58 L64 40 Z" fill="${target==='trapezius'?hi:base}" opacity="${target==='trapezius'?0.88:0.5}"/>
+        <path d="M136 20 L110 20 L112 58 L156 40 Z" fill="${target==='trapezius'?hi:base}" opacity="${target==='trapezius'?0.88:0.5}"/>
+        <path d="M88 18 L96 18 L86 48 L76 44 Z" fill="${target==='levator'?hi:base}" opacity="${target==='levator'?0.92:0.45}"/>
+        <rect x="94" y="56" width="11" height="68" rx="5" fill="${target==='erector'?hi:base}" opacity="${target==='erector'?0.9:0.45}"/>
+        <rect x="115" y="56" width="11" height="68" rx="5" fill="${target==='erector'?hi:base}" opacity="${target==='erector'?0.9:0.45}"/>
+      </svg>
+      <div style="font-size:11px;color:var(--brand);margin-top:4px;">点击放大查看无标注示意图</div>
+    </div>
+  `;
+}
+
+function openMuscleSheet(target) {
+  openSheet(`
+    <div style="font-size:14.5px;font-weight:600;margin-bottom:8px;text-align:center;">背部肌肉无标注示意图</div>
+    <div style="transform:scale(1.15);transform-origin:top center;height:170px;">${muscleDiagramSvg(target)}</div>
+  `);
+}
+
+function openHistorySheet(eid) {
+  const e = DATA.exams.find(x => x.id === eid);
+  const list = st.history[eid] || [];
+  openSheet(`
+    <div style="font-size:15px;font-weight:600;margin-bottom:4px;">历史成绩记录</div>
+    <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:12px;">${esc(e.title)} · 及格线 ${e.passScore} 分</div>
+    ${list.length ? list.map(h => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:11px;border-radius:8px;background:var(--brand-tint);margin-bottom:7px;">
+        <span class="din" style="font-size:12.5px;color:var(--ink-2);">${h.time}</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong class="din" style="font-size:14.5px;color:${h.passed?'var(--ok)':'var(--danger)'};">${h.score} 分</strong>
+          <span class="m-tag ${h.passed?'ok':'danger'}">${h.passed ? '已通过' : '未通过'}</span>
+        </div>
+      </div>
+    `).join('') : `<div style="text-align:center;color:var(--ink-3);padding:24px 0;font-size:12.5px;">暂无历史作答记录</div>`}
+  `);
+}
+
+function openExamPush(eid) {
+  st.curExamId = eid;
+  st.draft = {};
+  st.submitted = false;
+  renderExamPush();
+}
+
+function renderExamPush() {
+  const e = DATA.exams.find(x => x.id === st.curExamId);
+  const hist = st.history[e.id] || [];
+  let score = 0;
+  if (st.submitted) {
+    const right = e.questions.filter(q => st.draft[q.id] === q.answer).length;
+    score = Math.round((right / e.questions.length) * 100);
+  }
+  const answeredCnt = Object.keys(st.draft).length;
+  const rightHtml = `<button class="text-action" onclick="openHistorySheet('${e.id}')">历史${hist.length?`(${hist.length})`:''}</button>`;
+
+  const el = document.getElementById('push-2');
+  el.innerHTML = `
+    <header class="push-bar">
+      <button class="back-btn" onclick="closePush(2)">${IC.chevL}<span>返回</span></button>
+      <div class="push-title">线上答题</div>
+      <div class="push-right">${rightHtml}</div>
+    </header>
+    <div class="push-body">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:8px;background:var(--danger-soft);color:var(--danger);font-size:11.5px;margin-bottom:10px;">
+        <span>${e.deadline}</span>
+        <span class="din">${e.passScore} 分及格</span>
+      </div>
+      <h2 style="font-size:15px;font-weight:600;margin-bottom:10px;line-height:1.4;">${esc(e.title)}</h2>
+      ${st.submitted ? `
+        <div style="padding:12px;border-radius:10px;margin-bottom:12px;background:${score>=e.passScore?'var(--ok-soft)':'var(--danger-soft)'};color:${score>=e.passScore?'var(--ok)':'var(--danger)'};text-align:center;">
+          <div class="din-b" style="font-size:26px;">${score} 分</div>
+          <div style="font-size:12px;margin-top:2px;">${score>=e.passScore ? '恭喜通过本次考核' : '未达及格线，请对照解析复习后重考'}</div>
+        </div>
+      ` : ''}
+      ${e.questions.map((q, idx) => `
+        <div class="q-box">
+          <div style="font-size:13px;font-weight:600;line-height:1.5;">${idx + 1}. ${esc(q.stem)}</div>
+          ${q.muscle ? muscleDiagramSvg(q.muscle) : ''}
+          ${q.options.map((opt, oi) => {
+            let cls = 'opt-btn';
+            if (st.submitted) {
+              if (oi === q.answer) cls += ' ok';
+              else if (st.draft[q.id] === oi) cls += ' bad';
+            } else if (st.draft[q.id] === oi) cls += ' sel';
+            return `<button class="${cls}" ${st.submitted?'disabled':''} onclick="st.draft['${q.id}']=${oi};renderExamPush()">${esc(opt)}</button>`;
+          }).join('')}
+          ${st.submitted ? `<div style="margin-top:9px;padding:8px 10px;border-radius:6px;background:#f5f6fb;font-size:11.5px;color:var(--ink-2);line-height:1.5;"><strong>解析：</strong>${esc(q.analysis)}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>
+    <div class="bottom-bar" style="align-items:center;">
+      ${!st.submitted ? `
+        <span class="din" style="font-size:12px;color:var(--ink-2);padding-left:4px;">已答 ${answeredCnt}/${e.questions.length} 题</span>
+        <button class="btn-primary" style="margin-left:auto;min-width:156px;min-height:40px;" onclick="submitExamNow('${e.id}')">提交答卷</button>
+      ` : `
+        <button class="btn-secondary" style="flex:1;min-height:40px;" onclick="closePush(2)">返回</button>
+        <button class="btn-primary" style="flex:1.3;min-height:40px;" onclick="openExamPush('${e.id}')">再考一次</button>
+      `}
+    </div>
+  `;
+  el.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => el.classList.add('on'));
+}
+
+function submitExamNow(eid) {
+  const e = DATA.exams.find(x => x.id === eid);
+  if (Object.keys(st.draft).length < e.questions.length) return toast('请先答完全部题目再交卷');
+  st.submitted = true;
+  const right = e.questions.filter(q => st.draft[q.id] === q.answer).length;
+  const score = Math.round((right / e.questions.length) * 100);
+  const d = new Date();
+  const timeStr = `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  const rec = { score, passed: score >= e.passScore, time: timeStr };
+  st.scores[e.id] = rec;
+  if (!st.history[e.id]) st.history[e.id] = [];
+  st.history[e.id].unshift(rec);
+  renderExamPush();
+  renderAll();
+}
+
+/* ── Push 1C: 3D Customer Portrait ── */
+function openPortraitPush(tab = 'overview') {
+  st.cpTab = tab;
+  const tabs = [
+    ['overview', '画像概览'],
+    ['pref', '服务偏好'],
+    ['history', '服务历史'],
+    ['feedback', '评价回访'],
+    ['companion', '同行关系']
+  ];
+  let content = '';
+  if (tab === 'overview') {
+    content = `
+      <div class="cp-stage">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2);padding:0 2px;">
+          <span>点击部位标注查看手法要点</span>
+          <span class="din" style="color:var(--brand);font-weight:600;">302 房 · 14:30</span>
+        </div>
+        <div class="cp-fig-box">
+          <img src="./assets/customer-portrait.png" alt="客户3D身体画像" />
+          <button class="body-pin blue" style="top:54px;right:4px;" onclick="toast('肩颈·加强：上斜方肌久坐酸僵，可中轻力度重点停留')"><i class="pin-dot"></i>肩颈 · 加强</button>
+          <button class="body-pin blue" style="top:108px;left:4px;" onclick="toast('手臂·加强：前臂伸肌群可配合温热毛巾舒缓')">手臂 · 加强<i class="pin-dot"></i></button>
+          <button class="body-pin red" style="top:144px;right:4px;" onclick="toast('腰部·避免：腰椎敏感，严禁垂直重压腰椎')"><i class="pin-dot"></i>腰部 · 避免</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+        <div class="q-box tappable" style="margin:0;" onclick="openPortraitPush('pref')">
+          <div style="font-size:10.5px;color:var(--ink-3);">已登记偏好</div>
+          <div style="font-size:13.5px;font-weight:600;margin:2px 0 4px;">服务偏好</div>
+          <div style="font-size:11.5px;color:var(--ink-2);line-height:1.45;">偏轻力度 · 桂语山茶淡香 · 怕冷需暖床</div>
+        </div>
+        <div class="q-box tappable" style="margin:0;" onclick="openPortraitPush('history')">
+          <div style="font-size:10.5px;color:var(--ink-3);">最近一次</div>
+          <div style="font-size:13.5px;font-weight:600;margin:2px 0 4px;">服务历史</div>
+          <div style="font-size:11.5px;color:var(--ink-2);line-height:1.45;">11-28 · 城西银泰店<br/>桂语山茶热石 90分</div>
+        </div>
+        <div class="q-box tappable" style="margin:0;" onclick="openPortraitPush('feedback')">
+          <div style="font-size:10.5px;color:var(--ink-3);">历史满意度</div>
+          <div style="font-size:13.5px;font-weight:600;margin:2px 0 4px;">评价与回访</div>
+          <div style="font-size:11.5px;color:var(--ink-2);line-height:1.45;">上次 5.0 分 · 表扬试温细致、安静不推销</div>
+        </div>
+        <div class="q-box tappable" style="margin:0;" onclick="openPortraitPush('companion')">
+          <div style="font-size:10.5px;color:var(--ink-3);">同行记录</div>
+          <div style="font-size:13.5px;font-weight:600;margin:2px 0 4px;">同行关系</div>
+          <div style="font-size:11.5px;color:var(--ink-2);line-height:1.45;">常与闺蜜陈女士同行（累计 2 次）</div>
+        </div>
+      </div>
+    `;
+  } else if (tab === 'pref') {
+    content = `
+      <div class="q-box">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div><div style="font-size:11px;color:var(--ink-3);">受力偏好</div><div style="font-size:13px;font-weight:600;margin-top:2px;">偏轻 · 肩颈中轻</div></div>
+          <div><div style="font-size:11px;color:var(--ink-3);">偏好精油</div><div style="font-size:13px;font-weight:600;margin-top:2px;">桂语山茶（淡花香）</div></div>
+          <div><div style="font-size:11px;color:var(--ink-3);">加强部位</div><div style="font-size:13px;font-weight:600;color:var(--brand);margin-top:2px;">肩颈、右肩胛、手臂</div></div>
+          <div><div style="font-size:11px;color:var(--ink-3);">避免部位</div><div style="font-size:13px;font-weight:600;color:var(--danger);margin-top:2px;">腰椎（严禁按压）</div></div>
+          <div><div style="font-size:11px;color:var(--ink-3);">环境与沟通</div><div style="font-size:13px;font-weight:600;margin-top:2px;">怕冷 · 喜欢安静少聊天</div></div>
+          <div><div style="font-size:11px;color:var(--ink-3);">冥想引导</div><div style="font-size:13px;font-weight:600;margin-top:2px;">开场 3 分钟呼吸引导</div></div>
+        </div>
+      </div>`;
+  } else if (tab === 'history') {
+    content = `
+      <div class="q-box"><div class="din" style="font-size:13px;font-weight:600;">2026-11-28 · 杭州城西银泰店</div><div style="font-size:12px;color:var(--ink-2);margin-top:4px;">桂语山茶热石舒缓 · 90 分钟 · 点钟：天天</div></div>
+      <div class="q-box"><div class="din" style="font-size:13px;font-weight:600;">2026-11-07 · 杭州城西银泰店</div><div style="font-size:12px;color:var(--ink-2);margin-top:4px;">植物香气舒压 SPA · 90 分钟 · 芳疗师：贝贝</div></div>`;
+  } else if (tab === 'feedback') {
+    content = `<div class="q-box"><div style="display:flex;justify-content:space-between;"><strong class="din" style="font-size:13px;">2026-11-28 服务评价</strong><span class="m-tag ok">5.0 分</span></div><p style="font-size:12px;color:var(--ink-2);line-height:1.55;margin-top:6px;">“房间提前开了暖风很贴心，热石温度刚刚好，全程安静放松，没有任何推销。”</p></div>`;
+  } else {
+    content = `<div class="q-box" style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:13.5px;">陈女士</strong><div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">闺蜜 · 最近同行 2026-11-28</div></div><span class="m-tag brand">同行 2 次</span></div>`;
+  }
+
+  openPush(1, '客户画像', `
+    <div class="q-box" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div>
+        <div style="font-size:15.5px;font-weight:600;">林女士 <span class="din" style="font-size:12px;font-weight:400;color:var(--ink-3);margin-left:4px;">152 **** 9890</span></div>
+        <div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">老客 · 到店 5 次 · 桂语山茶热石 90 分钟</div>
+      </div>
+      <span class="m-tag warn">细节敏感</span>
+    </div>
+    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;">
+      ${tabs.map(([k,l]) => `<button class="${tab===k?'btn-primary':'btn-secondary'}" style="min-height:30px;padding:0 11px;font-size:11.5px;border-radius:6px;" onclick="openPortraitPush('${k}')">${l}</button>`).join('')}
+    </div>
+    ${content}
+  `);
+}
+
+/* ── Push 1D: Full Schedule ── */
+function openSchedulePush() {
+  openPush(1, '排班与预约', `
+    <div class="four-grid-card" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px;">
+      <div class="four-cell"><span>本月被预约</span><p><strong>26</strong><small>人</small></p></div>
+      <div class="four-cell"><span>本月已出勤</span><p><strong>14</strong><small>/22天</small></p></div>
+      <div class="four-cell"><span>今日预约</span><p><strong>4</strong><small>单</small></p></div>
+    </div>
+    <div style="font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 2px 8px;">今日预约时段（10:00–21:00）</div>
+    <section class="list-card">
+      ${[
+        ['14:30 – 16:00', '林女士 · 老客第 5 次', '桂语山茶热石舒缓 · 90 分钟 · 302 房', '25分钟后上钟', true],
+        ['16:30 – 17:30', '张女士 · 新客', '奥斯汀玫瑰精油 SPA · 60 分钟 · 305 房', '已预约', false],
+        ['19:00 – 20:30', '陈女士 · 老客第 3 次', '肩颈深度释压调理 · 90 分钟 · 302 房', '已预约', false],
+        ['20:30 – 21:30', '待预约时段', '可承接线上预约或门店轮钟', '空闲', false]
+      ].map(([t, g, s, tag, hot]) => `
+        <div class="list-row ${hot?'tappable':''}" ${hot?`onclick="openPortraitPush('overview')"`:''}>
+          <div class="list-row-top">
+            <strong class="din-b" style="font-size:14px;">${t}</strong>
+            <span class="m-tag ${hot?'brand':'gray'}">${tag}</span>
+          </div>
+          <div style="font-size:13px;font-weight:600;color:var(--ink);">${g}</div>
+          <div style="font-size:11.5px;color:var(--ink-2);">${s}</div>
+        </div>
+      `).join('')}
+    </section>
+  `);
+}
+
+function openBriefingSheet() {
+  openSheet(`
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+      <span class="m-tag brand">手艺人短报 · 第 18 期</span>
+    </div>
+    <h3 style="font-size:16px;font-weight:600;line-height:1.4;margin-bottom:5px;">把每一次 90 分钟都当成客人最放松的时刻</h3>
+    <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:12px;">隅间 · 城西银泰店 · 高级芳疗师 林青</div>
+    <p style="font-size:13px;color:var(--ink-2);line-height:1.7;margin-bottom:9px;">很多老客连续点钟，不是因为某一次手法多惊艳，而是每次进房温度都刚好、她怕疼的腰椎你永远记得避开、下钟起身时拖鞋已经顺着脚向摆好了。</p>
+    <p style="font-size:13px;color:var(--ink-2);line-height:1.7;">把这些不用客人开口的小事做稳，就是隅间手艺人的底气。</p>
+  `);
+}
+
+renderAll();
+</script>
+</body>
+</html>
