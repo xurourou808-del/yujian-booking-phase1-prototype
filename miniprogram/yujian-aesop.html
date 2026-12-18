@@ -10151,7 +10151,7 @@
       return `
         <div class="aesop-home-page">
           <section class="aesop-home-hero" onclick="openPureProductDetail('${oil.id}','${isLimited ? 'proj_camellia_90' : 'proj_camellia_90'}','home')">
-            <img class="aesop-home-hero-img" src="${oil.ambientImg}" alt="${oil.name}" />
+            <img class="aesop-home-hero-img" src="${oil.bgImg}" alt="${oil.name}" />
             <div class="aesop-home-hero-scrim"></div>
 
             <div class="aesop-home-topbar" onclick="event.stopPropagation()">
@@ -10168,7 +10168,7 @@
             <div class="aesop-hero-copy">
               <div class="aesop-hero-tag">${oil.en} · ${isLimited ? '当季限定' : '经典香气'}</div>
               <div class="aesop-hero-title">${oil.name}</div>
-              <div class="aesop-hero-sub">${oil.oneLine}</div>
+              <div class="aesop-hero-sub">${oil.impression}</div>
               <button
                 type="button"
                 class="aesop-ghost-cta"
