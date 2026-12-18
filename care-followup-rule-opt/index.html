@@ -640,14 +640,104 @@
   .modal {
     background: #fff;
     border-radius: 10px;
-    width: 660px;
-    max-width: 100%;
-    max-height: 90vh;
+    width: 1040px;
+    max-width: 96vw;
+    max-height: 92vh;
     display: flex;
     flex-direction: column;
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
   }
   .modal-sm { width: 480px; }
+
+  /* 复刻 ServiceSlotCustomerPanel.tsx 与 result.less */
+  .customer-card {
+    background: #fafbfd;
+    border: 1px solid #eceef4;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+  .customer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .customer-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .customer-name { font-size: 16px; font-weight: 600; color: #1f1f24; }
+  .customer-divider { width: 1px; height: 14px; background: #dcdfe8; }
+  .customer-phone { font-size: 14px; color: #534f63; font-variant-numeric: tabular-nums; }
+  .customer-type-tag {
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .customer-type-new { background: var(--blue-soft); color: var(--blue); }
+  .customer-type-loyal { background: #fff7e6; color: #d46b08; }
+  .profile-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 8px;
+    border-top: 1px solid #eceef4;
+  }
+  .profile-summary strong { color: var(--text-body); font-weight: 500; margin-left: 4px; }
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 18px;
+    background: #fff;
+    border: 1px solid #eceef4;
+    border-radius: 8px;
+    padding: 12px 18px;
+    margin-bottom: 18px;
+    font-size: 13px;
+  }
+  .service-grid-item span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .service-grid-item strong { color: var(--text); font-weight: 500; }
+
+  .modal-section-heading {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f1f24;
+    margin: 4px 0 10px;
+  }
+  .result-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 10px 0 20px;
+  }
+  .result-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 76px;
+    padding: 14px 20px;
+    color: #1f1f24;
+    text-align: left;
+    background: #fff;
+    border: 1.5px solid #dcdfe8;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .result-card strong { font-size: 16px; font-weight: 600; line-height: 22px; color: #1f1f24; }
+  .result-card span { font-size: 13px; line-height: 19px; color: #8a8697; }
+  .result-card:hover:not(:disabled) { border-color: #ffb366; }
+  .result-card.selected { background: #fff6eb; border-color: #ff8800; }
+  .result-card.selected strong { color: #ff8800; }
+  .result-card:disabled { cursor: not-allowed; opacity: 0.65; }
   .modal-head {
     padding: 16px 20px;
     border-bottom: 1px solid #f0f1f5;
@@ -1255,6 +1345,8 @@
   let cmsTab = 'CARE';
   let cmsView = 'board';
   let activeModalTaskId = null;
+  let activeModalReadOnly = false;
+  let activeModalDraft = null;
   let activeScriptText = '';
 
   function getActiveTasks() {
@@ -1479,108 +1571,238 @@
     renderPad();
   }
 
-  // ==================== 门店回访弹窗 ====================
+  // ==================== 门店回访弹窗（1:1 复刻 FollowupModal.tsx / SatisfactionResult.tsx / SatisfactionFields.tsx / CareFields.tsx） ====================
   function openFollowupModal(taskId, readOnly) {
     activeModalTaskId = taskId;
+    activeModalReadOnly = Boolean(readOnly);
     const t = tasks.find(x => x.taskId === taskId);
     if (!t) return;
 
     const isCare = t.taskType === 'CARE';
     const hasMissed = t.reasons.includes('MISSED');
-    const hasNew = t.reasons.includes('NEW_BRAND');
+    activeModalDraft = {
+      satResult: t.satResult || (t.result?.includes('不满意') ? 'UNSATISFIED' : t.result?.includes('无结果') ? 'NO_RESULT' : 'SATISFIED'),
+      companionCount: t.companion === '双人同行' ? 2 : 1,
+      companionRelation: t.companionRelation || (t.companion === '双人同行' ? '朋友' : ''),
+      visitMethod: t.visitMethod || (isCare ? '微信' : '当面'),
+      contactResult: t.contactResult || '未回复',
+      relatedArtisan: t.artisan || '',
+      negativeReason: t.negativeReason || '手法力度不合适',
+      processStatus: t.processStatus || '沟通中',
+      processResult: t.processResult || '',
+      processCost: t.processCost || '无成本',
+      careResult: t.careResult || 'REPLIED',
+      bodyFeedback: t.bodyFeedback || '身体恢复良好',
+      noContact: Boolean(t.noContact || noContactPhones.has(t.phone)),
+      note: t.content || ''
+    };
 
     document.getElementById('fmTitle').textContent = readOnly
-      ? `查看${isCare ? '关怀回访' : '满意度回访'}记录`
-      : `登记${isCare ? '关怀回访' : '满意度回访'}`;
+      ? '回访详情'
+      : (isCare ? '客户关怀回访' : '客户满意度');
 
+    renderFollowupModalContent();
+    document.getElementById('followupModal').classList.add('open');
+  }
+
+  function selectModalSatResult(val) {
+    if (activeModalReadOnly || !activeModalDraft) return;
+    syncModalDraftFromDom();
+    activeModalDraft.satResult = val;
+    renderFollowupModalContent();
+  }
+
+  function syncModalDraftFromDom() {
+    if (!activeModalDraft) return;
+    const g = (id) => document.getElementById(id);
+    if (g('fmCount')) activeModalDraft.companionCount = Math.max(1, Number(g('fmCount').value) || 1);
+    if (g('fmRelation')) activeModalDraft.companionRelation = g('fmRelation').value;
+    if (g('fmMethod')) activeModalDraft.visitMethod = g('fmMethod').value;
+    if (g('fmContact')) activeModalDraft.contactResult = g('fmContact').value;
+    if (g('fmNegReason')) activeModalDraft.negativeReason = g('fmNegReason').value;
+    if (g('fmProcStatus')) activeModalDraft.processStatus = g('fmProcStatus').value;
+    if (g('fmProcResult')) activeModalDraft.processResult = g('fmProcResult').value;
+    if (g('fmProcCost')) activeModalDraft.processCost = g('fmProcCost').value;
+    if (g('fmCareContact')) activeModalDraft.careResult = g('fmCareContact').value;
+    if (g('fmBody')) activeModalDraft.bodyFeedback = g('fmBody').value;
+    if (g('fmNoContact')) activeModalDraft.noContact = g('fmNoContact').checked;
+    if (g('fmNote')) activeModalDraft.note = g('fmNote').value;
+  }
+
+  function onModalFieldChange() {
+    syncModalDraftFromDom();
+    renderFollowupModalContent();
+  }
+
+  function renderFollowupModalContent() {
+    const t = tasks.find(x => x.taskId === activeModalTaskId);
+    if (!t || !activeModalDraft) return;
+    const d = activeModalDraft;
+    const readOnly = activeModalReadOnly;
     const dis = readOnly ? 'disabled' : '';
+    const isCare = t.taskType === 'CARE';
+    const hasMissed = t.reasons.includes('MISSED');
+    const isNew = t.reasons.includes('NEW_BRAND');
+    const showSatSection = !isCare || hasMissed;
+
     let html = `
-      <div class="info-strip">
-        <div><span>到店顾客</span><strong>${t.customerName} (${t.phone})</strong></div>
-        <div><span>服务项目</span><strong>${t.project}</strong></div>
-        <div><span>服务时间 / 芳疗师</span><strong>${t.serviceTime} · ${t.artisan}</strong></div>
+      <section class="customer-card">
+        <div class="customer-header">
+          <div class="customer-identity">
+            <strong class="customer-name">${t.customerName}</strong>
+            <span class="customer-divider"></span>
+            <span class="customer-phone">${t.phone}</span>
+            <span class="customer-type-tag ${isNew ? 'customer-type-new' : 'customer-type-loyal'}">${isNew ? '新客' : '回头客'}</span>
+          </div>
+          ${!readOnly ? `<button type="button" class="btn-link visit" onclick="showToast('已打开客户资料编辑')">编辑资料</button>` : ''}
+        </div>
+        <div class="profile-summary">
+          <span>性别<strong>女</strong></span>
+          <span>手法偏好<strong>中等偏轻</strong></span>
+          <span>加强部位<strong>肩颈、背部</strong></span>
+          <span>饮品偏好<strong>温水</strong></span>
+        </div>
+      </section>
+
+      <div class="service-grid">
+        <div class="service-grid-item"><span>门店 / 房间</span><strong>${t.storeName} / ${t.room}</strong></div>
+        <div class="service-grid-item"><span>服务时间</span><strong>${t.serviceTime}</strong></div>
+        <div class="service-grid-item"><span>服务项目</span><strong>${t.project}</strong></div>
+        <div class="service-grid-item"><span>芳疗师</span><strong>${t.artisan}</strong></div>
+        <div class="service-grid-item"><span>精油</span><strong>小隐·安神助眠</strong></div>
+        ${isCare ? `<div class="service-grid-item"><span>服务后满意度</span><strong>${hasMissed ? '未回访（本次补齐）' : '满意'}</strong></div>` : ''}
       </div>
+
+      <h5 class="modal-section-heading">本次回访结果</h5>
     `;
 
-    if (!isCare || hasMissed) {
+    if (showSatSection) {
+      const opts = [
+        { value: 'SATISFIED', label: '满意', desc: '本次服务整体满意' },
+        { value: 'UNSATISFIED', label: '不满意', desc: '反馈本次不满或问题' },
+        { value: 'NO_RESULT', label: '无结果', desc: '已联系但未反馈' }
+      ];
       html += `
-        <div class="form-section-title">${isCare ? '满意度回访' : '满意度回访记录'}</div>
+        <div class="result-cards" role="group" aria-label="本次回访结果">
+          ${opts.map(o => `
+            <button type="button" class="result-card ${d.satResult === o.value ? 'selected' : ''}" ${dis} onclick="selectModalSatResult('${o.value}')">
+              <strong>${o.label}</strong>
+              <span>${o.desc}</span>
+            </button>
+          `).join('')}
+        </div>
+
         <div class="form-grid">
           <div class="form-field">
+            <label class="req">到店人数</label>
+            <input id="fmCount" type="number" min="1" class="input" value="${d.companionCount}" ${dis} onchange="onModalFieldChange()" />
+          </div>
+          ${d.companionCount > 1 ? `
+          <div class="form-field">
+            <label class="req">同行关系</label>
+            <input id="fmRelation" class="input" value="${d.companionRelation}" placeholder="请输入" ${dis} oninput="syncModalDraftFromDom()" />
+          </div>` : ''}
+          <div class="form-field">
             <label class="req">回访方式</label>
-            <select id="fmMethod" class="select" ${dis}>
-              ${isCare ? '<option value="微信">微信</option><option value="电话">电话</option><option value="短信">短信</option>' : '<option value="当面">当面</option><option value="微信">微信</option><option value="电话">电话</option>'}
+            <select id="fmMethod" class="select" ${dis} onchange="syncModalDraftFromDom()">
+              ${(!isCare ? ['当面','微信','电话','短信','其他'] : ['微信','电话','短信','其他']).map(v => `<option value="${v}" ${d.visitMethod === v ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>
+          ${d.satResult === 'SATISFIED' ? `
+          <div class="form-field">
+            <label>关联芳疗师</label>
+            <input class="input" value="${d.relatedArtisan}" readonly style="background:#fafbfd;" />
+          </div>` : ''}
+          ${d.satResult === 'NO_RESULT' ? `
+          <div class="form-field">
+            <label class="req">联系情况</label>
+            <select id="fmContact" class="select" ${dis} onchange="syncModalDraftFromDom()">
+              ${['未回复','联系不上','手机号无效','拒绝回访','其他'].map(v => `<option value="${v}" ${d.contactResult === v ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>` : ''}
+          ${d.satResult === 'UNSATISFIED' ? `
+          <div class="form-field">
+            <label class="req">不满意原因</label>
+            <select id="fmNegReason" class="select" ${dis} onchange="syncModalDraftFromDom()">
+              ${['手法力度不合适','服务态度问题','房间环境/温度问题','等候时间过长','其他'].map(v => `<option value="${v}" ${d.negativeReason === v ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
           </div>
           <div class="form-field">
-            <label class="req">满意度结果</label>
-            <select id="fmSatResult" class="select" ${dis}>
-              <option value="满意（10分）">满意（9–10分）</option>
-              <option value="满意（8分）">满意（7–8分）</option>
-              <option value="不满意">不满意</option>
-              <option value="无结果">无结果</option>
+            <label>关联芳疗师</label>
+            <input class="input" value="${d.relatedArtisan}" readonly style="background:#fafbfd;" />
+          </div>
+          <div class="form-field">
+            <label class="req">处理进度</label>
+            <select id="fmProcStatus" class="select" ${dis} onchange="syncModalDraftFromDom()">
+              ${['沟通中','排查中','已结束'].map(v => `<option value="${v}" ${d.processStatus === v ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
           </div>
+          <div class="form-field">
+            <label>处理结果</label>
+            <select id="fmProcResult" class="select" ${dis} onchange="syncModalDraftFromDom()">
+              <option value="" ${!d.processResult ? 'selected' : ''}>请选择</option>
+              ${['客户已接受致歉','赠送护理券安抚','部分退款','全额退款'].map(v => `<option value="${v}" ${d.processResult === v ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field">
+            <label>处理成本</label>
+            <select id="fmProcCost" class="select" ${dis} onchange="syncModalDraftFromDom()">
+              ${['无成本','赠券成本','退款成本','礼品成本'].map(v => `<option value="${v}" ${d.processCost === v ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>` : ''}
         </div>
-        ${!isCare ? `
-        <div style="margin:4px 0 12px;padding:10px 12px;background:#fafbfd;border:1px solid var(--border-light);border-radius:6px;">
+      `;
+    }
+
+    if (!isCare) {
+      html += `
+        <div style="margin:6px 0 14px;padding:10px 12px;background:#fafbfd;border:1px solid var(--border-light);border-radius:6px;">
           <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;color:var(--text);">
-            <input type="checkbox" id="fmNoContact" ${dis} ${t.noContact || noContactPhones.has(t.phone) ? 'checked' : ''} style="margin-top:3px;accent-color:var(--brand);width:15px;height:15px;" />
+            <input type="checkbox" id="fmNoContact" ${dis} ${d.noContact ? 'checked' : ''} onchange="syncModalDraftFromDom()" style="margin-top:3px;accent-color:var(--brand);width:15px;height:15px;" />
             <span>
               <strong style="font-weight:500;">用户拒绝发消息/打电话</strong>
               <span style="display:block;font-size:12px;color:var(--muted);margin-top:2px;">勾选后，该用户后续不再进入关怀回访清单</span>
             </span>
           </label>
-        </div>` : ''}
+        </div>
       `;
     }
 
     if (isCare) {
       html += `
-        <div class="form-section-title">${hasMissed ? '关怀回访' : '关怀回访记录'}</div>
+        ${hasMissed ? '<h5 class="modal-section-heading" style="margin-top:14px;">护理后身体关怀</h5>' : ''}
         <div class="form-grid">
           ${!hasMissed ? `
           <div class="form-field">
             <label class="req">回访方式</label>
-            <select id="fmMethod" class="select" ${dis}>
-              <option value="微信">微信</option>
-              <option value="电话">电话</option>
-              <option value="短信">短信</option>
+            <select id="fmMethod" class="select" ${dis} onchange="syncModalDraftFromDom()">
+              ${['微信','电话','短信','其他'].map(v => `<option value="${v}" ${d.visitMethod === v ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="req">回访结果</label>
+            <select id="fmCareContact" class="select" ${dis} onchange="onModalFieldChange()">
+              <option value="REPLIED" ${d.careResult === 'REPLIED' ? 'selected' : ''}>已回复</option>
+              <option value="NO_REPLY" ${d.careResult === 'NO_REPLY' ? 'selected' : ''}>未回复</option>
+              <option value="UNREACHABLE" ${d.careResult === 'UNREACHABLE' ? 'selected' : ''}>联系不上</option>
+              <option value="REFUSED" ${d.careResult === 'REFUSED' ? 'selected' : ''}>拒绝回访</option>
             </select>
           </div>` : ''}
-          <div class="form-field">
-            <label class="req">联系结果</label>
-            <select id="fmCareContact" class="select" ${dis}>
-              <option value="已回复">已回复</option>
-              <option value="未回复">未回复</option>
-              <option value="联系不上">联系不上</option>
-              <option value="拒绝回访">拒绝回访</option>
-            </select>
-          </div>
+          ${(hasMissed ? d.satResult !== 'NO_RESULT' : d.careResult === 'REPLIED') ? `
           <div class="form-field">
             <label class="req">身体反馈</label>
-            <select id="fmBody" class="select" ${dis}>
-              <option value="身体恢复良好">身体恢复良好</option>
-              <option value="酸胀已有缓解">酸胀已有缓解</option>
-              <option value="仍有不适需跟进">仍有不适需跟进</option>
-              <option value="未获得反馈">未获得反馈</option>
+            <select id="fmBody" class="select" ${dis} onchange="syncModalDraftFromDom()">
+              ${['身体恢复良好','酸胀已有缓解','仍有不适需跟进','未获得反馈'].map(v => `<option value="${v}" ${d.bodyFeedback === v ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
-          </div>
+          </div>` : ''}
         </div>
-        ${!hasMissed ? `
-        <div style="margin:6px 0 12px;">
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;color:var(--text-body);">
-            <input type="checkbox" id="fmNewNegative" ${dis} style="accent-color:var(--brand);" />
-            <span>次日回访新发现不满意（勾选后同步登记至反馈中心）</span>
-          </label>
-        </div>` : ''}
       `;
     }
 
     html += `
-      <div class="form-field">
-        <label>客户建议 / 备注</label>
-        <textarea id="fmNote" class="textarea" rows="3" placeholder="记录顾客体验反馈、酸痛部位或后续跟进要点" ${dis}>${t.content || ''}</textarea>
+      <div class="form-field" style="margin-top:6px;">
+        <label>客户建议</label>
+        <textarea id="fmNote" class="textarea" rows="3" maxlength="1000" placeholder="请输入" ${dis} oninput="syncModalDraftFromDom()">${d.note}</textarea>
       </div>
       ${isCare ? `
       <div class="form-field">
@@ -1597,37 +1819,44 @@
 
     document.getElementById('fmBody').innerHTML = html;
     document.getElementById('fmFoot').innerHTML = readOnly
-      ? `<button class="btn btn-primary" onclick="closeModal('followupModal')">关闭</button>`
+      ? `<button class="btn" onclick="closeModal('followupModal')">关闭</button>`
       : `<button class="btn" onclick="closeModal('followupModal')">取消</button>
-         <button class="btn btn-primary" onclick="submitFollowup()">提交保存</button>`;
-
-    document.getElementById('followupModal').classList.add('open');
+         <button class="btn btn-primary" onclick="submitFollowup()">确认</button>`;
   }
 
   function submitFollowup() {
+    syncModalDraftFromDom();
     const t = tasks.find(x => x.taskId === activeModalTaskId);
-    if (!t) return;
+    if (!t || !activeModalDraft) return;
+    const d = activeModalDraft;
     const isCare = t.taskType === 'CARE';
     const hasMissed = t.reasons.includes('MISSED');
-    const note = document.getElementById('fmNote').value.trim();
+    const satMap = { SATISFIED: '满意', UNSATISFIED: '不满意', NO_RESULT: '无结果' };
+    const careMap = { REPLIED: '已回复', NO_REPLY: '未回复', UNREACHABLE: '联系不上', REFUSED: '拒绝回访' };
+
+    t.satResult = d.satResult;
+    t.visitMethod = d.visitMethod;
+    t.companion = d.companionCount > 1 ? '双人同行' : '单人';
+    t.companionRelation = d.companionRelation;
+    t.contactResult = d.contactResult;
+    t.negativeReason = d.negativeReason;
+    t.processStatus = d.processStatus;
+    t.processResult = d.processResult;
+    t.processCost = d.processCost;
+    t.careResult = d.careResult;
+    t.bodyFeedback = d.bodyFeedback;
 
     if (!isCare) {
-      t.result = document.getElementById('fmSatResult').value;
-      const refuse = Boolean(document.getElementById('fmNoContact')?.checked);
-      t.noContact = refuse;
-      if (refuse) noContactPhones.add(t.phone);
+      t.result = satMap[d.satResult];
+      t.noContact = d.noContact;
+      if (d.noContact) noContactPhones.add(t.phone);
       else noContactPhones.delete(t.phone);
     } else if (hasMissed) {
-      const sat = document.getElementById('fmSatResult').value;
-      const body = document.getElementById('fmBody').value;
-      t.result = `${sat} · ${body}`;
+      t.result = d.satResult === 'NO_RESULT' ? '无结果' : `${satMap[d.satResult]} · ${d.bodyFeedback}`;
     } else {
-      const contact = document.getElementById('fmCareContact').value;
-      const body = document.getElementById('fmBody').value;
-      const neg = document.getElementById('fmNewNegative')?.checked;
-      t.result = contact === '已回复' ? `${body}${neg ? '（已转不满意）' : ''}` : contact;
+      t.result = d.careResult === 'REPLIED' ? d.bodyFeedback : careMap[d.careResult];
     }
-    t.content = note || '已完成回访沟通';
+    t.content = d.note.trim() || '';
     t.status = t.status === 'OVERDUE' ? 'COMPLETED_LATE' : 'COMPLETED_ON_TIME';
 
     closeModal('followupModal');
@@ -1635,7 +1864,7 @@
     if (!isCare && t.noContact) {
       showToast('已保存，该用户后续不再生成关怀回访');
     } else {
-      showToast(hasMissed ? '提交成功：已同步补齐满意度闭环与关怀记录' : '回访记录已提交');
+      showToast('已保存');
     }
   }
 
