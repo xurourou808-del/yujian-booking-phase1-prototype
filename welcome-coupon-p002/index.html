@@ -1459,22 +1459,19 @@
       const title = document.getElementById('mpFirstTitle');
       const body = document.getElementById('mpFirstBody');
       if (state === 'pay') {
-        title.textContent = '支付与预约成功';
+        title.textContent = '微信 · 服务通知（首次核销后）';
         body.innerHTML = `
-          <div style="background:#fff;border-radius:14px;padding:18px 14px;text-align:center;margin-bottom:12px;">
-            <div style="font-size:28px;color:var(--wx);margin-bottom:4px;">✅</div>
-            <div style="font-size:16px;font-weight:700;">首次预约成功</div>
-            <div style="font-size:12px;color:#666;margin-top:4px;">杭州武林广场店 · 小隐舒压 90 分钟</div>
+          <div style="text-align:center;font-size:11px;color:#888;margin-bottom:10px;">首次核销完成后 · 系统自动发券并推送到账通知</div>
+          <div class="wx-card" style="border-color:#a7f3d0;">
+            <div class="wx-card-head"><span>隅间 SPA</span><span>刚刚</span></div>
+            <div class="wx-card-title">🎁 首单「欢迎再来券」已到账</div>
+            <div class="wx-row"><span class="k">优惠券名称</span><span class="v" style="color:var(--brand);font-weight:700;">隅间欢迎再来礼（立减30元）</span></div>
+            <div class="wx-row"><span class="k">生效时间</span><span class="v">明日起 30 天内有效</span></div>
+            <div class="wx-row"><span class="k">发放说明</span><span class="v">感谢首次光临，下次来隅间小程序下单可直接抵扣～</span></div>
+            <div class="wx-card-foot" onclick="renderMpFirst('rate')"><span>进入小程序查看券包</span><span>›</span></div>
           </div>
-          <div style="background:#fff;border:1.5px solid var(--brand);border-radius:14px;padding:14px;">
-            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">开启微信消息提醒（建议全部勾选）</div>
-            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:8px;">
-              <input type="checkbox" checked /> 预约到店与服务变更通知
-            </label>
-            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:12px;color:var(--brand);font-weight:600;">
-              <input type="checkbox" checked /> 🎁 首单「欢迎再来礼」到账与到期提醒
-            </label>
-            <button class="btn btn-wx btn-block" onclick="renderMpFirst('rate')">允许以上通知</button>
+          <div style="background:#fff;border-radius:12px;padding:12px;border:1px solid #e5e7eb;font-size:12px;color:#555;margin-top:10px;">
+            <strong>规则说明：</strong>仅针对小程序首购客户，<strong>首次核销完成后</strong>自动触发（二次及以上消费不发）；未开微信通知者，进小程序自动弹首页到账卡片。
           </div>
         `;
       } else if (state === 'rate') {
@@ -1560,6 +1557,33 @@
         if (h) h.style.display = 'none';
         if (n) n.style.display = 'none';
         document.querySelector('.container').style.paddingTop = '14px';
+      }
+      if (sp.get('pure')) {
+        const target = sp.get('pure');
+        const st = document.createElement('style');
+        st.textContent = `
+          body { background: #ffffff !important; padding: 16px !important; }
+          .proto-banner, .page-header, .nav-tabs, .phone-controls { display: none !important; }
+          .container { padding: 0 !important; max-width: none !important; }
+          .tab-panel.active { animation: none !important; opacity: 1 !important; transform: none !important; }
+          .split-2, .split-equal { display: block !important; }
+          .card { box-shadow: none !important; margin: 0 !important; }
+        `;
+        document.head.appendChild(st);
+        if (target === 'phone') {
+          document.querySelectorAll('.tab-panel.active .card').forEach(el => el.style.display = 'none');
+          document.querySelectorAll('.tab-panel.active .split-2 > div:first-child').forEach(el => el.style.display = 'none');
+        } else if (target === 'pad-leave') {
+          document.querySelectorAll('#tab-step2 .phone-wrap').forEach(el => el.style.display = 'none');
+        } else if (target === 'pad-7d') {
+          const p = document.querySelector('#tab-pad-7d .card > p');
+          if (p) p.style.display = 'none';
+        } else if (target === 'cms') {
+          document.querySelectorAll('#tab-cms > .card').forEach(el => el.style.display = 'none');
+          document.querySelectorAll('#tab-cms .split-equal > .card:nth-child(2)').forEach(el => el.style.display = 'none');
+          const p = document.querySelector('#tab-cms .split-equal > .card:first-child > p');
+          if (p) p.style.display = 'none';
+        }
       }
     })();
   </script>
