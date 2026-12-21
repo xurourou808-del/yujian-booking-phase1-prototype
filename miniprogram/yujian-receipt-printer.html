@@ -7,13 +7,16 @@
   <style>
     :root {
       --bg-canvas: #F2EFE9;
-      --paper: #FAF8F4;
-      --ink: #2E2723;
-      --sub: #6F675E;
-      --muted: #9C9389;
+      --paper: #FCFBF8;
+      --paper-warm: #F8F5EE;
+      --ink: #28211D;
+      --sub: #6B6259;
+      --muted: #9A9085;
+      --hairline: rgba(168, 155, 140, 0.34);
+      --hairline-dot: rgba(168, 155, 140, 0.52);
       --line: #E4DDD3;
-      --brand: #B57950;
-      --brand-soft: #F7EDE4;
+      --brand: #A86E47;
+      --brand-soft: #F6ECE2;
 
       /* Printer chassis theme (default: Yujian Terracotta Clay) */
       --chassis-top: #C7895F;
@@ -166,8 +169,8 @@
     /* Receipt extrusion viewport: sits directly above the printer slot */
     .receipt-stage {
       position: relative;
-      width: 286px;
-      height: 458px;
+      width: min(316px, 100%);
+      height: 522px;
       margin-bottom: -18px;
       z-index: 12;
       pointer-events: none;
@@ -176,12 +179,12 @@
     /* Clip window so receipt emerges cleanly out of the slot mouth */
     .receipt-clip {
       position: absolute;
-      left: -18px;
-      right: -18px;
-      top: -80px;
+      left: -22px;
+      right: -22px;
+      top: -90px;
       bottom: 6px;
       overflow: hidden;
-      padding: 80px 18px 0;
+      padding: 90px 22px 0;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -196,35 +199,38 @@
       left: 50%;
       bottom: 4px;
       transform: translateX(-50%);
-      width: 266px;
-      height: 18px;
+      width: min(296px, calc(100% - 20px));
+      height: 10px;
       background: var(--paper);
       z-index: 11;
       opacity: 1;
       transition: opacity 220ms ease;
-      filter: drop-shadow(0 -1px 3px rgba(46, 39, 35, 0.08));
+      filter: drop-shadow(0 -1px 2px rgba(46, 39, 35, 0.08));
     }
     .paper-stub::before {
       content: "";
       position: absolute;
       left: 0;
       right: 0;
-      top: -6px;
-      height: 6px;
+      top: -5px;
+      height: 5px;
       background:
-        linear-gradient(135deg, transparent 50%, var(--paper) 50%) 0 0 / 12px 6px repeat-x,
-        linear-gradient(225deg, transparent 50%, var(--paper) 50%) 0 0 / 12px 6px repeat-x;
+        linear-gradient(135deg, transparent 50%, var(--paper) 50%) 0 0 / 10px 5px repeat-x,
+        linear-gradient(225deg, transparent 50%, var(--paper) 50%) 0 0 / 10px 5px repeat-x;
     }
     .paper-stub.hidden { opacity: 0; }
 
-    /* Actual rising receipt paper */
+    /* Actual rising receipt paper — Boutique Apothecary Slip proportions */
     .receipt-paper {
       position: relative;
-      width: 268px;
-      background: var(--paper);
+      width: min(300px, calc(100% - 16px));
+      background: linear-gradient(180deg, var(--paper) 0%, #FAF8F3 58%, var(--paper-warm) 100%);
       color: var(--ink);
-      padding: 18px 16px 14px;
-      box-shadow: 0 12px 32px rgba(46, 39, 35, 0.12), 0 2px 6px rgba(46, 39, 35, 0.06);
+      padding: 26px 25px 22px;
+      box-shadow:
+        0 16px 38px rgba(40, 33, 29, 0.11),
+        0 2px 8px rgba(40, 33, 29, 0.05),
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.75);
       transform: translateY(100%);
       transform-origin: 14% 92%;
       will-change: transform, opacity;
@@ -232,30 +238,30 @@
       z-index: 14;
     }
 
-    /* Top serrated edge */
+    /* Fine top serrated edge */
     .receipt-paper::before {
       content: "";
       position: absolute;
       left: 0;
       right: 0;
-      top: -6px;
-      height: 6px;
+      top: -5px;
+      height: 5px;
       background:
-        linear-gradient(135deg, transparent 50%, var(--paper) 50%) 0 0 / 12px 6px repeat-x,
-        linear-gradient(225deg, transparent 50%, var(--paper) 50%) 0 0 / 12px 6px repeat-x;
+        linear-gradient(135deg, transparent 50%, var(--paper) 50%) 0 0 / 10px 5px repeat-x,
+        linear-gradient(225deg, transparent 50%, var(--paper) 50%) 0 0 / 10px 5px repeat-x;
     }
 
-    /* Bottom serrated edge (revealed cleanly upon tear-off) */
+    /* Fine bottom serrated edge (revealed cleanly upon tear-off) */
     .receipt-paper::after {
       content: "";
       position: absolute;
       left: 0;
       right: 0;
-      bottom: -6px;
-      height: 6px;
+      bottom: -5px;
+      height: 5px;
       background:
-        linear-gradient(45deg, transparent 50%, var(--paper) 50%) 0 0 / 12px 6px repeat-x,
-        linear-gradient(315deg, transparent 50%, var(--paper) 50%) 0 0 / 12px 6px repeat-x;
+        linear-gradient(45deg, transparent 50%, var(--paper-warm) 50%) 0 0 / 10px 5px repeat-x,
+        linear-gradient(315deg, transparent 50%, var(--paper-warm) 50%) 0 0 / 10px 5px repeat-x;
       opacity: 0;
       transition: opacity 180ms ease;
     }
@@ -293,104 +299,260 @@
 
     @keyframes tearOffLift {
       0%   { transform: translateY(0%) rotate(0deg); }
-      38%  { transform: translateY(-18px) rotate(-2.4deg); }
-      72%  { transform: translateY(-28px) rotate(-1.1deg); }
-      100% { transform: translateY(-24px) rotate(-1.3deg); box-shadow: 0 22px 44px rgba(46, 39, 35, 0.16), 0 4px 10px rgba(46, 39, 35, 0.08); }
+      38%  { transform: translateY(-19px) rotate(-2.1deg); }
+      72%  { transform: translateY(-28px) rotate(-0.9deg); }
+      100% { transform: translateY(-24px) rotate(-1.1deg); box-shadow: 0 24px 48px rgba(40, 33, 29, 0.14), 0 4px 12px rgba(40, 33, 29, 0.06); }
     }
 
-    /* Receipt typography */
+    /* Editorial Apothecary Receipt Typography */
     .rcp-brand {
       text-align: center;
-      padding-bottom: 9px;
-      border-bottom: 1px dashed var(--line);
+      padding-bottom: 16px;
+      border-bottom: 0.5px solid var(--hairline);
+    }
+    .rcp-eyebrow {
+      font-size: 8.5px;
+      letter-spacing: 0.28em;
+      padding-left: 0.28em;
+      color: var(--muted);
+      text-transform: uppercase;
     }
     .rcp-brand-title {
-      font-family: "Songti SC", "STSong", Georgia, serif;
-      font-size: 15px;
+      margin-top: 6px;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 18px;
       font-weight: 600;
-      letter-spacing: 0.2em;
-      padding-left: 0.2em;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
       color: var(--ink);
     }
     .rcp-brand-no {
-      margin-top: 3px;
-      font-size: 9.5px;
-      letter-spacing: 0.12em;
+      margin-top: 6px;
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      padding-left: 0.18em;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
-    .rcp-rows {
-      padding: 9px 0;
-      border-bottom: 1px dashed var(--line);
-      display: flex;
-      flex-direction: column;
-      gap: 5.5px;
-      font-size: 11.5px;
+    .rcp-brand-no::before,
+    .rcp-brand-no::after {
+      content: "";
+      width: 14px;
+      height: 0.5px;
+      background: var(--hairline);
     }
-    .rcp-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-    }
-    .rcp-k { color: var(--muted); flex-shrink: 0; }
-    .rcp-v { color: var(--ink); font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
-    .rcp-v.accent { color: var(--brand); font-weight: 600; }
 
-    .rcp-addr {
-      margin-top: 8px;
-      padding: 7px 9px;
-      border-radius: 4px;
-      background: var(--bg-canvas);
+    /* Section 2: Hero Arrival Time & Store Sanctuary */
+    .rcp-arrival {
+      padding: 17px 0 16px;
+      border-bottom: 0.5px solid var(--hairline);
+    }
+    .rcp-arrival-main {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      font-size: 10.5px;
-      color: var(--ink);
-      border: 0;
-      width: 100%;
-      cursor: pointer;
+      gap: 12px;
     }
+    .rcp-label {
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .rcp-date {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .rcp-hold {
+      margin-top: 4px;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--brand);
+    }
+    .rcp-time-hero {
+      font-family: Georgia, "Times New Roman", "Songti SC", serif;
+      font-size: 29px;
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rcp-store-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 0.5px dashed var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rcp-store-info {
+      min-width: 0;
+    }
+    .rcp-store-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+    }
+    .rcp-store-addr {
+      margin-top: 3px;
+      font-size: 10px;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+    .rcp-nav-btn {
+      flex-shrink: 0;
+      border: 0.5px solid rgba(168, 110, 71, 0.42);
+      background: transparent;
+      color: var(--brand);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      padding: 4.5px 9px;
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: background 160ms ease;
+    }
+    .rcp-nav-btn:active {
+      background: var(--brand-soft);
+    }
+
+    /* Section 3: Treatment & 2-Column Editorial Space Grid */
+    .rcp-treatment {
+      padding: 16px 0;
+      border-bottom: 1px dotted var(--hairline-dot);
+    }
+    .rcp-treat-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .rcp-duration-tag {
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: var(--sub);
+      font-variant-numeric: tabular-nums;
+    }
+    .rcp-treat-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      line-height: 1.4;
+      margin-left: -0.45em;
+    }
+    .rcp-treat-addon {
+      margin-top: 4px;
+      font-size: 10.5px;
+      letter-spacing: 0.03em;
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .rcp-treat-addon::before {
+      content: "+";
+      color: var(--brand);
+      font-weight: 500;
+    }
+
+    .rcp-meta-grid {
+      margin-top: 14px;
+      padding-top: 13px;
+      border-top: 0.5px solid var(--hairline);
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+    }
+    .rcp-meta-cell:last-child {
+      padding-left: 15px;
+      border-left: 0.5px solid var(--hairline);
+    }
+    .rcp-meta-val {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section 4: Gentle Notes */
     .rcp-tips {
-      margin-top: 9px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--line);
+      padding-top: 14px;
     }
     .rcp-tips-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 4px;
+      margin-bottom: 7px;
+    }
+    .rcp-tips-title {
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+    .rcp-tips-link {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+      color: var(--brand);
+      cursor: pointer;
     }
     .rcp-tips-list {
       margin: 0;
       padding: 0;
       list-style: none;
-      font-size: 10px;
-      line-height: 1.55;
+      font-size: 9.8px;
+      line-height: 1.82;
+      letter-spacing: 0.025em;
       color: var(--sub);
+    }
+    .rcp-tips-list li {
+      position: relative;
+      padding-left: 9px;
+    }
+    .rcp-tips-list li::before {
+      content: "·";
+      position: absolute;
+      left: 0;
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    /* Section 5: Fine Minimalist Barcode & Colophon */
+    .rcp-footer {
+      margin-top: 16px;
+      padding-top: 13px;
+      border-top: 0.5px solid var(--hairline);
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      align-items: center;
+      gap: 6px;
     }
-    .rcp-barcode {
-      width: 158px;
-      height: 22px;
-      margin: 10px auto 3px;
-      background: repeating-linear-gradient(
-        90deg,
-        var(--ink) 0 2px, transparent 2px 4px,
-        var(--ink) 4px 5px, transparent 5px 8px,
-        var(--ink) 8px 11px, transparent 11px 13px,
-        var(--ink) 13px 14px, transparent 14px 17px
-      );
-      opacity: 0.85;
+    .rcp-barcode-svg {
+      width: 148px;
+      height: 15px;
+      opacity: 0.44;
+      display: block;
     }
     .rcp-phone {
       text-align: center;
-      font-size: 9.5px;
-      letter-spacing: 0.14em;
+      font-size: 8.8px;
+      letter-spacing: 0.2em;
+      padding-left: 0.2em;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
@@ -398,8 +560,18 @@
     /* Tactile Skeuomorphic Thermal Printer (Bottom Anchored, Dribbble KL-80 inspired) */
     .printer-wrap {
       position: relative;
-      width: 326px;
+      width: min(352px, 100%);
       z-index: 20;
+    }
+
+    @media (max-height: 750px) {
+      .receipt-stage { height: 476px; }
+      .receipt-paper { padding: 20px 22px 17px; }
+      .rcp-brand { padding-bottom: 12px; }
+      .rcp-arrival { padding: 13px 0; }
+      .rcp-treatment { padding: 13px 0; }
+      .rcp-tips { padding-top: 11px; }
+      .rcp-footer { margin-top: 12px; padding-top: 10px; }
     }
     .printer-feet {
       position: absolute;
@@ -646,57 +818,71 @@
         <div id="receiptClip" class="receipt-clip">
           <article id="receiptPaper" class="receipt-paper" aria-label="隅间预约单">
             <div class="rcp-brand">
-              <div class="rcp-brand-title">隅 间 · YUJIAN SPA</div>
-              <div class="rcp-brand-no">RESERVATION SLIP · NO.20261215</div>
+              <div class="rcp-eyebrow">YUJIAN SPA · RESERVATION</div>
+              <div class="rcp-brand-title">隅 间</div>
+              <div class="rcp-brand-no">NO. 20261215</div>
             </div>
 
-            <div class="rcp-rows">
-              <div class="rcp-row">
-                <span class="rcp-k">门店</span>
-                <span class="rcp-v">隅间杭州中心店</span>
+            <div class="rcp-arrival">
+              <div class="rcp-arrival-main">
+                <div>
+                  <div class="rcp-label">到店时间</div>
+                  <div class="rcp-date">12月15日 周二</div>
+                  <div class="rcp-hold">逾时为您保留 10 分钟</div>
+                </div>
+                <div class="rcp-time-hero">14:00</div>
               </div>
-              <div class="rcp-row">
-                <span class="rcp-k">时间</span>
-                <span class="rcp-v accent">12月15日 14:00（保留10分钟）</span>
-              </div>
-              <div class="rcp-row">
-                <span class="rcp-k">项目</span>
-                <span class="rcp-v">「桂与山茶」限定精油 · 90分钟</span>
-              </div>
-              <div class="rcp-row">
-                <span class="rcp-k">叠加</span>
-                <span class="rcp-v">喜马拉雅粉晶盐石</span>
-              </div>
-              <div class="rcp-row">
-                <span class="rcp-k">人数 · 房型</span>
-                <span class="rcp-v">2 人 · 双人间 × 1</span>
-              </div>
-              <div class="rcp-row">
-                <span class="rcp-k">芳疗师</span>
-                <span class="rcp-v">莹莹、小雪</span>
+
+              <div class="rcp-store-bar">
+                <div class="rcp-store-info">
+                  <div class="rcp-store-name">隅间 · 杭州中心店</div>
+                  <div class="rcp-store-addr">拱墅区杭州中心 L6-603</div>
+                </div>
+                <button type="button" class="rcp-nav-btn" onclick="showToast('已打开地图导航：拱墅区杭州中心L6-603')">
+                  <span>导航</span>
+                  <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9L9 3"/><path d="M4.2 3H9v4.8"/></svg>
+                </button>
               </div>
             </div>
 
-            <button type="button" class="rcp-addr" onclick="showToast('已打开地图导航：拱墅区杭州中心L6-603')">
-              <span>📍 拱墅区杭州中心L6-603</span>
-              <span style="color:var(--brand);font-weight:500">导航 →</span>
-            </button>
+            <div class="rcp-treatment">
+              <div class="rcp-treat-head">
+                <span class="rcp-label" style="margin-bottom:0">疗愈方案</span>
+                <span class="rcp-duration-tag">90 MIN</span>
+              </div>
+              <div class="rcp-treat-name">「桂与山茶」限定精油 SPA</div>
+              <div class="rcp-treat-addon">喜马拉雅粉晶盐石</div>
+
+              <div class="rcp-meta-grid">
+                <div class="rcp-meta-cell">
+                  <div class="rcp-label">人数 · 房型</div>
+                  <div class="rcp-meta-val">2 人 · 双人间 × 1</div>
+                </div>
+                <div class="rcp-meta-cell">
+                  <div class="rcp-label">专属芳疗师</div>
+                  <div class="rcp-meta-val">莹莹 · 小雪</div>
+                </div>
+              </div>
+            </div>
 
             <div class="rcp-tips">
               <div class="rcp-tips-head">
-                <span style="font-size:10.5px;font-weight:600;color:var(--ink)">温馨提示</span>
-                <span style="font-size:10px;color:var(--brand);cursor:pointer" onclick="showToast('孕期/生理期、65岁以上及术后未满半年不宜体验')">完整护理禁忌 →</span>
+                <span class="rcp-tips-title">入店须知</span>
+                <button type="button" class="rcp-tips-link" onclick="showToast('孕期/生理期、65岁以上及术后未满半年不宜体验')">完整护理禁忌 ↗</button>
               </div>
-              <ol class="rcp-tips-list">
-                <li>1. 纯绿色正规芳疗，进店请轻声交谈、勿携带宠物</li>
-                <li>2. 体验前请勿饮酒，离店请随身携带贵重物品</li>
-                <li>3. 敏感肌/花粉过敏、孕期哺乳期请提前告知</li>
-                <li>4. 高血压、骨质疏松或皮肤破损请提前告知</li>
-              </ol>
+              <ul class="rcp-tips-list">
+                <li>纯绿色正规芳疗，入店请轻声慢语、勿携宠物</li>
+                <li>体验前请勿饮酒，离店请留意随身贵重物品</li>
+                <li>敏感肌、孕期哺乳期或特殊健康状况请提前告知</li>
+              </ul>
             </div>
 
-            <div class="rcp-barcode" aria-hidden="true"></div>
-            <div class="rcp-phone">13069397271</div>
+            <div class="rcp-footer">
+              <svg class="rcp-barcode-svg" viewBox="0 0 148 16" fill="currentColor" aria-hidden="true">
+                <rect x="0" y="0" width="1.2" height="16"/><rect x="3.5" y="0" width="0.7" height="16"/><rect x="6.5" y="0" width="2" height="16"/><rect x="11" y="0" width="0.7" height="16"/><rect x="14" y="0" width="1.3" height="16"/><rect x="18.5" y="0" width="0.7" height="16"/><rect x="21.5" y="0" width="2.2" height="16"/><rect x="26.5" y="0" width="0.8" height="16"/><rect x="30" y="0" width="1.4" height="16"/><rect x="33.5" y="0" width="0.7" height="16"/><rect x="37" y="0" width="1.9" height="16"/><rect x="41.5" y="0" width="0.7" height="16"/><rect x="44.5" y="0" width="1.2" height="16"/><rect x="48.5" y="0" width="2.1" height="16"/><rect x="53" y="0" width="0.7" height="16"/><rect x="56" y="0" width="1.3" height="16"/><rect x="60.5" y="0" width="0.7" height="16"/><rect x="63.5" y="0" width="1.8" height="16"/><rect x="68" y="0" width="0.8" height="16"/><rect x="71.5" y="0" width="2.2" height="16"/><rect x="76.5" y="0" width="0.7" height="16"/><rect x="79.5" y="0" width="1.3" height="16"/><rect x="83.5" y="0" width="0.7" height="16"/><rect x="86.5" y="0" width="1.9" height="16"/><rect x="91" y="0" width="0.8" height="16"/><rect x="94.5" y="0" width="1.3" height="16"/><rect x="98.5" y="0" width="2.1" height="16"/><rect x="103.5" y="0" width="0.7" height="16"/><rect x="106.5" y="0" width="1.4" height="16"/><rect x="110.5" y="0" width="0.7" height="16"/><rect x="113.5" y="0" width="2" height="16"/><rect x="118" y="0" width="0.8" height="16"/><rect x="121.5" y="0" width="1.2" height="16"/><rect x="125.5" y="0" width="0.7" height="16"/><rect x="128.5" y="0" width="2.1" height="16"/><rect x="133.5" y="0" width="0.8" height="16"/><rect x="137" y="0" width="1.4" height="16"/><rect x="141" y="0" width="0.7" height="16"/><rect x="144" y="0" width="1.8" height="16"/><rect x="147.2" y="0" width="0.8" height="16"/>
+              </svg>
+              <div class="rcp-phone">TEL 130 6939 7271</div>
+            </div>
             <div class="slot-contact-shadow"></div>
           </article>
         </div>
@@ -878,6 +1064,12 @@
         setButton(ICON_PRINT, '打印预约单', { depressed: false, muted: false });
         phase = 'idle';
       }, 560);
+    }
+
+    if (new URLSearchParams(window.location.search).get('preview') === '1') {
+      heroEl.classList.add('dimmed');
+      ledEl.classList.add('on');
+      tearOffReceipt();
     }
   </script>
 </body>
