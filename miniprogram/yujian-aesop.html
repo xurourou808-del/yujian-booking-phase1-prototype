@@ -11425,7 +11425,7 @@
               </div>
 
               <div class="aesop-section-block">
-                <div class="ios-label">免费小项</div>
+                <div class="ios-label">免费体验</div>
                 <div class="ios-chip-row" style="display:grid;grid-template-columns:repeat(3,1fr)">
                   ${freeOpts.map((f) => {
                     const on = pb.freeIds.includes(f.id);
@@ -11435,7 +11435,7 @@
               </div>
 
               <div class="aesop-section-block">
-                <div class="ios-label">付费小项</div>
+                <div class="ios-label">体验升级</div>
                 <div class="ios-chip-row" style="display:grid;grid-template-columns:1fr 1.6fr">
                   <button type="button" class="ios-chip ${!hasStone ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.paidIds=d.paidIds.filter(x=>x!=='paid_crystal')})">暂不叠加</button>
                   <button type="button" class="ios-chip ios-tnum ${hasStone ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{if(!d.paidIds.includes('paid_crystal'))d.paidIds.push('paid_crystal')})">喜马拉雅粉晶盐石 +¥39.9</button>
