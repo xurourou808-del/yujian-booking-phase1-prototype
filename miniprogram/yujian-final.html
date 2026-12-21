@@ -11918,16 +11918,29 @@
       const hasStone = pb.paidIds.includes('paid_crystal');
       const baseUnit = isQuick30 ? 88 : proj.min === 60 ? 158 : 178;
       const extraUnit = (isUpgradedOil ? 10 : 0) + (hasStone ? 39.9 : 0);
-      const rawSingleTotal = Number(((baseUnit + extraUnit) * qty).toFixed(1));
-      const couponId = state.checkoutCouponId || 'none';
-      const couponDisc = couponId === 'rev_15' ? 15 : (couponId === 'meituan_90' && state.meituanSynced ? baseUnit : 0);
-      const singleTotal = Math.max(0, Number((rawSingleTotal - couponDisc).toFixed(1)));
+      const baseTotal = Number((baseUnit * qty).toFixed(1));
       const extraTotal = Number((extraUnit * qty).toFixed(1));
+      const rawSingleTotal = Number((baseTotal + extraTotal).toFixed(1));
+      const payType = state.checkoutPayType || 'single';
+      const couponId = state.checkoutCouponId || 'none';
+      const couponDisc = payType === 'single' && couponId === 'rev_15' ? 15 : 0;
+      const singleTotal = Math.max(0, Number((rawSingleTotal - couponDisc).toFixed(1)));
+      const meituanDeduct = baseUnit; // 1 份团购订单直抵 1 位基础项目
+      const meituanPayTotal = Math.max(0, Number((rawSingleTotal - meituanDeduct).toFixed(1)));
+      const availCardUses = Math.min(state.cardRemaining || 0, qty);
+      const existingCardDeduct = Number((baseUnit * availCardUses).toFixed(1));
+      const existingCardPayTotal = Math.max(0, Number((rawSingleTotal - existingCardDeduct).toFixed(1)));
       const card3Total = Number((520 + extraTotal).toFixed(1));
       const card10Total = Number((1688 + extraTotal).toFixed(1));
-      return { store, oil, oilChoice, isUpgradedOil, isInStoreOil, isQuick30, proj, qty, hasStone, baseUnit, extraUnit, extraTotal, rawSingleTotal, couponId, couponDisc, singleTotal, card3Total, card10Total };
+      return {
+        store, oil, oilChoice, isUpgradedOil, isInStoreOil, isQuick30, proj, qty, hasStone,
+        baseUnit, extraUnit, baseTotal, extraTotal, rawSingleTotal,
+        payType, couponId, couponDisc, singleTotal,
+        meituanDeduct, meituanPayTotal,
+        availCardUses, existingCardDeduct, existingCardPayTotal,
+        card3Total, card10Total
+      };
     }
-
 
     function toggleCheckoutPrefTag(tag) {
       if (!Array.isArray(state.checkoutPrefTags)) state.checkoutPrefTags = [];
@@ -11945,7 +11958,7 @@
       return parts.join(' · ');
     }
 
-    function openIosCheckoutSheet(defaultPay = 'single') {
+    function openIosCheckoutSheet(defaultPay = '') {
       const pb = state.pureBooking;
       const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
       const qty = Math.max(1, Number(pb.guestCount || 1));
@@ -11953,20 +11966,28 @@
       const validIds = roster.map((r) => r.id);
       const pickedIds = (pb.selectedTherapistIds || []).filter((id) => validIds.includes(id));
 
-      if (state.contraAgreed === false) {
-        showToast('请先勾选确认《SPA 护理禁忌》');
-        return;
-      }
       if (pb.assignMode !== 'auto' && pickedIds.length < qty) {
         showToast(`当前预约 ${qty} 人，请再选择 ${qty - pickedIds.length} 位芳疗师`);
         return;
       }
-      state.checkoutPayType = defaultPay || 'single';
-      state.showCheckoutSheet = true;
+      if (defaultPay) {
+        state.checkoutPayType = defaultPay;
+      } else if (state.meituanSynced) {
+        state.checkoutPayType = 'meituan_order';
+      } else {
+        state.checkoutPayType = 'single';
+      }
+      state.showCheckoutSheet = false;
+      state.tab = 'checkoutConfirm';
+      window.scrollTo(0, 0);
       render();
     }
 
     function confirmIosCheckoutAndBook() {
+      if (state.contraAgreed === false) {
+        showToast('请先勾选确认《SPA 护理禁忌与预约须知》');
+        return;
+      }
       const m = getIosCheckoutMath();
       const payType = state.checkoutPayType || 'single';
       const pb = state.pureBooking;
@@ -11978,7 +11999,16 @@
       const newOrderId = 'ORD' + String(Date.now()).slice(-8);
 
       let paySummary = `单次微信支付 ¥${m.singleTotal}`;
-      if (payType === 'card_3') {
+      if (payType === 'meituan_order') {
+        paySummary = m.meituanPayTotal > 0
+          ? `团购转单抵扣 1 份 · 补差价 ¥${m.meituanPayTotal}`
+          : `团购转单抵扣 1 份 · 实付 ¥0`;
+      } else if (payType === 'existing_card') {
+        state.cardRemaining = Math.max(0, (state.cardRemaining || 0) - m.availCardUses);
+        paySummary = m.existingCardPayTotal > 0
+          ? `次卡直抵 ${m.availCardUses} 次（余 ${state.cardRemaining} 次）· 补差价 ¥${m.existingCardPayTotal}`
+          : `次卡直抵 ${m.availCardUses} 次（余 ${state.cardRemaining} 次）· 实付 ¥0`;
+      } else if (payType === 'card_3') {
         const rem = Math.max(0, 3 - m.qty);
         state.cardRemaining = (state.cardRemaining || 0) + rem;
         paySummary = `三次卡直抵 ${m.qty} 次（卡内余 ${rem} 次）· 实付 ¥${m.card3Total}`;
@@ -12027,38 +12057,162 @@
     }
 
     function renderCheckoutSheetHtml() {
-      if (!state.showCheckoutSheet) return '';
+      return '';
+    }
+
+    function renderCheckoutConfirmPage() {
       const m = getIosCheckoutMath();
+      const pb = state.pureBooking;
       const payType = state.checkoutPayType || 'single';
       const dayObj = getIosDayObj();
       const slot = state.selectedStartSlot || '14:00';
-      const roomLabel = getSelectedIosRoom(state.pureBooking).cur.label;
-      const payNow = payType === 'card_3' ? m.card3Total : payType === 'card_10' ? m.card10Total : m.singleTotal;
-      const ctaLabel = payType === 'single' ? `微信支付 · ¥${payNow}` : `购卡并确认预约 · ¥${payNow}`;
+      const roomLabel = getSelectedIosRoom(pb).cur.label;
+      const roster = getStoreTherapists(m.store.id, false);
+      const pickedObjs = (pb.selectedTherapistIds || []).map((id) => roster.find((r) => r.id === id)).filter(Boolean);
+      const therapistSummary = pb.assignMode === 'auto'
+        ? '门店智能安排'
+        : (pickedObjs.map((t) => t.name).join('、') || '门店智能安排');
+
+      let payNow = m.singleTotal;
+      let deductNote = m.couponDisc > 0 ? `已用现金券减 ¥${m.couponDisc}` : '单次微信支付';
+      let ctaLabel = `微信支付 · ¥${payNow}`;
+      if (payType === 'meituan_order') {
+        payNow = m.meituanPayTotal;
+        deductNote = `团购订单抵扣 -¥${m.meituanDeduct}${payNow > 0 ? ' · 仅付升级差价' : ' · 本次无需补差价'}`;
+        ctaLabel = payNow > 0 ? `补差价并预约 · ¥${payNow}` : '确认核销并预约';
+      } else if (payType === 'existing_card') {
+        payNow = m.existingCardPayTotal;
+        deductNote = `次卡抵扣 ${m.availCardUses} 次（-¥${m.existingCardDeduct}）${payNow > 0 ? ' · 仅付升级差价' : ''}`;
+        ctaLabel = payNow > 0 ? `补差价并预约 · ¥${payNow}` : '确认抵扣并预约';
+      } else if (payType === 'card_3') {
+        payNow = m.card3Total;
+        deductNote = `新购三次卡直抵本次 ${m.qty} 次`;
+        ctaLabel = `购卡并预约 · ¥${payNow}`;
+      } else if (payType === 'card_10') {
+        payNow = m.card10Total;
+        deductNote = `新购十次卡直抵本次 ${m.qty} 次`;
+        ctaLabel = `购卡并预约 · ¥${payNow}`;
+      }
+
+      const cardRemain = state.cardRemaining || 0;
 
       return `
-        <div class="modal-mask" style="z-index:220" onclick="if(event.target===this){state.showCheckoutSheet=false;render();}">
-          <div class="modal-sheet" style="border-radius:12px 12px 0 0;background:#ffffff;max-height:86vh;overflow-y:auto;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px))">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-              <strong style="font-size:15.5px;color:#1a1a1a">确认预约并结算</strong>
-              <button type="button" style="border:0;background:transparent;color:#aba7b6;font-size:13px;cursor:pointer" onclick="state.showCheckoutSheet=false;render()">关闭</button>
-            </div>
+        <div class="ios-flow-page">
+          <header class="ios-nav">
+            <button type="button" class="ios-nav__btn" aria-label="返回" onclick="state.tab='pickTime';window.scrollTo(0,0);render()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span class="ios-nav__title">确认预约订单</span>
+            <span class="ios-nav__btn"></span>
+          </header>
 
-            <div style="padding:10px 12px;border-radius:4px;background:#f9f9fb;font-size:12px;color:#534f63;line-height:1.6;margin-bottom:12px">
-              <div style="color:#1a1a1a;font-weight:600">${m.store.name} · ${dayObj.shortDate}（${dayObj.week}）${slot}</div>
-              <div>${m.isUpgradedOil ? `「${m.oil.name}」功效精油` : '植物香气舒压SPA'} · ${m.proj.min}分钟 · ${m.qty}人（${roomLabel}）</div>
-            </div>
+          <div class="ios-stack">
+            <!-- 1. 预约信息与费用拆分 -->
+            <section class="ios-card" style="padding:14px 12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <strong style="font-size:15px;color:#1a1a1a">${m.store.name}</strong>
+                <span class="ios-tnum" style="font-size:12.5px;font-weight:600;color:#b57950">${dayObj.shortDate}（${dayObj.week}）${slot}</span>
+              </div>
+              <div style="margin-top:6px;font-size:12px;color:#534f63;line-height:1.6">
+                <div>${m.isQuick30 ? `「小恍」${pb.quickArea || '肩颈'}单部位SPA` : m.isUpgradedOil ? `「${m.oil.name}」功效精油舒压SPA` : '植物香气舒压SPA'} · ${m.proj.min}分钟 · ${m.qty}人（${roomLabel}）</div>
+                <div style="color:#8a8697;margin-top:2px">芳疗师：${therapistSummary}</div>
+              </div>
 
-            <div style="font-size:12px;font-weight:600;color:#2a2a2d;margin-bottom:8px">选择结算方式</div>
-            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="ios-tnum" style="margin-top:11px;padding-top:10px;border-top:0.5px solid #e9e8ec;display:flex;flex-direction:column;gap:5px;font-size:12px;color:#534f63">
+                <div style="display:flex;justify-content:space-between">
+                  <span>基础服务项目（¥${m.baseUnit} × ${m.qty}）</span>
+                  <span style="color:#1a1a1a">¥${m.baseTotal}</span>
+                </div>
+                ${m.isUpgradedOil ? `
+                  <div style="display:flex;justify-content:space-between">
+                    <span>升级「${m.oil.name}」功效精油（+¥10 × ${m.qty}）</span>
+                    <span style="color:#1a1a1a">+¥${Number((10 * m.qty).toFixed(1))}</span>
+                  </div>
+                ` : ''}
+                ${m.hasStone ? `
+                  <div style="display:flex;justify-content:space-between">
+                    <span>叠加喜马拉雅粉晶盐石（+¥39.9 × ${m.qty}）</span>
+                    <span style="color:#1a1a1a">+¥${Number((39.9 * m.qty).toFixed(1))}</span>
+                  </div>
+                ` : ''}
+              </div>
+            </section>
+
+            <!-- 2. 已购凭证抵扣（团购转小程序订单 & 账户次卡 同级统一逻辑） -->
+            <section class="ios-card" style="padding:14px 12px;display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span class="ios-label">已购凭证抵扣</span>
+                <span style="font-size:11px;color:#aba7b6">团购转单 / 次卡直抵基础项目</span>
+              </div>
+
+              ${state.meituanSynced ? `
+                <button
+                  type="button"
+                  onclick="state.checkoutPayType='meituan_order';render()"
+                  style="width:100%;padding:11px 12px;border-radius:4px;background:${payType === 'meituan_order' ? '#faf1e8' : '#f9f9fb'};border:1px solid ${payType === 'meituan_order' ? '#b57950' : 'transparent'};display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer"
+                >
+                  <div style="min-width:0;flex:1">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                      <span style="font-size:13.5px;font-weight:600;color:#1a1a1a">团购订单抵扣 · ${m.proj.min}min SPA</span>
+                      <span style="padding:1px 5px;border-radius:2px;background:#b57950;color:#ffffff;font-size:10px;font-weight:500">已转小程序订单</span>
+                    </div>
+                    <div style="font-size:11px;color:#534f63;margin-top:3px">美团券已转订单（余 1 份）· 直抵基础项目，${m.meituanPayTotal > 0 ? `需补升级项 ¥${m.meituanPayTotal}` : '本次 0 元核销'}</div>
+                  </div>
+                  <div style="text-align:right;flex-shrink:0">
+                    <strong class="ios-tnum" style="font-size:14.5px;color:#b57950">-¥${m.meituanDeduct}</strong>
+                    <div class="ios-tnum" style="font-size:10.5px;color:#8a8697">实付 ¥${m.meituanPayTotal}</div>
+                  </div>
+                </button>
+              ` : `
+                <button
+                  type="button"
+                  onclick="state.showMeituanSyncSheet=true;render()"
+                  style="width:100%;padding:11px 12px;border-radius:4px;background:#f9f9fb;border:0.5px dashed rgba(181,121,80,0.45);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer"
+                >
+                  <div>
+                    <div style="font-size:13px;font-weight:500;color:#2a2a2d">我有美团 / 抖音团购券</div>
+                    <div style="font-size:11px;color:#8a8697;margin-top:2px">授权手机号转为小程序团购订单，像次卡一样直接抵扣</div>
+                  </div>
+                  <span style="font-size:11.5px;color:#b57950;font-weight:500;flex-shrink:0">一键转单 ›</span>
+                </button>
+              `}
+
+              ${cardRemain > 0 ? `
+                <button
+                  type="button"
+                  onclick="state.checkoutPayType='existing_card';render()"
+                  style="width:100%;padding:11px 12px;border-radius:4px;background:${payType === 'existing_card' ? '#faf1e8' : '#f9f9fb'};border:1px solid ${payType === 'existing_card' ? '#b57950' : 'transparent'};display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer"
+                >
+                  <div style="min-width:0;flex:1">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                      <span style="font-size:13.5px;font-weight:600;color:#1a1a1a">账户次卡抵扣</span>
+                      <span class="ios-tnum" style="padding:1px 5px;border-radius:2px;background:#faf1e8;color:#b57950;font-size:10px;font-weight:600">余 ${cardRemain} 次</span>
+                    </div>
+                    <div style="font-size:11px;color:#534f63;margin-top:3px">本次直抵 ${m.availCardUses} 次基础项目，${m.existingCardPayTotal > 0 ? `需补升级项 ¥${m.existingCardPayTotal}` : '本次 0 元核销'}</div>
+                  </div>
+                  <div style="text-align:right;flex-shrink:0">
+                    <strong class="ios-tnum" style="font-size:14.5px;color:#b57950">-¥${m.existingCardDeduct}</strong>
+                    <div class="ios-tnum" style="font-size:10.5px;color:#8a8697">实付 ¥${m.existingCardPayTotal}</div>
+                  </div>
+                </button>
+              ` : ''}
+            </section>
+
+            <!-- 3. 现购支付（单次 / 新购次卡） -->
+            <section class="ios-card" style="padding:14px 12px;display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span class="ios-label">现购支付</span>
+                <span style="font-size:11px;color:#aba7b6">次卡单次更优惠</span>
+              </div>
+
               <button
                 type="button"
                 onclick="state.checkoutPayType='single';render()"
-                style="width:100%;padding:12px;border-radius:4px;background:${payType === 'single' ? '#faf1e8' : '#f9f9fb'};border:1px solid ${payType === 'single' ? '#b57950' : 'transparent'};display:flex;align-items:center;justify-content:space-between;text-align:left;cursor:pointer"
+                style="width:100%;padding:11px 12px;border-radius:4px;background:${payType === 'single' ? '#faf1e8' : '#f9f9fb'};border:1px solid ${payType === 'single' ? '#b57950' : 'transparent'};display:flex;align-items:center;justify-content:space-between;text-align:left;cursor:pointer"
               >
                 <div>
                   <div style="font-size:13.5px;font-weight:600;color:#1a1a1a">单次微信支付</div>
-                  <div style="font-size:11px;color:#aba7b6;margin-top:2px">按本次预约原价直接结算</div>
+                  <div style="font-size:11px;color:#8a8697;margin-top:2px">支持叠加下方现金代金券</div>
                 </div>
                 <strong class="ios-tnum" style="font-size:15px;color:#1a1a1a">¥${m.singleTotal}</strong>
               </button>
@@ -12066,15 +12220,15 @@
               <button
                 type="button"
                 onclick="state.checkoutPayType='card_3';render()"
-                style="width:100%;padding:12px;border-radius:4px;background:${payType === 'card_3' ? '#faf1e8' : '#ffffff'};border:1px solid ${payType === 'card_3' ? '#b57950' : '#e9e8ec'};display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer"
+                style="width:100%;padding:11px 12px;border-radius:4px;background:${payType === 'card_3' ? '#faf1e8' : '#ffffff'};border:1px solid ${payType === 'card_3' ? '#b57950' : '#e9e8ec'};display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer"
               >
                 <div style="min-width:0;flex:1">
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                    <span style="font-size:13.5px;font-weight:600;color:#1a1a1a">三次卡 · 精油任选</span>
+                    <span style="font-size:13.5px;font-weight:600;color:#1a1a1a">新购三次卡 · 精油任选</span>
                     <span style="padding:1px 5px;border-radius:2px;background:#b57950;color:#ffffff;font-size:10px;font-weight:500">更划算</span>
                     <span class="ios-tnum" style="font-size:10.5px;color:#b57950">¥173.3/次</span>
                   </div>
-                  <div style="font-size:11px;color:#534f63;margin-top:3px">本次直抵 ${m.qty} 次，剩余 ${Math.max(0, 3 - m.qty)} 次全国门店通用${m.extraTotal > 0 ? `（含升级项 ¥${m.extraTotal}）` : ''}</div>
+                  <div style="font-size:11px;color:#534f63;margin-top:3px">本次直抵 ${m.qty} 次，余 ${Math.max(0, 3 - m.qty)} 次全国通用${m.extraTotal > 0 ? `（含升级项 ¥${m.extraTotal}）` : ''}</div>
                 </div>
                 <div style="text-align:right;flex-shrink:0">
                   <strong class="ios-tnum" style="font-size:15px;color:#b57950">¥${m.card3Total}</strong>
@@ -12085,55 +12239,44 @@
               <button
                 type="button"
                 onclick="state.checkoutPayType='card_10';render()"
-                style="width:100%;padding:12px;border-radius:4px;background:${payType === 'card_10' ? '#faf1e8' : '#ffffff'};border:1px solid ${payType === 'card_10' ? '#b57950' : '#e9e8ec'};display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer"
+                style="width:100%;padding:11px 12px;border-radius:4px;background:${payType === 'card_10' ? '#faf1e8' : '#ffffff'};border:1px solid ${payType === 'card_10' ? '#b57950' : '#e9e8ec'};display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer"
               >
                 <div style="min-width:0;flex:1">
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                    <span style="font-size:13.5px;font-weight:600;color:#1a1a1a">十次卡 · 赠加时券×2</span>
+                    <span style="font-size:13.5px;font-weight:600;color:#1a1a1a">新购十次卡 · 赠加时券×2</span>
                     <span class="ios-tnum" style="font-size:10.5px;color:#b57950">¥168.8/次</span>
                   </div>
-                  <div style="font-size:11px;color:#534f63;margin-top:3px">本次直抵 ${m.qty} 次，剩余 ${Math.max(0, 10 - m.qty)} 次 + 2 张 30min 加时券${m.extraTotal > 0 ? `（含升级项 ¥${m.extraTotal}）` : ''}</div>
+                  <div style="font-size:11px;color:#534f63;margin-top:3px">本次直抵 ${m.qty} 次，余 ${Math.max(0, 10 - m.qty)} 次 + 2 张加时券${m.extraTotal > 0 ? `（含升级项 ¥${m.extraTotal}）` : ''}</div>
                 </div>
                 <div style="text-align:right;flex-shrink:0">
                   <strong class="ios-tnum" style="font-size:15px;color:#b57950">¥${m.card10Total}</strong>
                   <div class="ios-tnum" style="font-size:10px;color:#aba7b6;text-decoration:line-through">¥3280</div>
                 </div>
               </button>
-            </div>
+            </section>
 
-            ${payType !== 'single' && m.extraTotal > 0 ? `
-              <div class="ios-tnum" style="margin-top:10px;padding:8px 10px;border-radius:4px;background:#f9f9fb;font-size:11px;color:#534f63;display:flex;justify-content:space-between">
-                <span>次卡 ¥${payType === 'card_3' ? 520 : 1688} + 本次体验升级 ¥${m.extraTotal}</span>
-                <strong style="color:#b57950">合并实付 ¥${payNow}</strong>
+            <!-- 4. 现金优惠券（与团购转单完全解耦，仅单次现金支付可用） -->
+            <section class="ios-card" style="padding:14px 12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <span class="ios-label">现金代金券</span>
+                <span class="ios-tnum" style="font-size:11px;color:${m.couponDisc > 0 ? '#b57950' : '#aba7b6'}">${payType !== 'single' ? '次卡/团购抵扣不与现金券同享' : (m.couponDisc > 0 ? `已减 -¥${m.couponDisc}` : '1 张可用')}</span>
               </div>
-            ` : ''}
+              <div style="display:flex;flex-wrap:wrap;gap:7px;opacity:${payType === 'single' ? '1' : '0.45'}">
+                <button type="button" ${payType !== 'single' ? 'disabled' : ''} onclick="state.checkoutCouponId='none';render()" style="padding:5px 11px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${m.couponId === 'none' ? '#b57950' : 'transparent'};background:${m.couponId === 'none' ? '#faf1e8' : '#f9f9fb'};color:${m.couponId === 'none' ? '#b57950' : '#534f63'}">暂不使用</button>
+                <button type="button" ${payType !== 'single' ? 'disabled' : ''} onclick="state.checkoutCouponId='rev_15';render()" style="padding:5px 11px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${m.couponId === 'rev_15' && payType === 'single' ? '#b57950' : 'transparent'};background:${m.couponId === 'rev_15' && payType === 'single' ? '#faf1e8' : '#f9f9fb'};color:${m.couponId === 'rev_15' && payType === 'single' ? '#b57950' : '#534f63'}">评价复购代金券 -¥15</button>
+              </div>
+            </section>
 
-            ${payType === 'single' ? `
-              <div style="margin-top:12px;padding-top:10px;border-top:0.5px solid #e9e8ec">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
-                  <span style="font-size:12px;font-weight:600;color:#2a2a2d">优惠券 / 美团券抵扣</span>
-                  <span class="ios-tnum" style="font-size:11px;color:${m.couponDisc > 0 ? '#b57950' : '#aba7b6'}">${m.couponDisc > 0 ? `已抵扣 -¥${m.couponDisc}` : '可选用券抵扣'}</span>
-                </div>
-                <div style="display:flex;flex-wrap:wrap;gap:6px">
-                  <button type="button" onclick="state.checkoutCouponId='none';render()" style="padding:5px 10px;border-radius:4px;font-size:11.5px;cursor:pointer;border:1px solid ${m.couponId === 'none' ? '#b57950' : 'transparent'};background:${m.couponId === 'none' ? '#faf1e8' : '#f9f9fb'};color:${m.couponId === 'none' ? '#b57950' : '#534f63'}">暂不使用</button>
-                  <button type="button" onclick="state.checkoutCouponId='rev_15';render()" style="padding:5px 10px;border-radius:4px;font-size:11.5px;cursor:pointer;border:1px solid ${m.couponId === 'rev_15' ? '#b57950' : 'transparent'};background:${m.couponId === 'rev_15' ? '#faf1e8' : '#f9f9fb'};color:${m.couponId === 'rev_15' ? '#b57950' : '#534f63'}">复购代金券 -¥15</button>
-                  ${state.meituanSynced
-                    ? `<button type="button" onclick="state.checkoutCouponId='meituan_90';render()" style="padding:5px 10px;border-radius:4px;font-size:11.5px;cursor:pointer;border:1px solid ${m.couponId === 'meituan_90' ? '#b57950' : 'transparent'};background:${m.couponId === 'meituan_90' ? '#faf1e8' : '#f9f9fb'};color:${m.couponId === 'meituan_90' ? '#b57950' : '#534f63'}">美团团购券 -¥${m.baseUnit}</button>`
-                    : `<button type="button" onclick="state.showMeituanSyncSheet=true;render()" style="padding:5px 10px;border-radius:4px;font-size:11.5px;cursor:pointer;border:0.5px dashed #b57950;background:#ffffff;color:#b57950">+ 一键拉取美团券</button>`
-                  }
-                </div>
+            <!-- 5. 订单备注 -->
+            <section class="ios-card" style="padding:14px 12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <span class="ios-label">订单备注（选填）</span>
+                <span style="font-size:11px;color:#aba7b6">受力轻重、室温、忌按部位等</span>
               </div>
-            ` : ''}
-
-            <div style="margin-top:12px;padding-top:10px;border-top:0.5px solid #e9e8ec">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
-                <span style="font-size:12px;font-weight:600;color:#2a2a2d">订单备注（选填）</span>
-                <span style="font-size:10.5px;color:#aba7b6">受力轻重、室温、忌按部位等</span>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px">
                 ${['偏轻柔', '偏受力', '多按肩颈', '避开腰部', '房间调暖', '全程少聊'].map((t) => {
                   const on = Array.isArray(state.checkoutPrefTags) && state.checkoutPrefTags.includes(t);
-                  return `<button type="button" onclick="toggleCheckoutPrefTag('${t}')" style="padding:4px 9px;border-radius:4px;font-size:11px;cursor:pointer;border:1px solid ${on ? '#b57950' : 'transparent'};background:${on ? '#faf1e8' : '#f9f9fb'};color:${on ? '#b57950' : '#534f63'};font-weight:${on ? '500' : '400'}">${t}</button>`;
+                  return `<button type="button" onclick="toggleCheckoutPrefTag('${t}')" style="padding:5px 10px;border-radius:4px;font-size:11.5px;cursor:pointer;border:1px solid ${on ? '#b57950' : 'transparent'};background:${on ? '#faf1e8' : '#f9f9fb'};color:${on ? '#b57950' : '#534f63'};font-weight:${on ? '500' : '400'}">${t}</button>`;
                 }).join('')}
               </div>
               <input
@@ -12141,12 +12284,26 @@
                 value="${(state.checkoutRemark || '').replace(/"/g, '&quot;')}"
                 placeholder="填写您的护理偏好或特别叮嘱…"
                 oninput="state.checkoutRemark=this.value"
-                style="width:100%;box-sizing:border-box;height:36px;padding:0 10px;border-radius:4px;border:0;background:#f9f9fb;color:#2a2a2d;font-size:12px;font-family:inherit;outline:none"
+                style="width:100%;box-sizing:border-box;height:38px;padding:0 11px;border-radius:4px;border:0;background:#f9f9fb;color:#2a2a2d;font-size:12.5px;font-family:inherit;outline:none"
               />
-            </div>
+            </section>
 
-            <button type="button" class="ios-btn-primary" style="width:100%;margin-top:14px" onclick="confirmIosCheckoutAndBook()">${ctaLabel}</button>
+            <!-- 6. 护理禁忌确认 -->
+            <section class="ios-card" style="padding:12px">
+              <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#534f63;cursor:pointer">
+                <input type="checkbox" ${state.contraAgreed !== false ? 'checked' : ''} onchange="state.contraAgreed=this.checked;render()" style="accent-color:#b57950;width:15px;height:15px" />
+                <span>我已阅读并确认 <a href="javascript:void(0)" onclick="event.preventDefault();event.stopPropagation();openContraSheet()" style="color:#b57950;text-decoration:none;font-weight:500">《SPA 护理禁忌与预约须知》</a></span>
+              </label>
+            </section>
           </div>
+
+          <footer class="ios-dock">
+            <div style="min-width:0">
+              <div class="ios-tnum" style="font-size:20px;font-weight:600;color:#1a1a1a">¥${payNow}</div>
+              <div style="font-size:11px;color:#8a8697;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${deductNote}</div>
+            </div>
+            <button type="button" class="ios-btn-primary" style="min-width:168px" onclick="confirmIosCheckoutAndBook()">${ctaLabel}</button>
+          </footer>
         </div>
       `;
     }
@@ -12436,8 +12593,8 @@
                 ${remain > 0 ? `还需再选 ${remain} 位芳疗师` : (chosenNames ? `已选：${chosenNames}` : '')}
               </div>
             </div>
-            <button type="button" class="ios-btn-primary" style="min-width:156px;${remain > 0 ? 'opacity:0.6' : ''}" onclick="openIosCheckoutSheet('single')">
-              ${remain > 0 ? `还差 ${remain} 位芳疗师` : `确认预约 · ¥${total}`}
+            <button type="button" class="ios-btn-primary" style="min-width:156px;${remain > 0 ? 'opacity:0.6' : ''}" onclick="openIosCheckoutSheet('')">
+              ${remain > 0 ? `还差 ${remain} 位芳疗师` : `下一步 · 确认订单`}
             </button>
           </footer>
         </div>
@@ -15649,9 +15806,9 @@
                 <button type="button" style="border:0;background:transparent;color:#aba7b6;font-size:13px;cursor:pointer" onclick="state.showMeituanSyncSheet=false;render()">关闭</button>
               </div>
               <div style="padding:12px;border-radius:4px;background:#f9f9fb;font-size:12.5px;color:#534f63;line-height:1.6">
-                无需手动复制输码：授权绑定手机号 <strong class="ios-tnum" style="color:#1a1a1a">138****8088</strong>，系统自动拉取您在美团/大众点评已购团购券，预约结算时一键抵扣。
+                无需手动复制输码：授权绑定手机号 <strong class="ios-tnum" style="color:#1a1a1a">138****8088</strong>，系统将美团/抖音团购券自动转为<strong>小程序待核销团购订单</strong>，预约时同次卡一样直抵基础项目，升级项仅补差价。
               </div>
-              <button type="button" class="ios-btn-primary" style="width:100%;margin-top:14px" onclick="state.meituanSynced=true;state.checkoutCouponId='meituan_90';state.showMeituanSyncSheet=false;showToast('已同步 1 张美团 90min 舒压SPA 券，结算可直接抵扣');render()">授权手机号 · 一键拉取美团券</button>
+              <button type="button" class="ios-btn-primary" style="width:100%;margin-top:14px" onclick="state.meituanSynced=true;state.checkoutPayType='meituan_order';state.showMeituanSyncSheet=false;showToast('已转为 1 份小程序团购订单，本次预约可直接抵扣');render()">授权手机号 · 一键转小程序订单</button>
             </div>
           </div>
         `;
@@ -15769,6 +15926,7 @@
       else if (state.tab === 'selectStore') screen = renderSelectStorePage();
       else if (state.tab === 'customize') screen = renderCustomize();
       else if (state.tab === 'pickTime') screen = renderPickTimePage();
+      else if (state.tab === 'checkoutConfirm') screen = renderCheckoutConfirmPage();
       else if (state.tab === 'confirm') screen = renderConfirmBookingPage();
       else if (state.tab === 'schedule') screen = renderSchedule();
       else if (state.tab === 'orders') screen = renderOrders();
