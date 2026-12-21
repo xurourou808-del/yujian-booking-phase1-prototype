@@ -10855,7 +10855,7 @@
         withinOneHour: false,
         status: '待到店履约',
         roomLabel: getSelectedIosRoom(pb).cur.label,
-        prefSummary: '',
+        prefSummary: getCheckoutPrefSummary(),
         paySummary: `微信直接支付 ¥${total}`,
         guests: Array.from({ length: qty }).map((_, i) => {
           const th = roster.find((t) => t.id === pickedIds[i]) || roster[i % roster.length];
@@ -11350,6 +11350,23 @@
       return { store, oil, oilChoice, isUpgradedOil, isInStoreOil, proj, qty, hasStone, baseUnit, extraUnit, extraTotal, singleTotal, card3Total, card10Total };
     }
 
+
+    function toggleCheckoutPrefTag(tag) {
+      if (!Array.isArray(state.checkoutPrefTags)) state.checkoutPrefTags = [];
+      state.checkoutPrefTags = state.checkoutPrefTags.includes(tag)
+        ? state.checkoutPrefTags.filter((t) => t !== tag)
+        : [...state.checkoutPrefTags, tag];
+      render();
+    }
+
+    function getCheckoutPrefSummary() {
+      const tags = Array.isArray(state.checkoutPrefTags) ? state.checkoutPrefTags : [];
+      const note = (state.checkoutRemark || '').trim();
+      const parts = [...tags];
+      if (note) parts.push(note);
+      return parts.join(' · ');
+    }
+
     function openIosCheckoutSheet(defaultPay = 'single') {
       const pb = state.pureBooking;
       const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
@@ -11509,6 +11526,26 @@
                 <strong style="color:#b57950">合并实付 ¥${payNow}</strong>
               </div>
             ` : ''}
+
+            <div style="margin-top:12px;padding-top:10px;border-top:0.5px solid #e9e8ec">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+                <span style="font-size:12px;font-weight:600;color:#2a2a2d">订单备注（选填）</span>
+                <span style="font-size:10.5px;color:#aba7b6">受力轻重、室温、忌按部位等</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+                ${['偏轻柔', '偏受力', '多按肩颈', '避开腰部', '房间调暖', '全程少聊'].map((t) => {
+                  const on = Array.isArray(state.checkoutPrefTags) && state.checkoutPrefTags.includes(t);
+                  return `<button type="button" onclick="toggleCheckoutPrefTag('${t}')" style="padding:4px 9px;border-radius:4px;font-size:11px;cursor:pointer;border:1px solid ${on ? '#b57950' : 'transparent'};background:${on ? '#faf1e8' : '#f9f9fb'};color:${on ? '#b57950' : '#534f63'};font-weight:${on ? '500' : '400'}">${t}</button>`;
+                }).join('')}
+              </div>
+              <input
+                type="text"
+                value="${(state.checkoutRemark || '').replace(/"/g, '&quot;')}"
+                placeholder="填写您的护理偏好或特别叮嘱…"
+                oninput="state.checkoutRemark=this.value"
+                style="width:100%;box-sizing:border-box;height:36px;padding:0 10px;border-radius:4px;border:0;background:#f9f9fb;color:#2a2a2d;font-size:12px;font-family:inherit;outline:none"
+              />
+            </div>
 
             <button type="button" class="ios-btn-primary" style="width:100%;margin-top:14px" onclick="confirmIosCheckoutAndBook()">${ctaLabel}</button>
           </div>
@@ -13561,6 +13598,12 @@
                   <span style="color:#aba7b6;flex-shrink:0">芳疗师</span>
                   <strong style="color:#1a1a1a;text-align:right">${therapistNames}</strong>
                 </div>
+                ${ord.prefSummary ? `
+                <div style="display:flex;justify-content:space-between;gap:8px">
+                  <span style="color:#aba7b6;flex-shrink:0">备注偏好</span>
+                  <strong style="color:#534f63;font-weight:500;text-align:right">${ord.prefSummary}</strong>
+                </div>
+                ` : ''}
               </div>
 
               <button type="button" class="ios-rcp-surface" style="margin-top:8px;padding:8px 10px" onclick="showToast('已打开地图导航：${storeObj.name}')">
