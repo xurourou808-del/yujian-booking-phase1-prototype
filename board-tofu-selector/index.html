@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>隅间 · 房态看板</title>
+<style>
+  :root {
+    --brand: #ff8800;
+    --brand-hover: #ed7e00;
+    --brand-soft: #fff6eb;
+    --brand-border: #ff8800;
+    --bg: #f5f6fa;
+    --text: #20242d;
+    --text-body: #41414d;
+    --muted: #8590a1;
+    --border: #e1e5ed;
+    --card-bg: #f6f7fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 模拟真实房态看板底图顶栏 */
+  .board-topbar {
+    height: 56px;
+    background: #fff;
+    border-bottom: 1px solid #eceef4;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .board-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand-logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: #b5835a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .board-title { font-weight: 600; font-size: 15px; }
+  .board-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid #d9dce4;
+    background: #fff;
+    color: var(--text-body);
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn-primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
+  .btn-active {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+
+  /* 房态看板背景网格 */
+  .board-canvas {
+    flex: 1;
+    padding: 20px 24px;
+    position: relative;
+  }
+  .room-grid {
+    background: #fff;
+    border: 1px solid #eceef4;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .room-row {
+    display: grid;
+    grid-template-columns: 140px repeat(6, 1fr);
+    border-bottom: 1px solid #f0f1f5;
+    min-height: 76px;
+  }
+  .room-row.header { min-height: 40px; background: #f8f9fc; color: var(--muted); font-size: 12px; }
+  .room-cell {
+    padding: 12px 14px;
+    border-right: 1px solid #f2f3f7;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .room-name { font-weight: 600; color: var(--text); }
+  .room-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .slot-block {
+    background: #eef6f0;
+    border-left: 3px solid #35a86b;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: box-shadow 0.15s;
+  }
+  .slot-block:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .slot-block.orange {
+    background: #fff7ed;
+    border-left-color: var(--brand);
+  }
+  .slot-title { font-weight: 600; color: var(--text); }
+  .slot-meta { color: var(--muted); margin-top: 2px; }
+
+  /* 弹窗容器（严格复刻线上弹窗尺寸与风格） */
+  .modal-mask {
+    position: fixed;
+    inset: 56px 0 0 0;
+    background: rgba(0, 0, 0, 0.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal-mask.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 12px;
+    width: 720px;
+    max-width: 96vw;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+  }
+  .modal.modal-narrow { width: 520px; }
+  .modal-head {
+    padding: 18px 24px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-size: 18px; font-weight: 600; color: #1f1f24; }
+  .close-btn {
+    border: 0;
+    background: transparent;
+    font-size: 22px;
+    color: #8c92a4;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .close-btn:hover { color: var(--text); }
+  .modal-body { padding: 8px 24px 20px; }
+  .modal-foot {
+    padding: 12px 24px 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  /* 线上房间信息灰条 */
+  .room-info-bar {
+    background: var(--card-bg);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .room-info-main { font-size: 18px; font-weight: 600; color: #1f1f24; }
+  .room-info-main span { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .room-info-time { font-size: 14px; color: #2b2f3a; display: flex; align-items: center; gap: 6px; }
+
+  .field-group { margin-bottom: 16px; }
+  .field-label {
+    display: block;
+    font-size: 14px;
+    color: #41414d;
+    margin-bottom: 8px;
+  }
+  .field-label.req::before { content: '* '; color: #ff4d4f; }
+  .sub-section {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f1f24;
+    margin: 18px 0 12px;
+  }
+  .input, .select {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid #d9dce4;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--brand); }
+
+  /* 豆腐块三列平铺选择器 */
+  .tofu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .tofu-card {
+    position: relative;
+    border: 1.5px solid #dcdfe8;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 16px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 78px;
+  }
+  .tofu-card:hover {
+    border-color: #ffb366;
+    background: #fffcf8;
+  }
+  .tofu-card.selected {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    box-shadow: 0 0 0 1px rgba(255, 136, 0, 0.12);
+  }
+  .tofu-duration {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f1f24;
+    line-height: 24px;
+  }
+  .tofu-card.selected .tofu-duration { color: var(--brand); }
+  .tofu-name {
+    font-size: 12px;
+    color: #7a8194;
+    line-height: 17px;
+  }
+  .tofu-card.selected .tofu-name { color: #b86200; }
+  .tofu-check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-size: 11px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+  .tofu-card.selected .tofu-check { display: inline-flex; }
+
+  .error-text {
+    color: #ff4d4f;
+    font-size: 12px;
+    margin-top: 6px;
+    display: none;
+  }
+  .error-text.show { display: block; }
+
+  /* 核销弹窗底部两列（确认芳疗师 + 选择精油） */
+  .bottom-two-col {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .artisan-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .seg-group {
+    display: inline-flex;
+    border: 1px solid #d9dce4;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .seg-btn {
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    background: #fff;
+    color: var(--text-body);
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .seg-btn.active {
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 600;
+  }
+
+  .toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #20242d;
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    z-index: 200;
+    display: none;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<header class="board-topbar">
+  <div class="board-left">
+    <span class="brand-logo">隅间</span>
+    <span class="board-title">房态看板 · 隅间·舒压SPA</span>
+  </div>
+  <div class="board-actions">
+    <button id="btnAddClock" class="btn" onclick="openDialog('addClock')">加钟</button>
+    <button id="btnOpenRoom" class="btn" onclick="openDialog('openRoom')">不核销开房</button>
+    <button id="btnRedeem" class="btn btn-active" onclick="openDialog('redeem')">核销项目/团购核销</button>
+  </div>
+</header>
+
+<main class="board-canvas">
+  <div class="room-grid">
+    <div class="room-row header">
+      <div class="room-cell">房间</div>
+      <div class="room-cell">13:00</div>
+      <div class="room-cell">14:00</div>
+      <div class="room-cell">15:00</div>
+      <div class="room-cell">16:00</div>
+      <div class="room-cell">17:00</div>
+      <div class="room-cell">18:00</div>
+    </div>
+    <div class="room-row">
+      <div class="room-cell"><span class="room-name">蓝桉</span><span class="room-sub">单人间</span></div>
+      <div class="room-cell" style="grid-column: span 3;">
+        <div class="slot-block" onclick="openDialog('addClock')">
+          <div class="slot-title">苏女士 · 团购 - 小隐 90 min</div>
+          <div class="slot-meta">13:58 - 15:28 · 点钟·焦焦 · 余86'（点击打开加钟）</div>
+        </div>
+      </div>
+      <div class="room-cell"></div>
+      <div class="room-cell"></div>
+      <div class="room-cell"></div>
+    </div>
+    <div class="room-row">
+      <div class="room-cell"><span class="room-name">杜松</span><span class="room-sub">单人间</span></div>
+      <div class="room-cell"></div>
+      <div class="room-cell" style="grid-column: span 3;">
+        <div class="slot-block orange" onclick="openDialog('redeem')">
+          <div class="slot-title">预约待到店 · 约14:05-16:05</div>
+          <div class="slot-meta">点击打开「核销项目/团购核销」或右上角切换「不核销开房」</div>
+        </div>
+      </div>
+      <div class="room-cell"></div>
+      <div class="room-cell"></div>
+    </div>
+  </div>
+</main>
+
+<!-- 弹窗 1：加钟 -->
+<div class="modal-mask" id="modal-addClock">
+  <div class="modal modal-narrow">
+    <div class="modal-head">
+      <div class="modal-title">加钟</div>
+      <button class="close-btn" onclick="closeAll()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label class="field-label req">蓝桉 | 焦焦芳疗师 | 小隐·90min</label>
+        <div class="tofu-grid" id="tofu-addClock"></div>
+        <div class="error-text" id="err-addClock">请选择加钟时长</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeAll()">取消</button>
+      <button class="btn btn-primary" onclick="confirmDialog('addClock')">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 2：不核销开房 -->
+<div class="modal-mask" id="modal-openRoom">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">不核销开房</div>
+      <button class="close-btn" onclick="closeAll()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="room-info-bar">
+        <div class="room-info-main">杜松<span>/单人间</span></div>
+        <div class="room-info-time">🕒 12月21日（今日） 约14:05–16:05</div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">手机号码</label>
+        <input class="input" placeholder="请输入" />
+      </div>
+      <div class="sub-section">预约客户1</div>
+      <div class="field-group">
+        <label class="field-label req">选择服务项目</label>
+        <div class="tofu-grid" id="tofu-openRoom"></div>
+        <div class="error-text" id="err-openRoom">请选择服务项目</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeAll()">取消</button>
+      <button class="btn btn-primary" onclick="confirmDialog('openRoom')">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 3：核销项目/团购核销 -->
+<div class="modal-mask open" id="modal-redeem">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">核销项目/团购核销</div>
+      <button class="close-btn" onclick="closeAll()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="room-info-bar">
+        <div class="room-info-main">杜松<span>/单人间</span></div>
+        <div class="room-info-time">🕒 12月21日（今日） 约14:05–16:05</div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">手机号码</label>
+        <input class="input" placeholder="请输入" />
+      </div>
+      <div class="sub-section">预约客户1</div>
+      <div class="field-group">
+        <label class="field-label req">选择核销项目</label>
+        <div class="tofu-grid" id="tofu-redeem"></div>
+        <div class="error-text" id="err-redeem">请选择核销项目</div>
+      </div>
+      <div class="bottom-two-col">
+        <div>
+          <label class="field-label">确认芳疗师</label>
+          <div class="artisan-row">
+            <div class="seg-group">
+              <button type="button" class="seg-btn active" onclick="toggleClockType(this)">轮钟</button>
+              <button type="button" class="seg-btn" onclick="toggleClockType(this)">点钟</button>
+            </div>
+            <select class="select" style="flex:1;">
+              <option>宁宁（排钟轮到）</option>
+              <option>焦焦</option>
+              <option>苏木</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">选择精油</label>
+          <select class="select">
+            <option value="">请选择精油（选填）</option>
+            <option>小隐·安神助眠</option>
+            <option>奥斯汀的玫瑰</option>
+            <option>大地摇篮曲</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeAll()">取消</button>
+      <button class="btn btn-primary" onclick="confirmDialog('redeem')">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const ADD_CLOCK_ITEMS = [
+    { id: '90', duration: '90 分钟', name: '' },
+    { id: '60', duration: '60 分钟', name: '' },
+    { id: '30', duration: '30 分钟', name: '' }
+  ];
+
+  const GROUP_BUY_ITEMS = [
+    { id: 'gb-90', duration: '90 分钟', name: '<小隐> 团购 - 小隐' },
+    { id: 'gb-60', duration: '60 分钟', name: '<小隐> 团购 - 小隐' },
+    { id: 'gb-30', duration: '30 分钟', name: '<小隐> 团购 - 小隐加钟' }
+  ];
+
+  const selected = {
+    addClock: '',
+    openRoom: '',
+    redeem: 'gb-90'
+  };
+
+  function renderTofu(key, items) {
+    const el = document.getElementById('tofu-' + key);
+    el.innerHTML = items.map(item => `
+      <button type="button" class="tofu-card ${selected[key] === item.id ? 'selected' : ''}" onclick="selectItem('${key}', '${item.id}')">
+        <span class="tofu-check">✓</span>
+        <span class="tofu-duration">${item.duration}</span>
+        ${item.name ? `<span class="tofu-name">${item.name}</span>` : ''}
+      </button>
+    `).join('');
+  }
+
+  function selectItem(key, id) {
+    selected[key] = id;
+    document.getElementById('err-' + key).classList.remove('show');
+    renderAll();
+  }
+
+  function renderAll() {
+    renderTofu('addClock', ADD_CLOCK_ITEMS);
+    renderTofu('openRoom', GROUP_BUY_ITEMS);
+    renderTofu('redeem', GROUP_BUY_ITEMS);
+  }
+
+  function openDialog(key) {
+    closeAll();
+    document.getElementById('modal-' + key).classList.add('open');
+    ['addClock', 'openRoom', 'redeem'].forEach(k => {
+      document.getElementById('btn' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('btn-active', k === key);
+    });
+  }
+
+  function closeAll() {
+    ['addClock', 'openRoom', 'redeem'].forEach(k => {
+      document.getElementById('modal-' + k).classList.remove('open');
+      document.getElementById('err-' + k).classList.remove('show');
+    });
+  }
+
+  function confirmDialog(key) {
+    if (!selected[key]) {
+      document.getElementById('err-' + key).classList.add('show');
+      return;
+    }
+    const items = key === 'addClock' ? ADD_CLOCK_ITEMS : GROUP_BUY_ITEMS;
+    const hit = items.find(x => x.id === selected[key]);
+    showToast(`已选择：${hit.duration}${hit.name ? '（' + hit.name + '）' : ''}`);
+  }
+
+  function toggleClockType(btn) {
+    btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  let timer = null;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
