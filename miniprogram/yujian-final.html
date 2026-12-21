@@ -7887,6 +7887,190 @@
       width: 4px; height: 7px; border-radius: 2px; background: rgba(20, 12, 8, 0.38);
     }
 
+  
+    /* ================= 嵌入优化版底部热敏打印机预约单（1:1 对齐 yujian-receipt-printer.html?v=4） ================= */
+    .yj-rcp-stage {
+      --rcp-bg: #F2EFE9;
+      --rcp-paper: #FCFBF8;
+      --rcp-paper-warm: #F8F5EE;
+      --rcp-ink: #28211D;
+      --rcp-sub: #6B6259;
+      --rcp-muted: #9A9085;
+      --rcp-hairline: rgba(168, 155, 140, 0.34);
+      --rcp-hairline-dot: rgba(168, 155, 140, 0.52);
+      --rcp-line: #E4DDD3;
+      --rcp-brand: #A86E47;
+      --rcp-brand-soft: #F6ECE2;
+      --rcp-c-top: #C7895F;
+      --rcp-c-mid: #B57950;
+      --rcp-c-bot: #9A623C;
+      --rcp-c-edge: rgba(255, 245, 232, 0.36);
+      --rcp-c-label: rgba(66, 36, 17, 0.56);
+
+      width: 100%;
+      height: 100dvh;
+      min-height: 700px;
+      background: radial-gradient(circle at 50% 24%, #FCFBF8 0%, var(--rcp-bg) 68%, #EAE4DA 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      color: var(--rcp-ink);
+    }
+    .yj-rcp-stage.theme-walnut {
+      --rcp-c-top: #4B3529;
+      --rcp-c-mid: #3A271D;
+      --rcp-c-bot: #271912;
+      --rcp-c-edge: rgba(255, 241, 224, 0.18);
+      --rcp-c-label: rgba(255, 244, 230, 0.42);
+    }
+    .yj-rcp-topbar {
+      position: relative; z-index: 30;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .yj-rcp-topbtn {
+      border: 0; background: transparent; color: var(--rcp-ink);
+      font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 4px; cursor: pointer;
+    }
+    .yj-rcp-switch {
+      display: inline-flex; background: rgba(250, 248, 244, 0.85);
+      border: 0.5px solid var(--rcp-line); border-radius: 4px; padding: 2px; gap: 2px;
+    }
+    .yj-rcp-pill {
+      border: 0; background: transparent; color: var(--rcp-sub);
+      font-size: 10.5px; padding: 3px 8px; border-radius: 3px; cursor: pointer;
+    }
+    .yj-rcp-pill.active { background: var(--rcp-ink); color: var(--rcp-paper); font-weight: 500; }
+
+    .yj-rcp-hero {
+      position: absolute; top: 16%; left: 0; right: 0;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 0 28px; z-index: 5; pointer-events: none;
+      transition: opacity 420ms ease, transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .yj-rcp-hero.dimmed { opacity: 0; transform: translateY(-16px) scale(0.96); }
+    .yj-rcp-seal {
+      width: 58px; height: 58px; border-radius: 50%; background: #4F8F64; color: #FAF8F4;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 24px rgba(79, 143, 100, 0.22), 0 0 0 6px rgba(79, 143, 100, 0.1);
+      margin-bottom: 16px;
+    }
+    .yj-rcp-assembly {
+      position: relative; flex: 1; min-height: 0; width: 100%;
+      padding: 8px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    }
+    .yj-rcp-viewport {
+      position: relative; flex: 1; width: min(322px, 100%);
+      min-height: 410px; max-height: 640px; margin-bottom: -22px;
+      z-index: 15; pointer-events: none;
+    }
+    .yj-rcp-clip {
+      position: absolute; top: 0; bottom: 0; left: -20px; right: -20px;
+      overflow: hidden; padding: 7px 20px 0;
+      display: flex; align-items: stretch; justify-content: center;
+    }
+    .yj-rcp-stub {
+      position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: min(302px, calc(100% - 16px)); height: 13px; background: var(--rcp-paper);
+      z-index: 11; opacity: 1; transition: opacity 220ms ease;
+      filter: drop-shadow(0 -1px 2px rgba(20, 14, 10, 0.18));
+    }
+    .yj-rcp-stub::before {
+      content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 5px;
+      background:
+        linear-gradient(135deg, transparent 50%, var(--rcp-paper) 50%) 0 0 / 10px 5px repeat-x,
+        linear-gradient(225deg, transparent 50%, var(--rcp-paper) 50%) 0 0 / 10px 5px repeat-x;
+    }
+    .yj-rcp-stub.hidden { opacity: 0; }
+
+    .yj-rcp-paper {
+      position: relative; width: min(306px, calc(100% - 12px)); height: 100%;
+      background: linear-gradient(180deg, var(--rcp-paper) 0%, #FAF8F3 62%, var(--rcp-paper-warm) 100%);
+      color: var(--rcp-ink); padding: 20px 24px 18px;
+      display: flex; flex-direction: column;
+      box-shadow: 0 16px 36px rgba(40, 33, 29, 0.11), 0 2px 8px rgba(40, 33, 29, 0.05), inset 0 0 0 0.5px rgba(255, 255, 255, 0.78);
+      transform: translateY(104%); will-change: transform, opacity;
+      pointer-events: auto; z-index: 14;
+    }
+    .yj-rcp-paper > *:not(.yj-rcp-rule):not(.yj-rcp-shadow) { flex-shrink: 0; }
+    .yj-rcp-paper::before {
+      content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 5px;
+      background:
+        linear-gradient(135deg, transparent 50%, var(--rcp-paper) 50%) 0 0 / 10px 5px repeat-x,
+        linear-gradient(225deg, transparent 50%, var(--rcp-paper) 50%) 0 0 / 10px 5px repeat-x;
+    }
+    .yj-rcp-paper.is-printing { transition: transform 2.25s cubic-bezier(0.22, 0.84, 0.32, 1); transform: translateY(0%); }
+    .yj-rcp-paper.is-printed { transform: translateY(0%); }
+    .yj-rcp-paper.dismissed { transition: transform 480ms cubic-bezier(0.4, 0, 0.2, 1), opacity 380ms ease; transform: translateY(-115%) !important; opacity: 0; }
+    .yj-rcp-shadow {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 18px;
+      background: linear-gradient(180deg, rgba(46, 39, 35, 0) 0%, rgba(46, 39, 35, 0.13) 100%);
+      pointer-events: none;
+    }
+    .yj-rcp-rule { width: 100%; flex: 1 1 8px; min-height: 8px; display: flex; align-items: center; }
+    .yj-rcp-rule::after { content: ""; width: 100%; height: 0.5px; background: var(--rcp-hairline); }
+    .yj-rcp-rule.dotted::after { height: 0; background: none; border-top: 1px dotted var(--rcp-hairline-dot); }
+
+    .yj-rcp-label { font-size: 9.5px; letter-spacing: 0.12em; color: var(--rcp-muted); margin-bottom: 4px; }
+    .yj-rcp-time-hero { font-family: Georgia, "Times New Roman", "Songti SC", serif; font-size: 30px; font-weight: 400; line-height: 0.95; letter-spacing: 0.03em; color: var(--rcp-ink); font-variant-numeric: tabular-nums; }
+    .yj-rcp-navbtn {
+      flex-shrink: 0; border: 0.5px solid rgba(168, 110, 71, 0.42); background: transparent;
+      color: var(--rcp-brand); font-size: 10px; letter-spacing: 0.08em; padding: 5px 10px;
+      border-radius: 2px; display: inline-flex; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .yj-rcp-tips { margin: 0; padding: 0; list-style: none; font-size: 10px; line-height: 1.82; letter-spacing: 0.03em; color: var(--rcp-sub); }
+    .yj-rcp-tips li { position: relative; padding-left: 10px; }
+    .yj-rcp-tips li::before { content: "·"; position: absolute; left: 0; color: var(--rcp-brand); font-weight: 700; }
+
+    .yj-printer-wrap { position: relative; width: min(352px, 100%); flex-shrink: 0; }
+    .yj-printer-feet { position: absolute; left: 26px; right: 26px; bottom: -8px; height: 12px; display: flex; justify-content: space-between; z-index: 1; }
+    .yj-printer-foot { width: 48px; height: 10px; border-radius: 0 0 8px 8px; background: #2C2420; box-shadow: 0 6px 14px rgba(46, 39, 35, 0.28); }
+    .yj-printer-body {
+      position: relative; z-index: 10; border-radius: 22px;
+      background: linear-gradient(180deg, var(--rcp-c-top) 0%, var(--rcp-c-mid) 22%, var(--rcp-c-bot) 100%);
+      padding: 11px 14px 14px;
+      box-shadow: 0 18px 34px rgba(46, 39, 35, 0.22), 0 4px 10px rgba(46, 39, 35, 0.14), inset 0 1.5px 0 var(--rcp-c-edge), inset 0 -3px 6px rgba(0, 0, 0, 0.22);
+    }
+    .yj-printer-slot {
+      position: relative; height: 15px; margin: 0 6px 10px; border-radius: 7px;
+      background: #17100C; box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.85), 0 1px 0 var(--rcp-c-edge);
+    }
+    .yj-printer-cutter {
+      position: relative; z-index: 20; margin: -14px 16px 10px; height: 4px; pointer-events: none;
+      background: repeating-linear-gradient(90deg, rgba(255, 245, 232, 0.28) 0 3px, transparent 3px 6px);
+    }
+    .yj-printer-meta { position: relative; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 0 4px 7px; }
+    .yj-printer-led { width: 7px; height: 7px; border-radius: 50%; background: rgba(24, 15, 10, 0.55); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7); transition: background 180ms ease, box-shadow 180ms ease; }
+    .yj-printer-led.on { background: #5EE084; box-shadow: 0 0 8px rgba(94, 224, 132, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.65); }
+    .yj-printer-face { position: relative; z-index: 20; display: grid; grid-template-columns: 1.05fr 1fr; gap: 11px; align-items: stretch; }
+    .yj-lcd-bezel { border-radius: 11px; padding: 3px; background: rgba(22, 14, 9, 0.26); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35), 0 1px 0 var(--rcp-c-edge); }
+    .yj-lcd-screen {
+      height: 64px; border-radius: 9px; background: linear-gradient(180deg, #CFD6C4 0%, #DCE2D3 100%);
+      padding: 9px 11px; display: flex; flex-direction: column; justify-content: space-between;
+      font-family: "SF Mono", Menlo, Monaco, Consolas, monospace; color: #2B3326;
+      box-shadow: inset 0 2px 6px rgba(34, 44, 28, 0.18);
+    }
+    .yj-lcd-bars { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2.5px; height: 11px; align-items: end; }
+    .yj-lcd-seg { height: 100%; border-radius: 1px; background: rgba(43, 51, 38, 0.14); }
+    .yj-lcd-seg.filled { background: #2B3326; }
+    .yj-tactile-well { border-radius: 13px; padding: 3px; background: rgba(22, 14, 9, 0.28); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 1px 0 var(--rcp-c-edge); display: flex; }
+    .yj-tactile-btn {
+      flex: 1; height: 64px; border: 0; border-radius: 10px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F5F2EC 100%);
+      color: var(--rcp-ink); font-size: 13.5px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+      box-shadow: 0 4px 0 #D5CFC5, 0 7px 12px rgba(24, 16, 10, 0.25), inset 0 1px 0 #FFFFFF;
+      transform: translateY(-2px); transition: transform 110ms ease, box-shadow 110ms ease, color 160ms ease;
+    }
+    .yj-tactile-btn:active, .yj-tactile-btn.depressed { transform: translateY(2px); box-shadow: 0 1px 0 #D5CFC5, 0 2px 4px rgba(24, 16, 10, 0.2), inset 0 1px 3px rgba(46, 39, 35, 0.08); }
+    .yj-tactile-btn.muted { color: var(--rcp-muted); cursor: default; }
+    .yj-printer-vents { position: relative; z-index: 20; margin-top: 10px; padding-left: 6px; display: flex; gap: 5px; }
+    .yj-printer-vent { width: 4px; height: 7px; border-radius: 2px; background: rgba(20, 12, 8, 0.38); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6), 0 0.5px 0 var(--rcp-c-edge); }
+
   </style>
 </head>
 <body>
@@ -13903,7 +14087,100 @@
       }
     }
 
+    let _yjRcpPhase = 'idle';
+    let _yjRcpTimer = null;
+
+    function setYjReceiptTheme(mode) {
+      state.rcpChassisTheme = mode === 'walnut' ? 'walnut' : 'clay';
+      const st = document.getElementById('yjRcpStage');
+      if (st) st.classList.toggle('theme-walnut', state.rcpChassisTheme === 'walnut');
+      const pClay = document.getElementById('yjPillClay');
+      const pWal = document.getElementById('yjPillWalnut');
+      if (pClay) pClay.classList.toggle('active', state.rcpChassisTheme === 'clay');
+      if (pWal) pWal.classList.toggle('active', state.rcpChassisTheme === 'walnut');
+    }
+
+    function handleYjPrinterTap() {
+      const heroEl = document.getElementById('yjRcpHero');
+      const stubEl = document.getElementById('yjRcpStub');
+      const paperEl = document.getElementById('yjRcpPaper');
+      const ledEl = document.getElementById('yjRcpLed');
+      const lcdTopEl = document.getElementById('yjLcdTop');
+      const lcdBottomEl = document.getElementById('yjLcdBottom');
+      const btnEl = document.getElementById('yjRcpBtn');
+      if (!paperEl || !btnEl) return;
+
+      const ICON_PRINT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
+      const ICON_DONE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+      if (_yjRcpPhase === 'idle') {
+        _yjRcpPhase = 'printing';
+        if (ledEl) ledEl.classList.add('on');
+        if (heroEl) heroEl.classList.add('dimmed');
+        if (stubEl) stubEl.classList.add('hidden');
+        btnEl.innerHTML = `${ICON_PRINT}<span>打印中…</span>`;
+        btnEl.classList.add('depressed', 'muted');
+
+        paperEl.classList.remove('is-printed', 'dismissed');
+        void paperEl.offsetWidth;
+        paperEl.classList.add('is-printing');
+
+        let seg = 0;
+        const drawSegs = (n) => {
+          if (lcdTopEl) lcdTopEl.textContent = 'PRINTING';
+          if (lcdBottomEl) {
+            lcdBottomEl.className = '';
+            let bars = '<div class="yj-lcd-bars">';
+            for (let i = 0; i < 13; i++) bars += `<span class="yj-lcd-seg ${i < n ? 'filled' : ''}"></span>`;
+            bars += '</div>';
+            lcdBottomEl.innerHTML = bars;
+          }
+        };
+        drawSegs(0);
+        clearInterval(_yjRcpTimer);
+        _yjRcpTimer = setInterval(() => {
+          seg += 1;
+          drawSegs(seg);
+          if (seg >= 13) {
+            clearInterval(_yjRcpTimer);
+            setTimeout(() => {
+              _yjRcpPhase = 'printed';
+              paperEl.classList.remove('is-printing');
+              paperEl.classList.add('is-printed');
+              if (lcdTopEl) lcdTopEl.textContent = 'DONE';
+              if (lcdBottomEl) {
+                lcdBottomEl.style.fontSize = '15px';
+                lcdBottomEl.style.fontWeight = '700';
+                lcdBottomEl.textContent = 'THANK YOU';
+              }
+              btnEl.innerHTML = `${ICON_DONE}<span>完成收好</span>`;
+              btnEl.classList.remove('depressed', 'muted');
+            }, 180);
+          }
+        }, 170);
+      } else if (_yjRcpPhase === 'printed') {
+        _yjRcpPhase = 'dismissing';
+        btnEl.classList.add('depressed');
+        setTimeout(() => btnEl.classList.remove('depressed'), 130);
+        paperEl.classList.add('dismissed');
+        showToast('预约单已收进「我的 · 预约凭证」');
+        setTimeout(() => {
+          paperEl.classList.remove('is-printing', 'is-printed', 'dismissed');
+          if (stubEl) stubEl.classList.remove('hidden');
+          if (ledEl) ledEl.classList.remove('on');
+          if (heroEl) heroEl.classList.remove('dimmed');
+          if (lcdTopEl) lcdTopEl.textContent = 'BOOKED';
+          if (lcdBottomEl) lcdBottomEl.textContent = btnEl.dataset.price || '¥227.9';
+          btnEl.innerHTML = `${ICON_PRINT}<span>打印预约单</span>`;
+          btnEl.classList.remove('depressed', 'muted');
+          _yjRcpPhase = 'idle';
+        }, 520);
+      }
+    }
+
     function renderBookingReceiptPage() {
+      _yjRcpPhase = 'idle';
+      clearInterval(_yjRcpTimer);
       const ord =
         state.orders.find((o) => o.id === state.receiptOrderId) ||
         state.orders[0] || {
@@ -13913,121 +14190,136 @@
           startTime: '14:00',
           voucherCode: '8294 6103',
           roomLabel: '双人间 × 1',
-          guests: [{ projectText: '「桂与山茶」限定精油 · 90分钟 + 粉晶盐石', therapistName: '莹莹' }]
+          paySummary: '单次微信支付 ¥227.9',
+          guests: [{ projectText: '「桂与山茶」功效升级 · 90分钟 + 粉晶盐石', therapistName: '莹莹' }]
         };
       const storeObj =
         STORES.find((s) => s.name === ord.storeName || s.shortName === ord.storeName) ||
         STORES.find((s) => s.id === state.selectedStoreId) ||
         STORES[0];
       const guestCount = Math.max(1, (ord.guests && ord.guests.length) || 1);
-      const rawProj = (ord.guests && ord.guests.length ? ord.guests[0].projectText : '「桂与山茶」限定精油 · 90分钟 + 粉晶盐石');
-      const hasStone = rawProj.includes('粉晶盐石');
-      const minMatch = rawProj.match(/(\d+)\s*分钟/);
-      const durMin = minMatch ? minMatch[1] : '90';
-      const treatTitle = rawProj.replace(/\s*\+\s*粉晶盐石/, '').replace(/·?\s*\d+\s*分钟/, '').trim() || '「桂与山茶」限定精油 SPA';
+      const rawProj = (ord.guests && ord.guests.length && ord.guests[0].projectText) || '「桂与山茶」限定精油 · 90分钟';
+      const hasAddon = rawProj.includes('粉晶盐石');
+      const durMatch = rawProj.match(/(60|90)\s*分钟/);
+      const durMin = durMatch ? durMatch[1] : '90';
+      const cleanTreatName = rawProj.replace(/\s*\+\s*粉晶盐石/, '').replace(/\s*·\s*(60|90)\s*分钟/, '') + ' SPA';
       const therapistNames =
         (ord.guests || [])
           .map((g) => (g.therapistName || '到店顺位安排').replace('（已指定）', ''))
           .join(' · ') || '到店顺位安排';
-      const datePretty = (ord.dateLabel || '2026年12月15日（周二）').replace('2026年', '').replace('（', ' ').replace('）', '');
+      const dateDisp = (ord.dateLabel || '12月15日（周二）').replace('2026年', '').replace('（', ' ').replace('）', '');
+      const timeOnly = ord.startTime || '14:00';
+      const roomDisp = ord.roomLabel || getIosRoomOptions(guestCount)[0].label;
       const priceMatch = (ord.paySummary || '').match(/¥[\d.]+/);
-      const priceStr = priceMatch ? priceMatch[0] : '¥455.8';
-      const chassisTheme = state.printerChassisTheme || 'clay';
-      _yjPrinterPhase = 'idle';
+      const priceShort = priceMatch ? priceMatch[0] : '¥227.9';
+      const themeCls = state.rcpChassisTheme === 'walnut' ? 'theme-walnut' : '';
 
       return `
-        <div class="yj-rcp-stage ${chassisTheme === 'walnut' ? 'is-walnut' : ''}">
+        <main id="yjRcpStage" class="yj-rcp-stage ${themeCls}">
           <header class="yj-rcp-topbar">
-            <button type="button" class="yj-rcp-topbtn" onclick="clearInterval(_yjPrinterTimer);state.tab='home';window.scrollTo(0,0);render()">
+            <button type="button" class="yj-rcp-topbtn" onclick="clearInterval(_yjRcpTimer);state.tab='home';window.scrollTo(0,0);render()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
               <span>返回首页</span>
             </button>
             <div style="display:flex;align-items:center;gap:8px">
-              <div class="yj-rcp-theme-sw">
-                <button type="button" class="yj-rcp-pill ${chassisTheme !== 'walnut' ? 'active' : ''}" onclick="state.printerChassisTheme='clay';render()">陶土棕</button>
-                <button type="button" class="yj-rcp-pill ${chassisTheme === 'walnut' ? 'active' : ''}" onclick="state.printerChassisTheme='walnut';render()">深胡桃木</button>
+              <button type="button" class="yj-rcp-topbtn" style="color:#a86e47;font-weight:500" onclick="clearInterval(_yjRcpTimer);openServiceReviewPage('bookingReceipt')">服务后评价</button>
+              <div class="yj-rcp-switch" role="group" aria-label="机身材质">
+                <button type="button" id="yjPillClay" class="yj-rcp-pill ${state.rcpChassisTheme !== 'walnut' ? 'active' : ''}" onclick="setYjReceiptTheme('clay')">陶土棕</button>
+                <button type="button" id="yjPillWalnut" class="yj-rcp-pill ${state.rcpChassisTheme === 'walnut' ? 'active' : ''}" onclick="setYjReceiptTheme('walnut')">胡桃木</button>
               </div>
-              <button type="button" class="yj-rcp-topbtn" style="color:#A86E47;font-size:12px;font-weight:500" onclick="clearInterval(_yjPrinterTimer);openServiceReviewPage('bookingReceipt')">去评价 ›</button>
             </div>
           </header>
 
-          <section id="yjHero" class="yj-rcp-hero">
+          <section id="yjRcpHero" class="yj-rcp-hero">
             <div class="yj-rcp-seal" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </div>
-            <div style="font-size:20px;font-weight:600;letter-spacing:0.04em;color:#28211D">预约已成功</div>
-            <div class="ios-tnum" style="margin-top:6px;font-size:13px;color:#6B6259">${priceStr} · ${storeObj.name} · ${ord.startTime || '14:00'}</div>
-            <div style="margin-top:14px;font-size:11px;color:#9A9085">正在为您打印专属预约单…</div>
+            <div style="font-size:21px;font-weight:600;letter-spacing:0.04em;color:#28211d">预约已成功</div>
+            <div class="ios-tnum" style="margin-top:6px;font-size:13.5px;color:#6b6259">${priceShort} · ${storeObj.name} · ${dateDisp} ${timeOnly}</div>
+            <div style="margin-top:16px;font-size:11.5px;color:#9a9085;letter-spacing:0.04em">轻按下方机身按键，打印您的专属预约单</div>
           </section>
 
           <section class="yj-rcp-assembly">
             <div class="yj-rcp-viewport">
-              <div id="yjStub" class="yj-rcp-stub"></div>
+              <div id="yjRcpStub" class="yj-rcp-stub"></div>
               <div class="yj-rcp-clip">
-                <article id="yjPaper" class="yj-rcp-paper" aria-label="隅间预约单">
-                  <div class="yj-rcp-brand">
-                    <div class="yj-rcp-brand-cn">隅 间</div>
-                    <div class="yj-rcp-brand-no">YUJIAN SPA · NO. ${ord.id}</div>
+                <article id="yjRcpPaper" class="yj-rcp-paper" aria-label="隅间预约单">
+                  <div style="text-align:center">
+                    <div style="font-size:8.5px;letter-spacing:0.3em;padding-left:0.3em;color:#9a9085;text-transform:uppercase;margin-bottom:6px">YUJIAN SPA · RESERVATION</div>
+                    <div style="font-family:'Songti SC','STSong',Georgia,serif;font-size:19px;font-weight:600;letter-spacing:0.42em;padding-left:0.42em;color:#28211d">隅 间</div>
+                    <div class="ios-tnum" style="margin-top:6px;font-size:8.8px;letter-spacing:0.2em;color:#9a9085">NO. ${ord.id}</div>
                   </div>
 
-                  <div class="yj-rcp-sec">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                  <div class="yj-rcp-rule"></div>
+
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
                       <div>
-                        <div style="font-size:13px;font-weight:600;color:#28211D;letter-spacing:0.03em">${datePretty}</div>
-                        <div style="margin-top:3px;font-size:10px;color:#A86E47;letter-spacing:0.04em">逾时为您保留 10 分钟</div>
+                        <div class="yj-rcp-label">到店时间</div>
+                        <div class="ios-tnum" style="font-size:14px;font-weight:600;color:#28211d">${dateDisp}</div>
+                        <div style="margin-top:4px;font-size:10.5px;color:#a86e47">逾时为您保留 10 分钟</div>
                       </div>
-                      <div class="yj-rcp-time-hero">${ord.startTime || '14:00'}</div>
+                      <div class="yj-rcp-time-hero">${timeOnly}</div>
                     </div>
 
-                    <div style="margin-top:11px;padding-top:10px;border-top:0.5px dashed rgba(168,155,140,0.34);display:flex;align-items:center;justify-content:space-between;gap:10px">
+                    <div style="padding-top:10px;border-top:0.5px dashed rgba(168,155,140,0.34);display:flex;align-items:center;justify-content:space-between;gap:10px">
                       <div style="min-width:0">
-                        <div style="font-size:12px;font-weight:600;color:#28211D">${storeObj.name}</div>
-                        <div style="margin-top:2px;font-size:10px;color:#9A9085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${storeObj.address}</div>
+                        <div style="font-size:12.5px;font-weight:600;color:#28211d">${storeObj.name}</div>
+                        <div style="margin-top:3px;font-size:10.5px;color:#9a9085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${storeObj.address}</div>
                       </div>
-                      <button type="button" class="yj-rcp-navbtn" onclick="showToast('已打开地图导航：${storeObj.name}')">
+                      <button type="button" class="yj-rcp-navbtn" onclick="showToast('已打开地图导航：${storeObj.address}')">
                         <span>导航</span>
                         <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9L9 3"/><path d="M4.2 3H9v4.8"/></svg>
                       </button>
                     </div>
                   </div>
 
-                  <div class="yj-rcp-sec" style="border-bottom:1px dotted rgba(168,155,140,0.52)">
-                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
-                      <div style="font-size:12.5px;font-weight:600;color:#28211D;line-height:1.35">${treatTitle}</div>
-                      <span class="ios-tnum" style="font-size:10px;letter-spacing:0.12em;color:#6B6259;flex-shrink:0">${durMin} MIN</span>
-                    </div>
-                    ${hasStone ? '<div style="margin-top:4px;font-size:10.5px;color:#6B6259"><span style="color:#A86E47;margin-right:4px">+</span>喜马拉雅粉晶盐石</div>' : ''}
-                    ${ord.prefSummary ? `<div style="margin-top:3px;font-size:10px;color:#A86E47">备注：${ord.prefSummary}</div>` : ''}
+                  <div class="yj-rcp-rule"></div>
 
-                    <div class="yj-rcp-grid">
-                      <div>
-                        <div style="font-size:9.5px;letter-spacing:0.1em;color:#9A9085;margin-bottom:3px">人数 · 房型</div>
-                        <div class="ios-tnum" style="font-size:11.5px;font-weight:500;color:#28211D">${guestCount} 人 · ${ord.roomLabel || getIosRoomOptions(guestCount)[0].label}</div>
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <div>
+                      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px">
+                        <span class="yj-rcp-label" style="margin-bottom:0">疗愈方案</span>
+                        <span class="ios-tnum" style="font-size:10px;letter-spacing:0.14em;color:#6b6259">${durMin} MIN</span>
                       </div>
+                      <div style="font-size:13px;font-weight:600;color:#28211d;line-height:1.4">${cleanTreatName}</div>
+                      ${hasAddon ? '<div style="margin-top:4px;font-size:11px;color:#6b6259">+ 喜马拉雅粉晶盐石</div>' : ''}
+                      ${ord.prefSummary ? `<div style="margin-top:4px;font-size:10.5px;color:#a86e47">备注偏好：${ord.prefSummary}</div>` : ''}
+                    </div>
+
+                    <div style="padding-top:10px;border-top:0.5px solid rgba(168,155,140,0.34);display:grid;grid-template-columns:1.08fr 0.92fr">
                       <div>
-                        <div style="font-size:9.5px;letter-spacing:0.1em;color:#9A9085;margin-bottom:3px">专属芳疗师</div>
-                        <div style="font-size:11.5px;font-weight:500;color:#28211D">${therapistNames}</div>
+                        <div class="yj-rcp-label">人数 · 房型</div>
+                        <div class="ios-tnum" style="font-size:12px;font-weight:500;color:#28211d">${guestCount} 人 · ${roomDisp}</div>
+                      </div>
+                      <div style="padding-left:14px;border-left:0.5px solid rgba(168,155,140,0.34)">
+                        <div class="yj-rcp-label">专属芳疗师</div>
+                        <div style="font-size:12px;font-weight:500;color:#28211d">${therapistNames}</div>
                       </div>
                     </div>
                   </div>
 
-                  <div class="yj-rcp-tips">
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
-                      <span style="font-size:9.5px;letter-spacing:0.12em;color:#9A9085">入店须知</span>
-                      <button type="button" style="border:0;background:transparent;padding:0;font-size:9.5px;color:#A86E47;cursor:pointer" onclick="openContraSheet()">完整护理禁忌 ↗</button>
+                  <div class="yj-rcp-rule dotted"></div>
+
+                  <div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                      <span style="font-size:9.5px;letter-spacing:0.12em;color:#9a9085">入店须知</span>
+                      <button type="button" style="border:0;background:transparent;padding:0;font-size:9.5px;color:#a86e47;cursor:pointer" onclick="openContraSheet()">完整护理禁忌 ↗</button>
                     </div>
-                    <ul>
+                    <ul class="yj-rcp-tips">
                       <li>纯绿色正规芳疗，入店请轻声慢语、勿携宠物</li>
                       <li>体验前请勿饮酒，离店请留意随身贵重物品</li>
                       <li>敏感肌、孕期哺乳期或特殊健康状况请提前告知</li>
                     </ul>
-                    <div class="yj-rcp-colophon">
-                      <span>偏安一隅 · 静听植物</span>
-                      <span>TEL 130 6939 7271</span>
-                    </div>
                   </div>
 
-                  <div class="yj-rcp-shadow-foot"></div>
+                  <div class="yj-rcp-rule"></div>
+
+                  <div class="ios-tnum" style="padding-top:2px;display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:0.14em;color:#9a9085">
+                    <span>偏安一隅 · 静听植物</span>
+                    <span>TEL 130 6939 7271</span>
+                  </div>
+                  <div class="yj-rcp-shadow"></div>
                 </article>
               </div>
             </div>
@@ -14038,19 +14330,19 @@
                 <div class="yj-printer-slot"></div>
                 <div class="yj-printer-cutter" aria-hidden="true"></div>
                 <div class="yj-printer-meta">
-                  <span style="font-size:9px;font-weight:700;letter-spacing:0.18em;color:var(--yj-c-lbl)">YJ-80 THERMAL</span>
-                  <span id="yjLed" class="yj-printer-led"></span>
+                  <span style="font-size:9px;font-weight:700;letter-spacing:0.18em;color:var(--rcp-c-label)">YJ-80 THERMAL</span>
+                  <span id="yjRcpLed" class="yj-printer-led"></span>
                 </div>
                 <div class="yj-printer-face">
                   <div class="yj-lcd-bezel">
                     <div class="yj-lcd-screen">
-                      <div id="yjLcdTop" style="font-size:9px;letter-spacing:0.14em;opacity:0.72">BOOKED</div>
-                      <div id="yjLcdBot" class="ios-tnum" style="font-size:15px;font-weight:700;letter-spacing:0.04em;line-height:1.1">${priceStr}</div>
+                      <div id="yjLcdTop" style="font-size:9.5px;letter-spacing:0.14em;opacity:0.72">BOOKED</div>
+                      <div id="yjLcdBottom" class="ios-tnum" style="font-size:15.5px;font-weight:700;line-height:1.1">${priceShort}</div>
                     </div>
                   </div>
                   <div class="yj-tactile-well">
-                    <button type="button" id="yjActionBtn" class="yj-tactile-btn" data-price="${priceStr}" onclick="yjHandlePrinterTap()">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    <button type="button" id="yjRcpBtn" class="yj-tactile-btn" data-price="${priceShort}" onclick="handleYjPrinterTap()">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                       <span>打印预约单</span>
                     </button>
                   </div>
@@ -14061,10 +14353,9 @@
               </div>
             </div>
           </section>
-        </div>
+        </main>
       `;
     }
-
 
     function renderServiceCalendarPage() {
       // 2026 年 12 月：12 月 1 日是周二（前补 2 格空位），共 31 天
