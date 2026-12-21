@@ -12029,7 +12029,7 @@
         withinOneHour: false,
         status: '待到店履约',
         roomLabel: getSelectedIosRoom(pb).cur.label,
-        prefSummary: getCheckoutPrefSummary(),
+        prefSummary: '',
         paySummary,
         guests: Array.from({ length: m.qty }).map((_, i) => {
           const isAutoAssign = pb.assignMode === 'auto';
@@ -12050,6 +12050,7 @@
       });
       state.showCheckoutSheet = false;
       state.receiptOrderId = newOrderId;
+      state.rcpPrintedOnce = false;
       state.receiptPrintKey = (state.receiptPrintKey || 0) + 1;
       state.tab = 'bookingReceipt';
       window.scrollTo(0, 0);
@@ -12267,28 +12268,7 @@
               </div>
             </section>
 
-            <!-- 5. 订单备注 -->
-            <section class="ios-card" style="padding:14px 12px">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                <span class="ios-label">订单备注（选填）</span>
-                <span style="font-size:11px;color:#aba7b6">受力轻重、室温、忌按部位等</span>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px">
-                ${['偏轻柔', '偏受力', '多按肩颈', '避开腰部', '房间调暖', '全程少聊'].map((t) => {
-                  const on = Array.isArray(state.checkoutPrefTags) && state.checkoutPrefTags.includes(t);
-                  return `<button type="button" onclick="toggleCheckoutPrefTag('${t}')" style="padding:5px 10px;border-radius:4px;font-size:11.5px;cursor:pointer;border:1px solid ${on ? '#b57950' : 'transparent'};background:${on ? '#faf1e8' : '#f9f9fb'};color:${on ? '#b57950' : '#534f63'};font-weight:${on ? '500' : '400'}">${t}</button>`;
-                }).join('')}
-              </div>
-              <input
-                type="text"
-                value="${(state.checkoutRemark || '').replace(/"/g, '&quot;')}"
-                placeholder="填写您的护理偏好或特别叮嘱…"
-                oninput="state.checkoutRemark=this.value"
-                style="width:100%;box-sizing:border-box;height:38px;padding:0 11px;border-radius:4px;border:0;background:#f9f9fb;color:#2a2a2d;font-size:12.5px;font-family:inherit;outline:none"
-              />
-            </section>
-
-            <!-- 6. 护理禁忌确认 -->
+            <!-- 5. 护理禁忌确认 -->
             <section class="ios-card" style="padding:12px">
               <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#534f63;cursor:pointer">
                 <input type="checkbox" ${state.contraAgreed !== false ? 'checked' : ''} onchange="state.contraAgreed=this.checked;render()" style="accent-color:#b57950;width:15px;height:15px" />
@@ -14449,6 +14429,7 @@
             clearInterval(_yjRcpTimer);
             setTimeout(() => {
               _yjRcpPhase = 'printed';
+              state.rcpPrintedOnce = true;
               paperEl.classList.remove('is-printing');
               paperEl.classList.add('is-printed');
               if (lcdTopEl) lcdTopEl.textContent = 'DONE';
@@ -14478,12 +14459,14 @@
           btnEl.innerHTML = `${ICON_PRINT}<span>打印预约单</span>`;
           btnEl.classList.remove('depressed', 'muted');
           _yjRcpPhase = 'idle';
+          state.rcpPrintedOnce = false;
         }, 520);
       }
     }
 
     function renderBookingReceiptPage() {
-      _yjRcpPhase = 'idle';
+      const keepPrinted = !!state.rcpPrintedOnce;
+      _yjRcpPhase = keepPrinted ? 'printed' : 'idle';
       clearInterval(_yjRcpTimer);
       const ord =
         state.orders.find((o) => o.id === state.receiptOrderId) ||
@@ -14535,20 +14518,34 @@
             </div>
           </header>
 
-          <section id="yjRcpHero" class="yj-rcp-hero">
+          <section id="yjRcpHero" class="yj-rcp-hero ${keepPrinted ? 'dimmed' : ''}">
             <div class="yj-rcp-seal" aria-hidden="true">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </div>
             <div style="font-size:21px;font-weight:600;letter-spacing:0.04em;color:#28211d">预约已成功</div>
             <div class="ios-tnum" style="margin-top:6px;font-size:13.5px;color:#6b6259">${priceShort} · ${storeObj.name} · ${dateDisp} ${timeOnly}</div>
-            <div style="margin-top:16px;font-size:11.5px;color:#9a9085;letter-spacing:0.04em">轻按下方机身按键，打印您的专属预约单</div>
+
+            <!-- 支付成功后非阻塞收集护理偏好 -->
+            <button
+              type="button"
+              onclick="state.showPostPrefSheet=true;render()"
+              style="margin-top:16px;width:100%;max-width:308px;padding:10px 12px;border-radius:6px;border:0.5px solid rgba(181,121,80,0.32);background:rgba(255,255,255,0.88);display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer"
+            >
+              <div style="min-width:0;flex:1">
+                <div style="font-size:12px;font-weight:600;color:#28211d">${ord.prefSummary ? '已同步本次护理偏好' : '为了更好服务您 · 补充本次偏好（选填）'}</div>
+                <div style="font-size:11px;color:#8a7d72;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ord.prefSummary || '手法力度 / 服务氛围 / 加强与避开部位，不填也可跳过'}</div>
+              </div>
+              <span style="font-size:11.5px;color:#b57950;font-weight:500;flex-shrink:0">${ord.prefSummary ? '修改 ›' : '去填写 ›'}</span>
+            </button>
+
+            <div style="margin-top:12px;font-size:11.5px;color:#9a9085;letter-spacing:0.04em">轻按下方机身按键，打印您的专属预约单</div>
           </section>
 
           <section class="yj-rcp-assembly">
             <div class="yj-rcp-viewport">
-              <div id="yjRcpStub" class="yj-rcp-stub"></div>
+              <div id="yjRcpStub" class="yj-rcp-stub ${keepPrinted ? 'hidden' : ''}"></div>
               <div class="yj-rcp-clip">
-                <article id="yjRcpPaper" class="yj-rcp-paper" aria-label="隅间预约单">
+                <article id="yjRcpPaper" class="yj-rcp-paper ${keepPrinted ? 'is-printed' : ''}" aria-label="隅间预约单">
                   <div style="text-align:center">
                     <div style="font-size:8.5px;letter-spacing:0.3em;padding-left:0.3em;color:#9a9085;text-transform:uppercase;margin-bottom:6px">YUJIAN SPA · RESERVATION</div>
                     <div style="font-family:'Songti SC','STSong',Georgia,serif;font-size:19px;font-weight:600;letter-spacing:0.42em;padding-left:0.42em;color:#28211d">隅 间</div>
@@ -14589,7 +14586,10 @@
                       </div>
                       <div style="font-size:13px;font-weight:600;color:#28211d;line-height:1.4">${cleanTreatName}</div>
                       ${hasAddon ? '<div style="margin-top:4px;font-size:11px;color:#6b6259">+ 喜马拉雅粉晶盐石</div>' : ''}
-                      ${ord.prefSummary ? `<div style="margin-top:4px;font-size:10.5px;color:#a86e47">备注偏好：${ord.prefSummary}</div>` : ''}
+                      <div style="margin-top:5px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px">
+                        <span style="color:${ord.prefSummary ? '#a86e47' : '#9a9085'};min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ord.prefSummary ? `护理偏好：${ord.prefSummary}` : '护理偏好：未填写（选填，直达芳疗师）'}</span>
+                        <button type="button" onclick="state.showPostPrefSheet=true;render()" style="border:0;background:transparent;padding:0;color:#a86e47;font-size:10.5px;font-weight:500;cursor:pointer;flex-shrink:0">${ord.prefSummary ? '修改 ›' : '去填写 ›'}</button>
+                      </div>
                     </div>
 
                     <div style="padding-top:10px;border-top:0.5px solid rgba(168,155,140,0.34);display:grid;grid-template-columns:1.08fr 0.92fr">
@@ -14641,19 +14641,20 @@
                 <div class="yj-printer-cutter" aria-hidden="true"></div>
                 <div class="yj-printer-meta">
                   <span style="font-size:9px;font-weight:700;letter-spacing:0.18em;color:var(--rcp-c-label)">YJ-80 THERMAL</span>
-                  <span id="yjRcpLed" class="yj-printer-led"></span>
+                  <span id="yjRcpLed" class="yj-printer-led ${keepPrinted ? 'on' : ''}"></span>
                 </div>
                 <div class="yj-printer-face">
                   <div class="yj-lcd-bezel">
                     <div class="yj-lcd-screen">
-                      <div id="yjLcdTop" style="font-size:9.5px;letter-spacing:0.14em;opacity:0.72">BOOKED</div>
-                      <div id="yjLcdBottom" class="ios-tnum" style="font-size:15.5px;font-weight:700;line-height:1.1">${priceShort}</div>
+                      <div id="yjLcdTop" style="font-size:9.5px;letter-spacing:0.14em;opacity:0.72">${keepPrinted ? 'DONE' : 'BOOKED'}</div>
+                      <div id="yjLcdBottom" class="ios-tnum" style="font-size:${keepPrinted ? '15px' : '15.5px'};font-weight:700;line-height:1.1">${keepPrinted ? 'THANK YOU' : priceShort}</div>
                     </div>
                   </div>
                   <div class="yj-tactile-well">
                     <button type="button" id="yjRcpBtn" class="yj-tactile-btn" data-price="${priceShort}" onclick="handleYjPrinterTap()">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                      <span>打印预约单</span>
+                      ${keepPrinted
+                        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>完成收好</span>'
+                        : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>打印预约单</span>'}
                     </button>
                   </div>
                 </div>
@@ -15788,7 +15789,8 @@
       if (p.focus && p.focus.length) parts.push('加强' + p.focus.join('/'));
       if (p.avoid && p.avoid.trim()) parts.push('避开：' + p.avoid.trim());
       const summary = parts.filter(Boolean).join(' · ');
-      if (state.orders && state.orders[0]) state.orders[0].prefSummary = summary;
+      const targetOrd = (state.orders || []).find((o) => o.id === state.receiptOrderId) || (state.orders && state.orders[0]);
+      if (targetOrd) targetOrd.prefSummary = summary;
       state.showPostPrefSheet = false;
       showToast('护理偏好已保存并同步给芳疗师');
       render();
