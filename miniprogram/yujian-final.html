@@ -10222,7 +10222,7 @@
 
     /* ================= 全局悬浮「预约袋」（首页 / 芳疗师列表 / 芳疗师详情页共用 · 独立于商城购物车） ================= */
     function renderGlobalBookingBagDock() {
-      if (['productDetail','customize','pickTime','bookingReceipt'].includes(state.tab)) return '';
+      if (['productDetail','customize','pickTime','bookingReceipt','serviceReview'].includes(state.tab)) return '';
       if (!['home', 'therapists', 'therapistDetail'].includes(state.tab)) return '';
       if (!state.bookingBag || state.bookingBag.length === 0) return '';
       const dockBottom = state.tab === 'therapistDetail' ? '14px' : '66px';
@@ -11197,13 +11197,414 @@
       `;
     }
 
+
+    /* ================= 结算确认半屏（单次支付 vs 购次卡直抵本次） & 服务后评价页（三维度5星 + 温暖空间评价） ================= */
+    const WARM_SPACE_REVIEWS_DEFAULT = [
+      {
+        id: 'wr_1',
+        author: '林晚',
+        time: '昨天 21:10',
+        oilName: '桂与山茶',
+        therapist: '莹莹',
+        serviceStars: 5,
+        envStars: 5,
+        techStars: 5,
+        tags: ['安静松弛', '香气治愈'],
+        text: '推开门闻到桂花和暖木的味道，整周的紧绷一下就卸掉了。莹莹提前烘暖了毛巾，全程安静不打扰，像躲进了一间只属于自己的小木屋。'
+      },
+      {
+        id: 'wr_2',
+        author: '苏眠',
+        time: '3天前',
+        oilName: '艾草与姜',
+        therapist: '颖子',
+        serviceStars: 5,
+        envStars: 5,
+        techStars: 5,
+        tags: ['手法通透', '细节暖心'],
+        text: '下雨天手脚冰凉，躺上暖烘烘的护理床再盖上蒸汽眼罩，听着雨声差点睡着。走的时候前台还递了热桂花茶，感觉被好好接住了。'
+      },
+      {
+        id: 'wr_3',
+        author: '知夏',
+        time: '本周',
+        oilName: '大地摇篮曲',
+        therapist: '小雪',
+        serviceStars: 5,
+        envStars: 5,
+        techStars: 5,
+        tags: ['室温舒适', '无推销'],
+        text: '灯光调得很柔和，没有多余推销，只有淡淡的洋甘菊香和很稳的节奏。做完走出门店那一刻，觉得自己重新有了呼吸的空间。'
+      }
+    ];
+
+    function ensureReviewState() {
+      if (!state.reviewDraft) {
+        state.reviewDraft = {
+          serviceStars: 5,
+          envStars: 5,
+          techStars: 5,
+          tags: ['安静松弛', '香气治愈'],
+          text: '',
+          anonymous: false
+        };
+      }
+      if (!Array.isArray(state.warmSpaceReviews)) {
+        state.warmSpaceReviews = [...WARM_SPACE_REVIEWS_DEFAULT];
+      }
+    }
+
+    function openServiceReviewPage(fromTab = 'mine') {
+      ensureReviewState();
+      state.reviewFrom = fromTab || state.tab || 'mine';
+      state.tab = 'serviceReview';
+      window.scrollTo(0, 0);
+      render();
+    }
+
+    function setReviewStar(field, val) {
+      ensureReviewState();
+      state.reviewDraft[field] = Math.max(1, Math.min(5, Number(val) || 5));
+      render();
+    }
+
+    function toggleReviewTag(tag) {
+      ensureReviewState();
+      const list = state.reviewDraft.tags || [];
+      state.reviewDraft.tags = list.includes(tag) ? list.filter((t) => t !== tag) : [...list, tag];
+      render();
+    }
+
+    function submitServiceReview() {
+      ensureReviewState();
+      const d = state.reviewDraft;
+      const text = (d.text || '').trim() || '灯光柔和、香气很治愈，芳疗师手法特别稳，是一次非常温暖放松的体验。';
+      const activeOil = COCREATE_HOME_OILS.find((o) => o.id === state.activeOilId) || COCREATE_HOME_OILS[0];
+      state.warmSpaceReviews.unshift({
+        id: 'wr_' + Date.now(),
+        author: d.anonymous ? '匿名隅友' : '林女士',
+        time: '刚刚',
+        oilName: activeOil.name,
+        therapist: '莹莹',
+        serviceStars: d.serviceStars,
+        envStars: d.envStars,
+        techStars: d.techStars,
+        tags: [...(d.tags || [])],
+        text
+      });
+      d.text = '';
+      showToast('感谢你的温暖评价，已收录进温暖空间');
+      render();
+    }
+
+    function getIosCheckoutMath() {
+      const pb = state.pureBooking;
+      const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
+      const oilChoice = pb.oilChoice || state.activeOilId || 'instore';
+      const isUpgradedOil = oilChoice === 'camellia' || oilChoice === 'mugwort';
+      const isInStoreOil = oilChoice === 'instore';
+      const oil = COCREATE_HOME_OILS.find((o) => o.id === (isInStoreOil ? state.activeOilId : oilChoice)) || COCREATE_HOME_OILS[0];
+      const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
+      const qty = Math.max(1, Number(pb.guestCount || 1));
+      const hasStone = pb.paidIds.includes('paid_crystal');
+      const baseUnit = proj.min === 60 ? 158 : 178;
+      const extraUnit = (isUpgradedOil ? 10 : 0) + (hasStone ? 39.9 : 0);
+      const singleTotal = Number(((baseUnit + extraUnit) * qty).toFixed(1));
+      const extraTotal = Number((extraUnit * qty).toFixed(1));
+      const card3Total = Number((520 + extraTotal).toFixed(1));
+      const card10Total = Number((1688 + extraTotal).toFixed(1));
+      return { store, oil, oilChoice, isUpgradedOil, isInStoreOil, proj, qty, hasStone, baseUnit, extraUnit, extraTotal, singleTotal, card3Total, card10Total };
+    }
+
+    function openIosCheckoutSheet(defaultPay = 'single') {
+      const pb = state.pureBooking;
+      const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
+      const qty = Math.max(1, Number(pb.guestCount || 1));
+      const roster = getStoreTherapists(store.id, false);
+      const validIds = roster.map((r) => r.id);
+      const pickedIds = (pb.selectedTherapistIds || []).filter((id) => validIds.includes(id));
+
+      if (state.contraAgreed === false) {
+        showToast('请先勾选确认《SPA 护理禁忌》');
+        return;
+      }
+      if (pickedIds.length < qty) {
+        showToast(`当前预约 ${qty} 人，请再选择 ${qty - pickedIds.length} 位芳疗师`);
+        return;
+      }
+      state.checkoutPayType = defaultPay || 'single';
+      state.showCheckoutSheet = true;
+      render();
+    }
+
+    function confirmIosCheckoutAndBook() {
+      const m = getIosCheckoutMath();
+      const payType = state.checkoutPayType || 'single';
+      const pb = state.pureBooking;
+      const roster = getStoreTherapists(m.store.id, false);
+      const validIds = roster.map((r) => r.id);
+      const pickedIds = (pb.selectedTherapistIds || []).filter((id) => validIds.includes(id));
+      const dayObj = getIosDayObj();
+      const slot = state.selectedStartSlot || '16:30';
+      const newOrderId = 'ORD' + String(Date.now()).slice(-8);
+
+      let paySummary = `单次微信支付 ¥${m.singleTotal}`;
+      if (payType === 'card_3') {
+        const rem = Math.max(0, 3 - m.qty);
+        state.cardRemaining = (state.cardRemaining || 0) + rem;
+        paySummary = `三次卡直抵 ${m.qty} 次（卡内余 ${rem} 次）· 实付 ¥${m.card3Total}`;
+      } else if (payType === 'card_10') {
+        const rem = Math.max(0, 10 - m.qty);
+        state.cardRemaining = (state.cardRemaining || 0) + rem;
+        paySummary = `十次卡直抵 ${m.qty} 次（余 ${rem} 次+加时券×2）· 实付 ¥${m.card10Total}`;
+      }
+
+      state.orders.unshift({
+        id: newOrderId,
+        storeName: m.store.name,
+        dateLabel: `${dayObj.full}（${dayObj.week}）`,
+        startTime: slot,
+        endTime: m.proj.min === 60 ? '17:30' : '18:00',
+        voucherCode: '8294 6103',
+        phoneMasked: '138****8088',
+        withinOneHour: false,
+        status: '待到店履约',
+        roomLabel: getSelectedIosRoom(pb).cur.label,
+        prefSummary: '',
+        paySummary,
+        guests: Array.from({ length: m.qty }).map((_, i) => {
+          const th = roster.find((t) => t.id === pickedIds[i]) || roster[i % roster.length];
+          return {
+            title: `第 ${i + 1} 位`,
+            therapistName: th ? `${th.name}（已指定）` : '到店顺位安排',
+            projectText: m.isUpgradedOil
+              ? `「${m.oil.name}」功效升级 · ${m.proj.min}分钟${m.hasStone ? ' + 粉晶盐石' : ''}`
+              : m.isInStoreOil
+              ? `经典香气（到店闻香选）· ${m.proj.min}分钟${m.hasStone ? ' + 粉晶盐石' : ''}`
+              : `经典香气（意向：${m.oil.name}）· ${m.proj.min}分钟${m.hasStone ? ' + 粉晶盐石' : ''}`,
+            toppingsText: pb.freeIds.length ? '已选免费体验项' : '基础舒压流程'
+          };
+        })
+      });
+      state.showCheckoutSheet = false;
+      state.receiptOrderId = newOrderId;
+      state.receiptPrintKey = (state.receiptPrintKey || 0) + 1;
+      state.tab = 'bookingReceipt';
+      window.scrollTo(0, 0);
+      render();
+    }
+
+    function renderCheckoutSheetHtml() {
+      if (!state.showCheckoutSheet) return '';
+      const m = getIosCheckoutMath();
+      const payType = state.checkoutPayType || 'single';
+      const dayObj = getIosDayObj();
+      const slot = state.selectedStartSlot || '14:00';
+      const roomLabel = getSelectedIosRoom(state.pureBooking).cur.label;
+      const payNow = payType === 'card_3' ? m.card3Total : payType === 'card_10' ? m.card10Total : m.singleTotal;
+      const ctaLabel = payType === 'single' ? `微信支付 · ¥${payNow}` : `购卡并确认预约 · ¥${payNow}`;
+
+      return `
+        <div class="modal-mask" onclick="if(event.target===this){state.showCheckoutSheet=false;render();}">
+          <div class="modal-sheet" style="border-radius:12px 12px 0 0;background:#ffffff;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px))">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <strong style="font-size:15.5px;color:#1a1a1a">确认预约并结算</strong>
+              <button type="button" style="border:0;background:transparent;color:#aba7b6;font-size:13px;cursor:pointer" onclick="state.showCheckoutSheet=false;render()">关闭</button>
+            </div>
+
+            <div style="padding:10px 12px;border-radius:4px;background:#f9f9fb;font-size:12px;color:#534f63;line-height:1.6;margin-bottom:12px">
+              <div style="color:#1a1a1a;font-weight:600">${m.store.name} · ${dayObj.shortDate}（${dayObj.week}）${slot}</div>
+              <div>${m.isUpgradedOil ? `「${m.oil.name}」功效精油` : '植物香气舒压SPA'} · ${m.proj.min}分钟 · ${m.qty}人（${roomLabel}）</div>
+            </div>
+
+            <div style="font-size:12px;font-weight:600;color:#2a2a2d;margin-bottom:8px">选择结算方式</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button
+                type="button"
+                onclick="state.checkoutPayType='single';render()"
+                style="width:100%;padding:12px;border-radius:4px;background:${payType === 'single' ? '#faf1e8' : '#f9f9fb'};border:1px solid ${payType === 'single' ? '#b57950' : 'transparent'};display:flex;align-items:center;justify-content:space-between;text-align:left;cursor:pointer"
+              >
+                <div>
+                  <div style="font-size:13.5px;font-weight:600;color:#1a1a1a">单次微信支付</div>
+                  <div style="font-size:11px;color:#aba7b6;margin-top:2px">按本次预约原价直接结算</div>
+                </div>
+                <strong class="ios-tnum" style="font-size:15px;color:#1a1a1a">¥${m.singleTotal}</strong>
+              </button>
+
+              <button
+                type="button"
+                onclick="state.checkoutPayType='card_3';render()"
+                style="width:100%;padding:12px;border-radius:4px;background:${payType === 'card_3' ? '#faf1e8' : '#ffffff'};border:1px solid ${payType === 'card_3' ? '#b57950' : '#e9e8ec'};display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer"
+              >
+                <div style="min-width:0;flex:1">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <span style="font-size:13.5px;font-weight:600;color:#1a1a1a">三次卡 · 精油任选</span>
+                    <span style="padding:1px 5px;border-radius:2px;background:#b57950;color:#ffffff;font-size:10px;font-weight:500">更划算</span>
+                    <span class="ios-tnum" style="font-size:10.5px;color:#b57950">¥173.3/次</span>
+                  </div>
+                  <div style="font-size:11px;color:#534f63;margin-top:3px">本次直抵 ${m.qty} 次，剩余 ${Math.max(0, 3 - m.qty)} 次全国门店通用${m.extraTotal > 0 ? `（含升级项 ¥${m.extraTotal}）` : ''}</div>
+                </div>
+                <div style="text-align:right;flex-shrink:0">
+                  <strong class="ios-tnum" style="font-size:15px;color:#b57950">¥${m.card3Total}</strong>
+                  <div class="ios-tnum" style="font-size:10px;color:#aba7b6;text-decoration:line-through">¥984</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onclick="state.checkoutPayType='card_10';render()"
+                style="width:100%;padding:12px;border-radius:4px;background:${payType === 'card_10' ? '#faf1e8' : '#ffffff'};border:1px solid ${payType === 'card_10' ? '#b57950' : '#e9e8ec'};display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer"
+              >
+                <div style="min-width:0;flex:1">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <span style="font-size:13.5px;font-weight:600;color:#1a1a1a">十次卡 · 赠加时券×2</span>
+                    <span class="ios-tnum" style="font-size:10.5px;color:#b57950">¥168.8/次</span>
+                  </div>
+                  <div style="font-size:11px;color:#534f63;margin-top:3px">本次直抵 ${m.qty} 次，剩余 ${Math.max(0, 10 - m.qty)} 次 + 2 张 30min 加时券${m.extraTotal > 0 ? `（含升级项 ¥${m.extraTotal}）` : ''}</div>
+                </div>
+                <div style="text-align:right;flex-shrink:0">
+                  <strong class="ios-tnum" style="font-size:15px;color:#b57950">¥${m.card10Total}</strong>
+                  <div class="ios-tnum" style="font-size:10px;color:#aba7b6;text-decoration:line-through">¥3280</div>
+                </div>
+              </button>
+            </div>
+
+            ${payType !== 'single' && m.extraTotal > 0 ? `
+              <div class="ios-tnum" style="margin-top:10px;padding:8px 10px;border-radius:4px;background:#f9f9fb;font-size:11px;color:#534f63;display:flex;justify-content:space-between">
+                <span>次卡 ¥${payType === 'card_3' ? 520 : 1688} + 本次体验升级 ¥${m.extraTotal}</span>
+                <strong style="color:#b57950">合并实付 ¥${payNow}</strong>
+              </div>
+            ` : ''}
+
+            <button type="button" class="ios-btn-primary" style="width:100%;margin-top:14px" onclick="confirmIosCheckoutAndBook()">${ctaLabel}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderServiceReviewPage() {
+      ensureReviewState();
+      const d = state.reviewDraft;
+      const backTab = state.reviewFrom || 'mine';
+      const starLabels = { 1: '需改进', 2: '一般', 3: '还不错', 4: '很满意', 5: '非常治愈' };
+      const dims = [
+        { key: 'serviceStars', label: '芳疗师服务' },
+        { key: 'envStars', label: '门店环境' },
+        { key: 'techStars', label: '专业手法' }
+      ];
+      const quickTags = ['手法通透', '安静松弛', '香气治愈', '室温舒适', '细节暖心', '无推销'];
+      const starSvg = (filled) =>
+        `<svg width="22" height="22" viewBox="0 0 24 24" fill="${filled ? '#b57950' : 'none'}" stroke="${filled ? '#b57950' : '#d5d1dc'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+
+      return `
+        <div class="ios-flow-page">
+          <header class="ios-nav">
+            <button type="button" class="ios-nav__btn" aria-label="返回" onclick="state.tab='${backTab}';window.scrollTo(0,0);render()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span class="ios-nav__title">服务评价</span>
+            <span class="ios-nav__btn"></span>
+          </header>
+
+          <div class="ios-stack">
+            <!-- 已完成服务卡片 -->
+            <section class="ios-card" style="padding:14px 12px;display:flex;align-items:center;gap:12px">
+              <img src="./assets/therapist-yingying.jpg" alt="莹莹" style="width:48px;height:48px;border-radius:50%;object-fit:cover;flex-shrink:0" />
+              <div style="min-width:0;flex:1">
+                <div style="font-size:14.5px;font-weight:600;color:#1a1a1a">「桂与山茶」植物香气舒压SPA · 90分钟</div>
+                <div style="font-size:12px;color:#aba7b6;margin-top:3px">隅间杭州中心店 · 芳疗师：莹莹 · 已完成体验</div>
+              </div>
+            </section>
+
+            <!-- 三维度 5 星评价 -->
+            <section class="ios-card" style="padding:16px 12px;display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span class="ios-label">为本次体验打分</span>
+                <span style="font-size:11px;color:#aba7b6">最多 5 颗星</span>
+              </div>
+              ${dims.map((dim) => {
+                const cur = d[dim.key] || 5;
+                return `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                    <span style="font-size:13.5px;color:#2a2a2d;min-width:74px">${dim.label}</span>
+                    <div style="display:flex;align-items:center;gap:6px">
+                      ${[1, 2, 3, 4, 5].map((n) => `
+                        <button type="button" aria-label="${dim.label}${n}星" onclick="setReviewStar('${dim.key}', ${n})" style="border:0;background:transparent;padding:2px;cursor:pointer;display:inline-flex">${starSvg(n <= cur)}</button>
+                      `).join('')}
+                    </div>
+                    <span style="font-size:11.5px;color:#b57950;min-width:48px;text-align:right;font-weight:500">${starLabels[cur]}</span>
+                  </div>
+                `;
+              }).join('')}
+
+              <div style="padding-top:10px;border-top:0.5px solid #e9e8ec">
+                <div style="font-size:12px;color:#aba7b6;margin-bottom:8px">印象关键词</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  ${quickTags.map((tag) => {
+                    const on = (d.tags || []).includes(tag);
+                    return `<button type="button" class="ios-chip ${on ? 'active' : ''}" style="padding:6px 11px;font-size:12px" onclick="toggleReviewTag('${tag}')">${tag}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div style="padding-top:10px;border-top:0.5px solid #e9e8ec">
+                <div style="font-size:13px;font-weight:600;color:#2a2a2d;margin-bottom:6px">温暖空间 · 此刻感受</div>
+                <textarea
+                  rows="3"
+                  placeholder="此刻肩颈松下来了吗？说说房间里的香气、灯光、或让你觉得被温柔接住的一个瞬间…"
+                  oninput="ensureReviewState();state.reviewDraft.text=this.value"
+                  style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:4px;border:0;background:#f9f9fb;color:#2a2a2d;font-size:12.5px;line-height:1.6;resize:none;font-family:inherit;outline:none"
+                >${d.text || ''}</textarea>
+              </div>
+            </section>
+
+            <!-- 最近特别的温暖空间评价 -->
+            <section class="ios-card" style="padding:16px 12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <span class="ios-label">最近特别的温暖空间评价</span>
+                <span style="font-size:11px;color:#b57950">${state.warmSpaceReviews.length} 条暖心瞬间</span>
+              </div>
+              <div style="font-size:11.5px;color:#aba7b6;margin-bottom:12px">来自刚刚在隅间松弛片刻的客人真实分享</div>
+
+              <div style="display:flex;flex-direction:column;gap:10px">
+                ${state.warmSpaceReviews.map((r) => `
+                  <article style="padding:12px;border-radius:4px;background:#faf1e8;border:0.5px solid rgba(181,121,80,0.18)">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                      <div style="display:flex;align-items:center;gap:6px">
+                        <strong style="font-size:12.5px;color:#1a1a1a">${r.author}</strong>
+                        <span style="padding:1px 5px;border-radius:2px;background:#ffffff;color:#b57950;font-size:10px">${r.oilName}</span>
+                      </div>
+                      <span class="ios-tnum" style="font-size:10.5px;color:#8a6a53">${r.time}</span>
+                    </div>
+                    <p style="margin:7px 0 0;font-size:12px;line-height:1.65;color:#2a2a2d">“${r.text}”</p>
+                    <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:#8a6a53">
+                      <span>服务 ${r.serviceStars}.0 · 环境 ${r.envStars}.0 · 手法 ${r.techStars}.0</span>
+                      <span>芳疗师 ${r.therapist}</span>
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+
+          <footer class="ios-dock">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#534f63;cursor:pointer">
+              <input type="checkbox" ${d.anonymous ? 'checked' : ''} onchange="ensureReviewState();state.reviewDraft.anonymous=this.checked;render()" style="accent-color:#b57950" />
+              <span>匿名发布</span>
+            </label>
+            <button type="button" class="ios-btn-primary" style="min-width:168px" onclick="submitServiceReview()">提交温暖评价</button>
+          </footer>
+        </div>
+      `;
+    }
+
     function renderPickTimePage() {
       const pb = state.pureBooking;
       const store = STORES.find((s) => s.id === state.selectedStoreId) || STORES[0];
       const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
       const qty = Math.max(1, Number(pb.guestCount || 1));
       const hasStone = pb.paidIds.includes('paid_crystal');
-      const total = Number((((proj.min === 60 ? 158 : 188) + (hasStone ? 39.9 : 0)) * qty).toFixed(1));
+      const total = getIosCheckoutMath().singleTotal;
       const mode = state.pickTimeMode || 'time';
       const dayObj = getIosDayObj();
 
@@ -11327,6 +11728,18 @@
                 ).join('')}
               </div>
             ` : ''}
+
+            <button
+              type="button"
+              onclick="openIosCheckoutSheet('card_3')"
+              style="width:100%;padding:11px 12px;border-radius:4px;background:#faf1e8;border:0.5px solid rgba(181,121,80,0.28);display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer"
+            >
+              <div style="display:flex;align-items:center;gap:6px;min-width:0">
+                <span style="padding:1px 5px;border-radius:2px;background:#b57950;color:#ffffff;font-size:10px;font-weight:600;flex-shrink:0">次卡更优惠</span>
+                <span class="ios-tnum" style="font-size:12px;color:#2a2a2d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">三次卡低至 ¥173.3/次，本次直抵 ${qty} 次</span>
+              </div>
+              <span style="font-size:11.5px;color:#b57950;font-weight:500;flex-shrink:0">去看看 ›</span>
+            </button>
           </div>
 
           <footer class="ios-dock">
@@ -11336,7 +11749,7 @@
                 ${remain > 0 ? `还需再选 ${remain} 位芳疗师` : (chosenNames ? `已选：${chosenNames}` : '')}
               </div>
             </div>
-            <button type="button" class="ios-btn-primary" style="min-width:156px;${remain > 0 ? 'opacity:0.6' : ''}" onclick="iosSubmitDirectBooking()">
+            <button type="button" class="ios-btn-primary" style="min-width:156px;${remain > 0 ? 'opacity:0.6' : ''}" onclick="openIosCheckoutSheet('single')">
               ${remain > 0 ? `还差 ${remain} 位芳疗师` : `确认预约 · ¥${total}`}
             </button>
           </footer>
@@ -13159,7 +13572,7 @@
 
           <div style="width:100%;max-width:344px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px">
             <button type="button" class="ios-btn-secondary" onclick="showToast('已保存预约小票至相册')">保存小票</button>
-            <button type="button" class="ios-btn-primary" onclick="state.tab='orders';window.scrollTo(0,0);render()">查看预约凭证</button>
+            <button type="button" class="ios-btn-primary" onclick="openServiceReviewPage('bookingReceipt')">服务后去评价</button>
           </div>
         </div>
       `;
@@ -13356,6 +13769,14 @@
                 <img src="./assets/nobg-camellia.png?v=4" alt="" style="height:34px;width:auto;object-fit:contain" />
                 <span style="font-size:14px;color:#b57950">›</span>
               </div>
+            </button>
+
+            <button type="button" class="cal-entry-card" style="margin-top:10px" onclick="openServiceReviewPage('mine')">
+              <div>
+                <div style="font-size:14.5px;font-weight:600;color:#261f1a">服务评价 · 温暖空间</div>
+                <div style="font-size:11.5px;color:#7a6a5e;margin-top:3px">评价芳疗师服务、环境与手法 · 查看最近温暖评价</div>
+              </div>
+              <span style="font-size:12px;color:#b57950;font-weight:500;flex-shrink:0">去评价 ›</span>
             </button>
 
             <div class="co-mine-shelf">
@@ -14096,6 +14517,7 @@
       else if (state.tab === 'orders') screen = renderOrders();
       else if (state.tab === 'bookingReceipt') screen = renderBookingReceiptPage();
       else if (state.tab === 'serviceCalendar') screen = renderServiceCalendarPage();
+      else if (state.tab === 'serviceReview') screen = renderServiceReviewPage();
       else if (state.tab === 'perfumerNote') screen = renderPerfumerNotePage();
       else if (state.tab === 'notes') screen = renderNotes();
       else if (state.tab === 'myOrders') screen = renderMyOrdersPage();
