@@ -11597,43 +11597,11 @@
 
 
     /* ================= 结算确认半屏（单次支付 vs 购次卡直抵本次） & 服务后评价页（三维度5星 + 温暖空间评价） ================= */
-    const WARM_SPACE_REVIEWS_DEFAULT = [
-      {
-        id: 'wr_1',
-        author: '林晚',
-        time: '昨天 21:10',
-        oilName: '桂与山茶',
-        therapist: '莹莹',
-        serviceStars: 5,
-        envStars: 5,
-        techStars: 5,
-        tags: ['安静松弛', '香气治愈'],
-        text: '推开门闻到桂花和暖木的味道，整周的紧绷一下就卸掉了。莹莹提前烘暖了毛巾，全程安静不打扰，像躲进了一间只属于自己的小木屋。'
-      },
-      {
-        id: 'wr_2',
-        author: '苏眠',
-        time: '3天前',
-        oilName: '艾草与姜',
-        therapist: '颖子',
-        serviceStars: 5,
-        envStars: 5,
-        techStars: 5,
-        tags: ['手法通透', '细节暖心'],
-        text: '下雨天手脚冰凉，躺上暖烘烘的护理床再盖上蒸汽眼罩，听着雨声差点睡着。走的时候前台还递了热桂花茶，感觉被好好接住了。'
-      },
-      {
-        id: 'wr_3',
-        author: '知夏',
-        time: '本周',
-        oilName: '大地摇篮曲',
-        therapist: '小雪',
-        serviceStars: 5,
-        envStars: 5,
-        techStars: 5,
-        tags: ['室温舒适', '无推销'],
-        text: '灯光调得很柔和，没有多余推销，只有淡淡的洋甘菊香和很稳的节奏。做完走出门店那一刻，觉得自己重新有了呼吸的空间。'
-      }
+    const SEASONAL_WARM_SPACE_ITEMS = [
+      { id: 'ws_tea', title: '到店奉上温热花茶', desc: '进店迎宾热茶（桂花茶 / 姜枣茶）' },
+      { id: 'ws_footwarmer', title: '提供暖足贴 / 暖宝宝', desc: '冬季驱寒保暖贴心小物' },
+      { id: 'ws_bedwarm', title: '护理床与毛巾提前预热', desc: '入室上床温热不冰凉' },
+      { id: 'ws_leave', title: '离店保暖关怀与热饮', desc: '服务结束提供温水或热茶' }
     ];
 
     function ensureReviewState() {
@@ -11642,18 +11610,25 @@
           serviceStars: 5,
           envStars: 5,
           techStars: 5,
-          tags: ['安静松弛', '香气治愈'],
+          warmChecks: {
+            ws_tea: 'yes',
+            ws_footwarmer: 'yes',
+            ws_bedwarm: 'yes',
+            ws_leave: 'yes'
+          },
           text: '',
-          anonymous: false
+          anonymous: false,
+          submitted: false
         };
       }
-      if (!Array.isArray(state.warmSpaceReviews)) {
-        state.warmSpaceReviews = [...WARM_SPACE_REVIEWS_DEFAULT];
+      if (!state.reviewDraft.warmChecks) {
+        state.reviewDraft.warmChecks = { ws_tea: 'yes', ws_footwarmer: 'yes', ws_bedwarm: 'yes', ws_leave: 'yes' };
       }
     }
 
     function openServiceReviewPage(fromTab = 'mine') {
       ensureReviewState();
+      state.reviewDraft.submitted = false;
       state.reviewFrom = fromTab || state.tab || 'mine';
       state.tab = 'serviceReview';
       window.scrollTo(0, 0);
@@ -11666,32 +11641,18 @@
       render();
     }
 
-    function toggleReviewTag(tag) {
+    function setWarmSpaceCheck(itemId, status) {
       ensureReviewState();
-      const list = state.reviewDraft.tags || [];
-      state.reviewDraft.tags = list.includes(tag) ? list.filter((t) => t !== tag) : [...list, tag];
+      state.reviewDraft.warmChecks[itemId] = status;
       render();
     }
 
     function submitServiceReview() {
       ensureReviewState();
-      const d = state.reviewDraft;
-      const text = (d.text || '').trim() || '灯光柔和、香气很治愈，芳疗师手法特别稳，是一次非常温暖放松的体验。';
-      const activeOil = COCREATE_HOME_OILS.find((o) => o.id === state.activeOilId) || COCREATE_HOME_OILS[0];
-      state.warmSpaceReviews.unshift({
-        id: 'wr_' + Date.now(),
-        author: d.anonymous ? '匿名隅友' : '林女士',
-        time: '刚刚',
-        oilName: activeOil.name,
-        therapist: '莹莹',
-        serviceStars: d.serviceStars,
-        envStars: d.envStars,
-        techStars: d.techStars,
-        tags: [...(d.tags || [])],
-        text
-      });
-      d.text = '';
-      showToast('感谢你的温暖评价，已收录进温暖空间');
+      const checks = state.reviewDraft.warmChecks || {};
+      const doneCnt = SEASONAL_WARM_SPACE_ITEMS.filter((it) => checks[it.id] === 'yes').length;
+      state.reviewDraft.submitted = true;
+      showToast(`评价已提交 · 冬季温暖空间已达标 ${doneCnt}/${SEASONAL_WARM_SPACE_ITEMS.length} 项`);
       render();
     }
 
@@ -11920,6 +11881,7 @@
     function renderServiceReviewPage() {
       ensureReviewState();
       const d = state.reviewDraft;
+      const checks = d.warmChecks || {};
       const backTab = state.reviewFrom || 'mine';
       const starLabels = { 1: '需改进', 2: '一般', 3: '还不错', 4: '很满意', 5: '非常治愈' };
       const dims = [
@@ -11927,9 +11889,10 @@
         { key: 'envStars', label: '门店环境' },
         { key: 'techStars', label: '专业手法' }
       ];
-      const quickTags = ['手法通透', '安静松弛', '香气治愈', '室温舒适', '细节暖心', '无推销'];
       const starSvg = (filled) =>
         `<svg width="22" height="22" viewBox="0 0 24 24" fill="${filled ? '#b57950' : 'none'}" stroke="${filled ? '#b57950' : '#d5d1dc'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+
+      const doneCnt = SEASONAL_WARM_SPACE_ITEMS.filter((it) => checks[it.id] === 'yes').length;
 
       return `
         <div class="ios-flow-page">
@@ -11954,7 +11917,7 @@
             <!-- 三维度 5 星评价 -->
             <section class="ios-card" style="padding:16px 12px;display:flex;flex-direction:column;gap:14px">
               <div style="display:flex;align-items:center;justify-content:space-between">
-                <span class="ios-label">为本次体验打分</span>
+                <span class="ios-label">基础服务评价</span>
                 <span style="font-size:11px;color:#aba7b6">最多 5 颗星</span>
               </div>
               ${dims.map((dim) => {
@@ -11971,63 +11934,69 @@
                   </div>
                 `;
               }).join('')}
-
-              <div style="padding-top:10px;border-top:0.5px solid #e9e8ec">
-                <div style="font-size:12px;color:#aba7b6;margin-bottom:8px">印象关键词</div>
-                <div style="display:flex;flex-wrap:wrap;gap:8px">
-                  ${quickTags.map((tag) => {
-                    const on = (d.tags || []).includes(tag);
-                    return `<button type="button" class="ios-chip ${on ? 'active' : ''}" style="padding:6px 11px;font-size:12px" onclick="toggleReviewTag('${tag}')">${tag}</button>`;
-                  }).join('')}
-                </div>
-              </div>
-
-              <div style="padding-top:10px;border-top:0.5px solid #e9e8ec">
-                <div style="font-size:13px;font-weight:600;color:#2a2a2d;margin-bottom:6px">温暖空间 · 此刻感受</div>
-                <textarea
-                  rows="3"
-                  placeholder="此刻肩颈松下来了吗？说说房间里的香气、灯光、或让你觉得被温柔接住的一个瞬间…"
-                  oninput="ensureReviewState();state.reviewDraft.text=this.value"
-                  style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:4px;border:0;background:#f9f9fb;color:#2a2a2d;font-size:12.5px;line-height:1.6;resize:none;font-family:inherit;outline:none"
-                >${d.text || ''}</textarea>
-              </div>
             </section>
 
-            <!-- 最近特别的温暖空间评价 -->
+            <!-- 本季特别：温暖空间标准化服务评价 -->
             <section class="ios-card" style="padding:16px 12px">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
-                <span class="ios-label">最近特别的温暖空间评价</span>
-                <span style="font-size:11px;color:#b57950">${state.warmSpaceReviews.length} 条暖心瞬间</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span class="ios-label">本季特别 · 温暖空间</span>
+                  <span style="padding:1px 5px;border-radius:2px;background:#faf1e8;color:#b57950;font-size:10px;font-weight:600">冬季限定</span>
+                </div>
+                <span class="ios-tnum" style="font-size:11px;color:#b57950">已做到 ${doneCnt}/${SEASONAL_WARM_SPACE_ITEMS.length}</span>
               </div>
-              <div style="font-size:11.5px;color:#aba7b6;margin-bottom:12px">来自刚刚在隅间松弛片刻的客人真实分享</div>
+              <div style="font-size:11.5px;color:#aba7b6;margin-top:4px;margin-bottom:12px">以下为隅间本季度标准暖心服务，请反馈门店是否为您做到</div>
 
               <div style="display:flex;flex-direction:column;gap:10px">
-                ${state.warmSpaceReviews.map((r) => `
-                  <article style="padding:12px;border-radius:4px;background:#faf1e8;border:0.5px solid rgba(181,121,80,0.18)">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                      <div style="display:flex;align-items:center;gap:6px">
-                        <strong style="font-size:12.5px;color:#1a1a1a">${r.author}</strong>
-                        <span style="padding:1px 5px;border-radius:2px;background:#ffffff;color:#b57950;font-size:10px">${r.oilName}</span>
+                ${SEASONAL_WARM_SPACE_ITEMS.map((item) => {
+                  const val = checks[item.id] || 'yes';
+                  return `
+                    <div style="padding:10px 11px;border-radius:4px;background:#f9f9fb;display:flex;align-items:center;justify-content:space-between;gap:10px">
+                      <div style="min-width:0;flex:1">
+                        <div style="font-size:13px;font-weight:500;color:#1a1a1a">${item.title}</div>
+                        <div style="font-size:11px;color:#aba7b6;margin-top:2px">${item.desc}</div>
                       </div>
-                      <span class="ios-tnum" style="font-size:10.5px;color:#8a6a53">${r.time}</span>
+                      <div style="display:inline-flex;gap:6px;flex-shrink:0">
+                        <button
+                          type="button"
+                          onclick="setWarmSpaceCheck('${item.id}','yes')"
+                          style="padding:5px 9px;border-radius:4px;font-size:11.5px;cursor:pointer;border:1px solid ${val === 'yes' ? '#b57950' : '#e9e8ec'};background:${val === 'yes' ? '#faf1e8' : '#ffffff'};color:${val === 'yes' ? '#b57950' : '#534f63'};font-weight:${val === 'yes' ? '600' : '400'}"
+                        >已做到</button>
+                        <button
+                          type="button"
+                          onclick="setWarmSpaceCheck('${item.id}','no')"
+                          style="padding:5px 9px;border-radius:4px;font-size:11.5px;cursor:pointer;border:1px solid ${val === 'no' ? '#534f63' : '#e9e8ec'};background:${val === 'no' ? '#f1eff5' : '#ffffff'};color:${val === 'no' ? '#1a1a1a' : '#aba7b6'};font-weight:${val === 'no' ? '600' : '400'}"
+                        >未做到</button>
+                      </div>
                     </div>
-                    <p style="margin:7px 0 0;font-size:12px;line-height:1.65;color:#2a2a2d">“${r.text}”</p>
-                    <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:#8a6a53">
-                      <span>服务 ${r.serviceStars}.0 · 环境 ${r.envStars}.0 · 手法 ${r.techStars}.0</span>
-                      <span>芳疗师 ${r.therapist}</span>
-                    </div>
-                  </article>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
+
+              <div style="margin-top:12px;padding-top:12px;border-top:0.5px solid #e9e8ec">
+                <div style="font-size:12.5px;font-weight:500;color:#2a2a2d;margin-bottom:6px">补充反馈（选填）</div>
+                <textarea
+                  rows="3"
+                  placeholder="如有未做到的服务细节，或想表扬芳疗师的地方，欢迎告诉我们…"
+                  oninput="ensureReviewState();state.reviewDraft.text=this.value"
+                  style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:4px;border:0;background:#f9f9fb;color:#2a2a2d;font-size:12px;line-height:1.6;resize:none;font-family:inherit;outline:none"
+                >${d.text || ''}</textarea>
+              </div>
+
+              ${d.submitted ? `
+                <div style="margin-top:10px;padding:9px 11px;border-radius:4px;background:#faf1e8;font-size:12px;color:#b57950;font-weight:500">
+                  ✓ 已收到您的服务评价与冬季温暖空间核验，感谢帮助隅间持续优化体验！
+                </div>
+              ` : ''}
             </section>
           </div>
 
           <footer class="ios-dock">
             <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#534f63;cursor:pointer">
               <input type="checkbox" ${d.anonymous ? 'checked' : ''} onchange="ensureReviewState();state.reviewDraft.anonymous=this.checked;render()" style="accent-color:#b57950" />
-              <span>匿名发布</span>
+              <span>匿名评价</span>
             </label>
-            <button type="button" class="ios-btn-primary" style="min-width:168px" onclick="submitServiceReview()">提交温暖评价</button>
+            <button type="button" class="ios-btn-primary" style="min-width:168px" onclick="submitServiceReview()">${d.submitted ? '已提交评价' : '提交评价'}</button>
           </footer>
         </div>
       `;
@@ -14327,7 +14296,7 @@
             <button type="button" class="cal-entry-card" style="margin-top:10px" onclick="openServiceReviewPage('mine')">
               <div>
                 <div style="font-size:14.5px;font-weight:600;color:#261f1a">服务评价 · 温暖空间</div>
-                <div style="font-size:11.5px;color:#7a6a5e;margin-top:3px">评价芳疗师服务、环境与手法 · 查看最近温暖评价</div>
+                <div style="font-size:11.5px;color:#7a6a5e;margin-top:3px">评价芳疗师服务、环境与手法 · 冬季温暖空间服务核验</div>
               </div>
               <span style="font-size:12px;color:#b57950;font-weight:500;flex-shrink:0">去评价 ›</span>
             </button>
