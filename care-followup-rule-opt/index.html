@@ -986,11 +986,9 @@
           <span class="store-dot"></span>
           <span>隅间·舒压SPA(七堡花园店)</span>
         </div>
-        <!-- 严格复刻 BoardFollowupProgressBar.tsx 两条固定进度条 -->
-        <div class="progress-bar" id="padProgressBar"></div>
       </div>
       <div class="topbar-right">
-        <span>看板日期：2026-12-18</span>
+        <span>2026-12-18</span>
         <span>|</span>
         <span>体验经理 · 林晓</span>
       </div>
@@ -1438,30 +1436,7 @@
     const satTasks = active.filter(t => t.taskType === 'SATISFACTION');
     const careTasks = active.filter(t => t.taskType === 'CARE');
 
-    // 1. 顶部 BoardFollowupProgressBar
-    const satDone = satTasks.filter(t => isCompleted(t.status)).length;
-    const careDone = careTasks.filter(t => isCompleted(t.status)).length;
-    const satPct = satTasks.length ? Math.round((satDone / satTasks.length) * 100) : 0;
-    const carePct = careTasks.length ? Math.round((careDone / careTasks.length) * 100) : 0;
-
-    document.getElementById('padProgressBar').innerHTML = `
-      <button type="button" class="progress-item ${padActiveTab === 'SATISFACTION' ? 'highlight' : ''}" onclick="setPadTab('SATISFACTION')">
-        <div class="progress-label">客户满意度回访</div>
-        <div class="progress-row">
-          <div class="progress-track"><div class="progress-fill" style="width:${satPct}%"></div></div>
-          <span class="progress-value">${satDone}/${satTasks.length}</span>
-        </div>
-      </button>
-      <button type="button" class="progress-item ${padActiveTab === 'CARE' ? 'highlight' : ''}" onclick="setPadTab('CARE')">
-        <div class="progress-label">客户关怀回访</div>
-        <div class="progress-row">
-          <div class="progress-track"><div class="progress-fill" style="width:${carePct}%"></div></div>
-          <span class="progress-value">${careDone}/${careTasks.length}</span>
-        </div>
-      </button>
-    `;
-
-    // 2. Tabs（4个：全部回访 / 满意度回访 / 关怀回访 / 不满意再跟进）
+    // Tabs（4个：全部回访 / 满意度回访 / 关怀回访 / 不满意再跟进）
     const pendingSat = satTasks.filter(t => !isCompleted(t.status)).length;
     const pendingCare = careTasks.filter(t => !isCompleted(t.status)).length;
     const unsatTasks = active.filter(t => isUnsatisfiedFollowup(t));
