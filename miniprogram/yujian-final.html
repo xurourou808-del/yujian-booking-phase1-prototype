@@ -14438,7 +14438,7 @@
                 lcdBottomEl.style.fontWeight = '700';
                 lcdBottomEl.textContent = 'THANK YOU';
               }
-              btnEl.innerHTML = `${ICON_DONE}<span>完成收好</span>`;
+              btnEl.innerHTML = `${ICON_DONE}<span>收好 · 填偏好</span>`;
               btnEl.classList.remove('depressed', 'muted');
             }, 180);
           }
@@ -14448,19 +14448,15 @@
         btnEl.classList.add('depressed');
         setTimeout(() => btnEl.classList.remove('depressed'), 130);
         paperEl.classList.add('dismissed');
-        showToast('预约单已收进「我的 · 预约凭证」');
+        showToast('预约单已收好 · 可选填本次护理偏好');
         setTimeout(() => {
-          paperEl.classList.remove('is-printing', 'is-printed', 'dismissed');
-          if (stubEl) stubEl.classList.remove('hidden');
-          if (ledEl) ledEl.classList.remove('on');
-          if (heroEl) heroEl.classList.remove('dimmed');
-          if (lcdTopEl) lcdTopEl.textContent = 'BOOKED';
-          if (lcdBottomEl) lcdBottomEl.textContent = btnEl.dataset.price || '¥227.9';
-          btnEl.innerHTML = `${ICON_PRINT}<span>打印预约单</span>`;
-          btnEl.classList.remove('depressed', 'muted');
           _yjRcpPhase = 'idle';
           state.rcpPrintedOnce = false;
-        }, 520);
+          state.postPrefFrom = 'bookingReceipt';
+          state.tab = 'postPref';
+          window.scrollTo(0, 0);
+          render();
+        }, 460);
       }
     }
 
@@ -14509,8 +14505,7 @@
               <span>返回首页</span>
             </button>
             <div style="display:flex;align-items:center;gap:8px">
-              <button type="button" class="yj-rcp-topbtn" style="color:#28211d;font-weight:500" onclick="state.showPostPrefSheet=true;render()">护理偏好</button>
-              <button type="button" class="yj-rcp-topbtn" style="color:#a86e47;font-weight:500" onclick="clearInterval(_yjRcpTimer);openServiceReviewPage('bookingReceipt')">去评价</button>
+              <button type="button" class="yj-rcp-topbtn" style="color:#a86e47;font-weight:500" onclick="clearInterval(_yjRcpTimer);openServiceReviewPage('bookingReceipt')">服务后评价</button>
               <div class="yj-rcp-switch" role="group" aria-label="机身材质">
                 <button type="button" id="yjPillClay" class="yj-rcp-pill ${state.rcpChassisTheme !== 'walnut' ? 'active' : ''}" onclick="setYjReceiptTheme('clay')">陶土棕</button>
                 <button type="button" id="yjPillWalnut" class="yj-rcp-pill ${state.rcpChassisTheme === 'walnut' ? 'active' : ''}" onclick="setYjReceiptTheme('walnut')">胡桃木</button>
@@ -14524,21 +14519,7 @@
             </div>
             <div style="font-size:21px;font-weight:600;letter-spacing:0.04em;color:#28211d">预约已成功</div>
             <div class="ios-tnum" style="margin-top:6px;font-size:13.5px;color:#6b6259">${priceShort} · ${storeObj.name} · ${dateDisp} ${timeOnly}</div>
-
-            <!-- 支付成功后非阻塞收集护理偏好 -->
-            <button
-              type="button"
-              onclick="state.showPostPrefSheet=true;render()"
-              style="margin-top:16px;width:100%;max-width:308px;padding:10px 12px;border-radius:6px;border:0.5px solid rgba(181,121,80,0.32);background:rgba(255,255,255,0.88);display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer"
-            >
-              <div style="min-width:0;flex:1">
-                <div style="font-size:12px;font-weight:600;color:#28211d">${ord.prefSummary ? '已同步本次护理偏好' : '为了更好服务您 · 补充本次偏好（选填）'}</div>
-                <div style="font-size:11px;color:#8a7d72;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ord.prefSummary || '手法力度 / 服务氛围 / 加强与避开部位，不填也可跳过'}</div>
-              </div>
-              <span style="font-size:11.5px;color:#b57950;font-weight:500;flex-shrink:0">${ord.prefSummary ? '修改 ›' : '去填写 ›'}</span>
-            </button>
-
-            <div style="margin-top:12px;font-size:11.5px;color:#9a9085;letter-spacing:0.04em">轻按下方机身按键，打印您的专属预约单</div>
+            <div style="margin-top:16px;font-size:11.5px;color:#9a9085;letter-spacing:0.04em">轻按下方机身按键，打印您的专属预约单</div>
           </section>
 
           <section class="yj-rcp-assembly">
@@ -14586,10 +14567,6 @@
                       </div>
                       <div style="font-size:13px;font-weight:600;color:#28211d;line-height:1.4">${cleanTreatName}</div>
                       ${hasAddon ? '<div style="margin-top:4px;font-size:11px;color:#6b6259">+ 喜马拉雅粉晶盐石</div>' : ''}
-                      <div style="margin-top:5px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px">
-                        <span style="color:${ord.prefSummary ? '#a86e47' : '#9a9085'};min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ord.prefSummary ? `护理偏好：${ord.prefSummary}` : '护理偏好：未填写（选填，直达芳疗师）'}</span>
-                        <button type="button" onclick="state.showPostPrefSheet=true;render()" style="border:0;background:transparent;padding:0;color:#a86e47;font-size:10.5px;font-weight:500;cursor:pointer;flex-shrink:0">${ord.prefSummary ? '修改 ›' : '去填写 ›'}</button>
-                      </div>
                     </div>
 
                     <div style="padding-top:10px;border-top:0.5px solid rgba(168,155,140,0.34);display:grid;grid-template-columns:1.08fr 0.92fr">
@@ -14653,7 +14630,7 @@
                   <div class="yj-tactile-well">
                     <button type="button" id="yjRcpBtn" class="yj-tactile-btn" data-price="${priceShort}" onclick="handleYjPrinterTap()">
                       ${keepPrinted
-                        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>完成收好</span>'
+                        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>收好 · 填偏好</span>'
                         : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>打印预约单</span>'}
                     </button>
                   </div>
@@ -14831,7 +14808,7 @@
     function renderMine() {
       const origMenus = [
         { title: '我的订单', content: 'MY ORDER', action: "openSubpage('myOrders','mine')" },
-        { title: '我的服务偏好', content: 'MY PREFERENCE', action: "state.showPostPrefSheet=true;render()" },
+        { title: '我的服务偏好', content: 'MY PREFERENCE', action: "state.postPrefFrom='mine';state.tab='postPref';window.scrollTo(0,0);render()" },
         { title: '我的评价', content: 'MY REVIEWS', action: "openSubpage('myReviews','mine')" },
         { title: '轻松卡', content: 'GIFT CARD', action: "openSubpage('myGiftWallet','mine')" },
         { title: '优惠券', content: 'COUPON', action: "openSubpage('coupons','mine')" },
@@ -15783,15 +15760,122 @@
       `;
     }
 
+    function renderPostPrefPage() {
+      if (!state.userPref) {
+        state.userPref = { pressure: '适中渗透', vibe: '安静少聊', focus: ['肩颈'], avoidTags: [], avoid: '' };
+      }
+      const p = state.userPref;
+      if (!Array.isArray(p.focus)) p.focus = ['肩颈'];
+      if (!Array.isArray(p.avoidTags)) p.avoidTags = [];
+      const fromMine = state.postPrefFrom === 'mine';
+      const focusList = ['肩颈', '腰背', '头部', '小腿'];
+      const avoidPresets = ['避开腰腹', '避开肩颈旧伤', '房间调暖', '不用热毛巾'];
+      const ord = (state.orders || []).find((o) => o.id === state.receiptOrderId) || (state.orders && state.orders[0]);
+
+      return `
+        <div class="ios-flow-page">
+          <header class="ios-nav">
+            <button type="button" class="ios-nav__btn" aria-label="返回" onclick="state.tab='${fromMine ? 'mine' : 'bookingReceipt'}';window.scrollTo(0,0);render()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span class="ios-nav__title">${fromMine ? '我的服务偏好' : '本次护理偏好'}</span>
+            ${fromMine
+              ? '<span class="ios-nav__btn"></span>'
+              : `<button type="button" class="ios-nav__btn" style="font-size:12.5px;color:#8a8697;width:auto" onclick="state.tab='home';window.scrollTo(0,0);render();showToast('已跳过，随时可在「我的」补充偏好')">跳过</button>`
+            }
+          </header>
+
+          <div class="ios-stack">
+            <section class="ios-card" style="padding:16px 14px;background:#faf1e8">
+              <div style="font-size:15px;font-weight:600;color:#261f1a">${fromMine ? '定制您的专属疗愈习惯' : '预约凭证已收好 · 为了更好地服务您'}</div>
+              <div style="font-size:12px;color:#6f5f53;margin-top:4px;line-height:1.6">
+                ${fromMine
+                  ? '修改后将自动同步至后续预约与芳疗师端，到店无需反复沟通。'
+                  : `花 5 秒告诉${ord && ord.guests && ord.guests[0] ? '芳疗师 ' + (ord.guests[0].therapistName || '').replace('（已指定）', '') : '芳疗师'}您的本次偏好（选填，不填可直接跳过）。`
+                }
+              </div>
+            </section>
+
+            <section class="ios-card" style="padding:16px 12px;display:flex;flex-direction:column;gap:16px">
+              <div>
+                <div class="ios-label">手法力度</div>
+                <div class="ios-chip-row">
+                  ${['舒缓轻柔', '适中渗透', '深层有力'].map((v) => `
+                    <button type="button" class="ios-chip ${p.pressure === v ? 'active' : ''}" onclick="state.userPref.pressure='${v}';render()">${v}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span class="ios-label">服务氛围</span>
+                  <span style="font-size:11px;color:#aba7b6">决定全程互动节奏</span>
+                </div>
+                <div class="ios-chip-row">
+                  ${['安静少聊', '适度交流'].map((v) => `
+                    <button type="button" class="ios-chip ${p.vibe === v ? 'active' : ''}" onclick="state.userPref.vibe='${v}';render()">${v}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span class="ios-label">重点加强部位</span>
+                  <span style="font-size:11px;color:#aba7b6">60/90 分钟可多选</span>
+                </div>
+                <div class="ios-chip-row">
+                  ${focusList.map((v) => {
+                    const on = p.focus.includes(v);
+                    return `<button type="button" class="ios-chip ${on ? 'active' : ''}" onclick="state.userPref.focus=state.userPref.focus.includes('${v}')?state.userPref.focus.filter(x=>x!=='${v}'):[...state.userPref.focus,'${v}'];render()">${v}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span class="ios-label">避开部位 / 特别叮嘱（选填）</span>
+                  <span style="font-size:11px;color:#aba7b6">直达芳疗师端</span>
+                </div>
+                <div class="ios-chip-row" style="margin-bottom:10px">
+                  ${avoidPresets.map((v) => {
+                    const on = p.avoidTags.includes(v);
+                    return `<button type="button" class="ios-chip ${on ? 'active' : ''}" onclick="state.userPref.avoidTags=state.userPref.avoidTags.includes('${v}')?state.userPref.avoidTags.filter(x=>x!=='${v}'):[...state.userPref.avoidTags,'${v}'];render()">${v}</button>`;
+                  }).join('')}
+                </div>
+                <input
+                  type="text"
+                  value="${(p.avoid || '').replace(/"/g, '&quot;')}"
+                  oninput="state.userPref.avoid=this.value"
+                  placeholder="补充其他忌按部位、室温偏好或小习惯…"
+                  style="width:100%;box-sizing:border-box;height:40px;padding:0 12px;border-radius:4px;border:0;background:#f9f9fb;color:#2a2a2d;font-size:12.5px;font-family:inherit;outline:none"
+                />
+              </div>
+            </section>
+          </div>
+
+          <footer class="ios-dock">
+            ${fromMine
+              ? `<button type="button" class="ios-btn-primary" style="width:100%" onclick="savePostPrefAndSync()">保存服务偏好</button>`
+              : `<button type="button" style="height:40px;padding:0 14px;border-radius:4px;border:1px solid #e9e8ec;background:#ffffff;color:#534f63;font-size:12.5px;cursor:pointer" onclick="state.tab='home';window.scrollTo(0,0);render();showToast('已跳过，期待您到店体验')">暂不填写</button>
+                 <button type="button" class="ios-btn-primary" style="min-width:186px" onclick="savePostPrefAndSync()">保存并同步芳疗师</button>`
+            }
+          </footer>
+        </div>
+      `;
+    }
+
     function savePostPrefAndSync() {
-      const p = state.userPref || (state.userPref = { pressure: '适中渗透', vibe: '安静少聊', focus: ['肩颈'], avoid: '' });
+      const p = state.userPref || (state.userPref = { pressure: '适中渗透', vibe: '安静少聊', focus: ['肩颈'], avoidTags: [], avoid: '' });
       const parts = [p.pressure, p.vibe];
       if (p.focus && p.focus.length) parts.push('加强' + p.focus.join('/'));
-      if (p.avoid && p.avoid.trim()) parts.push('避开：' + p.avoid.trim());
+      if (p.avoidTags && p.avoidTags.length) parts.push(...p.avoidTags);
+      if (p.avoid && p.avoid.trim()) parts.push(p.avoid.trim());
       const summary = parts.filter(Boolean).join(' · ');
       const targetOrd = (state.orders || []).find((o) => o.id === state.receiptOrderId) || (state.orders && state.orders[0]);
       if (targetOrd) targetOrd.prefSummary = summary;
       state.showPostPrefSheet = false;
+      state.tab = state.postPrefFrom === 'mine' ? 'mine' : 'home';
+      window.scrollTo(0, 0);
       showToast('护理偏好已保存并同步给芳疗师');
       render();
     }
@@ -15938,6 +16022,7 @@
       else if (state.tab === 'therapistProfile') screen = renderTherapistProfilePage();
       else if (state.tab === 'therapistLetter') screen = renderTherapistLetterPage();
       else if (state.tab === 'myReviews') screen = renderMyReviewsPage();
+      else if (state.tab === 'postPref') screen = renderPostPrefPage();
       else if (state.tab === 'perfumerNote') screen = renderPerfumerNotePage();
       else if (state.tab === 'notes') screen = renderNotes();
       else if (state.tab === 'myOrders') screen = renderMyOrdersPage();
