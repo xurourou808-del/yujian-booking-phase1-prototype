@@ -155,38 +155,42 @@
       letter-spacing: 0.04em;
     }
 
-    /* Printer + rising receipt assembly anchored to bottom */
+    /* Printer + rising receipt assembly fills remaining viewport below topbar */
     .assembly {
       position: relative;
+      flex: 1;
+      min-height: 0;
       width: 100%;
-      margin-top: auto;
-      padding: 0 20px calc(18px + env(safe-area-inset-bottom, 0px));
+      padding: 8px 20px calc(18px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: flex-end;
     }
 
-    /* Receipt extrusion viewport: sits directly inside the printer slot mouth */
+    /* Receipt extrusion viewport: fills the exact space between topbar and printer slot */
     .receipt-stage {
       position: relative;
-      width: min(318px, 100%);
-      height: 404px;
+      flex: 1;
+      width: min(322px, 100%);
+      min-height: 410px;
+      max-height: 640px;
       margin-bottom: -22px;
       z-index: 15;
       pointer-events: none;
     }
 
-    /* Clip window aligned exactly with the front cutter lip of the dark slot */
+    /* Clip window aligned exactly with top frame & front cutter lip of dark slot */
     .receipt-clip {
       position: absolute;
-      left: -22px;
-      right: -22px;
-      top: -60px;
+      top: 0;
       bottom: 0;
+      left: -20px;
+      right: -20px;
       overflow: hidden;
-      padding: 60px 22px 0;
+      padding: 7px 20px 0;
       display: flex;
-      align-items: flex-end;
+      align-items: stretch;
       justify-content: center;
     }
 
@@ -196,7 +200,7 @@
       left: 50%;
       bottom: 0;
       transform: translateX(-50%);
-      width: min(298px, calc(100% - 18px));
+      width: min(302px, calc(100% - 16px));
       height: 13px;
       background: var(--paper);
       z-index: 11;
@@ -217,21 +221,27 @@
     }
     .paper-stub.hidden { opacity: 0; }
 
-    /* Actual rising receipt paper — Boutique Apothecary Slip proportions */
+    /* Actual rising receipt paper — fills the full stage frame with balanced breathing room */
     .receipt-paper {
       position: relative;
-      width: min(302px, calc(100% - 14px));
+      width: min(306px, calc(100% - 12px));
+      height: 100%;
       background: linear-gradient(180deg, var(--paper) 0%, #FAF8F3 62%, var(--paper-warm) 100%);
       color: var(--ink);
-      padding: 21px 24px 20px;
+      padding: 22px 26px 20px;
+      display: flex;
+      flex-direction: column;
       box-shadow:
-        0 14px 34px rgba(40, 33, 29, 0.11),
+        0 16px 36px rgba(40, 33, 29, 0.11),
         0 2px 8px rgba(40, 33, 29, 0.05),
-        inset 0 0 0 0.5px rgba(255, 255, 255, 0.75);
-      transform: translateY(100%);
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.78);
+      transform: translateY(104%);
       will-change: transform, opacity;
       pointer-events: auto;
       z-index: 14;
+    }
+    .receipt-paper > *:not(.rcp-rule):not(.slot-contact-shadow) {
+      flex-shrink: 0;
     }
 
     /* Fine top serrated edge */
@@ -272,43 +282,69 @@
       opacity: 0;
     }
 
-    /* Editorial Apothecary Receipt Typography */
+    /* Editorial Apothecary Receipt Typography — elastic centered hairlines */
+    .rcp-rule {
+      width: 100%;
+      flex: 1 1 8px;
+      min-height: 8px;
+      display: flex;
+      align-items: center;
+    }
+    .rcp-rule::after {
+      content: "";
+      width: 100%;
+      height: 0.5px;
+      background: var(--hairline);
+    }
+    .rcp-rule.dotted::after {
+      height: 0;
+      background: none;
+      border-top: 1px dotted var(--hairline-dot);
+    }
+
     .rcp-brand {
       text-align: center;
-      padding-bottom: 13px;
-      border-bottom: 0.5px solid var(--hairline);
+    }
+    .rcp-eyebrow {
+      font-size: 8.5px;
+      letter-spacing: 0.3em;
+      padding-left: 0.3em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 7px;
     }
     .rcp-brand-title {
       font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
-      font-size: 17.5px;
+      font-size: 20px;
       font-weight: 600;
-      letter-spacing: 0.36em;
-      padding-left: 0.36em;
+      letter-spacing: 0.42em;
+      padding-left: 0.42em;
       color: var(--ink);
     }
     .rcp-brand-no {
-      margin-top: 5px;
-      font-size: 8.5px;
+      margin-top: 7px;
+      font-size: 8.8px;
       letter-spacing: 0.2em;
       padding-left: 0.2em;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
     .rcp-brand-no::before,
     .rcp-brand-no::after {
       content: "";
-      width: 12px;
+      width: 14px;
       height: 0.5px;
       background: var(--hairline);
     }
 
     /* Section 2: Hero Arrival Time & Store Sanctuary */
     .rcp-arrival {
-      padding: 14px 0;
-      border-bottom: 0.5px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
     }
     .rcp-arrival-main {
       display: flex;
@@ -318,26 +354,26 @@
     }
     .rcp-label {
       font-size: 9.5px;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
     .rcp-date {
-      font-size: 13.5px;
+      font-size: 14.5px;
       font-weight: 600;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
     }
     .rcp-hold {
-      margin-top: 3.5px;
-      font-size: 10px;
+      margin-top: 5px;
+      font-size: 10.5px;
       letter-spacing: 0.04em;
       color: var(--brand);
     }
     .rcp-time-hero {
       font-family: Georgia, "Times New Roman", "Songti SC", serif;
-      font-size: 28px;
+      font-size: 32px;
       font-weight: 400;
       line-height: 0.95;
       letter-spacing: 0.03em;
@@ -346,7 +382,6 @@
     }
 
     .rcp-store-bar {
-      margin-top: 12px;
       padding-top: 11px;
       border-top: 0.5px dashed var(--hairline);
       display: flex;
@@ -358,14 +393,14 @@
       min-width: 0;
     }
     .rcp-store-name {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       letter-spacing: 0.03em;
       color: var(--ink);
     }
     .rcp-store-addr {
-      margin-top: 2.5px;
-      font-size: 10px;
+      margin-top: 4px;
+      font-size: 10.5px;
       letter-spacing: 0.03em;
       color: var(--muted);
     }
@@ -376,7 +411,7 @@
       color: var(--brand);
       font-size: 10px;
       letter-spacing: 0.08em;
-      padding: 4px 9px;
+      padding: 5px 10px;
       border-radius: 2px;
       display: inline-flex;
       align-items: center;
@@ -390,33 +425,34 @@
 
     /* Section 3: Treatment & 2-Column Editorial Space Grid */
     .rcp-treatment {
-      padding: 14px 0;
-      border-bottom: 1px dotted var(--hairline-dot);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
     }
-    .rcp-treat-row {
+    .rcp-treat-head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
+      margin-bottom: 5px;
     }
     .rcp-duration-tag {
       font-size: 10px;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       color: var(--sub);
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
     .rcp-treat-name {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
       color: var(--ink);
-      line-height: 1.35;
+      line-height: 1.4;
       margin-left: -0.45em;
     }
     .rcp-treat-addon {
-      margin-top: 4px;
-      font-size: 10.5px;
+      margin-top: 5px;
+      font-size: 11px;
       letter-spacing: 0.03em;
       color: var(--sub);
       display: flex;
@@ -430,33 +466,29 @@
     }
 
     .rcp-meta-grid {
-      margin-top: 12px;
       padding-top: 11px;
       border-top: 0.5px solid var(--hairline);
       display: grid;
       grid-template-columns: 1.08fr 0.92fr;
     }
     .rcp-meta-cell:last-child {
-      padding-left: 15px;
+      padding-left: 16px;
       border-left: 0.5px solid var(--hairline);
     }
     .rcp-meta-val {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 500;
       letter-spacing: 0.03em;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
     }
 
-    /* Section 4: Gentle Notes + Minimalist Tel Colophon */
-    .rcp-tips {
-      padding-top: 13px;
-    }
+    /* Section 4: Gentle Notes */
     .rcp-tips-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .rcp-tips-title {
       font-size: 9.5px;
@@ -476,14 +508,14 @@
       margin: 0;
       padding: 0;
       list-style: none;
-      font-size: 9.8px;
-      line-height: 1.76;
-      letter-spacing: 0.025em;
+      font-size: 10px;
+      line-height: 1.92;
+      letter-spacing: 0.03em;
       color: var(--sub);
     }
     .rcp-tips-list li {
       position: relative;
-      padding-left: 9px;
+      padding-left: 10px;
     }
     .rcp-tips-list li::before {
       content: "·";
@@ -492,15 +524,15 @@
       color: var(--brand);
       font-weight: 700;
     }
+
+    /* Section 5: Minimalist Colophon */
     .rcp-colophon {
-      margin-top: 11px;
-      padding-top: 9px;
-      border-top: 0.5px solid var(--hairline);
+      padding-top: 2px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 8.8px;
-      letter-spacing: 0.14em;
+      font-size: 9px;
+      letter-spacing: 0.15em;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
@@ -509,16 +541,16 @@
     .printer-wrap {
       position: relative;
       width: min(352px, 100%);
+      flex-shrink: 0;
     }
 
-    @media (max-height: 680px) {
-      .receipt-stage { height: 372px; }
-      .receipt-paper { padding: 17px 22px 17px; }
-      .rcp-brand { padding-bottom: 10px; }
-      .rcp-arrival { padding: 11px 0; }
-      .rcp-treatment { padding: 11px 0; }
-      .rcp-tips { padding-top: 10px; }
-      .rcp-tips-list { line-height: 1.62; }
+    @media (max-height: 670px) {
+      .receipt-paper { padding: 18px 22px 17px; }
+      .rcp-brand-title { font-size: 18px; }
+      .rcp-time-hero { font-size: 27px; }
+      .rcp-arrival, .rcp-treatment { gap: 10px; }
+      .rcp-store-bar, .rcp-meta-grid { padding-top: 9px; }
+      .rcp-tips-list { line-height: 1.68; }
     }
     .printer-feet {
       position: absolute;
@@ -769,13 +801,17 @@
         <div id="receiptClip" class="receipt-clip">
           <article id="receiptPaper" class="receipt-paper" aria-label="隅间预约单">
             <div class="rcp-brand">
+              <div class="rcp-eyebrow">YUJIAN SPA · RESERVATION</div>
               <div class="rcp-brand-title">隅 间</div>
-              <div class="rcp-brand-no">YUJIAN SPA · NO. 20261215</div>
+              <div class="rcp-brand-no">NO. 20261215</div>
             </div>
+
+            <div class="rcp-rule"></div>
 
             <div class="rcp-arrival">
               <div class="rcp-arrival-main">
                 <div>
+                  <div class="rcp-label">到店时间</div>
                   <div class="rcp-date">12月15日 周二</div>
                   <div class="rcp-hold">逾时为您保留 10 分钟</div>
                 </div>
@@ -794,12 +830,17 @@
               </div>
             </div>
 
+            <div class="rcp-rule"></div>
+
             <div class="rcp-treatment">
-              <div class="rcp-treat-row">
+              <div>
+                <div class="rcp-treat-head">
+                  <span class="rcp-label" style="margin-bottom:0">疗愈方案</span>
+                  <span class="rcp-duration-tag">90 MIN</span>
+                </div>
                 <div class="rcp-treat-name">「桂与山茶」限定精油 SPA</div>
-                <span class="rcp-duration-tag">90 MIN</span>
+                <div class="rcp-treat-addon">喜马拉雅粉晶盐石</div>
               </div>
-              <div class="rcp-treat-addon">喜马拉雅粉晶盐石</div>
 
               <div class="rcp-meta-grid">
                 <div class="rcp-meta-cell">
@@ -813,6 +854,8 @@
               </div>
             </div>
 
+            <div class="rcp-rule dotted"></div>
+
             <div class="rcp-tips">
               <div class="rcp-tips-head">
                 <span class="rcp-tips-title">入店须知</span>
@@ -823,10 +866,13 @@
                 <li>体验前请勿饮酒，离店请留意随身贵重物品</li>
                 <li>敏感肌、孕期哺乳期或特殊健康状况请提前告知</li>
               </ul>
-              <div class="rcp-colophon">
-                <span>偏安一隅 · 静听植物</span>
-                <span>TEL 130 6939 7271</span>
-              </div>
+            </div>
+
+            <div class="rcp-rule"></div>
+
+            <div class="rcp-colophon">
+              <span>偏安一隅 · 静听植物</span>
+              <span>TEL 130 6939 7271</span>
             </div>
 
             <div class="slot-contact-shadow"></div>
