@@ -800,62 +800,75 @@
       border: 1px solid var(--border);
     }
 
-    /* Cart Nested Outer Full-Reduction Card */
-    .cart-fr-outer {
+    /* Top Unified Stacked Promo Bars (Cart) */
+    .cart-promo-stack {
       background: #ffffff;
-      border-radius: 14px;
-      border: 1.5px solid var(--fr-border);
-      overflow: hidden;
-      box-shadow: 0 3px 12px rgba(234, 88, 12, 0.07);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 12;
     }
 
-    .cart-fr-outer.achieved {
-      border-color: var(--green-border);
-      box-shadow: 0 3px 12px rgba(21, 128, 61, 0.07);
-    }
-
-    .cart-fr-outer-head {
-      padding: 11px 12px;
-      background: linear-gradient(90deg, #fff7ed 0%, #ffedd5 100%);
-      border-bottom: 1px solid var(--fr-border);
+    .cart-promo-bar {
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      transition: background 0.15s ease;
     }
 
-    .cart-fr-outer.achieved .cart-fr-outer-head {
-      background: linear-gradient(90deg, #eefbf3 0%, #dcfce7 100%);
-      border-bottom-color: var(--green-border);
+    .cart-promo-bar:last-child {
+      border-bottom: none;
     }
 
-    .cart-fr-outer-body {
-      padding: 10px 10px 2px;
+    .cart-promo-bar.fr-bar {
+      background: #fff7ed;
     }
 
-    .cart-nested-npick {
-      border-radius: 10px;
-      border: 1px solid var(--brand-border);
-      background: #fffdfb;
+    .cart-promo-bar.npick-bar {
+      background: #fff4f2;
+    }
+
+    .cart-promo-bar.achieved {
+      background: var(--green-soft);
+    }
+
+    .cart-promo-bar.filtering {
+      box-shadow: inset 3px 0 0 var(--fr);
+    }
+
+    .cart-promo-bar.npick-bar.filtering {
+      box-shadow: inset 3px 0 0 var(--brand);
+    }
+
+    .cart-flat-card {
+      background: #ffffff;
+      border-radius: var(--radius-md);
       overflow: hidden;
-      margin-bottom: 6px;
+      box-shadow: var(--shadow-card);
     }
 
-    .cart-nested-npick.ok {
-      border-color: var(--green-border);
-      background: #fcfffd;
+    .cart-item.hl-fr {
+      background: #fffaf3;
     }
 
-    .cart-nested-npick .cart-group-head {
-      padding: 8px 10px;
+    .cart-item.hl-npick {
+      background: #fff6f5;
     }
 
-    .cart-nested-npick .cart-item {
-      padding: 10px;
+    .cart-item.dimmed {
+      opacity: 0.42;
     }
 
-    .cart-fr-direct-items .cart-item {
-      padding: 12px 4px;
+    .cart-promo-tags-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+      min-height: 20px;
     }
 
     .cart-wrap {
@@ -1964,7 +1977,7 @@
         price: 39,
         sales: '月销 1.2万+',
         inNPick: true,
-        inGlobalFR: true,
+        inGlobalFR: false,
         skus: ['冰川灰 均码', '静谧黑 均码'],
         bg: '#f2f4f8',
         accent: '#475569',
@@ -2077,6 +2090,7 @@
         nPickUnderMode: 'confirm' // 'confirm' (二次确认弹窗) | 'block' (刚性阻断)
       },
       cart: [],
+      cartHighlight: null, // null | 'fr' | 'npick'
       checkoutItems: [],
       checkoutFrom: 'cart',
       checkoutOrigConfirmed: false,
@@ -2086,9 +2100,15 @@
     function createInitialCart() {
       return [
         { key: 'p3__香草冰淇淋', productId: 'p3', sku: '香草冰淇淋', qty: 1, checked: true },
+        { key: 'p5__冰川灰 均码', productId: 'p5', sku: '冰川灰 均码', qty: 1, checked: true },
         { key: 'p99__暮山紫 183×61cm', productId: 'p99', sku: '暮山紫 183×61cm', qty: 1, checked: true },
         { key: 'p96__炭黑色 6.5cm', productId: 'p96', sku: '炭黑色 6.5cm', qty: 1, checked: true }
       ];
+    }
+
+    function toggleCartHighlight(kind) {
+      state.cartHighlight = state.cartHighlight === kind ? null : kind;
+      render();
     }
 
     function init() {
@@ -2707,31 +2727,56 @@
       const checkedItems = state.cart.filter(i => i.checked);
       const p = calcPricing(checkedItems);
 
-      // Clear legacy top sticky bar slot: full-reduction now wraps its own eligible items in a clear outer container!
-      topSlot.innerHTML = '';
-
-      // Partition cart items strictly by activity participation for 1-second clarity:
-      // 1) In Full-Reduction outer box (when member eligible):
-      //    - bothItems: N元任选 + 满减 (nested sub-box inside FR outer box)
-      //    - frOnlyItems: 仅满减 (directly inside FR outer box)
-      // 2) Outside Full-Reduction box (physically separated!):
-      //    - nOnlyItems: 仅 N元任选 (standalone red card)
-      //    - plainItems: 两个活动都不参加 (standalone neutral card "其他商品（不参与满减）")
       const frEligible = Boolean(state.config.isMember);
-      const bothItems = frEligible
-        ? state.cart.filter(i => { const pr = getProduct(i.productId); return pr.inNPick && pr.inGlobalFR; })
-        : [];
-      const frOnlyItems = frEligible
-        ? state.cart.filter(i => { const pr = getProduct(i.productId); return !pr.inNPick && pr.inGlobalFR; })
-        : [];
-      const nOnlyItems = state.cart.filter(i => {
-        const pr = getProduct(i.productId);
-        return pr.inNPick && (!frEligible || !pr.inGlobalFR);
-      });
-      const plainItems = state.cart.filter(i => {
-        const pr = getProduct(i.productId);
-        return !pr.inNPick && (!frEligible || !pr.inGlobalFR);
-      });
+      const hasFRItems = frEligible && state.cart.some(i => getProduct(i.productId).inGlobalFR);
+      const hasNPickItems = state.cart.some(i => getProduct(i.productId).inNPick);
+
+      // Top Unified Stacked Promo Bars (color-matched to inline product tags; tap a bar to highlight its items!)
+      const topBars = [];
+      if (hasFRItems && p.primaryFR) {
+        const pf = p.primaryFR;
+        const moreCount = p.frList.length;
+        topBars.push(`
+          <div class="cart-promo-bar fr-bar ${pf.isHit ? 'achieved' : ''} ${state.cartHighlight === 'fr' ? 'filtering' : ''}" onclick="toggleCartHighlight('fr')">
+            <div class="fr-bar-left">
+              <span class="fr-pill" style="${pf.isHit ? 'background:var(--green);' : ''}">${pf.id === FULL_REDUCTION_NUTRITION.id ? '营养满减' : '满减'}</span>
+              <span class="fr-bar-text" style="${pf.isHit ? 'color:#166534;' : ''}">${pf.text}</span>
+            </div>
+            <div class="fr-bar-actions" onclick="event.stopPropagation()">
+              ${moreCount > 1 ? `<button class="fr-more-btn" onclick="openAllFRSheet()">全部(${moreCount})</button>` : ''}
+              <button class="fr-go-btn" style="${pf.isHit ? 'color:var(--green);' : ''}" onclick="goPage('fullReduction','${pf.id}')">${pf.next ? '去凑单 &gt;' : '逛更多 &gt;'}</button>
+            </div>
+          </div>
+        `);
+      }
+
+      if (hasNPickItems) {
+        let nText = '勾选满 3 件立享 ¥99';
+        let nHit = false;
+        let nBtn = '去凑单 &gt;';
+        if (p.nQty > 0 && p.nQty < NPICK.minQty) {
+          nText = `已选 ${p.nQty}/3 件，再选 ${p.needForN} 件享 ¥99`;
+        } else if (p.nQty >= NPICK.minQty) {
+          nHit = true;
+          nText = p.remainder > 0
+            ? `已享 ¥99（省 ¥${p.nSaved}），再选 ${p.needForNextGroup} 件享下组`
+            : `已享「99元任选3件」，已省 ¥${p.nSaved}`;
+          nBtn = '逛更多 &gt;';
+        }
+        topBars.push(`
+          <div class="cart-promo-bar npick-bar ${nHit ? 'achieved' : ''} ${state.cartHighlight === 'npick' ? 'filtering' : ''}" onclick="toggleCartHighlight('npick')">
+            <div class="fr-bar-left">
+              <span class="promo-pill-solid" style="${nHit ? 'background:var(--green);' : ''}">任选3件</span>
+              <span class="fr-bar-text" style="color:${nHit ? '#166534' : '#9f1239'};">${nText}</span>
+            </div>
+            <div class="fr-bar-actions" onclick="event.stopPropagation()">
+              <button class="fr-go-btn" style="color:${nHit ? 'var(--green)' : 'var(--brand)'};" onclick="goPage('activity')">${nBtn}</button>
+            </div>
+          </div>
+        `);
+      }
+
+      topSlot.innerHTML = topBars.length ? `<div class="cart-promo-stack">${topBars.join('')}</div>` : '';
 
       if (state.cart.length === 0) {
         body.innerHTML = `
@@ -2742,35 +2787,36 @@
           </div>
         `;
       } else {
-        let nHeadCls = '';
-        let nHeadText = '勾选满 3 件立享 ¥99';
-        let nHeadLink = '去凑单 &gt;';
-        if (p.nQty > 0 && p.nQty < NPICK.minQty) {
-          nHeadText = `已选 ${p.nQty}/3 件，再选 ${p.needForN} 件享 ¥99`;
-        } else if (p.nQty >= NPICK.minQty) {
-          nHeadCls = 'ok';
-          nHeadText = p.remainder > 0
-            ? `已享 ¥99（省 ¥${p.nSaved}），再选 ${p.needForNextGroup} 件享下组`
-            : `已享「99元任选3件」，已省 ¥${p.nSaved}`;
-          nHeadLink = '逛更多 &gt;';
-        }
-
-        const renderRow = (item, showExtraLocalFR = false) => {
+        // 100% uniform flat product list — every product has the exact same row layout, alignment, and spacing!
+        const renderUniformRow = (item) => {
           const prod = getProduct(item.productId);
+          const inFR = frEligible && prod.inGlobalFR;
+          const inN = prod.inNPick;
+          let hlCls = '';
+          if (state.cartHighlight === 'fr') hlCls = inFR ? 'hl-fr' : 'dimmed';
+          else if (state.cartHighlight === 'npick') hlCls = inN ? 'hl-npick' : 'dimmed';
+
+          const tags = [];
+          if (inN) tags.push(`<span class="goods-promo-tag">99元任选3件</span>`);
+          if (inFR) tags.push(`<span class="goods-promo-tag fr">满200减30</span>`);
+          if (frEligible && state.config.multiFrMode && prod.category === '营养补给') {
+            tags.push(`<span class="goods-promo-tag fr">营养满150减20</span>`);
+          }
+
           return `
-            <div class="cart-item">
+            <div class="cart-item ${hlCls}">
               <button class="checkbox ${item.checked ? 'checked' : ''}" onclick="toggleCartCheck('${item.key}')" aria-label="勾选商品">
                 ${item.checked ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
               </button>
               <div class="cart-thumb" style="background:${prod.bg};" onclick="openDetail('${prod.id}', 'search')">
-                ${renderThumbSVG(prod, 56)}
+                ${renderThumbSVG(prod, 58)}
               </div>
               <div class="cart-info">
                 <div class="cart-name" onclick="openDetail('${prod.id}', 'search')">${prod.name}</div>
                 <div class="cart-sku-row">
                   <span class="cart-sku">${item.sku}</span>
-                  ${showExtraLocalFR && frEligible && state.config.multiFrMode && prod.category === '营养补给' ? `<span class="goods-promo-tag fr">营养满150减20</span>` : ''}
                 </div>
+                ${tags.length ? `<div class="cart-promo-tags-line">${tags.join('')}</div>` : ''}
                 <div class="cart-item-bottom">
                   <span class="cart-price">¥${prod.price}</span>
                   <div class="stepper">
@@ -2784,79 +2830,13 @@
           `;
         };
 
-        // 1) Outer Full-Reduction Container (ALL items inside participate in Full-Reduction!)
-        let frOuterHtml = '';
-        if (frEligible && (bothItems.length > 0 || frOnlyItems.length > 0) && p.primaryFR) {
-          const pf = p.primaryFR;
-          const moreCount = p.frList.length;
-          frOuterHtml = `
-            <div class="cart-fr-outer ${pf.isHit ? 'achieved' : ''}">
-              <div class="cart-fr-outer-head">
-                <div class="fr-bar-left">
-                  <span class="fr-pill" style="${pf.isHit ? 'background:var(--green);' : ''}">${pf.id === FULL_REDUCTION_NUTRITION.id ? '营养满减' : '满减'}</span>
-                  <span class="fr-bar-text" style="${pf.isHit ? 'color:#166534;' : ''}">${pf.text}</span>
-                </div>
-                <div class="fr-bar-actions">
-                  ${moreCount > 1 ? `<button class="fr-more-btn" onclick="openAllFRSheet()">全部(${moreCount})</button>` : ''}
-                  <button class="fr-go-btn" style="${pf.isHit ? 'color:var(--green);' : ''}" onclick="goPage('fullReduction','${pf.id}')">${pf.next ? '去凑单 &gt;' : '逛更多 &gt;'}</button>
-                </div>
-              </div>
-              <div class="cart-fr-outer-body">
-                ${bothItems.length > 0 ? `
-                  <div class="cart-nested-npick ${nHeadCls}">
-                    <div class="cart-group-head ${nHeadCls}">
-                      <div class="cart-group-title">
-                        <span class="promo-pill-solid">99元任选3件</span>
-                        <span class="cart-group-msg">${nHeadText}</span>
-                      </div>
-                      <button class="cart-group-link" onclick="goPage('activity')">${nHeadLink}</button>
-                    </div>
-                    ${bothItems.map(it => renderRow(it, true)).join('')}
-                  </div>
-                ` : ''}
-                ${frOnlyItems.length > 0 ? `
-                  <div class="cart-fr-direct-items">
-                    ${frOnlyItems.map(it => renderRow(it, true)).join('')}
-                  </div>
-                ` : ''}
-              </div>
+        body.innerHTML = `
+          <div class="cart-wrap">
+            <div class="cart-flat-card">
+              ${state.cart.map(renderUniformRow).join('')}
             </div>
-          `;
-        }
-
-        // 2) Standalone N-Pick-Only Card (if any N-pick items do NOT participate in FR, or user is non-member)
-        let nOnlyHtml = '';
-        if (nOnlyItems.length > 0) {
-          nOnlyHtml = `
-            <div class="cart-group">
-              <div class="cart-group-head ${nHeadCls}">
-                <div class="cart-group-title">
-                  <span class="promo-pill-solid">99元任选3件</span>
-                  <span class="cart-group-msg">${nHeadText}</span>
-                </div>
-                <button class="cart-group-link" onclick="goPage('activity')">${nHeadLink}</button>
-              </div>
-              ${nOnlyItems.map(it => renderRow(it, false)).join('')}
-            </div>
-          `;
-        }
-
-        // 3) Plain Non-Activity Items Card (Completely separated outside the FR box!)
-        let plainHtml = '';
-        if (plainItems.length > 0) {
-          plainHtml = `
-            <div class="cart-group">
-              <div class="cart-group-head normal">
-                <div class="cart-group-title">
-                  <span class="cart-group-msg" style="color:var(--text-secondary);">${frEligible ? '其他商品（不参与满减）' : '其他商品'}</span>
-                </div>
-              </div>
-              ${plainItems.map(it => renderRow(it, false)).join('')}
-            </div>
-          `;
-        }
-
-        body.innerHTML = `<div class="cart-wrap">${frOuterHtml}${nOnlyHtml}${plainHtml}</div>`;
+          </div>
+        `;
       }
 
       const allChecked = state.cart.length > 0 && state.cart.every(i => i.checked);
