@@ -4,7 +4,7 @@
   <link rel="icon" href="data:," />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>隅间 YUJIAN SPA · 小程序端 1.0 原型演示（非生产实现）</title>
+  <title>隅间 YUJIAN SPA</title>
   <style>
     :root {
       --ink: #2a2a2d;
@@ -15776,13 +15776,6 @@
           </header>
 
           <div class="ios-stack">
-            <section class="ios-card" style="padding:12px;background:#faf4ef;border:0.5px solid rgba(181,121,80,0.28)">
-              <div style="font-size:12.5px;font-weight:600;color:#2a2a2d">美团 / 抖音即转即核销规则</div>
-              <div style="font-size:11.5px;color:#534f63;line-height:1.6;margin-top:4px">
-                转入小程序时原平台券码即刻核销，防止到店重复核销。预约取消后权益自动退回本页「待使用」（当前可用 <strong>${waitCount}</strong> 份）；未消费如需退现金，可在本页点击「申请原路退款」。
-              </div>
-            </section>
-
             <div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0">
               ${['all', '待使用', '已预约', '已核销', '已退款'].map((st) => `
                 <button type="button" onclick="state.groupWalletFilter='${st}';render()" style="padding:5px 12px;border-radius:4px;font-size:12px;cursor:pointer;white-space:nowrap;border:1px solid ${filter === st ? '#b57950' : '#e9e8ec'};background:${filter === st ? '#faf1e8' : '#ffffff'};color:${filter === st ? '#b57950' : '#534f63'};font-weight:${filter === st ? '600' : '400'}">${st === 'all' ? '全部' : st}</button>
@@ -16192,11 +16185,11 @@
                 <button type="button" style="border:0;background:transparent;color:#aba7b6;font-size:13px;cursor:pointer" onclick="state.showMeituanSyncSheet=false;render()">关闭</button>
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px">
-                <button type="button" onclick="state.groupSyncTab='phone';render()" style="height:34px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${sTab === 'phone' ? '#b57950' : '#e9e8ec'};background:${sTab === 'phone' ? '#faf1e8' : '#fff'};color:${sTab === 'phone' ? '#b57950' : '#534f63'};font-weight:${sTab === 'phone' ? '600' : '400'}">手机号一键拉取</button>
-                <button type="button" onclick="state.groupSyncTab='manual';render()" style="height:34px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${sTab === 'manual' ? '#b57950' : '#e9e8ec'};background:${sTab === 'manual' ? '#faf1e8' : '#fff'};color:${sTab === 'manual' ? '#b57950' : '#534f63'};font-weight:${sTab === 'manual' ? '600' : '400'}">手动输码转单（兜底）</button>
+                <button type="button" onclick="state.groupSyncTab='phone';render()" style="height:34px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${sTab === 'phone' ? '#b57950' : '#e9e8ec'};background:${sTab === 'phone' ? '#faf1e8' : '#fff'};color:${sTab === 'phone' ? '#b57950' : '#534f63'};font-weight:${sTab === 'phone' ? '600' : '400'}">手机号拉取</button>
+                <button type="button" onclick="state.groupSyncTab='manual';render()" style="height:34px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${sTab === 'manual' ? '#b57950' : '#e9e8ec'};background:${sTab === 'manual' ? '#faf1e8' : '#fff'};color:${sTab === 'manual' ? '#b57950' : '#534f63'};font-weight:${sTab === 'manual' ? '600' : '400'}">输码兑换</button>
               </div>
-              <div style="padding:9px 10px;border-radius:4px;background:#fff8eb;border:0.5px solid #f0d7a7;font-size:11.5px;color:#7a5311;line-height:1.55;margin-bottom:12px">
-                <strong>转单即核销提醒：</strong>确认转入后，原平台券码将立即核销并转为隅间小程序「待使用团购单」；预约取消后退回待使用，未消费如需退现金请在「我的团购单」原路退款，避免到店重复核销。
+              <div style="padding:8px 10px;border-radius:4px;background:#fff8eb;border:0.5px solid #f0d7a7;font-size:11.5px;color:#7a5311;line-height:1.5;margin-bottom:12px">
+                转入后原平台券码即刻核销，未使用可随时在「我的团购单」申请原路退款。
               </div>
               ${sTab === 'phone' ? `
                 <div style="font-size:11.5px;color:#8a8697;margin-bottom:8px">已授权手机号 <strong class="ios-tnum" style="color:#2a2a2d">138****8088</strong> · 查询到 ${unconv.length} 张可转入团购券：</div>
@@ -16266,14 +16259,13 @@
           <div class="modal-mask" style="z-index:250" onclick="if(event.target===this){state.rescheduleOrderIdx=-1;render();}">
             <div class="modal-sheet" style="border-radius:12px 12px 0 0;background:#ffffff;max-height:86vh;overflow-y:auto;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                <strong style="font-size:15.5px;color:#1a1a1a">自助改期（原子锁新释旧）</strong>
+                <strong style="font-size:15.5px;color:#1a1a1a">修改预约时间</strong>
                 <button type="button" style="border:0;background:transparent;color:#aba7b6;font-size:13px;cursor:pointer" onclick="state.rescheduleOrderIdx=-1;render()">关闭</button>
               </div>
               <div style="padding:9px 10px;border-radius:4px;background:#faf4ef;font-size:11.5px;color:#534f63;line-height:1.55;margin-bottom:12px">
                 <div>当前预约：<strong>${ord.storeName}</strong> · ${ord.dateLabel} ${ord.startTime}</div>
-                <div style="color:#8a6a53;margin-top:2px">退改规则：下单后【待业务拍定】分钟免责，开钟前【待业务拍定】小时免费改期，每单上限【待业务拍定】次。</div>
               </div>
-              <div style="font-size:12px;font-weight:600;color:#2a2a2d;margin-bottom:6px">1. 选择新日期（仅展示已批排班可约日）</div>
+              <div style="font-size:12px;font-weight:600;color:#2a2a2d;margin-bottom:6px">选择日期</div>
               <div class="ios-date-rail" style="margin-bottom:12px">
                 ${IOS_NEXT_7_DAYS.slice(0, 5).map((d) => `
                   <button type="button" class="ios-date-chip ios-tnum ${state.rescheduleDayIdx === d.idx ? 'active' : ''}" onclick="state.rescheduleDayIdx=${d.idx};render()">
@@ -16282,13 +16274,13 @@
                   </button>
                 `).join('')}
               </div>
-              <div style="font-size:12px;font-weight:600;color:#2a2a2d;margin-bottom:6px">2. 选择新时段</div>
+              <div style="font-size:12px;font-weight:600;color:#2a2a2d;margin-bottom:6px">选择时段</div>
               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
                 ${slots.map((s) => `
                   <button type="button" class="ios-slot-btn ios-tnum ${state.rescheduleSlot === s ? 'active' : ''}" onclick="state.rescheduleSlot='${s}';render()">${s}</button>
                 `).join('')}
               </div>
-              <div style="font-size:12px;font-weight:600;color:#2a2a2d;margin-bottom:6px">3. 确认芳疗师（平级 ¥0 · 跨职级按规则补/退差）</div>
+              <div style="font-size:12px;font-weight:600;color:#2a2a2d;margin-bottom:6px">选择芳疗师</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
                 ${roster.slice(0, 4).map((t) => `
                   <button type="button" onclick="state.rescheduleTherapistId='${t.id}';render()" style="padding:6px 11px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${state.rescheduleTherapistId === t.id ? '#b57950' : '#e9e8ec'};background:${state.rescheduleTherapistId === t.id ? '#faf1e8' : '#fff'};color:${state.rescheduleTherapistId === t.id ? '#b57950' : '#534f63'}">${t.name} · L1（补差 ¥0）</button>
