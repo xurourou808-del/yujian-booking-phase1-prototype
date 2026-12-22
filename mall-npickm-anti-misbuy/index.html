@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>商城「N选几件」防误买与防客诉交互原型</title>
+  <title>商城「满减 + N元任选」叠加凑单与防误买交互原型</title>
   <style>
     :root {
       --bg-canvas: #eef1f5;
@@ -19,11 +19,15 @@
       --brand-dark: #e03718;
       --brand-soft: #fff2ef;
       --brand-border: #ffd2c9;
+      --fr: #ea580c;
+      --fr-soft: #fff7ed;
+      --fr-border: #fed7aa;
       --amber: #d97706;
       --amber-soft: #fff8eb;
       --amber-border: #fde2b4;
-      --green: #16a34a;
+      --green: #15803d;
       --green-soft: #eefbf3;
+      --green-border: #bbf7d0;
       --dark: #181a1f;
       --radius-sm: 8px;
       --radius-md: 12px;
@@ -59,7 +63,7 @@
       color: inherit;
     }
 
-    /* Top Control Toolbar (Pure functional switcher) */
+    /* Top Functional Switcher */
     .top-bar {
       position: sticky;
       top: 0;
@@ -82,29 +86,6 @@
       flex-wrap: wrap;
     }
 
-    .scheme-switch {
-      display: inline-flex;
-      background: #f1f3f7;
-      padding: 3px;
-      border-radius: 10px;
-      gap: 2px;
-    }
-
-    .scheme-btn {
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      transition: all 0.18s ease;
-    }
-
-    .scheme-btn.active {
-      background: #ffffff;
-      color: var(--brand);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-    }
-
     .surface-switch {
       display: inline-flex;
       background: #f1f3f7;
@@ -114,10 +95,10 @@
     }
 
     .surface-btn {
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 8px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-secondary);
       transition: all 0.15s ease;
     }
@@ -130,16 +111,16 @@
     .quick-nav {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
 
     .quick-pill {
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 500;
       color: var(--text-secondary);
-      background: #f6f7f9;
+      background: #f5f7fa;
       border: 1px solid transparent;
       transition: all 0.15s ease;
     }
@@ -162,7 +143,7 @@
       font-size: 12px;
       color: var(--text-secondary);
       border: 1px solid var(--border);
-      background: #fff;
+      background: #ffffff;
     }
 
     .reset-btn:hover {
@@ -170,14 +151,14 @@
       border-color: #cfd5df;
     }
 
-    /* Stage */
+    /* Main Stage */
     .stage {
       flex: 1;
       min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px 16px 32px;
+      padding: 18px 16px 28px;
     }
 
     .stage.admin-stage {
@@ -185,11 +166,11 @@
       padding: 0;
     }
 
-    /* Mobile Phone Shell */
+    /* Phone Shell */
     .phone-frame {
       width: 390px;
-      height: 820px;
-      max-height: calc(100vh - 96px);
+      height: 824px;
+      max-height: calc(100vh - 92px);
       background: var(--bg-page);
       border-radius: 38px;
       border: 8px solid #1e222a;
@@ -219,6 +200,11 @@
       color: #ffffff;
     }
 
+    .status-bar.fr-dark {
+      background: #7c2d12;
+      color: #ffffff;
+    }
+
     .status-icons {
       display: flex;
       align-items: center;
@@ -239,6 +225,12 @@
 
     .app-header.dark {
       background: linear-gradient(135deg, #252028 0%, #3a1f1e 100%);
+      border-bottom-color: transparent;
+      color: #ffffff;
+    }
+
+    .app-header.fr-dark {
+      background: linear-gradient(135deg, #7c2d12 0%, #c2410c 100%);
       border-bottom-color: transparent;
       color: #ffffff;
     }
@@ -274,22 +266,104 @@
       color: inherit;
     }
 
-    .icon-btn:active {
-      background: rgba(0, 0, 0, 0.06);
-    }
-
     .header-link {
       font-size: 12px;
       font-weight: 500;
       padding: 4px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      color: inherit;
-    }
-
-    .app-header:not(.dark) .header-link {
       background: var(--surface-muted);
       color: var(--text-secondary);
+    }
+
+    .app-header.dark .header-link,
+    .app-header.fr-dark .header-link {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    /* Sticky Layer-1 Full-Reduction Bar (Inside Cart) */
+    .cart-top-fr-bar {
+      background: linear-gradient(90deg, #fff7ed 0%, #ffedd5 100%);
+      border-bottom: 1px solid var(--fr-border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 12;
+    }
+
+    .cart-top-fr-bar.achieved {
+      background: linear-gradient(90deg, #eefbf3 0%, #dcfce7 100%);
+      border-bottom-color: var(--green-border);
+    }
+
+    .fr-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .fr-pill {
+      background: var(--fr);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .cart-top-fr-bar.achieved .fr-pill {
+      background: var(--green);
+    }
+
+    .fr-bar-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #9a3412;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cart-top-fr-bar.achieved .fr-bar-text {
+      color: #166534;
+    }
+
+    .fr-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .fr-go-btn {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fr);
+      white-space: nowrap;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .cart-top-fr-bar.achieved .fr-go-btn {
+      color: var(--green);
+    }
+
+    .fr-more-btn {
+      font-size: 11px;
+      font-weight: 600;
+      color: #9a3412;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid #fdba74;
+      background: #ffffff;
+      white-space: nowrap;
     }
 
     /* Scroll Body */
@@ -306,12 +380,15 @@
       display: none;
     }
 
-    /* Activity Page */
+    /* Hero Banners */
     .act-hero {
       background: linear-gradient(145deg, #252028 0%, #521d1a 55%, #b92c16 100%);
       color: #ffffff;
-      padding: 14px 16px 20px;
-      position: relative;
+      padding: 14px 16px 18px;
+    }
+
+    .act-hero.fr-hero {
+      background: linear-gradient(145deg, #7c2d12 0%, #c2410c 60%, #ea580c 100%);
     }
 
     .act-hero-row {
@@ -324,7 +401,6 @@
     .act-badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
       padding: 2px 8px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.16);
@@ -334,27 +410,57 @@
     }
 
     .act-title {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
-      letter-spacing: 0.3px;
       line-height: 1.2;
     }
 
     .act-sub {
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.86);
+      color: rgba(255, 255, 255, 0.88);
       margin-top: 5px;
     }
 
     .act-rule-chip {
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.24);
       border: 1px solid rgba(255, 255, 255, 0.24);
-      color: #fff;
+      color: #ffffff;
       font-size: 11px;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    /* Tier Ladder inside Full-Reduction Page */
+    .tier-ladder {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .tier-step {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .tier-step.hit {
+      background: #ffffff;
+      color: #c2410c;
+      border-color: #ffffff;
+      font-weight: 700;
+    }
+
+    .tier-step .tier-status {
+      font-size: 10px;
+      margin-top: 2px;
+      opacity: 0.85;
     }
 
     .cat-bar {
@@ -368,7 +474,7 @@
     }
 
     .cat-pill {
-      padding: 6px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 500;
@@ -384,25 +490,12 @@
       font-weight: 600;
     }
 
-    .stock-banner {
-      margin: 10px 14px 0;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      font-size: 12px;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    /* Goods Grid */
     .goods-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      padding: 10px 14px 96px;
+      padding: 10px 14px 24px;
     }
 
     .goods-card {
@@ -414,10 +507,6 @@
       flex-direction: column;
       position: relative;
       min-width: 0;
-    }
-
-    .goods-card.disabled-card {
-      opacity: 0.58;
     }
 
     .goods-thumb {
@@ -436,7 +525,7 @@
       top: 8px;
       padding: 2px 6px;
       border-radius: 5px;
-      background: rgba(24, 26, 31, 0.78);
+      background: rgba(24, 26, 31, 0.76);
       color: #ffffff;
       font-size: 10px;
       font-weight: 600;
@@ -451,7 +540,7 @@
       padding: 0 6px;
       border-radius: 999px;
       background: var(--brand);
-      color: #fff;
+      color: #ffffff;
       font-size: 11px;
       font-weight: 700;
       display: flex;
@@ -479,18 +568,29 @@
       cursor: pointer;
     }
 
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
     .goods-promo-tag {
       display: inline-flex;
       align-items: center;
-      width: fit-content;
-      margin-top: 6px;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 4px;
       background: var(--brand-soft);
       border: 1px solid var(--brand-border);
       color: var(--brand);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
+    }
+
+    .goods-promo-tag.fr {
+      background: var(--fr-soft);
+      border-color: var(--fr-border);
+      color: var(--fr);
     }
 
     .goods-price-row {
@@ -539,26 +639,25 @@
       flex-shrink: 0;
     }
 
-    .add-circle-btn:disabled {
-      background: #cbd2dc;
-      cursor: not-allowed;
+    .add-circle-btn.fr {
+      background: var(--fr);
     }
 
-    /* Fixed Bottom Bar in Phone */
+    /* Footer Bar */
     .phone-footer {
       background: #ffffff;
       border-top: 1px solid var(--border);
-      padding: 10px 14px 18px;
+      padding: 10px 14px 16px;
       flex-shrink: 0;
       z-index: 14;
     }
 
     .act-progress-wrap {
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .act-progress-text {
@@ -575,12 +674,19 @@
       color: var(--brand);
     }
 
+    .act-progress-sub {
+      font-size: 11px;
+      color: var(--fr);
+      margin-bottom: 7px;
+      font-weight: 500;
+    }
+
     .progress-track {
       height: 5px;
       background: #eceff4;
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
 
     .progress-fill {
@@ -588,6 +694,10 @@
       background: var(--brand);
       border-radius: 999px;
       transition: width 0.25s ease;
+    }
+
+    .progress-fill.fr {
+      background: var(--fr);
     }
 
     .progress-fill.done {
@@ -624,7 +734,7 @@
       padding: 0 4px;
       border-radius: 999px;
       background: var(--brand);
-      color: #fff;
+      color: #ffffff;
       font-size: 10px;
       font-weight: 700;
       display: flex;
@@ -650,6 +760,11 @@
       color: var(--text-muted);
     }
 
+    .footer-saved.has-save {
+      color: var(--brand);
+      font-weight: 600;
+    }
+
     .cta-btn {
       height: 40px;
       padding: 0 18px;
@@ -662,11 +777,10 @@
       align-items: center;
       justify-content: center;
       white-space: nowrap;
-      transition: opacity 0.15s ease;
     }
 
-    .cta-btn:active {
-      opacity: 0.88;
+    .cta-btn.fr {
+      background: var(--fr);
     }
 
     .cta-btn.disabled, .cta-btn:disabled {
@@ -686,219 +800,9 @@
       border: 1px solid var(--border);
     }
 
-    /* Detail Page */
-    .detail-source-bar {
-      background: #ffffff;
-      padding: 8px 14px;
-      border-bottom: 1px solid var(--border-light);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .mini-seg {
-      display: inline-flex;
-      background: #f1f3f7;
-      padding: 2px;
-      border-radius: 8px;
-    }
-
-    .mini-seg button {
-      padding: 4px 9px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    .mini-seg button.active {
-      background: #ffffff;
-      color: var(--text-primary);
-      font-weight: 600;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    }
-
-    .detail-gallery {
-      width: 100%;
-      height: 256px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .detail-card {
-      background: #ffffff;
-      padding: 14px 16px;
-      margin-bottom: 10px;
-    }
-
-    .detail-price-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .detail-orig-price {
-      display: flex;
-      align-items: baseline;
-      gap: 4px;
-    }
-
-    .detail-orig-price .num {
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--text-primary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .detail-orig-price .unit-tag {
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      background: var(--surface-muted);
-      padding: 2px 6px;
-      border-radius: 4px;
-      margin-left: 4px;
-    }
-
-    .detail-sales {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .promo-strip {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--brand-soft);
-      border: 1px solid var(--brand-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-    }
-
-    .promo-strip-left {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .promo-strip-badges {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .promo-pill-solid {
-      background: var(--brand);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 4px;
-    }
-
-    .promo-pill-soft {
-      background: #ffffff;
-      color: var(--brand);
-      border: 1px solid var(--brand-border);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-
-    .promo-strip-desc {
-      font-size: 12px;
-      color: #8a2c1c;
-    }
-
-    .promo-strip-go {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--brand);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .detail-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-top: 12px;
-      line-height: 1.4;
-    }
-
-    .detail-subtitle {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      margin-top: 4px;
-    }
-
-    .detail-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border-light);
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .detail-row:last-child {
-      border-bottom: none;
-    }
-
-    .detail-row-label {
-      color: var(--text-muted);
-      width: 48px;
-      flex-shrink: 0;
-    }
-
-    .detail-row-val {
-      flex: 1;
-      color: var(--text-primary);
-      font-weight: 500;
-    }
-
-    .detail-footer-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .mini-icon-action {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      color: var(--text-secondary);
-      min-width: 40px;
-      position: relative;
-      gap: 2px;
-    }
-
-    .detail-cta-group {
-      flex: 1;
-      display: flex;
-      gap: 8px;
-    }
-
-    .detail-cta-group .cta-btn {
-      flex: 1;
-      padding: 0 10px;
-      font-size: 13.5px;
-    }
-
-    /* Cart Page */
+    /* Cart Layout */
     .cart-wrap {
-      padding: 12px 12px 96px;
+      padding: 12px 12px 24px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -912,9 +816,9 @@
     }
 
     .cart-group-head {
-      padding: 11px 12px;
-      background: #fff9f7;
-      border-bottom: 1px solid #ffe4dd;
+      padding: 10px 12px;
+      background: #fff6f4;
+      border-bottom: 1px solid #ffe0da;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -928,23 +832,46 @@
 
     .cart-group-head.ok {
       background: var(--green-soft);
-      border-bottom-color: #c7f0d7;
+      border-bottom-color: var(--green-border);
     }
 
     .cart-group-title {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       flex: 1;
       min-width: 0;
+    }
+
+    .promo-pill-solid {
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .cart-group-head.ok .promo-pill-solid {
+      background: var(--green);
     }
 
     .cart-group-msg {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      color: #8a2c1c;
+    }
+
+    .cart-group-head.ok .cart-group-msg {
+      color: #166534;
+    }
+
+    .cart-group-head.normal .cart-group-msg {
+      color: var(--text-secondary);
     }
 
     .cart-group-link {
@@ -952,6 +879,11 @@
       font-weight: 700;
       color: var(--brand);
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cart-group-head.ok .cart-group-link {
+      color: var(--green);
     }
 
     .cart-item {
@@ -975,7 +907,6 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: all 0.15s ease;
     }
 
     .checkbox.checked {
@@ -1006,11 +937,19 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .cart-sku-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
     }
 
     .cart-sku {
       display: inline-block;
-      margin-top: 4px;
       padding: 2px 7px;
       border-radius: 4px;
       background: var(--surface-muted);
@@ -1066,9 +1005,223 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Product Detail Page */
+    .detail-source-bar {
+      background: #ffffff;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .mini-seg {
+      display: inline-flex;
+      background: #f1f3f7;
+      padding: 2px;
+      border-radius: 8px;
+    }
+
+    .mini-seg button {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .mini-seg button.active {
+      background: #ffffff;
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .detail-gallery {
+      width: 100%;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-card {
+      background: #ffffff;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .detail-price-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .detail-orig-price {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .detail-orig-price .num {
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-orig-price .unit-tag {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--surface-muted);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 4px;
+    }
+
+    .detail-sales {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Dual Promotion Box on Product Detail */
+    .dual-promo-box {
+      margin-top: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .dual-promo-row {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .dual-promo-row:last-child {
+      border-bottom: none;
+    }
+
+    .dual-promo-row.n-pick {
+      background: #fff7f5;
+    }
+
+    .dual-promo-row.fr-row {
+      background: #fffaf3;
+    }
+
+    .dual-promo-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dual-promo-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .dual-promo-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 400;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .dual-promo-go {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .dual-promo-row.fr-row .dual-promo-go {
+      color: var(--fr);
+    }
+
+    .detail-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+
+    .detail-subtitle {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-row-label {
+      color: var(--text-muted);
+      width: 48px;
+      flex-shrink: 0;
+    }
+
+    .detail-row-val {
+      flex: 1;
+      font-weight: 500;
+    }
+
+    .detail-footer-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-icon-action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--text-secondary);
+      min-width: 40px;
+      position: relative;
+      gap: 2px;
+    }
+
+    .detail-cta-group {
+      flex: 1;
+      display: flex;
+      gap: 8px;
+    }
+
+    .detail-cta-group .cta-btn {
+      flex: 1;
+      padding: 0 10px;
+      font-size: 13.5px;
+    }
+
     /* Checkout Page */
     .checkout-wrap {
-      padding: 12px 12px 96px;
+      padding: 12px 12px 24px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1081,35 +1234,37 @@
       box-shadow: var(--shadow-card);
     }
 
-    .addr-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .addr-sub {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-    }
-
-    .orig-warn-bar {
-      background: var(--amber-soft);
-      border: 1px solid var(--amber-border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      margin-bottom: 12px;
+    .nudge-banner {
+      background: var(--fr-soft);
+      border: 1px solid var(--fr-border);
+      border-radius: 10px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
+      font-size: 12.5px;
+      color: #9a3412;
+      font-weight: 600;
+    }
+
+    .nudge-banner.warn {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
       color: #92400e;
     }
 
-    .orig-warn-link {
-      font-weight: 700;
+    .nudge-banner.ok {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: #166534;
+    }
+
+    .nudge-link {
       color: var(--brand);
+      font-weight: 700;
       white-space: nowrap;
+      font-size: 12px;
     }
 
     .checkout-row {
@@ -1137,6 +1292,11 @@
       font-weight: 600;
     }
 
+    .sum-line.discount-fr {
+      color: var(--fr);
+      font-weight: 600;
+    }
+
     .sum-line.total {
       margin-top: 6px;
       padding-top: 10px;
@@ -1146,48 +1306,7 @@
       font-weight: 700;
     }
 
-    /* Order Detail & After-sale */
-    .order-status-hero {
-      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-      color: #ffffff;
-      padding: 18px 16px;
-    }
-
-    .order-status-hero h2 {
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .order-status-hero p {
-      font-size: 12.5px;
-      opacity: 0.9;
-      margin-top: 4px;
-    }
-
-    .refund-btn {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      background: #ffffff;
-    }
-
-    .refund-btn:hover {
-      border-color: var(--brand);
-      color: var(--brand);
-    }
-
-    .refunded-tag {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      background: var(--surface-muted);
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-
-    /* Overlays inside Phone */
+    /* Sheets & Dialogs */
     .phone-mask {
       position: absolute;
       inset: 0;
@@ -1218,7 +1337,7 @@
     }
 
     @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0.8; }
+      from { transform: translateY(24px); opacity: 0.85; }
       to { transform: translateY(0); opacity: 1; }
     }
 
@@ -1290,6 +1409,19 @@
       justify-content: space-between;
     }
 
+    .fr-sheet-card {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--fr-border);
+      background: var(--fr-soft);
+      margin-top: 10px;
+    }
+
+    .fr-sheet-card.hit {
+      border-color: var(--green-border);
+      background: var(--green-soft);
+    }
+
     .dialog-card {
       width: 100%;
       max-width: 316px;
@@ -1323,7 +1455,6 @@
     .dialog-title {
       font-size: 16px;
       font-weight: 700;
-      color: var(--text-primary);
       margin-bottom: 8px;
     }
 
@@ -1361,11 +1492,6 @@
       font-weight: 500;
     }
 
-    .dialog-weak-btn:hover {
-      color: var(--text-secondary);
-    }
-
-    /* Phone Toast */
     .phone-toast {
       position: absolute;
       left: 50%;
@@ -1377,7 +1503,7 @@
       padding: 10px 16px;
       border-radius: 10px;
       font-size: 12.5px;
-      max-width: 82%;
+      max-width: 84%;
       text-align: center;
       pointer-events: none;
       opacity: 0;
@@ -1418,9 +1544,6 @@
       border-radius: 8px;
       font-size: 13px;
       margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
     .admin-nav-item.active {
@@ -1432,7 +1555,7 @@
     .admin-main {
       flex: 1;
       padding: 24px 32px 48px;
-      max-width: 980px;
+      max-width: 960px;
     }
 
     .admin-page-title {
@@ -1459,8 +1582,8 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: 160px 1fr;
-      row-gap: 16px;
+      grid-template-columns: 168px 1fr;
+      row-gap: 18px;
       column-gap: 16px;
       align-items: start;
     }
@@ -1468,71 +1591,15 @@
     .form-label {
       font-size: 13.5px;
       color: var(--text-secondary);
-      padding-top: 6px;
-      text-align: right;
-    }
-
-    .form-input {
-      width: 100%;
-      max-width: 420px;
-      height: 36px;
-      border: 1px solid #d5dbe4;
-      border-radius: 8px;
-      padding: 0 12px;
-      font-size: 13.5px;
-      color: var(--text-primary);
-      background: #ffffff;
-    }
-
-    .form-static {
-      padding-top: 6px;
-      font-size: 13.5px;
-      font-weight: 500;
-    }
-
-    .switch-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
       padding-top: 4px;
-    }
-
-    .toggle {
-      width: 44px;
-      height: 24px;
-      border-radius: 999px;
-      background: #cfd6e1;
-      position: relative;
-      transition: background 0.18s ease;
-      flex-shrink: 0;
-    }
-
-    .toggle.on {
-      background: var(--brand);
-    }
-
-    .toggle::after {
-      content: "";
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #ffffff;
-      top: 3px;
-      left: 3px;
-      transition: transform 0.18s ease;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-    }
-
-    .toggle.on::after {
-      transform: translateX(20px);
+      text-align: right;
     }
 
     .radio-stack {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding-top: 4px;
+      gap: 9px;
+      padding-top: 2px;
     }
 
     .radio-opt {
@@ -1575,8 +1642,8 @@
     .admin-footer-actions {
       display: flex;
       gap: 10px;
-      padding-left: 176px;
-      margin-top: 6px;
+      padding-left: 184px;
+      margin-top: 12px;
     }
 
     .admin-toast {
@@ -1609,7 +1676,7 @@
       margin-top: 14px;
     }
 
-    /* Responsive mobile */
+    /* Responsive Mobile */
     @media (max-width: 720px) {
       html, body {
         width: 100%;
@@ -1639,10 +1706,10 @@
       .top-bar-right::-webkit-scrollbar {
         display: none;
       }
-      .scheme-switch, .surface-switch, .quick-nav {
+      .surface-switch, .quick-nav {
         flex-shrink: 0;
       }
-      .scheme-btn, .surface-btn, .quick-pill, .reset-btn {
+      .surface-btn, .quick-pill, .reset-btn {
         white-space: nowrap;
         flex-shrink: 0;
         padding: 5px 10px;
@@ -1695,32 +1762,27 @@
 <body>
   <header class="top-bar">
     <div class="top-bar-left">
-      <div class="scheme-switch" role="tablist" aria-label="方案切换">
-        <button class="scheme-btn active" id="btnSchemeA" onclick="setScheme('A')">方案 A · 柔性刹车</button>
-        <button class="scheme-btn" id="btnSchemeB" onclick="setScheme('B')">方案 B · 刚性拦截</button>
-      </div>
       <div class="surface-switch" role="tablist" aria-label="端切换">
         <button class="surface-btn active" id="btnSurfaceMobile" onclick="setSurface('mobile')">移动端商城</button>
-        <button class="surface-btn" id="btnSurfaceAdmin" onclick="setSurface('admin')">运营后台配置</button>
+        <button class="surface-btn" id="btnSurfaceAdmin" onclick="setSurface('admin')">叠加口径配置</button>
       </div>
     </div>
     <div class="top-bar-right" id="mobileQuickNav">
       <div class="quick-nav">
-        <button class="quick-pill" data-page="activity" onclick="goPage('activity')">活动页</button>
-        <button class="quick-pill" data-page="detail" onclick="openDetail('p3', 'search')">商详(直进)</button>
-        <button class="quick-pill" data-page="cart" onclick="goPage('cart')">购物车</button>
+        <button class="quick-pill" data-page="cart" onclick="goPage('cart')">购物车(双层凑单)</button>
+        <button class="quick-pill" data-page="activity" onclick="goPage('activity')">N元任选页</button>
+        <button class="quick-pill" data-page="fullReduction" onclick="goPage('fullReduction')">满减凑单页</button>
+        <button class="quick-pill" data-page="detail" onclick="openDetail('p3', 'search')">商详(双促销)</button>
         <button class="quick-pill" data-page="checkout" onclick="jumpCheckoutPreview()">确认订单</button>
-        <button class="quick-pill" data-page="orderDetail" onclick="jumpOrderPreview()">售后退款</button>
       </div>
       <button class="reset-btn" onclick="resetDemo()">重置数据</button>
     </div>
   </header>
 
   <main class="stage" id="mainStage">
-    <!-- Mobile View -->
     <div class="phone-frame" id="mobileView">
       <div class="status-bar" id="statusBar">
-        <span>14:02</span>
+        <span>14:52</span>
         <div class="status-icons">
           <span>5G</span>
           <svg width="16" height="10" viewBox="0 0 18 11" fill="none"><rect x="0.7" y="0.7" width="14.6" height="9.6" rx="2.3" stroke="currentColor" stroke-width="1.4"/><rect x="2.5" y="2.5" width="10" height="6" rx="1" fill="currentColor"/><rect x="16.2" y="3.2" width="1.5" height="4.6" rx="0.75" fill="currentColor"/></svg>
@@ -1728,15 +1790,14 @@
       </div>
 
       <div class="app-header" id="appHeader"></div>
+      <div id="cartTopBarSlot"></div>
       <div class="phone-body" id="phoneBody"></div>
       <div class="phone-footer" id="phoneFooter"></div>
 
-      <!-- Bottom Sheet Mask -->
       <div class="phone-mask" id="sheetMask" onclick="if(event.target===this) closeSheet()">
         <div class="sheet" id="sheetContent"></div>
       </div>
 
-      <!-- Center Dialog Mask -->
       <div class="phone-mask center" id="dialogMask" onclick="if(event.target===this) closeDialog()">
         <div class="dialog-card" id="dialogContent"></div>
       </div>
@@ -1744,19 +1805,41 @@
       <div class="phone-toast" id="phoneToast"></div>
     </div>
 
-    <!-- Admin View -->
     <div class="admin-shell" id="adminView" style="display:none;"></div>
   </main>
 
   <div class="admin-toast" id="adminToast"></div>
 
   <script>
-    const ACTIVITY = {
-      id: 'ACT_99_3',
+    const NPICK = {
+      id: 'ACT_NPICK_99_3',
       name: '99元任选3件',
       minQty: 3,
       bundlePrice: 99,
       unitAvg: 33
+    };
+
+    const FULL_REDUCTION_GLOBAL = {
+      id: 'ACT_FR_GLOBAL',
+      name: '全场阶梯满减',
+      shortTag: '满200减30',
+      desc: '满200减30 / 满300减60 / 满500减120',
+      tiers: [
+        { min: 200, off: 30 },
+        { min: 300, off: 60 },
+        { min: 500, off: 120 }
+      ]
+    };
+
+    const FULL_REDUCTION_NUTRITION = {
+      id: 'ACT_FR_NUTRITION',
+      name: '营养补给专场满减',
+      shortTag: '营养满150减20',
+      desc: '营养补给专场满150减20',
+      category: '营养补给',
+      tiers: [
+        { min: 150, off: 20 }
+      ]
     };
 
     const PRODUCTS = [
@@ -1767,7 +1850,8 @@
         category: '营养补给',
         price: 49,
         sales: '月销 2.4万+',
-        inActivity: true,
+        inNPick: true,
+        inGlobalFR: true,
         skus: ['黑巧榛果味', '海盐芝士味', '抹茶拿铁味'],
         bg: '#fff4ec',
         accent: '#c2591a',
@@ -1780,7 +1864,8 @@
         category: '运动装备',
         price: 45,
         sales: '月销 1.8万+',
-        inActivity: true,
+        inNPick: true,
+        inGlobalFR: true,
         skus: ['曜石黑 M', '纯白色 M', '雾霾蓝 L'],
         bg: '#eff4ff',
         accent: '#2c54a8',
@@ -1793,7 +1878,8 @@
         category: '营养补给',
         price: 59,
         sales: '月销 3.1万+',
-        inActivity: true,
+        inNPick: true,
+        inGlobalFR: true,
         skus: ['香草冰淇淋', '可可摩卡', '草莓牛奶'],
         bg: '#fdf2f6',
         accent: '#b8326a',
@@ -1806,7 +1892,8 @@
         category: '运动装备',
         price: 65,
         sales: '月销 9600+',
-        inActivity: true,
+        inNPick: true,
+        inGlobalFR: true,
         skus: ['云雾白 500ml', '暗夜黑 500ml'],
         bg: '#eef9f4',
         accent: '#1d7a55',
@@ -1819,7 +1906,8 @@
         category: '运动装备',
         price: 39,
         sales: '月销 1.2万+',
-        inActivity: true,
+        inNPick: true,
+        inGlobalFR: true,
         skus: ['冰川灰 均码', '静谧黑 均码'],
         bg: '#f2f4f8',
         accent: '#475569',
@@ -1832,7 +1920,8 @@
         category: '营养补给',
         price: 42,
         sales: '月销 1.5万+',
-        inActivity: true,
+        inNPick: true,
+        inGlobalFR: true,
         skus: ['西柚青柠', '白桃乌龙'],
         bg: '#fef9e7',
         accent: '#b47409',
@@ -1842,14 +1931,43 @@
         id: 'p99',
         name: '加厚防滑 TPE 瑜伽垫 8mm',
         subtitle: '双面波纹防滑 · 赠送绑带网袋',
-        category: '常规商品',
+        category: '运动装备',
         price: 129,
         sales: '月销 6200+',
-        inActivity: false,
+        inNPick: false,
+        inGlobalFR: true,
         skus: ['暮山紫 183×61cm', '深海灰 183×61cm'],
         bg: '#f3effa',
         accent: '#6d3fb5',
         icon: 'mat'
+      },
+      {
+        id: 'p98',
+        name: '燃脂无绳计数专业跳绳',
+        subtitle: '双轴承顺滑不卡顿 · 高清计数屏',
+        category: '运动装备',
+        price: 79,
+        sales: '月销 8400+',
+        inNPick: false,
+        inGlobalFR: true,
+        skus: ['曜石黑', '奶油杏'],
+        bg: '#ecfeff',
+        accent: '#0e7490',
+        icon: 'rope'
+      },
+      {
+        id: 'p97',
+        name: '高纯度乳清蛋白粉 2磅罐装',
+        subtitle: '每勺24g蛋白 · 练后快速吸收',
+        category: '营养补给',
+        price: 168,
+        sales: '月销 5100+',
+        inNPick: false,
+        inGlobalFR: true,
+        skus: ['醇香可可 2磅', '香草拿铁 2磅'],
+        bg: '#fef2f2',
+        accent: '#be123c',
+        icon: 'tub'
       }
     ];
 
@@ -1866,29 +1984,29 @@
         bottle: `<rect x="30" y="15" width="20" height="7" rx="2" fill="${c}"/><path d="M27 24h26l-3 38a4 4 0 0 1-4 3.5H34a4 4 0 0 1-4-3.5L27 24z" fill="${c}" opacity="0.85"/><line x1="32" y1="36" x2="42" y2="36" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="32" y1="43" x2="39" y2="43" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
         sleeve: `<path d="M24 22l12-4 18 36-11 6-19-38z" fill="${c}" opacity="0.88"/><path d="M38 19l11-3 12 31-9 5-14-33z" fill="${c}" opacity="0.35"/>`,
         drink: `<rect x="24" y="24" width="14" height="36" rx="4" fill="${c}"/><rect x="42" y="20" width="14" height="40" rx="4" fill="${c}" opacity="0.65"/><rect x="27" y="18" width="8" height="5" rx="1.5" fill="${c}"/><rect x="45" y="14" width="8" height="5" rx="1.5" fill="${c}" opacity="0.65"/>`,
-        mat: `<rect x="16" y="30" width="48" height="20" rx="10" fill="${c}" opacity="0.85"/><circle cx="26" cy="40" r="6" fill="#fff" opacity="0.85"/><circle cx="26" cy="40" r="2.5" fill="${c}"/>`
+        mat: `<rect x="16" y="30" width="48" height="20" rx="10" fill="${c}" opacity="0.85"/><circle cx="26" cy="40" r="6" fill="#fff" opacity="0.85"/><circle cx="26" cy="40" r="2.5" fill="${c}"/>`,
+        rope: `<rect x="22" y="24" width="10" height="28" rx="4" fill="${c}"/><rect x="48" y="24" width="10" height="28" rx="4" fill="${c}"/><path d="M27 52c0 12 26 12 26 0" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+        tub: `<rect x="24" y="16" width="32" height="8" rx="3" fill="${c}"/><rect x="21" y="25" width="38" height="39" rx="6" fill="${c}" opacity="0.88"/><rect x="27" y="36" width="26" height="14" rx="3" fill="#fff" opacity="0.9"/>`
       };
       return `<svg width="${size}" height="${size}" viewBox="0 0 80 80" fill="none">${shapes[p.icon] || shapes.pack}</svg>`;
     }
 
     const state = {
-      scheme: 'A', // 'A' = 柔性刹车, 'B' = 刚性拦截
       surface: 'mobile', // 'mobile' | 'admin'
-      page: 'activity', // 'activity' | 'detail' | 'cart' | 'checkout' | 'orderDetail'
+      page: 'cart', // 'cart' | 'activity' | 'fullReduction' | 'detail' | 'checkout'
       category: '全部',
+      frPageActivityId: FULL_REDUCTION_GLOBAL.id,
       detailProductId: 'p3',
-      detailSource: 'search', // 'search' | 'activity'
+      detailSource: 'search', // 'search' | 'activity' | 'fullReduction'
       config: {
-        blockUnderMin: false,
-        extraRule: 'original', // 'original' | 'avg' | 'multiple'
-        refundRule: 'strict', // 'strict' | 'loose'
-        lowStockMode: false
+        frBaseMode: 'afterN', // 'afterN' (折后价入满减) | 'orig' (原价入满减)
+        multiFrMode: false,   // false (单全场阶梯满减) | true (并行命中2个满减)
+        nPickUnderMode: 'confirm' // 'confirm' (二次确认弹窗) | 'block' (刚性阻断)
       },
       cart: [],
       checkoutItems: [],
       checkoutFrom: 'cart',
       checkoutOrigConfirmed: false,
-      lastOrder: null,
       sheetState: null
     };
 
@@ -1907,30 +2025,14 @@
     function resetDemo() {
       state.cart = createInitialCart();
       state.checkoutItems = [];
-      state.lastOrder = null;
-      state.config.lowStockMode = false;
-      state.config.extraRule = 'original';
-      state.config.refundRule = 'strict';
       state.category = '全部';
+      state.frPageActivityId = FULL_REDUCTION_GLOBAL.id;
+      state.config = { frBaseMode: 'afterN', multiFrMode: false, nPickUnderMode: 'confirm' };
       closeSheet();
       closeDialog();
       render();
-      if (state.surface === 'admin') {
-        showAdminToast('已恢复默认配置与演示数据');
-      } else {
-        showToast('已重置演示商品与购物车数据');
-      }
-    }
-
-    function setScheme(s) {
-      state.scheme = s;
-      state.config.blockUnderMin = (s === 'B');
-      closeSheet();
-      closeDialog();
-      render();
-      if (state.surface === 'mobile') {
-        showToast(s === 'A' ? '已切换至方案 A：柔性刹车' : '已切换至方案 B：刚性拦截');
-      }
+      if (state.surface === 'admin') showAdminToast('已恢复默认叠加配置与购物车数据');
+      else showToast('已重置购物车与演示配置');
     }
 
     function setSurface(sf) {
@@ -1940,9 +2042,15 @@
       render();
     }
 
-    function goPage(p) {
+    function goPage(p, frId) {
       state.surface = 'mobile';
       state.page = p;
+      if (p === 'fullReduction') {
+        state.frPageActivityId = frId || FULL_REDUCTION_GLOBAL.id;
+        state.category = '全部';
+      } else if (p === 'activity') {
+        state.category = '全部';
+      }
       closeSheet();
       closeDialog();
       render();
@@ -1965,128 +2073,141 @@
 
     function jumpCheckoutPreview() {
       const checked = state.cart.filter(i => i.checked);
-      if (!checked.length) {
-        state.cart = createInitialCart();
-      }
+      if (!checked.length) state.cart = createInitialCart();
       const items = state.cart.filter(i => i.checked).map(i => ({ ...i }));
-      const pricing = calcPricing(items);
-      if (state.config.blockUnderMin && pricing.actQty > 0 && !pricing.satisfiesMin) {
+      const p = calcPricing(items);
+      if (p.nQty > 0 && p.nQty < NPICK.minQty && state.config.nPickUnderMode === 'block') {
         goPage('cart');
-        setTimeout(() => handleCartCheckout(), 120);
+        setTimeout(() => handleCartCheckout(), 100);
         return;
       }
       state.checkoutItems = items;
       state.checkoutFrom = 'cart';
-      state.checkoutOrigConfirmed = pricing.actQty > 0 && !pricing.satisfiesMin;
+      state.checkoutOrigConfirmed = p.nQty > 0 && p.nQty < NPICK.minQty;
       goPage('checkout');
     }
 
-    function jumpOrderPreview() {
-      if (!state.lastOrder) {
-        const sample = [
-          { key: 'p1__黑巧榛果味', productId: 'p1', sku: '黑巧榛果味', qty: 1 },
-          { key: 'p2__曜石黑 M', productId: 'p2', sku: '曜石黑 M', qty: 1 },
-          { key: 'p3__香草冰淇淋', productId: 'p3', sku: '香草冰淇淋', qty: 1 }
-        ];
-        const p = calcPricing(sample);
-        state.lastOrder = {
-          orderNo: 'MK2026122200891',
-          createdAt: '2026-12-22 14:01:20',
-          paidAmount: p.finalTotal,
-          savedAmount: p.saved,
-          activityApplied: p.activityApplied,
-          items: sample.map((it, idx) => ({
-            ...it,
-            lineId: 'L' + (idx + 1),
-            inActivity: true,
-            unitPaid: 33,
-            refunded: false
-          }))
-        };
+    function evalTiers(amount, tiers) {
+      let current = null;
+      let next = null;
+      for (const t of tiers) {
+        if (amount >= t.min) current = t;
+        else if (!next) next = t;
       }
-      goPage('orderDetail');
+      const off = current ? current.off : 0;
+      const need = next ? Math.max(0, next.min - amount) : 0;
+      const nextOff = next ? next.off : 0;
+      let text = '';
+      if (!current && next) {
+        text = amount > 0
+          ? `已购 ¥${amount}，再凑 ¥${need} 减 ¥${nextOff}`
+          : `满 ¥${next.min} 减 ¥${nextOff}`;
+      } else if (current && next) {
+        text = `已减 ¥${off}，再凑 ¥${need} 可减 ¥${nextOff}`;
+      } else if (current) {
+        text = `已享最高优惠，立减 ¥${off}`;
+      }
+      return { amount, current, next, off, need, nextOff, text, isHit: Boolean(current) };
     }
 
-    // Pricing engine for N选几件
+    // Unified Stacked Pricing Engine (Backend Simulation)
     function calcPricing(items) {
-      const actItems = [];
-      const normalItems = [];
+      const nItems = [];
+      const otherItems = [];
       items.forEach(item => {
         const prod = getProduct(item.productId);
-        if (prod.inActivity) {
-          actItems.push({ ...item, product: prod });
-        } else {
-          normalItems.push({ ...item, product: prod });
-        }
+        if (prod.inNPick) nItems.push({ ...item, product: prod });
+        else otherItems.push({ ...item, product: prod });
       });
 
-      const actQty = actItems.reduce((s, i) => s + i.qty, 0);
-      const actOrigTotal = actItems.reduce((s, i) => s + i.qty * i.product.price, 0);
-      const normalTotal = normalItems.reduce((s, i) => s + i.qty * i.product.price, 0);
+      // Step 1: N元任选
+      const nQty = nItems.reduce((s, i) => s + i.qty, 0);
+      const nOrigTotal = nItems.reduce((s, i) => s + i.qty * i.product.price, 0);
+      let nFinal = nOrigTotal;
+      let nApplied = false;
+      const groups = Math.floor(nQty / NPICK.minQty);
+      const remainder = nQty % NPICK.minQty;
 
-      let actFinal = actOrigTotal;
-      let activityApplied = false;
-      const groups = Math.floor(actQty / ACTIVITY.minQty);
-      const remainder = actQty % ACTIVITY.minQty;
+      if (nQty >= NPICK.minQty) {
+        nApplied = true;
+        const unitPrices = [];
+        nItems.forEach(i => {
+          for (let k = 0; k < i.qty; k++) unitPrices.push(i.product.price);
+        });
+        unitPrices.sort((a, b) => b - a);
+        const extraSum = unitPrices.slice(groups * NPICK.minQty).reduce((a, b) => a + b, 0);
+        nFinal = groups * NPICK.bundlePrice + extraSum;
+      }
+      const nSaved = Math.max(0, nOrigTotal - nFinal);
 
-      if (actQty >= ACTIVITY.minQty) {
-        activityApplied = true;
-        if (state.config.extraRule === 'avg') {
-          actFinal = actQty * ACTIVITY.unitAvg;
-        } else if (state.config.extraRule === 'multiple') {
-          if (remainder === 0) {
-            actFinal = groups * ACTIVITY.bundlePrice;
-          } else {
-            // compute remaining items at original price (sorted cheapest as extra for display)
-            const units = [];
-            actItems.forEach(i => {
-              for (let k = 0; k < i.qty; k++) units.push(i.product.price);
-            });
-            units.sort((a, b) => b - a);
-            const extraPrices = units.slice(groups * ACTIVITY.minQty).reduce((a, b) => a + b, 0);
-            actFinal = groups * ACTIVITY.bundlePrice + extraPrices;
+      // Compute effective post-N price ratio for distributing into category-scoped FR
+      const nRatio = nOrigTotal > 0 ? (nFinal / nOrigTotal) : 1;
+
+      // Step 2: Global Tiered Full Reduction (Stackable!)
+      const otherGlobalTotal = otherItems
+        .filter(i => i.product.inGlobalFR)
+        .reduce((s, i) => s + i.qty * i.product.price, 0);
+      const nGlobalBase = state.config.frBaseMode === 'orig' ? nOrigTotal : nFinal;
+      const globalFRBase = Math.round(nGlobalBase + otherGlobalTotal);
+      const globalFR = {
+        ...FULL_REDUCTION_GLOBAL,
+        ...evalTiers(globalFRBase, FULL_REDUCTION_GLOBAL.tiers)
+      };
+
+      // Step 3: Optional Local Nutrition Full Reduction (for multi-FR folding demo)
+      const frList = [globalFR];
+      let localFROff = 0;
+      if (state.config.multiFrMode) {
+        let nutriBase = 0;
+        items.forEach(item => {
+          const prod = getProduct(item.productId);
+          if (prod.category === FULL_REDUCTION_NUTRITION.category) {
+            const raw = item.qty * prod.price;
+            nutriBase += (prod.inNPick && state.config.frBaseMode === 'afterN') ? raw * nRatio : raw;
           }
-        } else {
-          // original price for extra items beyond full groups
-          const units = [];
-          actItems.forEach(i => {
-            for (let k = 0; k < i.qty; k++) units.push(i.product.price);
-          });
-          units.sort((a, b) => b - a);
-          const extraPrices = units.slice(groups * ACTIVITY.minQty).reduce((a, b) => a + b, 0);
-          actFinal = groups * ACTIVITY.bundlePrice + extraPrices;
-        }
+        });
+        nutriBase = Math.round(nutriBase);
+        const nutriFR = {
+          ...FULL_REDUCTION_NUTRITION,
+          ...evalTiers(nutriBase, FULL_REDUCTION_NUTRITION.tiers)
+        };
+        localFROff = nutriFR.off;
+        if (nutriBase > 0) frList.push(nutriFR);
       }
 
-      const saved = Math.max(0, actOrigTotal - actFinal);
-      const satisfiesMin = actQty === 0 || (
-        actQty >= ACTIVITY.minQty &&
-        !(state.config.blockUnderMin && state.config.extraRule === 'multiple' && remainder !== 0)
-      );
+      // Pick the primary FR bar to display on Layer 1:
+      // Prefer the unachieved / next-tier one with smallest need; fallback to globalFR
+      const withNext = frList.filter(f => f.next && f.amount > 0);
+      let primaryFR = globalFR;
+      if (withNext.length > 0) {
+        primaryFR = [...withNext].sort((a, b) => a.need - b.need)[0];
+      }
+
+      const otherOrigTotal = otherItems.reduce((s, i) => s + i.qty * i.product.price, 0);
+      const origTotal = nOrigTotal + otherOrigTotal;
+      const frTotalOff = globalFR.off + localFROff;
+      const finalTotal = Math.max(0, nFinal + otherOrigTotal - frTotalOff);
+      const totalSaved = nSaved + frTotalOff;
 
       return {
-        actItems,
-        normalItems,
-        actQty,
-        actOrigTotal,
-        actFinal,
-        normalTotal,
-        origTotal: actOrigTotal + normalTotal,
-        finalTotal: actFinal + normalTotal,
-        saved,
-        activityApplied,
-        groups,
+        nItems,
+        otherItems,
+        nQty,
+        nOrigTotal,
+        nFinal,
+        nSaved,
+        nApplied,
+        needForN: Math.max(0, NPICK.minQty - nQty),
         remainder,
-        needForMin: Math.max(0, ACTIVITY.minQty - actQty),
-        needForMultiple: remainder === 0 ? 0 : ACTIVITY.minQty - remainder,
-        satisfiesMin
+        needForNextGroup: remainder === 0 ? 0 : NPICK.minQty - remainder,
+        globalFR,
+        frList,
+        primaryFR,
+        frTotalOff,
+        origTotal,
+        finalTotal,
+        totalSaved
       };
-    }
-
-    function getCartActivityQty(onlyChecked = false) {
-      return state.cart
-        .filter(i => (!onlyChecked || i.checked) && getProduct(i.productId).inActivity)
-        .reduce((s, i) => s + i.qty, 0);
     }
 
     function getProductQtyInCart(productId) {
@@ -2131,51 +2252,25 @@
       render();
     }
 
-    // Open SKU Sheet
+    // Sheets
     function openSkuSheet(productId, mode) {
       const prod = getProduct(productId);
-      if (prod.inActivity && state.config.blockUnderMin && state.config.lowStockMode) {
-        showToast('当前活动池库存不足起购数量，暂不可售');
-        return;
-      }
-      const defaultQty = (mode === 'buy' && prod.inActivity && state.config.blockUnderMin) ? ACTIVITY.minQty : 1;
-      state.sheetState = {
-        type: 'sku',
-        productId,
-        mode, // 'activityAdd' | 'cart' | 'buy'
-        sku: prod.skus[0],
-        qty: defaultQty
-      };
+      const defaultQty = (mode === 'buy' && prod.inNPick && state.config.nPickUnderMode === 'block') ? NPICK.minQty : 1;
+      state.sheetState = { type: 'sku', productId, mode, sku: prod.skus[0], qty: defaultQty };
       renderSheet();
       document.getElementById('sheetMask').classList.add('open');
     }
 
-    function openActivityBagSheet() {
-      state.sheetState = { type: 'bag' };
+    function openAllFRSheet() {
+      state.sheetState = { type: 'allFR' };
       renderSheet();
       document.getElementById('sheetMask').classList.add('open');
     }
 
-    function openRuleDialog() {
-      const extraDesc = state.config.extraRule === 'multiple'
-        ? '仅支持按 3 件的整数倍购买（3/6/9件）。'
-        : state.config.extraRule === 'avg'
-          ? '满 3 件后超出件数按活动均价 ¥33/件 计算。'
-          : '满 3 件后超出件数按商品单件原价计算。';
-      const minDesc = state.config.blockUnderMin
-        ? '本活动商品需凑满 3 件起购，支持活动页内跨商品、跨规格混搭。'
-        : '活动池内任选满 3 件立享 ¥99；不足 3 件将按单件原价结算。';
-      openDialog({
-        icon: '规',
-        title: '「99元任选3件」活动规则',
-        body: `<div style="text-align:left;">
-          <p style="margin-bottom:6px;">1. ${minDesc}</p>
-          <p style="margin-bottom:6px;">2. ${extraDesc}</p>
-          <p>3. 售后规则：${state.config.refundRule === 'strict' ? '部分退款后若活动组剩余不足 3 件，需整组退货。' : '支持按单件申请部分退款。'}</p>
-        </div>`,
-        primaryText: '知道了',
-        onPrimary: () => closeDialog()
-      });
+    function openBagSheet(scope) {
+      state.sheetState = { type: 'bag', scope };
+      renderSheet();
+      document.getElementById('sheetMask').classList.add('open');
     }
 
     function closeSheet() {
@@ -2192,12 +2287,10 @@
     function stepSheetQty(delta) {
       if (!state.sheetState) return;
       const prod = getProduct(state.sheetState.productId);
-      const minLimit = (state.sheetState.mode === 'buy' && prod.inActivity && state.config.blockUnderMin) ? ACTIVITY.minQty : 1;
+      const minLimit = (state.sheetState.mode === 'buy' && prod.inNPick && state.config.nPickUnderMode === 'block') ? NPICK.minQty : 1;
       const next = state.sheetState.qty + delta;
       if (next < minLimit) {
-        if (minLimit > 1) {
-          showToast(`该活动商品最低 ${minLimit} 件起购，如需混搭请加入购物车`);
-        }
+        if (minLimit > 1) showToast(`该商品活动期需满 ${minLimit} 件起购，可加购物车混搭`);
         return;
       }
       state.sheetState.qty = Math.min(99, next);
@@ -2209,47 +2302,42 @@
       if (!st) return;
       const prod = getProduct(st.productId);
 
-      if (st.mode === 'activityAdd' || st.mode === 'cart') {
+      if (st.mode !== 'buy') {
         addToCart(st.productId, st.sku, st.qty);
         closeSheet();
         render();
-        if (prod.inActivity) {
-          const actQty = getCartActivityQty(true);
-          if (actQty < ACTIVITY.minQty) {
-            const diff = ACTIVITY.minQty - actQty;
-            showToast(state.config.blockUnderMin
-              ? `已加购，还差 ${diff} 件满足起购条件`
-              : `已加购，再选 ${diff} 件享 99 元任选 3 件`);
-          } else {
-            showToast('已满足「99元任选3件」，可去结算');
-          }
+        const checked = state.cart.filter(i => i.checked);
+        const p = calcPricing(checked);
+        if (st.mode === 'frAdd') {
+          showToast(p.globalFR.next ? `已加购，满减还差 ¥${p.globalFR.need}` : `已加购，已享满减 -¥${p.globalFR.off}`);
+        } else if (prod.inNPick) {
+          showToast(p.nQty < NPICK.minQty
+            ? `已加购，N元任选还差 ${NPICK.minQty - p.nQty} 件`
+            : `已满足 99元任选3件（已省 ¥${p.nSaved}）`);
         } else {
           showToast('已加入购物车');
         }
         return;
       }
 
-      // mode === 'buy' (Direct Buy Now from Product Detail)
+      // Direct Buy Now from Detail
       const directItems = [{ key: `${st.productId}__${st.sku}`, productId: st.productId, sku: st.sku, qty: st.qty, checked: true }];
-      const pricing = calcPricing(directItems);
-
-      if (prod.inActivity && st.qty < ACTIVITY.minQty) {
-        // Scheme A brake dialog!
-        const singleTotal = prod.price * st.qty;
-        const diff = ACTIVITY.minQty - st.qty;
+      if (prod.inNPick && st.qty < NPICK.minQty) {
+        const diff = NPICK.minQty - st.qty;
+        const orig = prod.price * st.qty;
         closeSheet();
         openDialog({
           icon: '!',
           title: '未满足「99元任选3件」活动条件',
-          body: `当前仅选 <strong>${st.qty} 件</strong>，将按单件原价 <span class="hl">¥${singleTotal}</span> 结算；再选 <strong>${diff} 件</strong>即可 <span class="hl">¥99 带走 3 件</span>（折合 ¥33/件）。`,
+          body: `当前仅选 <strong>${st.qty} 件</strong>，将按单件原价 <span class="hl">¥${orig}</span> 结算；再选 <strong>${diff} 件</strong>即可 <span class="hl">¥99 带走 3 件</span>（且可叠加全场满减）。`,
           primaryText: `去凑单（再选 ${diff} 件）`,
           onPrimary: () => {
             addToCart(st.productId, st.sku, st.qty);
             closeDialog();
             goPage('activity');
-            showToast(`已将当前商品加入凑单清单，再选 ${diff} 件享 ¥99`);
+            showToast(`已加入凑单清单，再选 ${diff} 件享 ¥99`);
           },
-          weakText: `继续原价支付 ¥${singleTotal}`,
+          weakText: `继续原价支付 ¥${orig}`,
           onWeak: () => {
             closeDialog();
             state.checkoutItems = directItems;
@@ -2261,11 +2349,6 @@
         return;
       }
 
-      if (prod.inActivity && state.config.blockUnderMin && state.config.extraRule === 'multiple' && st.qty % ACTIVITY.minQty !== 0) {
-        showToast(`当前活动仅支持 ${ACTIVITY.minQty} 件的整数倍购买`);
-        return;
-      }
-
       closeSheet();
       state.checkoutItems = directItems;
       state.checkoutFrom = 'detail';
@@ -2273,83 +2356,36 @@
       goPage('checkout');
     }
 
-    function handleActivityCheckout() {
-      const actOnly = state.cart.filter(i => getProduct(i.productId).inActivity);
-      const p = calcPricing(actOnly);
-      if (p.actQty < ACTIVITY.minQty) {
-        showToast(`再选 ${ACTIVITY.minQty - p.actQty} 件即可 ¥99 结算`);
-        return;
-      }
-      if (state.config.blockUnderMin && state.config.extraRule === 'multiple' && p.remainder !== 0) {
-        showToast(`需凑满 3 件的整数倍，还差 ${p.needForMultiple} 件`);
-        return;
-      }
-      // Make sure activity items are checked and proceed
-      actOnly.forEach(i => { i.checked = true; });
-      state.checkoutItems = actOnly.map(i => ({ ...i }));
-      state.checkoutFrom = 'activity';
-      state.checkoutOrigConfirmed = false;
-      goPage('checkout');
-    }
-
     function handleCartCheckout() {
       const checked = state.cart.filter(i => i.checked);
       if (!checked.length) {
-        showToast('请先选择要结算的商品');
+        showToast('请先勾选要结算的商品');
         return;
       }
-      const pricing = calcPricing(checked);
+      const p = calcPricing(checked);
 
-      // No activity items checked -> straight to checkout
-      if (pricing.actQty === 0) {
-        state.checkoutItems = checked.map(i => ({ ...i }));
-        state.checkoutFrom = 'cart';
-        state.checkoutOrigConfirmed = false;
-        goPage('checkout');
-        return;
-      }
-
-      // Check Scheme B low stock
-      if (state.config.blockUnderMin && state.config.lowStockMode) {
-        openDialog({
-          icon: '!',
-          title: '活动库存不足起购数',
-          body: '当前「99元任选3件」活动池剩余库存不足 3 件，暂不支持下单。可取消勾选活动商品后结算其他商品。',
-          primaryText: '我知道了',
-          onPrimary: () => closeDialog()
-        });
-        return;
-      }
-
-      // Under min qty
-      if (pricing.actQty < ACTIVITY.minQty) {
-        const diff = ACTIVITY.minQty - pricing.actQty;
-        if (state.config.blockUnderMin) {
-          // Scheme B: Hard Block
+      // Only interrupt with a modal when N元任选 is checked AND under 3 items!
+      // Full-reduction alone NEVER popup-blocks checkout.
+      if (p.nQty > 0 && p.nQty < NPICK.minQty) {
+        const diff = NPICK.minQty - p.nQty;
+        if (state.config.nPickUnderMode === 'block') {
           openDialog({
             icon: '止',
-            title: '活动商品需满 3 件起购',
-            body: `当前已勾选「99元任选3件」商品 <strong>${pricing.actQty} 件</strong>，还差 <span class="hl">${diff} 件</span>才能下单。<br/><span style="font-size:12px;color:#939aa6;">如需单独购买其他常规商品，可先取消勾选活动商品。</span>`,
-            primaryText: `去活动页凑单（差 ${diff} 件）`,
-            onPrimary: () => {
-              closeDialog();
-              goPage('activity');
-            },
+            title: '「99元任选3件」需满 3 件起购',
+            body: `当前已勾选该活动商品 <strong>${p.nQty} 件</strong>，还差 <span class="hl">${diff} 件</span>才可下单。<br/><span style="font-size:12px;color:#939aa6;">取消勾选后可正常结算其他商品。</span>`,
+            primaryText: `去凑单（再选 ${diff} 件）`,
+            onPrimary: () => { closeDialog(); goPage('activity'); },
             weakText: '返回购物车调整',
             onWeak: () => closeDialog()
           });
         } else {
-          // Scheme A: Soft Brake secondary confirm
           openDialog({
             icon: '!',
             title: '未满足「99元任选3件」活动条件',
-            body: `已选活动商品 <strong>${pricing.actQty} 件</strong>，本次将按原价 <span class="hl">¥${pricing.actOrigTotal}</span> 结算；再选 <strong>${diff} 件</strong>即可享 <span class="hl">¥99 任选 3 件</span>。`,
+            body: `已选活动商品 <strong>${p.nQty} 件</strong>，将按单件原价 <span class="hl">¥${p.nOrigTotal}</span> 结算；再选 <strong>${diff} 件</strong>即可享 <span class="hl">¥99 任选 3 件</span>（可继续叠加满减）。`,
             primaryText: `去凑单（再选 ${diff} 件）`,
-            onPrimary: () => {
-              closeDialog();
-              goPage('activity');
-            },
-            weakText: `继续原价结算 ¥${pricing.finalTotal}`,
+            onPrimary: () => { closeDialog(); goPage('activity'); },
+            weakText: `继续原价结算 ¥${p.finalTotal}`,
             onWeak: () => {
               closeDialog();
               state.checkoutItems = checked.map(i => ({ ...i }));
@@ -2362,125 +2398,56 @@
         return;
       }
 
-      // Scheme B integer multiple check
-      if (state.config.blockUnderMin && state.config.extraRule === 'multiple' && pricing.remainder !== 0) {
-        openDialog({
-          icon: '止',
-          title: '需凑满 3 件的整数倍',
-          body: `当前已选活动商品 <strong>${pricing.actQty} 件</strong>，本活动开启了整数倍起购，还差 <span class="hl">${pricing.needForMultiple} 件</span>凑满下一组 ¥99。`,
-          primaryText: `去凑满下一组（差 ${pricing.needForMultiple} 件）`,
-          onPrimary: () => {
-            closeDialog();
-            goPage('activity');
-          },
-          weakText: '返回购物车调整',
-          onWeak: () => closeDialog()
-        });
-        return;
-      }
-
       state.checkoutItems = checked.map(i => ({ ...i }));
       state.checkoutFrom = 'cart';
       state.checkoutOrigConfirmed = false;
       goPage('checkout');
     }
 
-    function submitOrder() {
-      const p = calcPricing(state.checkoutItems);
-      // Backend safety guard simulation
-      if (state.config.blockUnderMin && p.actQty > 0 && !p.satisfiesMin) {
-        showToast('服务端校验未通过：未满足活动起购件数');
+    function handleActivityCheckout() {
+      const actOnly = state.cart.filter(i => getProduct(i.productId).inNPick);
+      const p = calcPricing(actOnly);
+      if (p.nQty < NPICK.minQty) {
+        showToast(`再选 ${NPICK.minQty - p.nQty} 件即可 ¥99 结算`);
         return;
       }
-
-      const orderItems = [];
-      let lineSeq = 1;
-      state.checkoutItems.forEach(it => {
-        const prod = getProduct(it.productId);
-        // Split each piece so partial refund demo is super intuitive
-        for (let k = 0; k < it.qty; k++) {
-          orderItems.push({
-            lineId: 'L' + (lineSeq++),
-            productId: it.productId,
-            sku: it.sku,
-            qty: 1,
-            inActivity: prod.inActivity,
-            unitPaid: prod.inActivity && p.activityApplied
-              ? Math.round((p.actFinal / p.actQty) * 100) / 100
-              : prod.price,
-            refunded: false
-          });
-        }
-      });
-
-      state.lastOrder = {
-        orderNo: 'MK' + String(Date.now()).slice(-11),
-        createdAt: '2026-12-22 14:05:18',
-        paidAmount: p.finalTotal,
-        savedAmount: p.saved,
-        activityApplied: p.activityApplied,
-        origConfirmed: state.checkoutOrigConfirmed,
-        items: orderItems
-      };
-
-      // Clear purchased items from cart if from cart/activity
-      if (state.checkoutFrom !== 'detail') {
-        const boughtKeys = new Set(state.checkoutItems.map(i => i.key));
-        state.cart = state.cart.filter(i => !boughtKeys.has(i.key));
-      }
-
-      goPage('orderDetail');
-      showToast('支付成功');
+      actOnly.forEach(i => { i.checked = true; });
+      goPage('cart');
+      showToast('已凑满 3 件，返回购物车查看叠加满减优惠');
     }
 
-    function requestRefund(lineId) {
-      const order = state.lastOrder;
-      if (!order) return;
-      const target = order.items.find(i => i.lineId === lineId);
-      if (!target || target.refunded) return;
-
-      if (target.inActivity && order.activityApplied && state.config.refundRule === 'strict') {
-        const remainAct = order.items.filter(i => i.inActivity && !i.refunded).length - 1;
-        if (remainAct > 0 && remainAct < ACTIVITY.minQty) {
-          openDialog({
-            icon: '止',
-            title: '活动商品不支持部分退款',
-            body: `本单享受了「99元任选3件」优惠，单退此件后活动组剩余 <strong>${remainAct} 件</strong>（不足 3 件），需申请<strong>整组活动商品一起退款</strong>。`,
-            primaryText: '申请整组活动商品退款',
-            onPrimary: () => {
-              order.items.forEach(i => { if (i.inActivity) i.refunded = true; });
-              closeDialog();
-              render();
-              showToast('已整组提交退款申请');
-            },
-            weakText: '暂不退款',
-            onWeak: () => closeDialog()
-          });
-          return;
-        }
+    function openRuleDialog(type) {
+      if (type === 'fr') {
+        openDialog({
+          icon: '减',
+          title: '满减活动叠加规则',
+          body: `<div style="text-align:left;">
+            <p style="margin-bottom:6px;">1. 全场满减阶梯：满200减30、满300减60、满500减120。</p>
+            <p style="margin-bottom:6px;">2. 可与「99元任选3件」叠加使用。</p>
+            <p>3. 当前算价口径：N元任选商品按<strong>${state.config.frBaseMode === 'afterN' ? '折后打包价（¥99）' : '商品原价'}</strong>计入满减门槛。</p>
+          </div>`,
+          primaryText: '知道了',
+          onPrimary: () => closeDialog()
+        });
+      } else {
+        openDialog({
+          icon: '规',
+          title: '「99元任选3件」活动规则',
+          body: `<div style="text-align:left;">
+            <p style="margin-bottom:6px;">1. 活动池内任选满 3 件立享 ¥99，支持跨商品、跨规格混选。</p>
+            <p style="margin-bottom:6px;">2. 不足 3 件按单件原价结算，提交前会弹出确认提醒。</p>
+            <p>3. 可与「全场阶梯满减」叠加享受折上满减。</p>
+          </div>`,
+          primaryText: '知道了',
+          onPrimary: () => closeDialog()
+        });
       }
-
-      openDialog({
-        icon: '退',
-        title: '确认申请单件退款？',
-        body: `将退回 <strong>${getProduct(target.productId).name}（${target.sku}）</strong>，预计退款金额 <span class="hl">¥${target.unitPaid}</span>。`,
-        primaryText: '确认退款',
-        onPrimary: () => {
-          target.refunded = true;
-          closeDialog();
-          render();
-          showToast('退款申请已提交');
-        },
-        weakText: '取消',
-        onWeak: () => closeDialog()
-      });
     }
 
-    // Dialog helper
     let currentDialogHandlers = {};
     function openDialog({ icon, title, body, primaryText, onPrimary, weakText, onWeak }) {
       currentDialogHandlers = { onPrimary, onWeak };
-      const html = `
+      document.getElementById('dialogContent').innerHTML = `
         <div class="dialog-icon">${icon || '!'}</div>
         <div class="dialog-title">${title}</div>
         <div class="dialog-body">${body}</div>
@@ -2489,21 +2456,12 @@
           ${weakText ? `<button class="dialog-weak-btn" onclick="triggerDialogWeak()">${weakText}</button>` : ''}
         </div>
       `;
-      document.getElementById('dialogContent').innerHTML = html;
       document.getElementById('dialogMask').classList.add('open');
     }
 
-    function triggerDialogPrimary() {
-      if (currentDialogHandlers.onPrimary) currentDialogHandlers.onPrimary();
-    }
-
-    function triggerDialogWeak() {
-      if (currentDialogHandlers.onWeak) currentDialogHandlers.onWeak();
-    }
-
-    function closeDialog() {
-      document.getElementById('dialogMask').classList.remove('open');
-    }
+    function triggerDialogPrimary() { if (currentDialogHandlers.onPrimary) currentDialogHandlers.onPrimary(); }
+    function triggerDialogWeak() { if (currentDialogHandlers.onWeak) currentDialogHandlers.onWeak(); }
+    function closeDialog() { document.getElementById('dialogMask').classList.remove('open'); }
 
     let toastTimer = null;
     function showToast(msg) {
@@ -2523,25 +2481,48 @@
       adminToastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    // Renderers
+    // Sheet Renderer
     function renderSheet() {
       const st = state.sheetState;
       const box = document.getElementById('sheetContent');
       if (!st) return;
 
-      if (st.type === 'bag') {
-        const actItems = state.cart.filter(i => getProduct(i.productId).inActivity);
-        const p = calcPricing(actItems);
+      if (st.type === 'allFR') {
+        const p = calcPricing(state.cart.filter(i => i.checked));
         box.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border-light);">
-            <strong style="font-size:15px;">已选凑单清单（${p.actQty}件）</strong>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
+            <strong style="font-size:15px;">本单可叠加满减进度（${p.frList.length}个）</strong>
             <button class="sheet-close" style="position:static;" onclick="closeSheet()">×</button>
           </div>
-          ${actItems.length === 0 ? `<div class="empty-box" style="padding:32px 0;">暂未挑选活动商品</div>` : actItems.map(item => {
+          ${p.frList.map(fr => `
+            <div class="fr-sheet-card ${fr.isHit ? 'hit' : ''}">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <strong style="font-size:13.5px;color:var(--text-primary);">${fr.name}</strong>
+                <button class="fr-go-btn" onclick="closeSheet();goPage('fullReduction','${fr.id}')">去凑单 &gt;</button>
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">${fr.desc}</div>
+              <div style="font-size:12.5px;font-weight:700;margin-top:6px;color:${fr.isHit ? 'var(--green)' : 'var(--fr)'};">${fr.text}</div>
+            </div>
+          `).join('')}
+        `;
+        return;
+      }
+
+      if (st.type === 'bag') {
+        const items = st.scope === 'activity'
+          ? state.cart.filter(i => getProduct(i.productId).inNPick)
+          : state.cart;
+        const qty = items.reduce((s, i) => s + i.qty, 0);
+        box.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border-light);">
+            <strong style="font-size:15px;">已选清单（${qty}件）</strong>
+            <button class="sheet-close" style="position:static;" onclick="closeSheet()">×</button>
+          </div>
+          ${items.length === 0 ? `<div class="empty-box" style="padding:28px 0;">暂未挑选商品</div>` : items.map(item => {
             const prod = getProduct(item.productId);
             return `
-              <div class="cart-item" style="padding:12px 0;">
-                <div class="cart-thumb" style="width:54px;height:54px;background:${prod.bg};">${renderThumbSVG(prod, 44)}</div>
+              <div class="cart-item" style="padding:10px 0;">
+                <div class="cart-thumb" style="width:52px;height:52px;background:${prod.bg};">${renderThumbSVG(prod, 42)}</div>
                 <div class="cart-info">
                   <div class="cart-name">${prod.name}</div>
                   <div class="cart-sku">${item.sku}</div>
@@ -2563,21 +2544,22 @@
 
       // SKU Sheet
       const prod = getProduct(st.productId);
-      const isBuyHardMin = st.mode === 'buy' && prod.inActivity && state.config.blockUnderMin;
-      const isBuySoftUnder = st.mode === 'buy' && prod.inActivity && !state.config.blockUnderMin && st.qty < ACTIVITY.minQty;
-      const estTotal = (st.mode === 'buy' && prod.inActivity && st.qty >= ACTIVITY.minQty)
-        ? calcPricing([{ productId: prod.id, sku: st.sku, qty: st.qty }]).finalTotal
-        : prod.price * st.qty;
+      const isBuyBlock = st.mode === 'buy' && prod.inNPick && state.config.nPickUnderMode === 'block';
+      const isBuySoftUnder = st.mode === 'buy' && prod.inNPick && state.config.nPickUnderMode === 'confirm' && st.qty < NPICK.minQty;
+      const preview = calcPricing([{ productId: prod.id, sku: st.sku, qty: st.qty }]);
 
       box.innerHTML = `
         <div class="sheet-head">
           <div class="cart-thumb" style="background:${prod.bg};">${renderThumbSVG(prod, 60)}</div>
           <div>
             <div style="display:flex;align-items:baseline;gap:6px;">
-              <span style="font-size:20px;font-weight:800;color:var(--text-primary);">¥${prod.price}</span>
+              <span style="font-size:20px;font-weight:800;">¥${prod.price}</span>
               <span style="font-size:11px;color:var(--text-muted);">单件原价</span>
             </div>
-            ${prod.inActivity ? `<div class="goods-promo-tag" style="margin-top:4px;">99元任选3件 · 折合¥33/件</div>` : ''}
+            <div class="tag-row" style="margin-top:4px;">
+              ${prod.inNPick ? `<span class="goods-promo-tag">99元任选3件</span>` : ''}
+              ${prod.inGlobalFR ? `<span class="goods-promo-tag fr">可叠加满减</span>` : ''}
+            </div>
             <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">已选：${st.sku}</div>
           </div>
           <button class="sheet-close" onclick="closeSheet()">×</button>
@@ -2586,39 +2568,31 @@
         <div style="margin-top:14px;">
           <div style="font-size:13px;font-weight:600;">规格</div>
           <div class="sku-chips">
-            ${prod.skus.map(sku => `
-              <button class="sku-chip ${st.sku === sku ? 'active' : ''}" onclick="setSheetSku('${sku}')">${sku}</button>
-            `).join('')}
+            ${prod.skus.map(sku => `<button class="sku-chip ${st.sku === sku ? 'active' : ''}" onclick="setSheetSku('${sku}')">${sku}</button>`).join('')}
           </div>
         </div>
 
         ${isBuySoftUnder ? `
           <div class="sheet-notice">
-            <span>当前仅选 ${st.qty} 件，将按原价 ¥${prod.price * st.qty} 结算（满 3 件享 ¥99）</span>
-            <button class="orig-warn-link" onclick="closeSheet();goPage('activity')">去混搭 ></button>
+            <span>当前仅选 ${st.qty} 件按原价 ¥${prod.price * st.qty}，满 3 件享 ¥99</span>
+            <button class="nudge-link" onclick="closeSheet();goPage('activity')">去混搭 &gt;</button>
           </div>
         ` : ''}
 
-        ${isBuyHardMin ? `
+        ${isBuyBlock ? `
           <div class="sheet-notice">
-            <span>本活动商品需满 3 件起购，支持去活动页跨款混搭</span>
-            <button class="orig-warn-link" onclick="closeSheet();goPage('activity')">跨款凑3件 ></button>
-          </div>
-        ` : ''}
-
-        ${st.mode === 'cart' && prod.inActivity ? `
-          <div class="sheet-notice" style="background:var(--brand-soft);border-color:var(--brand-border);color:#8a2c1c;">
-            <span>支持先加 1 件进购物车，再去挑选其他规格或商品凑满 3 件</span>
+            <span>本品活动期需满 3 件起购，可加购物车跨款混搭</span>
+            <button class="nudge-link" onclick="closeSheet();goPage('activity')">跨款凑3件 &gt;</button>
           </div>
         ` : ''}
 
         <div class="sheet-qty-row">
           <div>
             <div style="font-size:13px;font-weight:600;">数量</div>
-            ${isBuyHardMin ? `<div style="font-size:11px;color:var(--brand);margin-top:2px;">${state.config.extraRule === 'multiple' ? '最低 3 件起购，且需为 3 的整数倍' : '最低 3 件起购'}</div>` : ''}
+            ${isBuyBlock ? `<div style="font-size:11px;color:var(--brand);margin-top:2px;">最低 3 件起购</div>` : ''}
           </div>
           <div class="stepper">
-            <button class="${st.qty <= (isBuyHardMin ? ACTIVITY.minQty : 1) ? 'disabled' : ''}" onclick="stepSheetQty(-1)">−</button>
+            <button class="${st.qty <= (isBuyBlock ? NPICK.minQty : 1) ? 'disabled' : ''}" onclick="stepSheetQty(-1)">−</button>
             <span class="qty">${st.qty}</span>
             <button onclick="stepSheetQty(1)">+</button>
           </div>
@@ -2627,278 +2601,18 @@
         <div style="margin-top:18px;">
           <button class="cta-btn" style="width:100%;height:44px;" onclick="confirmSkuSheet()">
             ${st.mode === 'buy'
-              ? `确定购买 · ¥${estTotal}`
-              : (st.mode === 'activityAdd' ? '加入凑单清单' : '加入购物车')}
+              ? `立即购买 · ¥${preview.finalTotal}${preview.totalSaved > 0 ? `（已省¥${preview.totalSaved}）` : ''}`
+              : (st.mode === 'activityAdd' ? '加入 N元任选 凑单' : st.mode === 'frAdd' ? '加入满减凑单' : '加入购物车')}
           </button>
         </div>
       `;
     }
 
-    function renderActivityPage() {
-      const statusBar = document.getElementById('statusBar');
-      const header = document.getElementById('appHeader');
-      const body = document.getElementById('phoneBody');
-      const footer = document.getElementById('phoneFooter');
-
-      statusBar.className = 'status-bar dark';
-      header.className = 'app-header dark';
-      header.innerHTML = `
-        <div class="header-left">
-          <button class="icon-btn" onclick="goPage('cart')" title="购物车">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          </button>
-        </div>
-        <div class="header-title">99元任选3件</div>
-        <div class="header-right"></div>
-      `;
-
-      const cats = ['全部', '营养补给', '运动装备'];
-      const list = PRODUCTS.filter(p => p.inActivity && (state.category === '全部' || p.category === state.category));
-      const lowStockBlocked = state.config.blockUnderMin && state.config.lowStockMode;
-
-      body.innerHTML = `
-        <div class="act-hero">
-          <div class="act-hero-row">
-            <div>
-              <div class="act-badge">${state.config.blockUnderMin ? '满3件起购 · 跨款混搭' : '全场活动品任选混搭'}</div>
-              <div class="act-title">99元任选3件</div>
-              <div class="act-sub">满3件折合低至 ¥33/件 · ${state.config.extraRule === 'multiple' ? '按3件整数倍享活动价' : state.config.extraRule === 'avg' ? '满3件后超出按 ¥33/件' : '满3件后超出按原价'}</div>
-            </div>
-            <button class="act-rule-chip" onclick="openRuleDialog()">活动规则</button>
-          </div>
-        </div>
-
-        <div class="cat-bar">
-          ${cats.map(c => `<button class="cat-pill ${state.category === c ? 'active' : ''}" onclick="state.category='${c}';render();">${c}</button>`).join('')}
-        </div>
-
-        ${lowStockBlocked ? `
-          <div class="stock-banner">
-            <span>!</span>
-            <span>活动池当前总可售库存仅剩 2 件（低于 3 件起购门槛），暂不可售</span>
-          </div>
-        ` : ''}
-
-        <div class="goods-grid">
-          ${list.map(p => {
-            const picked = getProductQtyInCart(p.id);
-            return `
-              <div class="goods-card ${lowStockBlocked ? 'disabled-card' : ''}">
-                <div class="goods-thumb" style="background:${p.bg};" onclick="openDetail('${p.id}', 'activity')">
-                  <span class="goods-tag-float">${p.category}</span>
-                  ${picked > 0 ? `<span class="goods-picked-badge">${picked}</span>` : ''}
-                  ${renderThumbSVG(p, 84)}
-                </div>
-                <div class="goods-meta">
-                  <div class="goods-name" onclick="openDetail('${p.id}', 'activity')">${p.name}</div>
-                  <div class="goods-promo-tag">${state.config.blockUnderMin ? '满3件起购 · 99任选3' : '99元任选3件'}</div>
-                  <div class="goods-price-row">
-                    <div class="price-block">
-                      <span class="price-label">单件原价</span>
-                      <span class="price-main"><span class="yen">¥</span>${p.price}</span>
-                    </div>
-                    <button class="add-circle-btn" ${lowStockBlocked ? 'disabled' : ''} onclick="openSkuSheet('${p.id}', 'activityAdd')" aria-label="加入凑单">+</button>
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-
-      const actItems = state.cart.filter(i => getProduct(i.productId).inActivity);
-      const p = calcPricing(actItems);
-      const pct = Math.min(100, Math.round((p.actQty / ACTIVITY.minQty) * 100));
-      let progText = '任选 3 件立享 ¥99（折合 ¥33/件）';
-      let progCls = '';
-      let btnDisabled = lowStockBlocked || p.actQty < ACTIVITY.minQty;
-      let btnText = p.actQty === 0 ? '选3件结算' : `还差 ${p.needForMin} 件`;
-
-      if (p.actQty > 0 && p.actQty < ACTIVITY.minQty) {
-        progText = `已选 ${p.actQty}/3 件，再选 ${p.needForMin} 件享 ¥99`;
-        progCls = 'warn';
-      } else if (p.actQty >= ACTIVITY.minQty) {
-        if (state.config.blockUnderMin && state.config.extraRule === 'multiple' && p.remainder !== 0) {
-          progText = `已选 ${p.actQty} 件，还差 ${p.needForMultiple} 件凑满下组（需3的倍数）`;
-          progCls = 'warn';
-          btnDisabled = true;
-          btnText = `还差 ${p.needForMultiple} 件`;
-        } else if (p.remainder !== 0 && state.config.extraRule === 'original') {
-          progText = `已享 ¥99 任选 3 件（已省 ¥${p.saved}），再选 ${p.needForMultiple} 件享下组`;
-          progCls = 'ok';
-          btnText = `去结算 ¥${p.actFinal}`;
-        } else {
-          progText = `已享「99元任选3件」 · 已省 ¥${p.saved}`;
-          progCls = 'ok';
-          btnText = `去结算 ¥${p.actFinal}`;
-        }
-      }
-
-      footer.innerHTML = `
-        <div class="act-progress-wrap">
-          <span class="act-progress-text ${progCls}">${progText}</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill ${p.actQty >= ACTIVITY.minQty && !btnDisabled ? 'done' : ''}" style="width:${pct}%;"></div>
-        </div>
-        <div class="footer-action-row">
-          <button class="bag-btn" onclick="openActivityBagSheet()">
-            <span class="bag-icon-wrap">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-              ${p.actQty > 0 ? `<span class="bag-badge">${p.actQty}</span>` : ''}
-            </span>
-            <div class="footer-price-col" style="text-align:left;">
-              <span class="footer-total">¥${p.actFinal}</span>
-              <span class="footer-saved">${p.saved > 0 ? `已省 ¥${p.saved}` : '查看已选清单'}</span>
-            </div>
-          </button>
-          <button class="cta-btn ${btnDisabled ? 'disabled' : ''}" ${btnDisabled ? 'disabled' : ''} onclick="handleActivityCheckout()">${btnText}</button>
-        </div>
-      `;
-    }
-
-    function renderDetailPage() {
-      const prod = getProduct(state.detailProductId);
-      const statusBar = document.getElementById('statusBar');
-      const header = document.getElementById('appHeader');
-      const body = document.getElementById('phoneBody');
-      const footer = document.getElementById('phoneFooter');
-
-      statusBar.className = 'status-bar';
-      header.className = 'app-header';
-      header.innerHTML = `
-        <div class="header-left">
-          <button class="icon-btn" onclick="goPage('${state.detailSource === 'activity' ? 'activity' : 'cart'}')" aria-label="返回">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-          </button>
-        </div>
-        <div class="header-title">商品详情</div>
-        <div class="header-right">
-          <button class="header-link" onclick="goPage('cart')">购物车</button>
-        </div>
-      `;
-
-      const actQty = getCartActivityQty(false);
-      const lowStockBlocked = prod.inActivity && state.config.blockUnderMin && state.config.lowStockMode;
-
-      body.innerHTML = `
-        <div class="detail-source-bar">
-          <span>进入来源</span>
-          <div class="mini-seg">
-            <button class="${state.detailSource === 'search' ? 'active' : ''}" onclick="setDetailSource('search')">搜索/直接进入</button>
-            <button class="${state.detailSource === 'activity' ? 'active' : ''}" onclick="setDetailSource('activity')">从活动页点入</button>
-          </div>
-        </div>
-
-        <div class="detail-gallery" style="background:${prod.bg};">
-          ${renderThumbSVG(prod, 150)}
-        </div>
-
-        <div class="detail-card">
-          <div class="detail-price-top">
-            <div class="detail-orig-price">
-              <span style="font-size:15px;font-weight:700;">¥</span>
-              <span class="num">${prod.price}</span>
-              <span class="unit-tag">单件原价</span>
-            </div>
-            <span class="detail-sales">${prod.sales}</span>
-          </div>
-
-          ${prod.inActivity ? `
-            <div class="promo-strip" onclick="goPage('activity')">
-              <div class="promo-strip-left">
-                <div class="promo-strip-badges">
-                  <span class="promo-pill-solid">99元任选3件</span>
-                  ${state.config.blockUnderMin
-                    ? `<span class="promo-pill-soft">活动期间需满3件起购</span>`
-                    : `<span class="promo-pill-soft">满3件折合 ¥33/件</span>`}
-                </div>
-                <span class="promo-strip-desc">${state.config.blockUnderMin
-                  ? '本品参与活动限满3件起购，支持跨商品混搭凑单'
-                  : '单买按原价 ¥' + prod.price + '，凑满3件立享 ¥99 打包价'}</span>
-              </div>
-              <span class="promo-strip-go">去凑单 &gt;</span>
-            </div>
-          ` : ''}
-
-          ${lowStockBlocked ? `
-            <div class="stock-banner" style="margin:10px 0 0;">
-              <span>!</span>
-              <span>活动池剩余库存不足 3 件起购门槛，当前不可下单</span>
-            </div>
-          ` : ''}
-
-          <div class="detail-title">${prod.name}</div>
-          <div class="detail-subtitle">${prod.subtitle}</div>
-        </div>
-
-        <div class="detail-card">
-          <div class="detail-row" onclick="openSkuSheet('${prod.id}', 'cart')">
-            <span class="detail-row-label">已选</span>
-            <span class="detail-row-val">${prod.skus[0]}（共 ${prod.skus.length} 种规格可选）</span>
-            <span style="color:var(--text-muted);">&gt;</span>
-          </div>
-          <div class="detail-row" onclick="openRuleDialog()">
-            <span class="detail-row-label">规则</span>
-            <span class="detail-row-val">${state.config.blockUnderMin ? '满3件起购 · 支持活动池混搭' : '满3件享99元 · 单买按原价结算'}</span>
-            <span style="color:var(--text-muted);">&gt;</span>
-          </div>
-          <div class="detail-row" style="cursor:default;">
-            <span class="detail-row-label">发货</span>
-            <span class="detail-row-val">浙江杭州发货 · 满99元包邮</span>
-          </div>
-        </div>
-
-        <div class="detail-card" style="margin-bottom:24px;">
-          <div style="font-size:13.5px;font-weight:700;margin-bottom:8px;">商品介绍</div>
-          <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.65;">
-            精选高标准原料，适配日常训练与通勤补给场景。本商品支持「99元任选3件」专区商品自由混搭，不同规格与款式可共同累计件数。
-          </div>
-        </div>
-      `;
-
-      const cartTotalCount = state.cart.reduce((s, i) => s + i.qty, 0);
-      let ctaButtonsHtml = '';
-
-      if (prod.inActivity && state.detailSource === 'activity') {
-        // From Activity Page: preserve activity context so users don't accidentally single-buy!
-        ctaButtonsHtml = `
-          <button class="cta-btn secondary" ${lowStockBlocked ? 'disabled' : ''} onclick="openSkuSheet('${prod.id}', 'activityAdd')">加入凑单</button>
-          <button class="cta-btn" onclick="goPage('activity')">${actQty >= ACTIVITY.minQty ? `回活动页结算(${actQty}件)` : `回活动凑单(${actQty}/3)`}</button>
-        `;
-      } else if (prod.inActivity && state.config.blockUnderMin) {
-        // Scheme B direct entry
-        ctaButtonsHtml = `
-          <button class="cta-btn secondary" ${lowStockBlocked ? 'disabled' : ''} onclick="openSkuSheet('${prod.id}', 'cart')">加购凑单</button>
-          <button class="cta-btn ${lowStockBlocked ? 'disabled' : ''}" ${lowStockBlocked ? 'disabled' : ''} onclick="openSkuSheet('${prod.id}', 'buy')">满3件起购</button>
-        `;
-      } else {
-        // Scheme A direct entry (or non-activity item)
-        ctaButtonsHtml = `
-          <button class="cta-btn secondary" onclick="openSkuSheet('${prod.id}', 'cart')">加入购物车</button>
-          <button class="cta-btn" onclick="openSkuSheet('${prod.id}', 'buy')">立即购买</button>
-        `;
-      }
-
-      footer.innerHTML = `
-        <div class="detail-footer-bar">
-          <button class="mini-icon-action" onclick="goPage('activity')">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-            <span>活动页</span>
-          </button>
-          <button class="mini-icon-action" onclick="goPage('cart')">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-            ${cartTotalCount > 0 ? `<span class="bag-badge" style="top:-3px;right:2px;">${cartTotalCount}</span>` : ''}
-            <span>购物车</span>
-          </button>
-          <div class="detail-cta-group">${ctaButtonsHtml}</div>
-        </div>
-      `;
-    }
-
+    // Page 1: Cart (Two-Layer Stacked Bar)
     function renderCartPage() {
       const statusBar = document.getElementById('statusBar');
       const header = document.getElementById('appHeader');
+      const topSlot = document.getElementById('cartTopBarSlot');
       const body = document.getElementById('phoneBody');
       const footer = document.getElementById('phoneFooter');
 
@@ -2906,50 +2620,62 @@
       header.className = 'app-header';
       const totalCount = state.cart.reduce((s, i) => s + i.qty, 0);
       header.innerHTML = `
-        <div class="header-left">
-          <button class="icon-btn" onclick="goPage('activity')" aria-label="去活动页">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-          </button>
-        </div>
+        <div class="header-left"></div>
         <div class="header-title">购物车${totalCount ? `(${totalCount})` : ''}</div>
         <div class="header-right">
-          <button class="header-link" onclick="goPage('activity')">去凑单</button>
+          <button class="header-link" onclick="openRuleDialog('fr')">叠加规则</button>
         </div>
       `;
 
-      const actCartItems = state.cart.filter(i => getProduct(i.productId).inActivity);
-      const normalCartItems = state.cart.filter(i => !getProduct(i.productId).inActivity);
       const checkedItems = state.cart.filter(i => i.checked);
       const p = calcPricing(checkedItems);
+
+      // Layer 1: Sticky Top Full-Reduction Bar (Counts Money Across All Groups!)
+      if (state.cart.length > 0) {
+        const pf = p.primaryFR;
+        const moreCount = p.frList.length;
+        topSlot.innerHTML = `
+          <div class="cart-top-fr-bar ${pf.isHit && !pf.next ? 'achieved' : (pf.isHit ? 'achieved' : '')}">
+            <div class="fr-bar-left">
+              <span class="fr-pill">${pf.id === FULL_REDUCTION_NUTRITION.id ? '营养满减' : '满减'}</span>
+              <span class="fr-bar-text">${pf.text}</span>
+            </div>
+            <div class="fr-bar-actions">
+              ${moreCount > 1 ? `<button class="fr-more-btn" onclick="openAllFRSheet()">全部(${moreCount})</button>` : ''}
+              <button class="fr-go-btn" onclick="goPage('fullReduction','${pf.id}')">${pf.next ? '去凑单 &gt;' : '逛更多 &gt;'}</button>
+            </div>
+          </div>
+        `;
+      } else {
+        topSlot.innerHTML = '';
+      }
+
+      const nCartItems = state.cart.filter(i => getProduct(i.productId).inNPick);
+      const frOnlyItems = state.cart.filter(i => !getProduct(i.productId).inNPick);
 
       if (state.cart.length === 0) {
         body.innerHTML = `
           <div class="empty-box">
-            <div style="font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:6px;">购物车空空如也</div>
-            <div style="font-size:12.5px;">去「99元任选3件」专区挑几件喜欢的吧</div>
+            <div style="font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:6px;">购物车还是空的</div>
+            <div style="font-size:12.5px;">去挑几件「99元任选3件」或「全场满减」商品吧</div>
             <button class="cta-btn" onclick="goPage('activity')">逛 99元任选3件</button>
           </div>
         `;
       } else {
-        let actHeadCls = '';
-        let actHeadText = '勾选满 3 件立享 ¥99';
-        let actHeadLink = '去凑单 &gt;';
-
-        if (p.actQty > 0 && p.actQty < ACTIVITY.minQty) {
-          actHeadText = state.config.blockUnderMin
-            ? `已选 ${p.actQty}/3 件，还差 ${p.needForMin} 件才可下单`
-            : `已选 ${p.actQty}/3 件，再选 ${p.needForMin} 件享 ¥99`;
-        } else if (p.actQty >= ACTIVITY.minQty) {
-          if (state.config.blockUnderMin && state.config.extraRule === 'multiple' && p.remainder !== 0) {
-            actHeadText = `需满3的倍数，还差 ${p.needForMultiple} 件`;
-          } else {
-            actHeadCls = 'ok';
-            actHeadText = `已享「99元任选3件」，立省 ¥${p.saved}`;
-            actHeadLink = '再逛逛 &gt;';
-          }
+        let nHeadCls = '';
+        let nHeadText = '勾选满 3 件立享 ¥99（可叠加满减）';
+        let nHeadLink = '去凑单 &gt;';
+        if (p.nQty > 0 && p.nQty < NPICK.minQty) {
+          nHeadText = `已选 ${p.nQty}/3 件，再选 ${p.needForN} 件享 ¥99`;
+        } else if (p.nQty >= NPICK.minQty) {
+          nHeadCls = 'ok';
+          nHeadText = p.remainder > 0
+            ? `已享 ¥99（省 ¥${p.nSaved}），再选 ${p.needForNextGroup} 件享下组`
+            : `已享「99元任选3件」，已省 ¥${p.nSaved}`;
+          nHeadLink = '逛更多 &gt;';
         }
 
-        const renderItemRow = (item) => {
+        const renderRow = (item) => {
           const prod = getProduct(item.productId);
           return `
             <div class="cart-item">
@@ -2961,7 +2687,11 @@
               </div>
               <div class="cart-info">
                 <div class="cart-name" onclick="openDetail('${prod.id}', 'search')">${prod.name}</div>
-                <div class="cart-sku">${item.sku}</div>
+                <div class="cart-sku-row">
+                  <span class="cart-sku">${item.sku}</span>
+                  ${prod.inGlobalFR ? `<span class="goods-promo-tag fr">满200减30</span>` : ''}
+                  ${state.config.multiFrMode && prod.category === '营养补给' ? `<span class="goods-promo-tag fr">营养满150减20</span>` : ''}
+                </div>
                 <div class="cart-item-bottom">
                   <span class="cart-price">¥${prod.price}</span>
                   <div class="stepper">
@@ -2977,27 +2707,29 @@
 
         body.innerHTML = `
           <div class="cart-wrap">
-            ${actCartItems.length ? `
+            ${nCartItems.length ? `
               <div class="cart-group">
-                <div class="cart-group-head ${actHeadCls}">
+                <div class="cart-group-head ${nHeadCls}">
                   <div class="cart-group-title">
                     <span class="promo-pill-solid">99元任选3件</span>
-                    <span class="cart-group-msg">${actHeadText}</span>
+                    <span class="cart-group-msg">${nHeadText}</span>
                   </div>
-                  <button class="cart-group-link" onclick="goPage('activity')">${actHeadLink}</button>
+                  <button class="cart-group-link" onclick="goPage('activity')">${nHeadLink}</button>
                 </div>
-                ${actCartItems.map(renderItemRow).join('')}
+                ${nCartItems.map(renderRow).join('')}
               </div>
             ` : ''}
 
-            ${normalCartItems.length ? `
+            ${frOnlyItems.length ? `
               <div class="cart-group">
                 <div class="cart-group-head normal">
                   <div class="cart-group-title">
-                    <span>商城自营 · 常规商品</span>
+                    <span class="fr-pill">满减商品</span>
+                    <span class="cart-group-msg">参与全场满200减30 / 满300减60</span>
                   </div>
+                  <button class="cart-group-link" style="color:var(--fr);" onclick="goPage('fullReduction')">去凑单 &gt;</button>
                 </div>
-                ${normalCartItems.map(renderItemRow).join('')}
+                ${frOnlyItems.map(renderRow).join('')}
               </div>
             ` : ''}
           </div>
@@ -3006,6 +2738,15 @@
 
       const allChecked = state.cart.length > 0 && state.cart.every(i => i.checked);
       const checkedQty = checkedItems.reduce((s, i) => s + i.qty, 0);
+      let saveSub = '不含运费';
+      if (p.totalSaved > 0) {
+        const parts = [];
+        if (p.nSaved > 0) parts.push(`任选-¥${p.nSaved}`);
+        if (p.frTotalOff > 0) parts.push(`满减-¥${p.frTotalOff}`);
+        saveSub = `共省 ¥${p.totalSaved}（${parts.join(' + ')}）`;
+      } else if (p.nQty > 0 && p.nQty < NPICK.minQty) {
+        saveSub = 'N元任选未满3件，暂按原价';
+      }
 
       footer.innerHTML = `
         <div class="footer-action-row">
@@ -3018,7 +2759,7 @@
           <div style="display:flex;align-items:center;gap:10px;">
             <div class="footer-price-col" style="text-align:right;">
               <span class="footer-total">¥${p.finalTotal}</span>
-              <span class="footer-saved">${p.saved > 0 ? `活动已省 ¥${p.saved}` : (p.actQty > 0 && p.actQty < ACTIVITY.minQty ? '当前按原价计算' : '不含运费')}</span>
+              <span class="footer-saved ${p.totalSaved > 0 ? 'has-save' : ''}">${saveSub}</span>
             </div>
             <button class="cta-btn ${checkedQty === 0 ? 'disabled' : ''}" onclick="handleCartCheckout()">去结算(${checkedQty})</button>
           </div>
@@ -3026,14 +2767,367 @@
       `;
     }
 
-    function renderCheckoutPage() {
+    // Page 2: N元任选 Activity Page
+    function renderActivityPage() {
       const statusBar = document.getElementById('statusBar');
       const header = document.getElementById('appHeader');
+      const topSlot = document.getElementById('cartTopBarSlot');
+      const body = document.getElementById('phoneBody');
+      const footer = document.getElementById('phoneFooter');
+
+      statusBar.className = 'status-bar dark';
+      header.className = 'app-header dark';
+      topSlot.innerHTML = '';
+      header.innerHTML = `
+        <div class="header-left">
+          <button class="icon-btn" onclick="goPage('cart')" aria-label="返回购物车">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+        </div>
+        <div class="header-title">99元任选3件</div>
+        <div class="header-right"></div>
+      `;
+
+      const cats = ['全部', '营养补给', '运动装备'];
+      const list = PRODUCTS.filter(p => p.inNPick && (state.category === '全部' || p.category === state.category));
+
+      body.innerHTML = `
+        <div class="act-hero">
+          <div class="act-hero-row">
+            <div>
+              <div class="act-badge">可叠加全场满减 · 跨款混搭</div>
+              <div class="act-title">99元任选3件</div>
+              <div class="act-sub">满3件折合 ¥33/件 · 单买按原价结算</div>
+            </div>
+            <button class="act-rule-chip" onclick="openRuleDialog('npick')">活动规则</button>
+          </div>
+        </div>
+
+        <div class="cat-bar">
+          ${cats.map(c => `<button class="cat-pill ${state.category === c ? 'active' : ''}" onclick="state.category='${c}';render();">${c}</button>`).join('')}
+        </div>
+
+        <div class="goods-grid">
+          ${list.map(p => {
+            const picked = getProductQtyInCart(p.id);
+            return `
+              <div class="goods-card">
+                <div class="goods-thumb" style="background:${p.bg};" onclick="openDetail('${p.id}', 'activity')">
+                  <span class="goods-tag-float">${p.category}</span>
+                  ${picked > 0 ? `<span class="goods-picked-badge">${picked}</span>` : ''}
+                  ${renderThumbSVG(p, 84)}
+                </div>
+                <div class="goods-meta">
+                  <div class="goods-name" onclick="openDetail('${p.id}', 'activity')">${p.name}</div>
+                  <div class="tag-row">
+                    <span class="goods-promo-tag">99元任选3件</span>
+                    <span class="goods-promo-tag fr">可叠满减</span>
+                  </div>
+                  <div class="goods-price-row">
+                    <div class="price-block">
+                      <span class="price-label">单件原价</span>
+                      <span class="price-main"><span class="yen">¥</span>${p.price}</span>
+                    </div>
+                    <button class="add-circle-btn" onclick="openSkuSheet('${p.id}', 'activityAdd')" aria-label="加入凑单">+</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const actItems = state.cart.filter(i => getProduct(i.productId).inNPick);
+      const pAll = calcPricing(state.cart.filter(i => i.checked));
+      const pAct = calcPricing(actItems);
+      const pct = Math.min(100, Math.round((pAct.nQty / NPICK.minQty) * 100));
+      const disabled = pAct.nQty < NPICK.minQty;
+
+      footer.innerHTML = `
+        <div class="act-progress-wrap">
+          <span class="act-progress-text ${disabled ? 'warn' : 'ok'}">
+            ${pAct.nQty === 0 ? '任选 3 件立享 ¥99' : disabled ? `已选 ${pAct.nQty}/3 件，再选 ${pAct.needForN} 件享 ¥99` : `已享「99元任选3件」，立省 ¥${pAct.nSaved}`}
+          </span>
+        </div>
+        <div class="act-progress-sub">叠加进度：全场满减 ${pAll.globalFR.text}</div>
+        <div class="progress-track">
+          <div class="progress-fill ${!disabled ? 'done' : ''}" style="width:${pct}%;"></div>
+        </div>
+        <div class="footer-action-row">
+          <button class="bag-btn" onclick="openBagSheet('activity')">
+            <span class="bag-icon-wrap">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              ${pAct.nQty > 0 ? `<span class="bag-badge">${pAct.nQty}</span>` : ''}
+            </span>
+            <div class="footer-price-col" style="text-align:left;">
+              <span class="footer-total">¥${pAct.nFinal}</span>
+              <span class="footer-saved">${pAct.nSaved > 0 ? `任选已省 ¥${pAct.nSaved}` : '查看活动清单'}</span>
+            </div>
+          </button>
+          <button class="cta-btn ${disabled ? 'disabled' : ''}" ${disabled ? 'disabled' : ''} onclick="handleActivityCheckout()">${disabled ? `还差 ${pAct.needForN} 件` : '回购物车结算'}</button>
+        </div>
+      `;
+    }
+
+    // Page 3: Full-Reduction Dedicated Page (Tiered Ladder!)
+    function renderFullReductionPage() {
+      const statusBar = document.getElementById('statusBar');
+      const header = document.getElementById('appHeader');
+      const topSlot = document.getElementById('cartTopBarSlot');
+      const body = document.getElementById('phoneBody');
+      const footer = document.getElementById('phoneFooter');
+
+      const isNutri = state.frPageActivityId === FULL_REDUCTION_NUTRITION.id;
+      const frMeta = isNutri ? FULL_REDUCTION_NUTRITION : FULL_REDUCTION_GLOBAL;
+      const pAll = calcPricing(state.cart.filter(i => i.checked));
+      const frState = pAll.frList.find(f => f.id === frMeta.id) || pAll.globalFR;
+
+      statusBar.className = 'status-bar fr-dark';
+      header.className = 'app-header fr-dark';
+      topSlot.innerHTML = '';
+      header.innerHTML = `
+        <div class="header-left">
+          <button class="icon-btn" onclick="goPage('cart')" aria-label="返回购物车">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+        </div>
+        <div class="header-title">${frMeta.name}</div>
+        <div class="header-right"></div>
+      `;
+
+      const cats = isNutri ? ['全部'] : ['全部', '营养补给', '运动装备'];
+      const list = PRODUCTS.filter(prod => {
+        if (isNutri) return prod.category === '营养补给';
+        return prod.inGlobalFR && (state.category === '全部' || prod.category === state.category);
+      });
+
+      body.innerHTML = `
+        <div class="act-hero fr-hero">
+          <div class="act-hero-row">
+            <div>
+              <div class="act-badge">支持与「99元任选3件」叠加</div>
+              <div class="act-title">${frMeta.name}</div>
+              <div class="act-sub">计入方式：N元任选品按${state.config.frBaseMode === 'afterN' ? '折后打包价' : '商品原价'}计入满减</div>
+            </div>
+            <button class="act-rule-chip" onclick="openRuleDialog('fr')">叠加规则</button>
+          </div>
+          <div class="tier-ladder" style="grid-template-columns:repeat(${frMeta.tiers.length}, 1fr);">
+            ${frMeta.tiers.map(t => {
+              const hit = frState.amount >= t.min;
+              return `
+                <div class="tier-step ${hit ? 'hit' : ''}">
+                  <div>满${t.min}减${t.off}</div>
+                  <div class="tier-status">${hit ? '已达成' : `差¥${t.min - frState.amount}`}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        ${cats.length > 1 ? `
+          <div class="cat-bar">
+            ${cats.map(c => `<button class="cat-pill ${state.category === c ? 'active' : ''}" onclick="state.category='${c}';render();">${c}</button>`).join('')}
+          </div>
+        ` : ''}
+
+        <div class="goods-grid">
+          ${list.map(p => {
+            const picked = getProductQtyInCart(p.id);
+            return `
+              <div class="goods-card">
+                <div class="goods-thumb" style="background:${p.bg};" onclick="openDetail('${p.id}', 'fullReduction')">
+                  <span class="goods-tag-float">${p.category}</span>
+                  ${picked > 0 ? `<span class="goods-picked-badge" style="background:var(--fr);">${picked}</span>` : ''}
+                  ${renderThumbSVG(p, 84)}
+                </div>
+                <div class="goods-meta">
+                  <div class="goods-name" onclick="openDetail('${p.id}', 'fullReduction')">${p.name}</div>
+                  <div class="tag-row">
+                    <span class="goods-promo-tag fr">${frMeta.shortTag}</span>
+                    ${p.inNPick ? `<span class="goods-promo-tag">99元任选3件</span>` : ''}
+                  </div>
+                  <div class="goods-price-row">
+                    <div class="price-block">
+                      <span class="price-label">单件原价</span>
+                      <span class="price-main"><span class="yen">¥</span>${p.price}</span>
+                    </div>
+                    <button class="add-circle-btn fr" onclick="openSkuSheet('${p.id}', 'frAdd')" aria-label="加入满减凑单">+</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const targetMin = frState.next ? frState.next.min : frMeta.tiers[frMeta.tiers.length - 1].min;
+      const pct = Math.min(100, Math.round((frState.amount / targetMin) * 100));
+
+      footer.innerHTML = `
+        <div class="act-progress-wrap">
+          <span class="act-progress-text ${frState.isHit ? 'ok' : 'warn'}" style="${!frState.isHit ? 'color:var(--fr);' : ''}">${frState.text}</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill ${frState.isHit ? 'done' : 'fr'}" style="width:${pct}%;"></div>
+        </div>
+        <div class="footer-action-row">
+          <button class="bag-btn" onclick="openBagSheet('all')">
+            <span class="bag-icon-wrap">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              <span class="bag-badge" style="background:var(--fr);">${state.cart.reduce((s, i) => s + i.qty, 0)}</span>
+            </span>
+            <div class="footer-price-col" style="text-align:left;">
+              <span class="footer-total" style="color:var(--fr);">¥${pAll.finalTotal}</span>
+              <span class="footer-saved">${pAll.totalSaved > 0 ? `叠加共省 ¥${pAll.totalSaved}` : '购物车实付预估'}</span>
+            </div>
+          </button>
+          <button class="cta-btn fr" onclick="goPage('cart')">回购物车结算</button>
+        </div>
+      `;
+    }
+
+    // Page 4: Product Detail (Dual Stacked Promotions!)
+    function renderDetailPage() {
+      const prod = getProduct(state.detailProductId);
+      const statusBar = document.getElementById('statusBar');
+      const header = document.getElementById('appHeader');
+      const topSlot = document.getElementById('cartTopBarSlot');
       const body = document.getElementById('phoneBody');
       const footer = document.getElementById('phoneFooter');
 
       statusBar.className = 'status-bar';
       header.className = 'app-header';
+      topSlot.innerHTML = '';
+      header.innerHTML = `
+        <div class="header-left">
+          <button class="icon-btn" onclick="goPage('${state.detailSource === 'activity' ? 'activity' : state.detailSource === 'fullReduction' ? 'fullReduction' : 'cart'}')" aria-label="返回">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+        </div>
+        <div class="header-title">商品详情</div>
+        <div class="header-right">
+          <button class="header-link" onclick="goPage('cart')">购物车</button>
+        </div>
+      `;
+
+      const pCart = calcPricing(state.cart.filter(i => i.checked));
+
+      body.innerHTML = `
+        <div class="detail-source-bar">
+          <span>进入来源</span>
+          <div class="mini-seg">
+            <button class="${state.detailSource === 'search' ? 'active' : ''}" onclick="setDetailSource('search')">搜索直进</button>
+            <button class="${state.detailSource === 'activity' ? 'active' : ''}" onclick="setDetailSource('activity')">N元任选页</button>
+            <button class="${state.detailSource === 'fullReduction' ? 'active' : ''}" onclick="setDetailSource('fullReduction')">满减页</button>
+          </div>
+        </div>
+
+        <div class="detail-gallery" style="background:${prod.bg};">
+          ${renderThumbSVG(prod, 146)}
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-price-top">
+            <div class="detail-orig-price">
+              <span style="font-size:15px;font-weight:700;">¥</span>
+              <span class="num">${prod.price}</span>
+              <span class="unit-tag">单件原价</span>
+            </div>
+            <span class="detail-sales">${prod.sales}</span>
+          </div>
+
+          <div class="dual-promo-box">
+            ${prod.inNPick ? `
+              <div class="dual-promo-row n-pick" onclick="goPage('activity')">
+                <div class="dual-promo-left">
+                  <span class="promo-pill-solid">N元任选</span>
+                  <div class="dual-promo-text">
+                    99元任选3件 · 折合 ¥33/件
+                    <span class="dual-promo-sub">${pCart.nQty > 0 && pCart.nQty < 3 ? `购物车已选 ${pCart.nQty}/3 件，再选 ${3 - pCart.nQty} 件即享` : '满3件享打包价，不足3件按原价结算'}</span>
+                  </div>
+                </div>
+                <span class="dual-promo-go">去凑单 &gt;</span>
+              </div>
+            ` : ''}
+
+            ${prod.inGlobalFR ? `
+              <div class="dual-promo-row fr-row" onclick="goPage('fullReduction')">
+                <div class="dual-promo-left">
+                  <span class="fr-pill">阶梯满减</span>
+                  <div class="dual-promo-text">
+                    满200减30 / 满300减60 / 满500减120
+                    <span class="dual-promo-sub">${prod.inNPick ? '可与「99元任选3件」叠加 · ' : ''}${pCart.globalFR.text}</span>
+                  </div>
+                </div>
+                <span class="dual-promo-go">去凑单 &gt;</span>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="detail-title">${prod.name}</div>
+          <div class="detail-subtitle">${prod.subtitle}</div>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-row" onclick="openSkuSheet('${prod.id}', 'cart')">
+            <span class="detail-row-label">已选</span>
+            <span class="detail-row-val">${prod.skus[0]}（共 ${prod.skus.length} 种规格）</span>
+            <span style="color:var(--text-muted);">&gt;</span>
+          </div>
+          <div class="detail-row" onclick="openRuleDialog('fr')">
+            <span class="detail-row-label">叠加</span>
+            <span class="detail-row-val">N元任选 + 全场满减可叠加享受</span>
+            <span style="color:var(--text-muted);">&gt;</span>
+          </div>
+        </div>
+      `;
+
+      const cartCount = state.cart.reduce((s, i) => s + i.qty, 0);
+      let ctaHtml = '';
+      if (prod.inNPick && state.detailSource === 'activity') {
+        ctaHtml = `
+          <button class="cta-btn secondary" onclick="openSkuSheet('${prod.id}', 'activityAdd')">加入凑单</button>
+          <button class="cta-btn" onclick="goPage('activity')">${pCart.nQty >= 3 ? `回活动页(${pCart.nQty}件)` : `回活动凑单(${pCart.nQty}/3)`}</button>
+        `;
+      } else if (prod.inNPick && state.config.nPickUnderMode === 'block') {
+        ctaHtml = `
+          <button class="cta-btn secondary" onclick="openSkuSheet('${prod.id}', 'cart')">加购凑单</button>
+          <button class="cta-btn" onclick="openSkuSheet('${prod.id}', 'buy')">满3件起购</button>
+        `;
+      } else {
+        ctaHtml = `
+          <button class="cta-btn secondary" onclick="openSkuSheet('${prod.id}', 'cart')">加入购物车</button>
+          <button class="cta-btn" onclick="openSkuSheet('${prod.id}', 'buy')">立即购买</button>
+        `;
+      }
+
+      footer.innerHTML = `
+        <div class="detail-footer-bar">
+          <button class="mini-icon-action" onclick="goPage('activity')">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span>活动页</span>
+          </button>
+          <button class="mini-icon-action" onclick="goPage('cart')">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            ${cartCount > 0 ? `<span class="bag-badge" style="top:-3px;right:2px;">${cartCount}</span>` : ''}
+            <span>购物车</span>
+          </button>
+          <div class="detail-cta-group">${ctaHtml}</div>
+        </div>
+      `;
+    }
+
+    // Page 5: Checkout (Stacked Discount Breakdown + Gentle FR Nudge)
+    function renderCheckoutPage() {
+      const statusBar = document.getElementById('statusBar');
+      const header = document.getElementById('appHeader');
+      const topSlot = document.getElementById('cartTopBarSlot');
+      const body = document.getElementById('phoneBody');
+      const footer = document.getElementById('phoneFooter');
+
+      statusBar.className = 'status-bar';
+      header.className = 'app-header';
+      topSlot.innerHTML = '';
       header.innerHTML = `
         <div class="header-left">
           <button class="icon-btn" onclick="goPage('${state.checkoutFrom === 'detail' ? 'detail' : 'cart'}')" aria-label="返回">
@@ -3045,37 +3139,49 @@
       `;
 
       const p = calcPricing(state.checkoutItems);
-      const isOrigUnderMin = p.actQty > 0 && p.actQty < ACTIVITY.minQty;
+      const isOrigUnderN = p.nQty > 0 && p.nQty < NPICK.minQty;
+      const frNext = p.globalFR.next;
 
       body.innerHTML = `
         <div class="checkout-wrap">
+          ${frNext && p.globalFR.amount > 0 ? `
+            <div class="nudge-banner">
+              <span>满减提醒：${p.globalFR.text}</span>
+              <button class="nudge-link" style="color:var(--fr);" onclick="goPage('fullReduction')">去凑单 &gt;</button>
+            </div>
+          ` : ''}
+
+          ${isOrigUnderN ? `
+            <div class="nudge-banner warn">
+              <span>N元任选未满3件，当前按单件原价结算（已确认）</span>
+              <button class="nudge-link" onclick="goPage('activity')">去凑3件 &gt;</button>
+            </div>
+          ` : ''}
+
+          ${p.nApplied && p.globalFR.isHit ? `
+            <div class="nudge-banner ok">
+              <span>已叠加「99元任选3件」与「全场满减」，共省 ¥${p.totalSaved}</span>
+            </div>
+          ` : ''}
+
           <div class="card-box">
-            <div class="addr-title">许柔洁  138****6012</div>
-            <div class="addr-sub">浙江省杭州市余杭区文一西路 969 号 乐刻运动中心 A座</div>
+            <div style="font-size:14.5px;font-weight:700;margin-bottom:4px;">许柔洁  138****6012</div>
+            <div style="font-size:12.5px;color:var(--text-secondary);">浙江省杭州市余杭区文一西路 969 号 乐刻运动中心 A座</div>
           </div>
 
           <div class="card-box">
-            ${isOrigUnderMin ? `
-              <div class="orig-warn-bar">
-                <span>未满 3 件，本次活动商品按单件原价结算（已确认）</span>
-                <button class="orig-warn-link" onclick="goPage('activity')">去凑3件 &gt;</button>
-              </div>
-            ` : ''}
-
-            ${p.activityApplied ? `
-              <div class="orig-warn-bar" style="background:var(--green-soft);border-color:#c7f0d7;color:#166534;">
-                <span>已享「99元任选3件」活动优惠，立省 ¥${p.saved}</span>
-              </div>
-            ` : ''}
-
             ${state.checkoutItems.map(item => {
               const prod = getProduct(item.productId);
               return `
                 <div class="checkout-row">
-                  <div class="cart-thumb" style="width:60px;height:60px;background:${prod.bg};">${renderThumbSVG(prod, 48)}</div>
+                  <div class="cart-thumb" style="width:58px;height:58px;background:${prod.bg};">${renderThumbSVG(prod, 46)}</div>
                   <div class="cart-info">
                     <div class="cart-name">${prod.name}</div>
-                    <div class="cart-sku">${item.sku}</div>
+                    <div class="cart-sku-row">
+                      <span class="cart-sku">${item.sku}</span>
+                      ${prod.inNPick ? `<span class="goods-promo-tag">99任选3</span>` : ''}
+                      ${prod.inGlobalFR ? `<span class="goods-promo-tag fr">满减</span>` : ''}
+                    </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
                       <span style="font-weight:700;">¥${prod.price}</span>
                       <span style="font-size:12px;color:var(--text-muted);">× ${item.qty}</span>
@@ -3088,7 +3194,9 @@
 
           <div class="card-box">
             <div class="sum-line"><span>商品原价总额</span><span>¥${p.origTotal}</span></div>
-            ${p.saved > 0 ? `<div class="sum-line discount"><span>99元任选3件立减</span><span>-¥${p.saved}</span></div>` : ''}
+            ${p.nSaved > 0 ? `<div class="sum-line discount"><span>99元任选3件立减</span><span>-¥${p.nSaved}</span></div>` : ''}
+            ${p.globalFR.off > 0 ? `<div class="sum-line discount-fr"><span>全场阶梯满减（满${p.globalFR.current.min}减${p.globalFR.off}）</span><span>-¥${p.globalFR.off}</span></div>` : ''}
+            ${p.frTotalOff - p.globalFR.off > 0 ? `<div class="sum-line discount-fr"><span>营养补给专场满减</span><span>-¥${p.frTotalOff - p.globalFR.off}</span></div>` : ''}
             <div class="sum-line"><span>运费</span><span>包邮</span></div>
             <div class="sum-line total"><span>应付总额</span><span style="color:var(--brand);">¥${p.finalTotal}</span></div>
           </div>
@@ -3099,169 +3207,86 @@
         <div class="footer-action-row">
           <div class="footer-price-col">
             <span class="footer-total">¥${p.finalTotal}</span>
-            <span class="footer-saved">${p.saved > 0 ? `共优惠 ¥${p.saved}` : (isOrigUnderMin ? '原价订单' : '实付款')}</span>
+            <span class="footer-saved ${p.totalSaved > 0 ? 'has-save' : ''}">${p.totalSaved > 0 ? `已省 ¥${p.totalSaved}` : '实付款'}</span>
           </div>
-          <button class="cta-btn" style="min-width:136px;" onclick="submitOrder()">提交订单</button>
+          <button class="cta-btn" style="min-width:136px;" onclick="showToast('演示下单成功，实付 ¥${p.finalTotal}')">提交订单</button>
         </div>
       `;
     }
 
-    function renderOrderDetailPage() {
-      const statusBar = document.getElementById('statusBar');
-      const header = document.getElementById('appHeader');
-      const body = document.getElementById('phoneBody');
-      const footer = document.getElementById('phoneFooter');
-      const order = state.lastOrder;
-
-      statusBar.className = 'status-bar';
-      header.className = 'app-header';
-      header.innerHTML = `
-        <div class="header-left">
-          <button class="icon-btn" onclick="goPage('activity')" aria-label="返回">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-          </button>
-        </div>
-        <div class="header-title">订单详情</div>
-        <div class="header-right"></div>
-      `;
-
-      const allRefunded = order.items.every(i => i.refunded);
-
-      body.innerHTML = `
-        <div class="order-status-hero" style="${allRefunded ? 'background:#525866;' : ''}">
-          <h2>${allRefunded ? '已申请退款' : '支付成功 · 待发货'}</h2>
-          <p>实付 ¥${order.paidAmount}${order.savedAmount > 0 ? `（活动立省 ¥${order.savedAmount}）` : (order.origConfirmed ? '（已确认按原价购买）' : '')}</p>
-        </div>
-
-        <div class="checkout-wrap">
-          <div class="card-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <strong style="font-size:14px;">商品明细</strong>
-              <span style="font-size:11.5px;color:var(--text-muted);">${state.config.refundRule === 'strict' ? '当前售后口径：严格整组退' : '当前售后口径：允许单件退'}</span>
-            </div>
-            ${order.items.map(it => {
-              const prod = getProduct(it.productId);
-              return `
-                <div class="checkout-row">
-                  <div class="cart-thumb" style="width:56px;height:56px;background:${prod.bg};">${renderThumbSVG(prod, 44)}</div>
-                  <div class="cart-info">
-                    <div class="cart-name">${prod.name}</div>
-                    <div class="cart-sku">${it.sku}</div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
-                      <span style="font-weight:700;font-size:13.5px;">实付 ¥${it.unitPaid}</span>
-                      ${it.refunded
-                        ? `<span class="refunded-tag">已申请退款</span>`
-                        : `<button class="refund-btn" onclick="requestRefund('${it.lineId}')">申请退款</button>`}
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          <div class="card-box">
-            <div class="sum-line"><span>订单编号</span><span>${order.orderNo}</span></div>
-            <div class="sum-line"><span>下单时间</span><span>${order.createdAt}</span></div>
-            <div class="sum-line"><span>活动类型</span><span>${order.activityApplied ? '99元任选3件' : '未触发活动优惠'}</span></div>
-          </div>
-        </div>
-      `;
-
-      footer.innerHTML = `
-        <div class="footer-action-row">
-          <button class="cta-btn outline" style="flex:1;" onclick="goPage('activity')">返回活动页</button>
-          <button class="cta-btn" style="flex:1;" onclick="setSurface('admin')">去后台切售后口径</button>
-        </div>
-      `;
-    }
-
+    // Admin Config View (For R&D + Business Alignment)
     function renderAdminView() {
       const container = document.getElementById('adminView');
-      const isB = state.config.blockUnderMin;
-
       container.innerHTML = `
         <aside class="admin-sidebar">
-          <div class="admin-logo">商城运营后台</div>
-          <div class="admin-nav-item">商品管理</div>
-          <div class="admin-nav-item active">营销中心 · N选几件</div>
-          <div class="admin-nav-item">订单与售后</div>
-          <div class="admin-nav-item">客诉工单</div>
+          <div class="admin-logo">商城营销配置</div>
+          <div class="admin-nav-item">满减活动</div>
+          <div class="admin-nav-item">N元任选</div>
+          <div class="admin-nav-item active">叠加凑单与防误买</div>
         </aside>
         <section class="admin-main">
-          <h1 class="admin-page-title">编辑「N选几件」活动</h1>
+          <h1 class="admin-page-title">满减 + N元任选 叠加凑单规则配置</h1>
 
           <div class="admin-card">
-            <div class="admin-card-title">基础规则</div>
+            <div class="admin-card-title">当前生效活动（1.0 范围）</div>
             <div class="form-grid">
-              <div class="form-label">活动名称</div>
-              <div><input class="form-input" value="99元任选3件（冬季轻食装备专场）" readonly /></div>
+              <div class="form-label">N元任选</div>
+              <div style="padding-top:4px;font-weight:500;">99元任选3件（6 个参与 SPU，支持跨款混搭）</div>
 
-              <div class="form-label">优惠门槛</div>
-              <div class="form-static">活动商品池内任选 <strong>3</strong> 件，打包总价 <strong>¥99</strong>（支持跨商品、跨规格混选）</div>
-
-              <div class="form-label">参与商品</div>
-              <div class="form-static">已选 6 个 SPU（高蛋白威化棒、防滑中筒袜、分离乳清蛋白、摇摇杯、运动冰袖、电解质饮）</div>
+              <div class="form-label">全场阶梯满减</div>
+              <div style="padding-top:4px;font-weight:500;">满 200 减 30 / 满 300 减 60 / 满 500 减 120（与 N元任选可叠加）</div>
             </div>
           </div>
 
           <div class="admin-card">
-            <div class="admin-card-title">防误买与下单限制配置</div>
+            <div class="admin-card-title">关键算价与交互口径（修改后实时同步移动端）</div>
             <div class="form-grid">
-              <div class="form-label">未满件数限制</div>
-              <div>
-                <div class="switch-row">
-                  <button class="toggle ${isB ? 'on' : ''}" onclick="toggleAdminBlock()" aria-label="未满活动件数禁止下单"></button>
-                  <span style="font-size:13.5px;font-weight:600;">${isB ? '已开启：未满 3 件禁止下单（方案 B）' : '已关闭：允许原价单买，结算前弹窗强提醒（方案 A）'}</span>
-                </div>
-                <div class="field-hint">${isB
-                  ? '按活动 ID 汇总校验，活动结束后自动恢复单件可买，不影响平时商品配置。'
-                  : '单件原价放主位展示；未凑满 3 件点结算时弹出二次确认窗，用户确认后方可原价付款。'}</div>
-              </div>
-
-              <div class="form-label">超件购买规则</div>
+              <div class="form-label">满减计入基数</div>
               <div>
                 <div class="radio-stack">
-                  <label class="radio-opt ${state.config.extraRule === 'original' ? 'active' : ''}" onclick="setConfigField('extraRule','original')">
+                  <label class="radio-opt ${state.config.frBaseMode === 'afterN' ? 'active' : ''}" onclick="setCfg('frBaseMode','afterN')">
                     <span class="radio-dot"></span>
-                    <span>满 3 件后可任意买，超出件数按原价计算（例：买 4 件 = 99 + 第4件原价）</span>
+                    <span>先算 N元任选折后打包价（¥99），再计入满减门槛（推荐，与多数结算引擎一致）</span>
                   </label>
-                  <label class="radio-opt ${state.config.extraRule === 'avg' ? 'active' : ''}" onclick="setConfigField('extraRule','avg')">
+                  <label class="radio-opt ${state.config.frBaseMode === 'orig' ? 'active' : ''}" onclick="setCfg('frBaseMode','orig')">
                     <span class="radio-dot"></span>
-                    <span>满 3 件后可任意买，超出件数按活动均价 ¥33/件 计算</span>
-                  </label>
-                  <label class="radio-opt ${state.config.extraRule === 'multiple' ? 'active' : ''}" onclick="setConfigField('extraRule','multiple')">
-                    <span class="radio-dot"></span>
-                    <span>仅支持 3 件的整数倍购买（3 / 6 / 9 件）${!isB ? '（开启禁止下单后强拦截）' : ''}</span>
+                    <span>按商品原价直接计入满减门槛</span>
                   </label>
                 </div>
+                <div class="field-hint">演示方式：购物车勾选 3 件 N元任选（原价¥177→¥99）+ 瑜伽垫（¥129），切换上面两项可立刻看到满减从「满200减30」跳到「满300减60」。</div>
               </div>
 
-              <div class="form-label">售后部分退款</div>
+              <div class="form-label">多满减并行演示</div>
               <div>
                 <div class="radio-stack">
-                  <label class="radio-opt ${state.config.refundRule === 'strict' ? 'active' : ''}" onclick="setConfigField('refundRule','strict')">
+                  <label class="radio-opt ${!state.config.multiFrMode ? 'active' : ''}" onclick="setCfg('multiFrMode',false)">
                     <span class="radio-dot"></span>
-                    <span>严格模式：退后若同活动剩余不足 3 件，需整组活动商品一起退款</span>
+                    <span>单全场满减（购物车顶部直接展示 1 条动态阶梯进度）</span>
                   </label>
-                  <label class="radio-opt ${state.config.refundRule === 'loose' ? 'active' : ''}" onclick="setConfigField('refundRule','loose')">
+                  <label class="radio-opt ${state.config.multiFrMode ? 'active' : ''}" onclick="setCfg('multiFrMode',true)">
                     <span class="radio-dot"></span>
-                    <span>宽松模式：仅限制下单，售后允许按单件申请部分退款</span>
+                    <span>多满减并行命中（叠加「营养补给满150减20」，顶部自动展示差额最小项 +「全部(2)」折叠抽屉）</span>
                   </label>
                 </div>
               </div>
 
-              <div class="form-label">尾货库存验证</div>
+              <div class="form-label">N元任选未满件结算</div>
               <div>
-                <div class="switch-row">
-                  <button class="toggle ${state.config.lowStockMode ? 'on' : ''}" onclick="toggleLowStock()" aria-label="模拟活动池总库存不足3件"></button>
-                  <span style="font-size:13.5px;">模拟全活动池总可售库存仅剩 2 件（&lt; 3件起购门槛）</span>
+                <div class="radio-stack">
+                  <label class="radio-opt ${state.config.nPickUnderMode === 'confirm' ? 'active' : ''}" onclick="setCfg('nPickUnderMode','confirm')">
+                    <span class="radio-dot"></span>
+                    <span>1.0 推荐：弹二次确认窗（引导去凑单 / 允许确认后原价支付，满减不弹窗）</span>
+                  </label>
+                  <label class="radio-opt ${state.config.nPickUnderMode === 'block' ? 'active' : ''}" onclick="setCfg('nPickUnderMode','block')">
+                    <span class="radio-dot"></span>
+                    <span>备选：未满 3 件强拦截禁止下单（不提供原价跳过入口）</span>
+                  </label>
                 </div>
-                <div class="field-hint">开启后切换回移动端，可查看方案 B 下的尾货不可售置灰态。</div>
               </div>
             </div>
 
             <div class="admin-footer-actions">
-              <button class="cta-btn" onclick="saveAdminAndPreview()">保存并前往移动端体验</button>
+              <button class="cta-btn" onclick="saveAndPreview()">应用并切回购物车体验</button>
               <button class="cta-btn outline" onclick="resetDemo()">恢复默认</button>
             </div>
           </div>
@@ -3269,33 +3294,19 @@
       `;
     }
 
-    function toggleAdminBlock() {
-      state.config.blockUnderMin = !state.config.blockUnderMin;
-      state.scheme = state.config.blockUnderMin ? 'B' : 'A';
-      render();
-      showAdminToast(state.config.blockUnderMin ? '已开启刚性拦截（方案 B）' : '已切换为柔性二次确认（方案 A）');
-    }
-
-    function setConfigField(k, v) {
+    function setCfg(k, v) {
       state.config[k] = v;
       render();
+      showAdminToast('已更新演示口径');
     }
 
-    function toggleLowStock() {
-      state.config.lowStockMode = !state.config.lowStockMode;
-      render();
-    }
-
-    function saveAdminAndPreview() {
-      showAdminToast('活动配置已保存生效');
+    function saveAndPreview() {
+      showAdminToast('口径已同步至移动端');
       setSurface('mobile');
-      goPage('activity');
+      goPage('cart');
     }
 
     function render() {
-      // Top bar active states
-      document.getElementById('btnSchemeA').classList.toggle('active', state.scheme === 'A');
-      document.getElementById('btnSchemeB').classList.toggle('active', state.scheme === 'B');
       document.getElementById('btnSurfaceMobile').classList.toggle('active', state.surface === 'mobile');
       document.getElementById('btnSurfaceAdmin').classList.toggle('active', state.surface === 'admin');
       document.getElementById('mobileQuickNav').style.display = state.surface === 'mobile' ? 'flex' : 'none';
@@ -3318,11 +3329,11 @@
         mobileView.style.display = 'flex';
         adminView.style.display = 'none';
 
-        if (state.page === 'activity') renderActivityPage();
+        if (state.page === 'cart') renderCartPage();
+        else if (state.page === 'activity') renderActivityPage();
+        else if (state.page === 'fullReduction') renderFullReductionPage();
         else if (state.page === 'detail') renderDetailPage();
-        else if (state.page === 'cart') renderCartPage();
         else if (state.page === 'checkout') renderCheckoutPage();
-        else if (state.page === 'orderDetail') renderOrderDetailPage();
       }
     }
 
