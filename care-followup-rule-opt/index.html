@@ -1054,6 +1054,7 @@
                 <th style="width:145px;">完成期限</th>
                 <th style="width:118px;">回访状态</th>
                 <th style="width:145px;">回访结果</th>
+                <th id="thProcStatus" class="hidden" style="width:105px;">处理进度</th>
                 <th style="width:140px;">操作</th>
               </tr>
             </thead>
@@ -1402,8 +1403,10 @@
       </button>
     `).join('');
 
-    // 触发原因筛选器仅在关怀回访或全部下显示
+    // 触发原因筛选器仅在关怀回访或全部下显示；处理进度列仅在不满意再跟进下显示
     document.getElementById('padReasonFilterWrap').classList.toggle('hidden', padActiveTab === 'SATISFACTION');
+    const isUnsatTab = padActiveTab === 'UNSATISFIED_FOLLOWUP';
+    document.getElementById('thProcStatus').classList.toggle('hidden', !isUnsatTab);
 
     // 应用过滤
     const phoneQ = document.getElementById('padPhone').value.trim();
@@ -1424,7 +1427,7 @@
 
     const tbody = document.getElementById('padTableBody');
     if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:36px;color:var(--muted);">暂无符合条件的回访任务</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${isUnsatTab ? 12 : 11}" style="text-align:center;padding:36px;color:var(--muted);">暂无符合条件的回访任务</td></tr>`;
       return;
     }
 
@@ -1449,7 +1452,6 @@
               <button class="btn-script" onclick="openScriptModal(${t.taskId})">话术</button>
             </div>
             ${renderReasonTags(t.reasons)}
-            ${isUnsatisfiedFollowup(t) ? `<div class="tag-row"><span class="tag" style="background:var(--red-soft);color:var(--red);border:1px solid #ffccc7;">${t.processStatus || '待跟进'}</span></div>` : ''}
           </td>
           <td>${t.companion}</td>
           <td>${t.room}</td>
@@ -1458,6 +1460,7 @@
           <td>${deadlineHtml}</td>
           <td><span class="status-badge"><span class="status-dot" style="background:${st.color}"></span>${st.text}</span></td>
           <td>${t.result || '—'}</td>
+          ${isUnsatTab ? `<td><span class="tag" style="background:var(--red-soft);color:var(--red);border:1px solid #ffccc7;">${t.processStatus || '待跟进'}</span></td>` : ''}
           <td>
             <div class="action-group">
               ${isDone
