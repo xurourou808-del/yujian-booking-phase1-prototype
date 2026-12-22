@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>隅间前台工作台 · 客户画像与服务快照</title>
+<title>隅间门店工作台 · 客户画像与双端接力</title>
 <style>
   :root {
     --brand: #ff8800;
@@ -27,9 +27,6 @@
     --loyal-bg: #f1eeff;
     --info-bg: #f4f6f9;
     --info-bg-2: #f4f6fb;
-    --danger: #f54a45;
-    --danger-bg: #fff0f0;
-    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
     --shadow-md: 0 12px 36px rgba(15, 23, 42, 0.14);
     --shadow-pop: 0 8px 24px rgba(15, 23, 42, 0.16);
   }
@@ -46,16 +43,11 @@
   }
   button, input, select, textarea { font-family: inherit; }
 
-  /* 整体壳子 */
-  .app-shell {
-    display: flex;
-    min-height: 100vh;
-    width: 100%;
-  }
+  .app-shell { display: flex; min-height: 100vh; width: 100%; }
 
   /* 侧栏 */
   .sidebar {
-    width: 204px;
+    width: 210px;
     flex-shrink: 0;
     background: #fff;
     border-right: 1px solid var(--border-light);
@@ -81,23 +73,19 @@
     display: grid;
     place-items: center;
   }
-  .brand-name {
-    font-weight: 700;
-    font-size: 15px;
-    color: var(--text);
+  .brand-name { font-weight: 700; font-size: 15px; color: var(--text); }
+  .nav-group-label {
+    font-size: 11px;
+    color: #9aa1ad;
+    padding: 12px 12px 4px;
+    font-weight: 600;
   }
-  .nav-list {
-    padding: 12px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex: 1;
-  }
+  .nav-list { padding: 6px 10px 12px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
   .nav-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 12px;
+    padding: 9px 12px;
     border: 0;
     background: transparent;
     border-radius: 8px;
@@ -109,16 +97,7 @@
     transition: background-color 0.15s, color 0.15s;
   }
   .nav-item:hover { background: #f5f6fa; }
-  .nav-item.active {
-    background: var(--brand-soft);
-    color: var(--brand);
-    font-weight: 600;
-  }
-  .nav-left {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-  }
+  .nav-item.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
   .nav-badge {
     min-width: 20px;
     height: 18px;
@@ -154,12 +133,7 @@
   .reset-btn:hover { color: var(--brand); border-color: var(--brand); }
 
   /* 主区域 */
-  .main-area {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
+  .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .topbar {
     min-height: 56px;
     background: #fff;
@@ -171,58 +145,10 @@
     gap: 16px;
     flex-wrap: wrap;
   }
-  .topbar-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .store-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-weight: 600;
-    font-size: 15px;
-    color: var(--text);
-  }
-  .store-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--green);
-  }
-  .date-tabs {
-    display: inline-flex;
-    background: #f3f4f8;
-    padding: 3px;
-    border-radius: 8px;
-    gap: 3px;
-  }
-  .date-tab {
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-    padding: 5px 12px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .date-tab:hover { color: var(--text); }
-  .date-tab.active {
-    background: #fff;
-    color: var(--brand);
-    font-weight: 600;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-  }
-  .topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 13px;
-    color: var(--muted);
-  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .store-pill { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 15px; color: var(--text); }
+  .store-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .topbar-right { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
   .progress-mini {
     display: flex;
     align-items: center;
@@ -231,25 +157,11 @@
     padding: 5px 12px;
     border-radius: 8px;
   }
-  .progress-track {
-    width: 88px;
-    height: 7px;
-    background: #e6e8f0;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    background: var(--brand);
-    border-radius: 4px;
-    transition: width 0.25s;
-  }
+  .progress-track { width: 76px; height: 7px; background: #e6e8f0; border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--brand); border-radius: 4px; transition: width 0.25s; }
+  .progress-fill.green { background: var(--green); }
 
-  .page-body {
-    padding: 20px 24px 32px;
-    flex: 1;
-    min-width: 0;
-  }
+  .page-body { padding: 20px 24px 32px; flex: 1; min-width: 0; }
 
   /* 通用按钮 */
   .btn {
@@ -268,81 +180,41 @@
     white-space: nowrap;
   }
   .btn:disabled { cursor: not-allowed; opacity: 0.55; }
-  .btn-primary {
-    background: var(--brand);
-    color: #fff;
-    font-weight: 600;
-  }
+  .btn-primary { background: var(--brand); color: #fff; font-weight: 600; }
   .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
-  .btn-default {
-    background: #f2f4f7;
-    color: var(--text);
-  }
+  .btn-default { background: #f2f4f7; color: var(--text); }
   .btn-default:hover:not(:disabled) { background: #e6eaf0; }
-  .btn-outline {
-    background: #fff;
-    color: var(--text-2);
-    border-color: #d9dce4;
-  }
+  .btn-outline { background: #fff; color: var(--text-2); border-color: #d9dce4; }
   .btn-outline:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
-  .btn-link {
-    background: transparent;
-    border: 0;
-    padding: 0;
-    height: auto;
-    color: var(--brand);
-    font-weight: 500;
-  }
+  .btn-link { background: transparent; border: 0; padding: 0; height: auto; color: var(--brand); font-weight: 500; cursor: pointer; }
   .btn-link:hover:not(:disabled) { color: var(--brand-hover); }
   .btn-sm { height: 30px; padding: 0 12px; font-size: 12px; border-radius: 6px; }
   .btn-lg { height: 42px; padding: 0 20px; font-size: 14px; border-radius: 8px; }
 
-  /* 看板视图 */
-  .board-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-  }
-  .board-title-group {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .page-h1 {
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--text);
-  }
-  .status-legend {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-    font-size: 12px;
+  .date-tabs { display: inline-flex; background: #f3f4f8; padding: 3px; border-radius: 8px; gap: 3px; flex-wrap: wrap; }
+  .date-tab {
+    border: 0;
+    background: transparent;
     color: var(--muted);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
   }
-  .legend-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    margin-right: 5px;
-  }
+  .date-tab:hover { color: var(--text); }
+  .date-tab.active { background: #fff; color: var(--brand); font-weight: 600; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
 
-  .board-grid {
-    background: #fff;
-    border: 1px solid var(--border-light);
-    border-radius: 12px;
-    overflow-x: auto;
-  }
-  .board-table {
-    width: 100%;
-    min-width: 820px;
-    border-collapse: collapse;
-  }
+  /* 看板 */
+  .board-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .board-title-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .page-h1 { font-size: 18px; font-weight: 700; color: var(--text); }
+  .status-legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+
+  .board-grid { background: #fff; border: 1px solid var(--border-light); border-radius: 12px; overflow-x: auto; }
+  .board-table { width: 100%; min-width: 820px; border-collapse: collapse; }
   .board-table th {
     background: #f8f9fc;
     color: var(--muted);
@@ -353,36 +225,15 @@
     border-bottom: 1px solid var(--border-light);
     border-right: 1px solid #f0f1f5;
   }
-  .board-table td {
-    padding: 12px 14px;
-    border-bottom: 1px solid #f0f1f5;
-    border-right: 1px solid #f0f1f5;
-    vertical-align: top;
-  }
+  .board-table td { padding: 12px 14px; border-bottom: 1px solid #f0f1f5; border-right: 1px solid #f0f1f5; vertical-align: top; }
   .board-table tr:last-child td { border-bottom: 0; }
-  .room-cell {
-    width: 144px;
-    background: #fcfcfd;
-  }
-  .room-cell-name {
-    font-weight: 700;
-    font-size: 14px;
-    color: var(--text);
-  }
-  .room-cell-type {
-    font-size: 12px;
-    color: var(--muted-2);
-    margin-top: 2px;
-  }
-  .slot-stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
+  .room-cell { width: 146px; background: #fcfcfd; }
+  .room-cell-name { font-weight: 700; font-size: 14px; color: var(--text); }
+  .room-cell-type { font-size: 12px; color: var(--muted-2); margin-top: 2px; }
+  .slot-stack { display: flex; flex-wrap: wrap; gap: 12px; }
 
-  /* 看板房态卡片 */
   .board-card {
-    width: 310px;
+    width: 320px;
     max-width: 100%;
     border-radius: 10px;
     padding: 13px 15px;
@@ -390,34 +241,15 @@
     background: #fff;
     cursor: pointer;
     transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
-    position: relative;
   }
-  .board-card:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-    border-color: #d0d5e2;
-  }
+  .board-card:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08); border-color: #d0d5e2; }
   .board-card.state-ended { border-left: 4px solid var(--green); }
   .board-card.state-serving { border-left: 4px solid #775be6; }
   .board-card.state-reserved { border-left: 4px solid var(--brand); }
-  .board-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .board-card-time {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-  .board-card-badges {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
+  .board-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .board-card-time { font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .board-card-badges { display: flex; gap: 6px; align-items: center; }
+
   .mini-pill {
     display: inline-flex;
     align-items: center;
@@ -433,36 +265,11 @@
   .mini-pill.purple { color: #775be6; background: #f4f0ff; border: 1px solid rgba(119, 91, 230, 0.4); }
   .mini-pill.gray { color: var(--muted); background: #f2f4f7; }
 
-  .board-card-guests {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-  .board-guest-line {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 13px;
-  }
-  .board-guest-left {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-  .board-guest-name {
-    font-weight: 600;
-    color: var(--text);
-    white-space: nowrap;
-  }
-  .board-guest-meta {
-    font-size: 12px;
-    color: var(--muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+  .board-card-guests { display: flex; flex-direction: column; gap: 7px; }
+  .board-guest-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .board-guest-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .board-guest-name { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .board-guest-meta { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .board-card-foot {
     margin-top: 9px;
     padding-top: 8px;
@@ -484,7 +291,7 @@
     border-radius: 4px;
   }
 
-  /* 标签统一样式（严格复用 yujian-pad followupStyles.less） */
+  /* 标签 */
   .id-tag {
     display: inline-flex;
     align-items: center;
@@ -513,36 +320,45 @@
     border-radius: 6px;
     transition: all 0.15s ease;
   }
-  .pref-tag.pending {
-    color: #9aa1ad;
-    background: #fafafa;
-    border: 1px dashed #d9dce2;
-  }
-  .pref-tag.editable {
-    cursor: pointer;
-  }
-  .pref-tag.editable:hover,
-  .pref-tag.editable.open {
-    color: #d96b00;
-    background: #fff7eb;
-    border-color: #ffb866;
-  }
-  .pref-tag.pending.editable:hover,
-  .pref-tag.pending.editable.open {
-    border-color: var(--brand);
-  }
-  .pref-tag.readonly {
-    cursor: default;
-    color: #5c6370;
-    background: #f2f4f7;
-  }
-  .pref-tag.readonly.pending {
-    color: #a6adb8;
-    background: #f7f8fa;
-    border: 1px dashed #dcdfe6;
+  .pref-tag.pending { color: #9aa1ad; background: #fafafa; border: 1px dashed #d9dce2; }
+  .pref-tag.editable { cursor: pointer; }
+  .pref-tag.editable:hover, .pref-tag.editable.open { color: #d96b00; background: #fff7eb; border-color: #ffb866; }
+  .pref-tag.pending.editable:hover, .pref-tag.pending.editable.open { border-color: var(--brand); }
+  .pref-tag.readonly { cursor: default; color: #5c6370; background: #f2f4f7; }
+  .pref-tag.readonly.pending { color: #a6adb8; background: #f7f8fa; border: 1px dashed #dcdfe6; }
+
+  .updated-trail {
+    font-size: 11px;
+    color: #8a8697;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
 
-  /* 弹窗公共遮罩 */
+  /* 芳疗师手记展示条（前台服务详情 & 回访弹窗） */
+  .artisan-note-box {
+    margin-top: 10px;
+    padding: 9px 13px;
+    background: #fffaf3;
+    border: 1px solid #ffe4c4;
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    color: #5c4938;
+  }
+  .artisan-note-badge {
+    flex-shrink: 0;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: #ffeed6;
+    color: #c86400;
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  /* 弹窗公共 */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -586,27 +402,11 @@
   }
   .modal-close:hover { background: #f2f4f7; color: var(--text); }
 
-  /* ========= 图一：服务详情弹窗（1:1 复刻 compactModal） ========= */
-  .detail-modal { max-width: 820px; }
-  .detail-header {
-    padding: 22px 24px 0;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .detail-title-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .detail-room-title {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--text);
-    line-height: 28px;
-  }
+  /* 图一：服务详情 */
+  .detail-modal { max-width: 840px; }
+  .detail-header { padding: 22px 24px 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .detail-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .detail-room-title { font-size: 20px; font-weight: 700; color: var(--text); line-height: 28px; }
   .room-state-pill {
     display: inline-flex;
     align-items: center;
@@ -621,31 +421,11 @@
   }
   .room-state-pill.reserved { color: var(--brand); background: #fff3e4; border-color: var(--brand); }
   .room-state-pill.serving { color: #775be6; background: #f4f0ff; border-color: #775be6; }
-  .room-state-extra {
-    margin-left: 8px;
-    padding-left: 8px;
-    border-left: 1px dashed currentColor;
-  }
-  .detail-body {
-    padding: 12px 24px 0;
-    overflow-y: auto;
-    flex: 1;
-  }
-  .remark-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
-    font-size: 13px;
-  }
+  .room-state-extra { margin-left: 8px; padding-left: 8px; border-left: 1px dashed currentColor; }
+  .detail-body { padding: 12px 24px 0; overflow-y: auto; flex: 1; }
+  .remark-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 13px; }
   .remark-label { color: #8f959e; flex-shrink: 0; }
-  .remark-input-wrap {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    flex: 1;
-    max-width: 440px;
-  }
+  .remark-input-wrap { display: inline-flex; align-items: center; flex: 1; max-width: 440px; }
   .remark-input {
     width: 100%;
     height: 30px;
@@ -655,37 +435,15 @@
     background: transparent;
     font-size: 13px;
     color: var(--text);
-    transition: all 0.15s;
   }
   .remark-input:hover { background: #f5f6fa; }
   .remark-input:focus { outline: none; background: #fff; border-color: var(--brand); }
   .remark-input::placeholder { color: #b0b6c2; }
 
-  .slot-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .slot-card {
-    padding: 18px 20px;
-    background: #fff;
-    border: 1px solid #eaecef;
-    border-radius: 12px;
-  }
-  .slot-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .slot-identity {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    min-width: 0;
-  }
+  .slot-list { display: flex; flex-direction: column; gap: 14px; }
+  .slot-card { padding: 18px 20px; background: #fff; border: 1px solid #eaecef; border-radius: 12px; }
+  .slot-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .slot-identity { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
   .slot-num {
     width: 22px;
     height: 22px;
@@ -698,58 +456,19 @@
     place-items: center;
     flex-shrink: 0;
   }
-  .slot-name-btn {
-    border: 0;
-    background: transparent;
-    padding: 0;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--text);
-    cursor: pointer;
-  }
+  .slot-name-btn { border: 0; background: transparent; padding: 0; font-size: 16px; font-weight: 700; color: var(--text); cursor: pointer; }
   .slot-name-btn:hover { color: var(--brand); }
-  .slot-phone {
-    font-size: 14px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .slot-edit-link {
-    border: 0;
-    background: transparent;
-    color: var(--brand);
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    padding: 0 2px;
-  }
+  .slot-phone { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .slot-edit-link { border: 0; background: transparent; color: var(--brand); font-size: 13px; font-weight: 500; cursor: pointer; padding: 0 2px; }
   .slot-edit-link:hover { color: var(--brand-hover); }
-  .slot-badges {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-  .status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 26px;
-    padding: 0 10px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 500;
-  }
+  .slot-badges { display: flex; gap: 8px; align-items: center; }
+  .status-badge { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: 500; }
   .status-badge.verified { color: var(--green); background: var(--green-soft); border: 1px solid var(--green); }
   .status-badge.unverified { color: var(--brand); background: #fff3e4; border: 1px solid #ffd591; }
   .status-badge.clock { color: var(--muted); background: #f2f4f7; }
   .status-badge.clock-active { color: #fff; background: var(--green); }
 
-  .slot-tags-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-top: 12px;
-  }
+  .slot-tags-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
   .latest-diff-link {
     display: inline-flex;
     align-items: center;
@@ -774,29 +493,12 @@
     background: var(--info-bg);
     border-radius: 10px;
   }
-  .field-col {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    min-width: 0;
-  }
+  .field-col { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
   .field-label { font-size: 12px; color: #8f959e; }
   .field-val { font-size: 14px; font-weight: 600; color: var(--text); }
 
-  .slot-actions-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .slot-hint-text {
-    font-size: 12px;
-    color: #8f959e;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .slot-actions-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .slot-hint-text { font-size: 12px; color: #8f959e; display: inline-flex; align-items: center; gap: 6px; }
   .followup-btn {
     min-width: 86px;
     height: 32px;
@@ -812,20 +514,8 @@
   .followup-btn.done { background: #f2f4f7; color: #4e5969; border-color: #d9dce4; }
   .followup-btn.done:hover { border-color: var(--brand); color: var(--brand); background: #fff7eb; }
 
-  .detail-footer {
-    padding: 18px 24px 22px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .detail-footer-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
+  .detail-footer { padding: 18px 24px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .detail-footer-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
   /* 快捷标签编辑 Popover */
   .tag-popover {
@@ -839,20 +529,10 @@
     padding: 14px;
     animation: popIn 0.12s ease;
   }
-  .pop-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
+  .pop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .pop-title { font-size: 13px; font-weight: 600; color: var(--text); }
   .pop-sub { font-size: 11px; color: #8f959e; }
-  .pop-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
+  .pop-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .pop-chip {
     min-height: 28px;
     padding: 3px 11px;
@@ -862,63 +542,24 @@
     color: #4e5969;
     font-size: 12px;
     cursor: pointer;
-    transition: all 0.12s;
   }
   .pop-chip:hover { color: #d96b00; background: #fff7eb; border-color: #ffb866; }
   .pop-chip.active { color: var(--brand); background: #fff4e5; border-color: var(--brand); font-weight: 600; }
-  .pop-foot {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-  }
+  .pop-foot { display: flex; justify-content: flex-end; gap: 8px; }
 
-  /* ========= 图二：客户满意度回访弹窗（1:1 复刻 FollowupModal） ========= */
+  /* 图二：客户满意度回访弹窗 */
   .followup-modal { max-width: 860px; }
-  .followup-header {
-    padding: 20px 28px 16px;
-    border-bottom: 1px solid var(--border-light);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
+  .followup-header { padding: 20px 28px 16px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .followup-title { font-size: 18px; font-weight: 600; color: #1f1f24; }
-  .followup-body {
-    padding: 22px 28px 10px;
-    overflow-y: auto;
-    flex: 1;
-  }
-  .fu-customer-card {
-    margin-bottom: 20px;
-    padding: 18px 22px;
-    background: #fffaf5;
-    border: 1px solid #ffd8b0;
-    border-radius: 12px;
-  }
-  .fu-customer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .fu-identity {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
+  .followup-body { padding: 22px 28px 10px; overflow-y: auto; flex: 1; }
+  .fu-customer-card { margin-bottom: 18px; padding: 18px 22px; background: #fffaf5; border: 1px solid #ffd8b0; border-radius: 12px; }
+  .fu-customer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .fu-identity { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
   .fu-name { font-size: 18px; font-weight: 600; color: #1f1f24; }
   .fu-divider { width: 1px; height: 14px; background: #d8dbe4; }
   .fu-phone { font-size: 16px; font-weight: 600; color: #2a2a2d; font-variant-numeric: tabular-nums; }
   .fu-head-actions { display: flex; align-items: center; gap: 14px; }
-
-  .fu-tag-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 14px;
-  }
+  .fu-tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .fu-pill {
     display: inline-flex;
     align-items: center;
@@ -945,36 +586,11 @@
     color: #8a6d4b;
     flex-wrap: wrap;
   }
-  .seg-switch {
-    display: inline-flex;
-    background: #f6eadc;
-    border-radius: 6px;
-    padding: 2px;
-    gap: 2px;
-  }
-  .seg-switch button {
-    border: 0;
-    background: transparent;
-    color: #7c5c38;
-    font-size: 12px;
-    padding: 3px 10px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 500;
-  }
-  .seg-switch button.active {
-    background: #fff;
-    color: var(--brand);
-    font-weight: 600;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-  }
+  .seg-switch { display: inline-flex; background: #f6eadc; border-radius: 6px; padding: 2px; gap: 2px; }
+  .seg-switch button { border: 0; background: transparent; color: #7c5c38; font-size: 12px; padding: 3px 10px; border-radius: 4px; cursor: pointer; font-weight: 500; }
+  .seg-switch button.active { background: #fff; color: var(--brand); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
 
-  .fu-sec-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #1f1f24;
-    margin-bottom: 10px;
-  }
+  .fu-sec-title { font-size: 15px; font-weight: 600; color: #1f1f24; margin-bottom: 10px; }
   .fu-service-bar {
     display: grid;
     grid-template-columns: minmax(165px, 1.35fr) minmax(175px, 1.45fr) minmax(135px, 1.2fr) minmax(90px, 0.85fr) minmax(105px, 0.95fr);
@@ -982,48 +598,22 @@
     padding: 16px 20px;
     background: var(--info-bg-2);
     border-radius: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
   .fu-svc-item { display: flex; flex-direction: column; gap: 5px; }
   .fu-svc-label { font-size: 12px; color: #8a8697; }
   .fu-svc-val { font-size: 14px; font-weight: 600; color: #1f1f24; }
 
-  .result-cards {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 18px;
-  }
-  .result-card {
-    border: 1.5px solid #e4e6ef;
-    border-radius: 10px;
-    padding: 13px 16px;
-    background: #fff;
-    cursor: pointer;
-    text-align: left;
-    transition: all 0.15s;
-  }
+  .result-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .result-card { border: 1.5px solid #e4e6ef; border-radius: 10px; padding: 13px 16px; background: #fff; cursor: pointer; text-align: left; }
   .result-card:hover:not(:disabled) { border-color: #ffb866; }
-  .result-card.active {
-    border-color: var(--brand);
-    background: #fffaf3;
-  }
+  .result-card.active { border-color: var(--brand); background: #fffaf3; }
   .result-card-title { font-size: 15px; font-weight: 600; color: var(--text); }
   .result-card.active .result-card-title { color: var(--brand); }
   .result-card-sub { font-size: 12px; color: #8a8697; margin-top: 3px; }
 
-  .form-grid-2 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 16px;
-  }
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 14px;
-  }
+  .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
   .form-label { font-size: 13px; font-weight: 500; color: var(--text-2); }
   .form-label .req { color: #ff4d4f; margin-right: 3px; }
   .form-input, .form-select, .form-textarea {
@@ -1034,87 +624,26 @@
     font-size: 14px;
     color: var(--text);
     background: #fff;
-    transition: border-color 0.15s;
   }
   .form-input, .form-select { height: 40px; }
   .form-textarea { min-height: 76px; resize: vertical; }
-  .form-input:focus, .form-select:focus, .form-textarea:focus {
-    outline: none;
-    border-color: var(--brand);
-  }
-  .form-input:disabled, .form-select:disabled, .form-textarea:disabled {
-    background: #f5f6fa;
-    color: #595959;
-    cursor: not-allowed;
-  }
-  .followup-footer {
-    padding: 14px 28px 24px;
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--brand); }
+  .form-input:disabled, .form-select:disabled, .form-textarea:disabled { background: #f5f6fa; color: #595959; cursor: not-allowed; }
+  .followup-footer { padding: 14px 28px 24px; display: flex; justify-content: flex-end; gap: 10px; }
 
-  /* ========= 编辑客户资料弹窗（ClientInfoModal） ========= */
+  /* 编辑资料弹窗 */
   .editor-modal { max-width: 620px; }
-  .editor-header {
-    padding: 18px 24px;
-    border-bottom: 1px solid var(--border-light);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .editor-body {
-    padding: 18px 24px;
-    overflow-y: auto;
-    flex: 1;
-  }
-  .editor-section {
-    margin-bottom: 18px;
-    padding: 14px 16px;
-    border-radius: 10px;
-    background: #fafbfd;
-    border: 1px solid #eceef4;
-  }
-  .editor-section.sealed-sec {
-    background: #f6f7fa;
-    border-color: #e4e6ef;
-  }
-  .editor-sec-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
+  .editor-header { padding: 18px 24px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+  .editor-body { padding: 18px 24px; overflow-y: auto; flex: 1; }
+  .editor-section { margin-bottom: 18px; padding: 14px 16px; border-radius: 10px; background: #fafbfd; border: 1px solid #eceef4; }
+  .editor-section.sealed-sec { background: #f6f7fa; border-color: #e4e6ef; }
+  .editor-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
   .editor-sec-title { font-size: 14px; font-weight: 600; color: var(--text); }
-  .editor-sec-tag {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #eef2ff;
-    color: #4f5bd5;
-    font-weight: 500;
-  }
+  .editor-sec-tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #eef2ff; color: #4f5bd5; font-weight: 500; }
   .editor-sec-tag.warn { background: #fff3e4; color: #d96b00; }
   .editor-sec-tag.lock { background: #ebedf2; color: #646a73; }
-  .quick-fill-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 6px;
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .quick-phone-btn {
-    border: 1px dashed #ffb866;
-    background: #fffaf3;
-    color: #d96b00;
-    font-size: 12px;
-    padding: 2px 9px;
-    border-radius: 6px;
-    cursor: pointer;
-  }
+  .quick-fill-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .quick-phone-btn { border: 1px dashed #ffb866; background: #fffaf3; color: #d96b00; font-size: 12px; padding: 3px 9px; border-radius: 6px; cursor: pointer; }
   .quick-phone-btn:hover { background: #ffeed6; }
 
   .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1126,305 +655,247 @@
     color: var(--text-body);
     font-size: 13px;
     cursor: pointer;
-    transition: all 0.12s;
   }
   .chip-option:hover:not(:disabled) { border-color: #ffb866; color: #d96b00; }
   .chip-option.selected { border-color: var(--brand); background: #fff4e5; color: var(--brand); font-weight: 600; }
   .chip-option:disabled { cursor: not-allowed; opacity: 0.65; }
+  .editor-footer { padding: 14px 24px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 10px; }
 
-  .editor-footer {
-    padding: 14px 24px 20px;
-    border-top: 1px solid var(--border-light);
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-  }
-
-  /* ========= 回访列表 & 客户档案页 ========= */
-  .card-panel {
-    background: #fff;
-    border: 1px solid var(--border-light);
-    border-radius: 12px;
-    padding: 18px 20px;
-  }
-  .data-table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  .data-table th {
-    text-align: left;
-    padding: 11px 12px;
-    background: #f7f7fb;
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 600;
-    border-bottom: 1px solid var(--border-light);
-    white-space: nowrap;
-  }
-  .data-table td {
-    padding: 13px 12px;
-    border-bottom: 1px solid #f2f3f7;
-    font-size: 13px;
-    color: var(--text-2);
-    vertical-align: middle;
-  }
+  /* 表格 & CRM */
+  .card-panel { background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 18px 20px; }
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th { text-align: left; padding: 11px 12px; background: #f7f7fb; color: var(--muted); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--border-light); white-space: nowrap; }
+  .data-table td { padding: 13px 12px; border-bottom: 1px solid #f2f3f7; font-size: 13px; color: var(--text-2); vertical-align: middle; }
   .data-table tr:last-child td { border-bottom: 0; }
-  .data-table tbody tr:hover { background: #fafbfe; }
 
-  /* 客户档案视图 */
-  .crm-layout {
-    display: grid;
-    grid-template-columns: 280px minmax(0, 1fr);
-    gap: 16px;
-    align-items: start;
-  }
-  .crm-list {
-    background: #fff;
-    border: 1px solid var(--border-light);
-    border-radius: 12px;
-    padding: 12px;
-  }
-  .crm-search {
-    width: 100%;
-    height: 36px;
-    padding: 0 12px;
-    border: 1px solid #e1e4ec;
-    border-radius: 8px;
-    font-size: 13px;
-    margin-bottom: 10px;
-  }
+  .crm-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .crm-list { background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 12px; }
+  .crm-search { width: 100%; height: 36px; padding: 0 12px; border: 1px solid #e1e4ec; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
   .crm-search:focus { outline: none; border-color: var(--brand); }
-  .crm-user-item {
-    width: 100%;
-    border: 1px solid transparent;
-    background: transparent;
-    border-radius: 10px;
-    padding: 11px 12px;
-    text-align: left;
-    cursor: pointer;
-    margin-bottom: 6px;
-    transition: all 0.14s;
-  }
+  .crm-user-item { width: 100%; border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 11px 12px; text-align: left; cursor: pointer; margin-bottom: 6px; }
   .crm-user-item:hover { background: #f7f8fc; }
-  .crm-user-item.active {
-    background: #fff8ef;
-    border-color: #ffd8b0;
-  }
-  .crm-user-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
+  .crm-user-item.active { background: #fff8ef; border-color: #ffd8b0; }
+  .crm-user-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .crm-user-name { font-size: 14px; font-weight: 700; color: var(--text); }
   .crm-user-phone { font-size: 12px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
-  .crm-user-count {
-    font-size: 11px;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: #f1eeff;
-    color: #775be6;
-    font-weight: 600;
-  }
+  .crm-user-count { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #f1eeff; color: #775be6; font-weight: 600; }
 
-  .crm-profile-card {
-    background: #fff;
-    border: 1px solid var(--border-light);
-    border-radius: 12px;
-    padding: 20px 22px;
-    margin-bottom: 16px;
-  }
-  .crm-profile-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    padding-bottom: 16px;
-    border-bottom: 1px solid #f0f1f5;
-  }
-  .crm-avatar {
-    width: 46px;
-    height: 46px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #fff3e4, #ffe0bc);
-    color: var(--brand);
-    font-size: 18px;
-    font-weight: 700;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-  }
+  .crm-profile-card { background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
+  .crm-profile-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid #f0f1f5; }
+  .crm-avatar { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, #fff3e4, #ffe0bc); color: var(--brand); font-size: 18px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
   .crm-head-left { display: flex; align-items: center; gap: 14px; }
   .crm-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .crm-name-big { font-size: 19px; font-weight: 700; color: var(--text); }
   .crm-sub-row { font-size: 13px; color: var(--muted); margin-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; }
-
-  .crm-stats-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin: 16px 0;
-  }
-  .crm-stat-box {
-    padding: 12px 14px;
-    background: #f8f9fc;
-    border-radius: 10px;
-  }
+  .crm-stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+  .crm-stat-box { padding: 12px 14px; background: #f8f9fc; border-radius: 10px; }
   .crm-stat-label { font-size: 12px; color: var(--muted-2); }
   .crm-stat-val { font-size: 18px; font-weight: 700; color: var(--text); margin-top: 4px; }
-
-  .crm-info-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
-  .crm-sub-panel {
-    padding: 14px 16px;
-    border-radius: 10px;
-    border: 1px solid #eceef4;
-    background: #fcfcfd;
-  }
-  .crm-sub-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .kv-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 12px;
-    font-size: 13px;
-  }
+  .crm-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .crm-sub-panel { padding: 14px 16px; border-radius: 10px; border: 1px solid #eceef4; background: #fcfcfd; }
+  .crm-sub-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+  .kv-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; font-size: 13px; }
   .kv-item { display: flex; gap: 6px; }
   .kv-k { color: var(--muted-2); flex-shrink: 0; }
   .kv-v { color: var(--text-2); font-weight: 500; }
 
-  /* 历史时间线 */
-  .timeline-list {
+  .timeline-list { display: flex; flex-direction: column; gap: 12px; }
+  .timeline-card { border: 1px solid #eceef4; border-radius: 12px; padding: 16px 18px; background: #fff; }
+  .timeline-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .timeline-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .timeline-date { font-size: 14px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .timeline-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--text-body); padding: 10px 14px; background: #f6f7fb; border-radius: 8px; margin-bottom: 10px; }
+  .timeline-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .timeline-remark { margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+  /* 芳疗师端手机视图 */
+  .artisan-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .artisan-bar {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .phone-frame {
+    width: 394px;
+    max-width: 100%;
+    min-height: 700px;
+    background: #f4f6fb;
+    border: 1px solid #dfe3ee;
+    border-radius: 28px;
+    box-shadow: 0 18px 46px rgba(15, 23, 42, 0.12);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .phone-header {
+    background: linear-gradient(135deg, #252b3b, #363f54);
+    color: #fff;
+    padding: 18px 18px 16px;
+  }
+  .phone-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .phone-artisan-name { font-size: 17px; font-weight: 700; }
+  .phone-store { font-size: 12px; color: rgba(255, 255, 255, 0.72); margin-top: 2px; }
+  .phone-rate-chip {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 6px 10px;
+    text-align: right;
+  }
+  .phone-rate-label { font-size: 10px; color: rgba(255, 255, 255, 0.72); }
+  .phone-rate-val { font-size: 15px; font-weight: 700; color: #ffcf87; line-height: 1.2; }
+
+  .phone-body {
+    padding: 14px;
+    flex: 1;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
-  .timeline-card {
-    border: 1px solid #eceef4;
-    border-radius: 12px;
-    padding: 16px 18px;
+  .m-order-card {
     background: #fff;
+    border-radius: 14px;
+    padding: 14px 15px;
+    border: 1px solid #eaecf4;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
   }
-  .timeline-head {
+  .m-card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 8px;
     margin-bottom: 10px;
   }
-  .timeline-left {
+  .m-time { font-size: 13px; font-weight: 700; color: var(--text); }
+  .m-guest-row {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    margin-bottom: 8px;
   }
-  .timeline-date { font-size: 14px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-  .timeline-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 18px;
-    font-size: 13px;
-    color: var(--text-body);
-    padding: 10px 14px;
-    background: #f6f7fb;
-    border-radius: 8px;
-    margin-bottom: 10px;
+  .m-guest-name { font-size: 16px; font-weight: 700; color: var(--text); }
+  .m-privacy-tag {
+    font-size: 11px;
+    color: #8a8697;
+    background: #f4f6f9;
+    padding: 2px 7px;
+    border-radius: 4px;
   }
-  .timeline-tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  .timeline-remark {
-    margin-top: 8px;
+  .m-svc-line {
     font-size: 12px;
     color: var(--muted);
+    background: #f6f7fb;
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+  }
+  .m-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .m-prev-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #f2f6ff;
+    border: 1px solid #d9e4ff;
+    font-size: 12px;
+    color: #36496b;
+  }
+  .m-prev-title { font-weight: 600; color: #2b4578; margin-bottom: 2px; font-size: 11px; }
+  .m-card-foot {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #eceef4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 
-  /* 客户档案右侧抽屉（从旧单点击「查看最新档案」滑出） */
-  .drawer-backdrop {
-    position: fixed;
+  /* 芳疗师端手机底部弹窗 */
+  .sheet-backdrop {
+    position: absolute;
     inset: 0;
-    background: rgba(15, 23, 42, 0.35);
-    z-index: 1300;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 50;
     display: flex;
-    justify-content: flex-end;
-    animation: fadeIn 0.15s ease;
+    align-items: flex-end;
+    animation: fadeIn 0.14s ease;
   }
-  .drawer-panel {
-    width: 560px;
-    max-width: 100vw;
-    height: 100%;
-    background: #f5f6fa;
-    box-shadow: -8px 0 32px rgba(15, 23, 42, 0.16);
+  .sheet-panel {
+    width: 100%;
+    max-height: 86%;
+    background: #fff;
+    border-radius: 18px 18px 0 0;
     display: flex;
     flex-direction: column;
-    animation: slideIn 0.18s ease;
+    overflow: hidden;
+    animation: slideUp 0.18s ease;
   }
-  @keyframes slideIn { from { transform: translateX(24px); opacity: 0.7; } to { transform: none; opacity: 1; } }
-  .drawer-head {
-    padding: 18px 22px;
-    background: #fff;
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0.7; } to { transform: none; opacity: 1; } }
+  .sheet-head {
+    padding: 14px 16px;
     border-bottom: 1px solid var(--border-light);
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
-  .drawer-body {
-    padding: 18px 22px;
-    overflow-y: auto;
-    flex: 1;
+  .sheet-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+  .sheet-foot { padding: 12px 16px 16px; border-top: 1px solid var(--border-light); display: flex; gap: 10px; }
+  .sheet-foot .btn { flex: 1; }
+  .quick-note-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .quick-note-chip {
+    border: 1px solid #e1e4ec;
+    background: #f8f9fc;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
   }
+  .quick-note-chip:hover { border-color: var(--brand); color: var(--brand); background: #fff7eb; }
+
+  /* 抽屉 */
+  .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); z-index: 1300; display: flex; justify-content: flex-end; animation: fadeIn 0.15s ease; }
+  .drawer-panel { width: 560px; max-width: 100vw; height: 100%; background: #f5f6fa; box-shadow: -8px 0 32px rgba(15, 23, 42, 0.16); display: flex; flex-direction: column; animation: slideIn 0.18s ease; }
+  @keyframes slideIn { from { transform: translateX(24px); opacity: 0.7; } to { transform: none; opacity: 1; } }
+  .drawer-head { padding: 18px 22px; background: #fff; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+  .drawer-body { padding: 18px 22px; overflow-y: auto; flex: 1; }
 
   /* Toast */
-  .toast-wrap {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2000;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    pointer-events: none;
-  }
-  .toast-item {
-    background: #1f2329;
-    color: #fff;
-    padding: 10px 18px;
-    border-radius: 8px;
-    font-size: 13px;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
-    animation: popIn 0.15s ease;
-  }
+  .toast-wrap { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 2000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast-item { background: #1f2329; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 13px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24); animation: popIn 0.15s ease; }
   .toast-item.success { background: #0f7a4f; }
   .toast-item.info { background: #2a2a2d; }
 
   @media (max-width: 960px) {
     .app-shell { flex-direction: column; }
     .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border-light); }
+    .nav-group-label, .sidebar-foot { display: none; }
     .nav-list { flex-direction: row; overflow-x: auto; padding: 8px 12px; }
-    .sidebar-foot { display: none; }
     .crm-layout { grid-template-columns: 1fr; }
     .crm-stats-row { grid-template-columns: repeat(2, 1fr); }
     .crm-info-grid { grid-template-columns: 1fr; }
-    .slot-fields-bar { grid-template-columns: repeat(2, 1fr); }
-    .fu-service-bar { grid-template-columns: repeat(2, 1fr); }
-    .result-cards { grid-template-columns: 1fr; }
-    .form-grid-2 { grid-template-columns: 1fr; }
+    .slot-fields-bar, .fu-service-bar { grid-template-columns: repeat(2, 1fr); }
+    .result-cards, .form-grid-2 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -1434,7 +905,6 @@
 
 <script>
 (function () {
-  /* ============ 基础选项配置 ============ */
   const PREF_CONFIG = [
     { key: 'technique', label: '手法', short: '手法', multi: false, options: ['轻柔', '适中', '偏重', '重'] },
     { key: 'focusArea', label: '加强部位', short: '加强', multi: true, options: ['头部', '肩颈', '腰背', '手臂', '腿部', '足部'] },
@@ -1450,16 +920,18 @@
     job: ['互联网/金融', '自由职业', '企业管理', '教育/医疗', '其他']
   };
 
-  /* ============ 初始业务数据 ============ */
+  const ARTISAN_LIST = ['焦焦', '小满', '知夏', '沉香'];
+  const QUICK_NOTES = ['怕冷，进房提前开高暖气', '左侧斜方肌偏紧，下次重点松解', '喜欢安静，服务中少聊天', '运动后小腿偏酸'];
+
   function createInitialState() {
     return {
-      activeNav: 'board', // board | followup | crm
-      selectedDate: 'ALL', // ALL | 2026-12-22 | 2026-12-21 | 2026-11-10
+      activeNav: 'board', // board | followup | crm | artisan
+      selectedDate: 'ALL',
       selectedCustomerId: 'c-linxia',
+      selectedArtisan: '焦焦',
       crmSearch: '',
-      followupFilter: 'ALL', // ALL | PENDING | DONE
+      followupFilter: 'ALL',
 
-      /* 客户主档（永远保存客户当前最新完整资料与长期偏好） */
       customers: {
         'c-linxia': {
           id: 'c-linxia',
@@ -1467,7 +939,7 @@
           phone: '18957173775',
           basic: { gender: '女', wechat: '', age: '', distance: '', job: '', note: '' },
           prefs: { technique: '适中', focusArea: ['头部'], avoidArea: [], meditation: '' },
-          baseHistoricalBeforeData: 0 // 数据外更早完成的基础服务数
+          baseHistoricalBeforeData: 0
         },
         'c-xiaohong': {
           id: 'c-xiaohong',
@@ -1481,9 +953,9 @@
           id: 'c-xiaolv',
           name: '周小绿',
           phone: '13911223344',
-          basic: { gender: '女', wechat: '已添加门店微信', age: '25-35岁', distance: '3-5公里', job: '自由职业', note: '容易怕冷，进房提前开暖气' },
-          prefs: { technique: '偏重', focusArea: ['腰背', '腿部'], avoidArea: ['无'], meditation: '不需要' },
-          baseHistoricalBeforeData: 2 // 来本次前跨店已完成2次，补录后应立即算出「回头客·第3次」
+          basic: { gender: '女', wechat: '已添加门店微信', age: '25-35岁', distance: '3-5公里', job: '自由职业', note: '容易怕冷' },
+          prefs: { technique: '轻柔', focusArea: ['腰背', '腿部'], avoidArea: ['无'], meditation: '不需要' },
+          baseHistoricalBeforeData: 1 // 加上 10/01 老单，来 12/22 前共完成 2 次 -> 补录后算「回头客·第3次」
         },
         'c-chenmo': {
           id: 'c-chenmo',
@@ -1495,7 +967,6 @@
         }
       },
 
-      /* 房间服务单（包含预约态、服务中、已结束、上线前老单） */
       sessions: [
         {
           id: 'sess-linxia-1221',
@@ -1504,7 +975,7 @@
           roomName: '蓝桉·单人间',
           roomType: '单人间',
           storeName: '隅间星光大道店',
-          roomState: 'ended', // reserved | serving | ended
+          roomState: 'ended',
           durationText: '占用时长88min',
           startTime: '12:50',
           endTime: '14:18',
@@ -1520,26 +991,26 @@
               customerPhone: '18957173775',
               isAnonymous: false,
               payVerified: true,
-              clockState: 'finished', // waiting | active | finished
+              clockState: 'finished',
               projectName: '团购 - 小隐 90 min',
               artisanDisplay: '轮钟·焦焦',
               artisanName: '焦焦',
               essentialOil: '奥斯汀的玫瑰',
-              /* 上钟定格的身份快照：当时服务前已完成0次 -> 新客·第1次 */
               identitySnapshot: { priorCompletedCount: 0, source: 'start_snapshot' },
-              /* 本次服务偏好快照（昨天漏填了避免、冥想；尚无下一次新服务，允许今天补录并同步主档） */
               prefSnapshot: { technique: '适中', focusArea: ['头部'], avoidArea: [], meditation: '' },
-              /* 回访记录 */
+              lastPrefUpdatedBy: '前台·小美',
+              lastPrefUpdatedAt: '12/21 14:22',
+              artisanNote: '',
+              artisanNoteAt: '',
               followup: {
                 taskId: 'fu-1',
-                status: 'done', // pending | done
-                result: 'satisfied', // satisfied | unsatisfied | no_result
+                status: 'done',
+                result: 'satisfied',
                 companionCount: 1,
                 visitMethod: '当面',
                 relatedArtisan: '焦焦',
                 suggestion: '',
                 submittedAt: '2026/12/21 14:25',
-                /* 提交回访时的完整资料存档 */
                 submittedProfileArchive: {
                   basic: { gender: '女', wechat: '', age: '', distance: '', job: '', note: '' },
                   prefs: { technique: '适中', focusArea: ['头部'], avoidArea: [], meditation: '' }
@@ -1555,7 +1026,7 @@
           roomName: '云杉·单人间',
           roomType: '单人间',
           storeName: '隅间星光大道店',
-          roomState: 'reserved', // 预约中！尚未上钟，此时 12/21 仍未封存
+          roomState: 'reserved',
           durationText: '预计90min',
           startTime: '16:30',
           endTime: '18:00',
@@ -1573,11 +1044,15 @@
               payVerified: false,
               clockState: 'waiting',
               projectName: '小程序 - 小隐 90 min',
-              artisanDisplay: '点钟·焦焦',
-              artisanName: '焦焦',
+              artisanDisplay: '轮钟·知夏',
+              artisanName: '知夏', // 换了一位芳疗师接单，方便演示“手记跨人全店可见”
               essentialOil: '真实薰衣草',
-              identitySnapshot: null, // 未上钟前实时计算，上钟瞬间定格
-              prefSnapshot: null, // 未上钟前读主档最新，上钟瞬间拷贝定格
+              identitySnapshot: null,
+              prefSnapshot: null,
+              lastPrefUpdatedBy: '',
+              lastPrefUpdatedAt: '',
+              artisanNote: '',
+              artisanNoteAt: '',
               followup: null
             }
           ]
@@ -1594,7 +1069,7 @@
           startTime: '13:00',
           endTime: '14:32',
           startTimestamp: 1797915600000,
-          roomRemark: '2号位同行人进房前没来得及问手机号，下钟后需补录',
+          roomRemark: '2号位同行人进房前没留手机号，下钟后需补录',
           isLegacyBeforeLaunch: false,
           slots: [
             {
@@ -1612,6 +1087,10 @@
               essentialOil: '甜橙雪松',
               identitySnapshot: { priorCompletedCount: 2, source: 'start_snapshot' },
               prefSnapshot: { technique: '轻柔', focusArea: ['肩颈'], avoidArea: ['腹部'], meditation: '需要' },
+              lastPrefUpdatedBy: '芳疗师·知夏',
+              lastPrefUpdatedAt: '12/22 14:35',
+              artisanNote: '肩颈较上次松了不少，喜欢安静不聊天',
+              artisanNoteAt: '12/22 14:35',
               followup: {
                 taskId: 'fu-2',
                 status: 'done',
@@ -1630,7 +1109,7 @@
             {
               slotId: 'slot-double-2',
               slotNo: 2,
-              customerId: null, // 匿名同行人，未留手机号！
+              customerId: null,
               customerNameDisplay: '匿名客户',
               customerPhone: '',
               isAnonymous: true,
@@ -1640,8 +1119,12 @@
               artisanDisplay: '轮钟·小满',
               artisanName: '小满',
               essentialOil: '岩兰草',
-              identitySnapshot: null, // 匿名无身份标签，补填手机号 13911223344 后立刻按 13:00 之前补算为「回头客·第3次」
+              identitySnapshot: null,
               prefSnapshot: { technique: '', focusArea: [], avoidArea: [], meditation: '' },
+              lastPrefUpdatedBy: '',
+              lastPrefUpdatedAt: '',
+              artisanNote: '',
+              artisanNoteAt: '',
               followup: {
                 taskId: 'fu-3',
                 status: 'pending',
@@ -1657,9 +1140,60 @@
           ]
         },
         {
+          id: 'sess-xiaolv-1001',
+          date: '2026-10-01',
+          dateLabel: '10/01（老单）',
+          roomName: '桂花·单人间',
+          roomType: '单人间',
+          storeName: '隅间星光大道店',
+          roomState: 'ended',
+          durationText: '占用时长90min',
+          startTime: '15:00',
+          endTime: '16:30',
+          startTimestamp: 1790838000000,
+          roomRemark: '',
+          isLegacyBeforeLaunch: true,
+          slots: [
+            {
+              slotId: 'slot-xiaolv-1001',
+              slotNo: 1,
+              customerId: 'c-xiaolv',
+              customerNameDisplay: '周小绿',
+              customerPhone: '13911223344',
+              isAnonymous: false,
+              payVerified: true,
+              clockState: 'finished',
+              projectName: '小程序 - 浅眠舒缓 90 min',
+              artisanDisplay: '轮钟·知夏',
+              artisanName: '知夏',
+              essentialOil: '甜橙雪松',
+              identitySnapshot: null, // 上线前老单倒推：此前1次 -> 回头客·第2次
+              prefSnapshot: { technique: '轻柔', focusArea: ['腰背', '腿部'], avoidArea: ['无'], meditation: '不需要' },
+              lastPrefUpdatedBy: '芳疗师·知夏',
+              lastPrefUpdatedAt: '10/01 16:35',
+              artisanNote: '当时偏爱轻柔手法，比较怕冷需开高暖气',
+              artisanNoteAt: '10/01 16:35',
+              followup: {
+                taskId: 'fu-6',
+                status: 'done',
+                result: 'satisfied',
+                companionCount: 1,
+                visitMethod: '微信',
+                relatedArtisan: '知夏',
+                suggestion: '',
+                submittedAt: '2026/10/01 17:10',
+                submittedProfileArchive: {
+                  basic: { gender: '女', wechat: '已添加门店微信', age: '25-35岁', distance: '3-5公里', job: '自由职业', note: '容易怕冷' },
+                  prefs: { technique: '轻柔', focusArea: ['腰背', '腿部'], avoidArea: ['无'], meditation: '不需要' }
+                }
+              }
+            }
+          ]
+        },
+        {
           id: 'sess-chenmo-1110',
           date: '2026-11-10',
-          dateLabel: '11/10（上线前老单）',
+          dateLabel: '11/10（老单）',
           roomName: '晚香玉·单人间',
           roomType: '单人间',
           storeName: '隅间星光大道店',
@@ -1668,8 +1202,8 @@
           startTime: '19:00',
           endTime: '20:30',
           startTimestamp: 1794308400000,
-          roomRemark: '首次来体验，当时反馈喜欢轻一点',
-          isLegacyBeforeLaunch: true, // 上线前历史老单，按开始时间倒推身份
+          roomRemark: '首次来体验',
+          isLegacyBeforeLaunch: true,
           slots: [
             {
               slotId: 'slot-chenmo-1',
@@ -1684,8 +1218,12 @@
               artisanDisplay: '轮钟·沉香',
               artisanName: '沉香',
               essentialOil: '佛手柑',
-              identitySnapshot: null, // 上线前老单无原生快照，按规则选法1实时按开始时间倒推为「新客·第1次」
+              identitySnapshot: null,
               prefSnapshot: { technique: '轻柔', focusArea: ['肩颈'], avoidArea: ['无'], meditation: '需要' },
+              lastPrefUpdatedBy: '芳疗师·沉香',
+              lastPrefUpdatedAt: '11/10 20:35',
+              artisanNote: '第一次来体验先偏轻，表示下次想加重力度',
+              artisanNoteAt: '11/10 20:35',
               followup: {
                 taskId: 'fu-4',
                 status: 'done',
@@ -1733,6 +1271,10 @@
               essentialOil: '黑云杉',
               identitySnapshot: { priorCompletedCount: 1, source: 'start_snapshot' },
               prefSnapshot: { technique: '重', focusArea: ['腰背', '肩颈'], avoidArea: ['无'], meditation: '' },
+              lastPrefUpdatedBy: '芳疗师·沉香',
+              lastPrefUpdatedAt: '12/21 21:06',
+              artisanNote: '腰肌劳损明显，按完反映轻松很多',
+              artisanNoteAt: '12/21 21:06',
               followup: {
                 taskId: 'fu-5',
                 status: 'pending',
@@ -1749,37 +1291,34 @@
         }
       ],
 
-      /* 当前打开的弹窗 / 抽屉状态 */
       detailSessionId: null,
-      followupModal: null, // { sessionId, slotId, readOnly, viewMode: 'snapshot' | 'latest' }
-      profileEditor: null, // { mode: 'slot' | 'crm', sessionId?, slotId?, customerId? }
+      followupModal: null,
+      profileEditor: null,
       crmDrawerCustomerId: null,
-      tagPopover: null // { sessionId, slotId, prefKey, rect, draft }
+      tagPopover: null,
+      artisanSheet: null // { sessionId, slotId, originalPrefs, draftPrefs, draftNote }
     };
   }
 
   let state = createInitialState();
 
-  /* ============ 核心业务规则引擎（严格对齐已拍板方案） ============ */
-
-  function clone(obj) {
-    return JSON.parse(JSON.stringify(obj));
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function esc(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  function nowShortTime() { return '12/22 16:52'; }
 
   function findSlotContext(sessionId, slotId) {
     const session = state.sessions.find((s) => s.id === sessionId);
     if (!session) return null;
     const slot = session.slots.find((sl) => sl.slotId === slotId);
-    if (!slot) return null;
-    return { session, slot };
+    return slot ? { session, slot } : null;
   }
 
-  /** 判断某服务位是否已产生实际履约（上钟/服务中/已结束）；预约态不算 */
   function isStartedService(session, slot) {
     return session.roomState !== 'reserved' && slot.clockState !== 'waiting';
   }
 
-  /** 规则核心：客户在该服务位之后，是否已经产生了“下一次实际新服务”（下一次已上钟） */
   function isSlotSealed(session, slot) {
     if (!slot.customerId || !isStartedService(session, slot)) return false;
     return state.sessions.some((other) => {
@@ -1788,7 +1327,6 @@
     });
   }
 
-  /** 计算客户在某个时间戳之前跨门店已完成的基础服务次数（不含本次） */
   function countPriorCompletedServices(customerId, beforeTimestamp, excludeSlotId) {
     const customer = state.customers[customerId];
     if (!customer) return null;
@@ -1797,15 +1335,12 @@
       if (s.startTimestamp >= beforeTimestamp) return;
       s.slots.forEach((sl) => {
         if (sl.slotId === excludeSlotId) return;
-        if (sl.customerId === customerId && s.roomState === 'ended' && sl.clockState === 'finished') {
-          count += 1;
-        }
+        if (sl.customerId === customerId && s.roomState === 'ended' && sl.clockState === 'finished') count += 1;
       });
     });
     return count;
   }
 
-  /** 客户档案主档：全平台累计已完成服务次数 */
   function countTotalCompletedServices(customerId) {
     const customer = state.customers[customerId];
     if (!customer) return 0;
@@ -1819,15 +1354,11 @@
     return count;
   }
 
-  /** 获取服务位的客群身份标签模型（图一、图二完全同源！） */
   function getSlotIdentityTag(session, slot) {
     if (slot.isAnonymous || !slot.customerId) return null;
-
     let prior = null;
     let tip = '';
-
     if (!isStartedService(session, slot)) {
-      // 未上钟前：实时计算将迎来的第几次
       prior = countPriorCompletedServices(slot.customerId, session.startTimestamp, slot.slotId);
       tip = '待上钟：按当前已完成次数实时计算，上钟后定格';
     } else if (slot.identitySnapshot) {
@@ -1836,11 +1367,9 @@
         ? '补录手机号后，已按本次服务开始前历史次数自动补算并定格'
         : '上钟时已定格：本次服务开始前的历史身份，不随后续消费改变';
     } else if (session.isLegacyBeforeLaunch && slot.customerPhone) {
-      // 规则选法1：上线前老单按开始时间之前倒推计算
       prior = countPriorCompletedServices(slot.customerId, session.startTimestamp, slot.slotId);
-      tip = '上线前历史服务单：已按本次服务开始前历史次数倒推还原';
+      tip = '上线前老单：已按本次服务开始前历史次数倒推还原';
     }
-
     if (prior === null || prior === undefined) return null;
     const nth = prior + 1;
     return {
@@ -1851,21 +1380,11 @@
     };
   }
 
-  /** 获取服务位当前展示的4项偏好（未上钟读主档最新；已上钟读本次服务位快照） */
   function getSlotEffectivePrefs(session, slot) {
     if (!isStartedService(session, slot) && slot.customerId && state.customers[slot.customerId]) {
       return state.customers[slot.customerId].prefs;
     }
     return slot.prefSnapshot || { technique: '', focusArea: [], avoidArea: [], meditation: '' };
-  }
-
-  /** 判断本次服务偏好快照是否与客户当前最新主档存在差异 */
-  function hasPrefDiffWithMaster(session, slot) {
-    if (!slot.customerId || !isStartedService(session, slot)) return false;
-    const customer = state.customers[slot.customerId];
-    if (!customer) return false;
-    const snap = getSlotEffectivePrefs(session, slot);
-    return PREF_CONFIG.some((f) => JSON.stringify(snap[f.key] || (f.multi ? [] : '')) !== JSON.stringify(customer.prefs[f.key] || (f.multi ? [] : '')));
   }
 
   function formatPrefValue(field, val) {
@@ -1876,11 +1395,44 @@
     return (val || '').trim();
   }
 
-  /** 增量保存服务位偏好：更新本次快照，若未封存则仅同步改动字段回主档（防覆盖其他已在主档改过的字段） */
-  function saveSlotPrefsDelta(session, slot, changedPrefs) {
-    const sealed = isSlotSealed(session, slot);
-    if (sealed) {
-      showToast('该客户已有下一次新服务，本笔旧单偏好快照已封存只读', 'info');
+  function isSlotPrefsComplete(session, slot) {
+    const prefs = getSlotEffectivePrefs(session, slot);
+    return PREF_CONFIG.every((f) => Boolean(formatPrefValue(f, prefs[f.key])));
+  }
+
+  function isSlotPendingArtisanArchive(session, slot) {
+    return session.roomState === 'ended' && !isSlotSealed(session, slot) && !isSlotPrefsComplete(session, slot);
+  }
+
+  /** 获取客户在本次服务之前最近一次已完成服务的摘要（跨人全店可见！） */
+  function getPreviousServiceSummary(session, slot) {
+    if (!slot.customerId) return null;
+    let best = null;
+    state.sessions.forEach((other) => {
+      if (other.id === session.id || other.roomState !== 'ended' || other.startTimestamp >= session.startTimestamp) return;
+      other.slots.forEach((oSlot) => {
+        if (oSlot.customerId === slot.customerId && oSlot.clockState === 'finished') {
+          if (!best || other.startTimestamp > best.session.startTimestamp) {
+            best = { session: other, slot: oSlot };
+          }
+        }
+      });
+    });
+    return best;
+  }
+
+  function hasPrefDiffWithMaster(session, slot) {
+    if (!slot.customerId || !isStartedService(session, slot)) return false;
+    const customer = state.customers[slot.customerId];
+    if (!customer) return false;
+    const snap = getSlotEffectivePrefs(session, slot);
+    return PREF_CONFIG.some((f) => JSON.stringify(snap[f.key] || (f.multi ? [] : '')) !== JSON.stringify(customer.prefs[f.key] || (f.multi ? [] : '')));
+  }
+
+  /** 保存本次服务偏好改动：谁最后改谁生效，按改动项增量同步主档 */
+  function saveSlotPrefsDelta(session, slot, changedPrefs, editorLabel) {
+    if (isSlotSealed(session, slot)) {
+      showToast('该客户已有下一次新服务，本单偏好快照已封存只读', 'info');
       return false;
     }
     const keys = Object.keys(changedPrefs);
@@ -1894,14 +1446,14 @@
     if (slot.customerId && state.customers[slot.customerId]) {
       keys.forEach((k) => { state.customers[slot.customerId].prefs[k] = clone(changedPrefs[k]); });
     }
+    slot.lastPrefUpdatedBy = editorLabel || '前台·小美';
+    slot.lastPrefUpdatedAt = nowShortTime();
     return true;
   }
 
-  /** 预约态触发“开房上钟”：定格本次身份与偏好快照，同时自动封存该客户之前的旧服务单 */
   function handleCheckInAndStart(sessionId) {
     const session = state.sessions.find((s) => s.id === sessionId);
     if (!session || session.roomState !== 'reserved') return;
-
     session.roomState = 'serving';
     session.durationText = '服务中 · 90min';
     session.slots.forEach((slot) => {
@@ -1915,16 +1467,13 @@
         slot.prefSnapshot = { technique: '', focusArea: [], avoidArea: [], meditation: '' };
       }
     });
-
-    showToast('已开房上钟：本次身份与偏好快照已定格，该客户更早的旧服务单已自动封存只读', 'success');
+    showToast('已开房上钟：本次快照已定格，更早旧单已在前台与芳疗师端同步封存只读', 'success');
     render();
   }
 
-  /** 服务中触发“下钟结束”：身份快照绝不跳变，并生成待回访任务 */
   function handleFinishClock(sessionId) {
     const session = state.sessions.find((s) => s.id === sessionId);
     if (!session || session.roomState !== 'serving') return;
-
     session.roomState = 'ended';
     session.durationText = '占用时长90min';
     session.slots.forEach((slot, idx) => {
@@ -1943,19 +1492,17 @@
         };
       }
     });
-
-    showToast('已下钟结束：本次身份保持上钟快照不变，已生成满意度回访任务', 'success');
+    showToast('已下钟结束：身份保持上钟快照不变，已生成满意度回访任务', 'success');
     render();
   }
 
-  /** 补录/关联手机号（例如双人房2号位匿名同行人）-> 按开始时间前自动补算身份快照 */
+  /** 补录手机号并处理「匿名先记、后补手机号碰上老客」的演变合并规则 */
   function bindPhoneToSlot(session, slot, rawPhone, inputName) {
     const phone = String(rawPhone || '').trim();
     if (!/^1\d{10}$/.test(phone)) {
       showToast('请输入有效的11位手机号', 'info');
       return false;
     }
-
     let matched = Object.values(state.customers).find((c) => c.phone === phone);
     if (!matched) {
       const newId = 'c-' + phone;
@@ -1975,24 +1522,33 @@
     slot.customerPhone = matched.phone;
     slot.isAnonymous = false;
 
-    // 规则选法1：补录真实手机号后，按本次服务开始时间之前补算身份快照
     const prior = countPriorCompletedServices(matched.id, session.startTimestamp, slot.slotId);
     slot.identitySnapshot = { priorCompletedCount: prior, source: 'backfilled_on_phone_bind' };
 
-    // 如果本次偏好快照还是全空的，顺手带入该客户主档里已有偏好
-    const currSnap = slot.prefSnapshot || { technique: '', focusArea: [], avoidArea: [], meditation: '' };
-    const snapAllEmpty = PREF_CONFIG.every((f) => !formatPrefValue(f, currSnap[f.key]));
-    if (snapAllEmpty) {
-      slot.prefSnapshot = clone(matched.prefs);
-    }
+    // 核心合并规则（10/1 轻柔 -> 12/22 偏重）：
+    // 本次匿名期已记的字段（如芳疗师刚填的偏重）保留在本次快照并更新客户活档案；
+    // 本次没填的空字段，则顺手继承老客原有活档案！历史老单(如10/1)纹丝不动！
+    if (!slot.prefSnapshot) slot.prefSnapshot = { technique: '', focusArea: [], avoidArea: [], meditation: '' };
+    const overwrittenKeys = [];
+    PREF_CONFIG.forEach((f) => {
+      const recordedVal = formatPrefValue(f, slot.prefSnapshot[f.key]);
+      if (recordedVal) {
+        if (JSON.stringify(matched.prefs[f.key]) !== JSON.stringify(slot.prefSnapshot[f.key])) {
+          overwrittenKeys.push(f.short);
+        }
+        matched.prefs[f.key] = clone(slot.prefSnapshot[f.key]);
+      } else {
+        slot.prefSnapshot[f.key] = clone(matched.prefs[f.key]);
+      }
+    });
 
     const nth = prior + 1;
     const label = prior === 0 ? '新客·第1次' : `回头客·第${nth}次`;
-    showToast(`已关联顾客 ${matched.name}，按本次开始前历史自动补算身份：${label}`, 'success');
+    const mergeNote = overwrittenKeys.length ? `；已按本次记录更新最新档案(${overwrittenKeys.join('、')})，历史老单快照保留不变` : '';
+    showToast(`已关联 ${matched.name}，自动补算身份：${label}${mergeNote}`, 'success');
     return true;
   }
 
-  /* ============ Toast ============ */
   function showToast(msg, type = 'info') {
     const wrap = document.getElementById('toast-wrap');
     const el = document.createElement('div');
@@ -2003,44 +1559,49 @@
       el.style.opacity = '0';
       el.style.transition = 'opacity 0.2s';
       setTimeout(() => el.remove(), 220);
-    }, 2800);
-  }
-
-  /* ============ 渲染辅助 ============ */
-  function esc(str) {
-    return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    }, 3200);
   }
 
   function getFollowupRows() {
     const rows = [];
     state.sessions.forEach((session) => {
       session.slots.forEach((slot) => {
-        if (!slot.followup) return;
-        rows.push({ session, slot, followup: slot.followup });
+        if (slot.followup) rows.push({ session, slot, followup: slot.followup });
       });
     });
     return rows.sort((a, b) => b.session.startTimestamp - a.session.startTimestamp);
   }
 
-  /* ============ 页面主体渲染 ============ */
+  function getArtisanArchiveStats(artisanName) {
+    let totalEnded = 0;
+    let completed = 0;
+    let pending = 0;
+    state.sessions.forEach((s) => {
+      if (s.roomState !== 'ended') return;
+      s.slots.forEach((sl) => {
+        if (artisanName && sl.artisanName !== artisanName) return;
+        totalEnded += 1;
+        if (isSlotPrefsComplete(s, sl)) completed += 1;
+        if (isSlotPendingArtisanArchive(s, sl)) pending += 1;
+      });
+    });
+    return { totalEnded, completed, pending, rate: totalEnded ? Math.round((completed / totalEnded) * 100) : 100 };
+  }
+
+  /* ============ 视图渲染 ============ */
   function renderBoardView() {
     const dates = [
       { key: 'ALL', label: '全部日期' },
       { key: '2026-12-22', label: '今天 12/22' },
       { key: '2026-12-21', label: '昨天 12/21' },
-      { key: '2026-11-10', label: '11/10（上线前）' }
+      { key: '2026-11-10', label: '11/10（老单）' },
+      { key: '2026-10-01', label: '10/01（老单）' }
     ];
-
     const filtered = state.sessions
       .filter((s) => state.selectedDate === 'ALL' || s.date === state.selectedDate)
       .sort((a, b) => b.startTimestamp - a.startTimestamp);
 
-    // 按日期分组展示成房间排班行
-    const roomNames = ['蓝桉·单人间', '云杉·单人间', '檀香·双人间', '檀香·单人间', '晚香玉·单人间'];
+    const roomNames = ['蓝桉·单人间', '云杉·单人间', '檀香·双人间', '檀香·单人间', '晚香玉·单人间', '桂花·单人间'];
     const activeRooms = roomNames.filter((rn) => filtered.some((s) => s.roomName === rn));
 
     return `
@@ -2048,9 +1609,7 @@
         <div class="board-title-group">
           <h1 class="page-h1">房态看板</h1>
           <div class="date-tabs">
-            ${dates.map((d) => `
-              <button type="button" class="date-tab ${state.selectedDate === d.key ? 'active' : ''}" data-action="select-date" data-date="${d.key}">${d.label}</button>
-            `).join('')}
+            ${dates.map((d) => `<button type="button" class="date-tab ${state.selectedDate === d.key ? 'active' : ''}" data-action="select-date" data-date="${d.key}">${d.label}</button>`).join('')}
           </div>
         </div>
         <div class="status-legend">
@@ -2156,7 +1715,7 @@
               <th>服务项目 / 芳疗师</th>
               <th>当次服务偏好快照</th>
               <th>回访状态</th>
-              <th style="width:180px">操作</th>
+              <th style="width:170px">操作</th>
             </tr>
           </thead>
           <tbody>
@@ -2188,6 +1747,7 @@
                   </td>
                   <td>
                     <div style="font-size:12px;color:#4a4856">${esc(prefSummary)}</div>
+                    ${slot.lastPrefUpdatedBy ? `<div style="font-size:11px;color:#8a8697;margin-top:2px">${esc(slot.lastPrefUpdatedBy)} ${esc(slot.lastPrefUpdatedAt)}</div>` : ''}
                     ${sealed ? `<div style="font-size:11px;color:#8a8697;margin-top:2px">🔒 偏好已封存</div>` : ''}
                   </td>
                   <td>
@@ -2218,8 +1778,6 @@
 
     const totalCount = countTotalCompletedServices(customerId);
     const platformType = totalCount === 0 ? '潜客' : totalCount === 1 ? '新客' : '老客';
-
-    // 收集该顾客的全部服务历史（按时间倒序）
     const history = [];
     state.sessions.forEach((s) => {
       s.slots.forEach((sl) => {
@@ -2227,7 +1785,6 @@
       });
     });
     history.sort((a, b) => b.session.startTimestamp - a.session.startTimestamp);
-
     const latestCompleted = history.find(({ session }) => session.roomState === 'ended');
 
     return `
@@ -2240,9 +1797,7 @@
                 <span class="crm-name-big">${esc(customer.name)}</span>
                 <span class="id-tag ${totalCount >= 2 ? 'loyal' : 'new'}">${platformType} · 累计服务${totalCount}次</span>
               </div>
-              <div class="crm-sub-row">
-                <span>手机号：${esc(customer.phone)}</span>
-              </div>
+              <div class="crm-sub-row"><span>手机号：${esc(customer.phone)}</span></div>
             </div>
           </div>
           <button type="button" class="btn btn-primary btn-sm" data-action="open-crm-editor" data-customer-id="${customer.id}">编辑资料</button>
@@ -2269,9 +1824,7 @@
 
         <div class="crm-info-grid" ${isDrawer ? 'style="grid-template-columns:1fr"' : ''}>
           <div class="crm-sub-panel">
-            <div class="crm-sub-title">
-              <span>当前基础资料</span>
-            </div>
+            <div class="crm-sub-title">当前基础资料</div>
             <div class="kv-list">
               <div class="kv-item"><span class="kv-k">性别：</span><span class="kv-v">${esc(customer.basic.gender || '待填')}</span></div>
               <div class="kv-item"><span class="kv-k">年龄：</span><span class="kv-v">${esc(customer.basic.age || '待填')}</span></div>
@@ -2280,11 +1833,8 @@
               <div class="kv-item" style="grid-column:1/-1"><span class="kv-k">长期备注：</span><span class="kv-v">${esc(customer.basic.note || '待填')}</span></div>
             </div>
           </div>
-
           <div class="crm-sub-panel">
-            <div class="crm-sub-title">
-              <span>当前最新服务偏好</span>
-            </div>
+            <div class="crm-sub-title">当前最新服务偏好</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px">
               ${PREF_CONFIG.map((f) => {
                 const v = formatPrefValue(f, customer.prefs[f.key]);
@@ -2334,7 +1884,8 @@
                     return `<span class="pref-tag readonly ${v ? '' : 'pending'}">${esc(f.short)}：${esc(v || '待填')}</span>`;
                   }).join('')}
                 </div>
-                ${session.roomRemark ? `<div class="timeline-remark">本次服务备注：${esc(session.roomRemark)}</div>` : ''}
+                ${session.roomRemark ? `<div class="timeline-remark">前台接待备注：${esc(session.roomRemark)}</div>` : ''}
+                ${slot.artisanNote ? `<div class="timeline-remark" style="color:#b85d00">芳疗师手记（${esc(slot.artisanName)}）：${esc(slot.artisanNote)}</div>` : ''}
               </div>
             `;
           }).join('')}
@@ -2347,12 +1898,10 @@
     const keyword = state.crmSearch.trim();
     const list = Object.values(state.customers).filter((c) => !keyword || c.name.includes(keyword) || c.phone.includes(keyword));
     return `
-      <div class="board-toolbar">
-        <h1 class="page-h1">客户管理</h1>
-      </div>
+      <div class="board-toolbar"><h1 class="page-h1">客户管理</h1></div>
       <div class="crm-layout">
         <div class="crm-list">
-          <input class="crm-search" type="text" placeholder="搜索姓名或手机号" value="${esc(state.crmSearch)}" data-action="crm-search" />
+          <input class="crm-search" id="crm-search-input" type="text" placeholder="搜索姓名或手机号" value="${esc(state.crmSearch)}" data-action="crm-search" />
           ${list.map((c) => {
             const cnt = countTotalCompletedServices(c.id);
             return `
@@ -2366,19 +1915,191 @@
             `;
           }).join('')}
         </div>
-        <div>
-          ${renderCustomerProfileInner(state.selectedCustomerId, false)}
+        <div>${renderCustomerProfileInner(state.selectedCustomerId, false)}</div>
+      </div>
+    `;
+  }
+
+  /* ============ 芳疗师端（手机视图） ============ */
+  function renderArtisanMobileView() {
+    const artisan = state.selectedArtisan;
+    const stats = getArtisanArchiveStats(artisan);
+    const myOrders = [];
+    state.sessions.forEach((session) => {
+      session.slots.forEach((slot) => {
+        if (slot.artisanName === artisan) myOrders.push({ session, slot });
+      });
+    });
+    myOrders.sort((a, b) => b.session.startTimestamp - a.session.startTimestamp);
+
+    return `
+      <div class="artisan-stage">
+        <div class="artisan-bar">
+          <div class="board-title-group">
+            <h1 class="page-h1">芳疗师端</h1>
+            <div class="date-tabs">
+              ${ARTISAN_LIST.map((name) => {
+                const st = getArtisanArchiveStats(name);
+                return `<button type="button" class="date-tab ${artisan === name ? 'active' : ''}" data-action="select-artisan" data-artisan="${name}">${name}${st.pending ? ` · ${st.pending}待补` : ''}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          <span style="font-size:12px;color:#8a8697">仅展示本人服务单 · 隐藏顾客手机号</span>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-header">
+            <div class="phone-header-top">
+              <div>
+                <div class="phone-artisan-name">${esc(artisan)} · 我的服务</div>
+                <div class="phone-store">隅间星光大道店</div>
+              </div>
+              <div class="phone-rate-chip">
+                <div class="phone-rate-label">档案完善率</div>
+                <div class="phone-rate-val">${stats.rate}%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-body">
+            ${myOrders.map(({ session, slot }) => {
+              const idTag = getSlotIdentityTag(session, slot);
+              const prefs = getSlotEffectivePrefs(session, slot);
+              const sealed = isSlotSealed(session, slot);
+              const pendingArchive = isSlotPendingArtisanArchive(session, slot);
+              const prev = getPreviousServiceSummary(session, slot);
+              const stateText = session.roomState === 'reserved' ? '即将服务' : session.roomState === 'serving' ? '服务中' : '已下钟';
+              const pillCls = session.roomState === 'reserved' ? 'orange' : session.roomState === 'serving' ? 'purple' : 'green';
+
+              return `
+                <div class="m-order-card">
+                  <div class="m-card-head">
+                    <span class="m-time">${esc(session.dateLabel)} · ${esc(session.startTime)}-${esc(session.endTime)}</span>
+                    <div style="display:flex;gap:5px;align-items:center">
+                      ${pendingArchive ? `<span class="mini-pill orange">待补档案</span>` : ''}
+                      <span class="mini-pill ${pillCls}">${stateText}</span>
+                    </div>
+                  </div>
+
+                  <div class="m-guest-row">
+                    <span class="m-guest-name">${esc(slot.customerNameDisplay)}</span>
+                    ${idTag ? `<span class="id-tag ${idTag.tone}" style="height:21px;font-size:11px;padding:0 7px">${esc(idTag.label)}</span>` : `<span class="m-privacy-tag">未留手机号</span>`}
+                    <span class="m-privacy-tag">手机号已隐藏</span>
+                  </div>
+
+                  <div class="m-svc-line">
+                    <span>${esc(session.roomName)}</span>
+                    <span>${esc(slot.projectName)}</span>
+                    <span>精油：${esc(slot.essentialOil)}</span>
+                  </div>
+
+                  <div class="m-tags">
+                    ${PREF_CONFIG.map((f) => {
+                      const v = formatPrefValue(f, prefs[f.key]);
+                      return `<span class="pref-tag ${sealed ? 'readonly' : ''} ${v ? '' : 'pending'}">${esc(f.short)}：${esc(v || '待填')}</span>`;
+                    }).join('')}
+                  </div>
+
+                  ${session.roomRemark ? `<div style="font-size:12px;color:#5c6370;margin-top:4px">前台备注：${esc(session.roomRemark)}</div>` : ''}
+
+                  ${slot.artisanNote ? `
+                    <div class="artisan-note-box" style="margin-top:8px">
+                      <span class="artisan-note-badge">本次手记</span>
+                      <span>${esc(slot.artisanNote)}</span>
+                    </div>
+                  ` : ''}
+
+                  ${prev ? `
+                    <div class="m-prev-box">
+                      <div class="m-prev-title">上次服务摘要（${esc(prev.session.date)} · ${esc(prev.slot.artisanName)} · 全店可见）</div>
+                      <div>项目：${esc(prev.slot.projectName)} · 精油：${esc(prev.slot.essentialOil)}</div>
+                      ${prev.slot.artisanNote ? `<div style="margin-top:3px">手记：${esc(prev.slot.artisanNote)}</div>` : ''}
+                    </div>
+                  ` : ''}
+
+                  <div class="m-card-foot">
+                    <span class="updated-trail">
+                      ${sealed
+                        ? '🔒 客户已有新服务，已封存只读'
+                        : slot.lastPrefUpdatedBy
+                          ? `${esc(slot.lastPrefUpdatedBy)} ${esc(slot.lastPrefUpdatedAt)}`
+                          : '下钟后可随时补录'}
+                    </span>
+                    ${session.roomState === 'reserved'
+                      ? `<span style="font-size:12px;color:#8a8697">待上钟</span>`
+                      : sealed
+                        ? `<button type="button" class="btn btn-outline btn-sm" data-action="open-artisan-sheet" data-session-id="${session.id}" data-slot-id="${slot.slotId}">查看快照</button>`
+                        : `<button type="button" class="btn ${pendingArchive ? 'btn-primary' : 'btn-outline'} btn-sm" data-action="open-artisan-sheet" data-session-id="${session.id}" data-slot-id="${slot.slotId}">${pendingArchive ? '补录档案' : '修改记录'}</button>`}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${renderArtisanSheet()}
         </div>
       </div>
     `;
   }
 
-  /* ============ 图一：服务详情弹窗渲染 ============ */
+  function renderArtisanSheet() {
+    if (!state.artisanSheet) return '';
+    const sh = state.artisanSheet;
+    const ctx = findSlotContext(sh.sessionId, sh.slotId);
+    if (!ctx) return '';
+    const { session, slot } = ctx;
+    const sealed = isSlotSealed(session, slot);
+
+    return `
+      <div class="sheet-backdrop" data-backdrop="artisan-sheet">
+        <div class="sheet-panel">
+          <div class="sheet-head">
+            <strong style="font-size:15px">${sealed ? '历史服务快照（只读）' : `补录服务记录 · ${esc(slot.customerNameDisplay)}`}</strong>
+            <button type="button" class="modal-close" data-action="close-artisan-sheet" aria-label="关闭">×</button>
+          </div>
+          <div class="sheet-body">
+            ${sealed ? `<div style="font-size:12px;color:#646a73;background:#f2f4f7;padding:8px 10px;border-radius:8px;margin-bottom:12px">🔒 客户已有下一次实际新服务，本单偏好与手记已封存只读</div>` : ''}
+            ${slot.isAnonymous && !sealed ? `<div style="font-size:12px;color:#b85d00;background:#fff7eb;padding:8px 10px;border-radius:8px;margin-bottom:12px">当前服务位尚未绑定手机号，可先记录；前台补录手机号后自动归档至该客户</div>` : ''}
+
+            ${PREF_CONFIG.map((f) => {
+              const cur = sh.draftPrefs[f.key];
+              return `
+                <div class="form-group" style="margin-bottom:12px">
+                  <label class="form-label">${esc(f.label)}${f.multi ? '（可多选）' : ''}</label>
+                  <div class="chip-group">
+                    ${f.options.map((opt) => {
+                      const active = f.multi ? (Array.isArray(cur) && cur.includes(opt)) : cur === opt;
+                      return `<button type="button" class="chip-option ${active ? 'selected' : ''}" ${sealed ? 'disabled' : `data-action="sheet-toggle-pref" data-pref-key="${f.key}" data-val="${esc(opt)}"`}>${esc(opt)}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label" for="artisan-note-input">本次服务手记（仅记录本次，全店接单可见）</label>
+              <textarea id="artisan-note-input" class="form-textarea" style="min-height:68px" placeholder="记录本次身体细节、温度喜好或下次注意事项" ${sealed ? 'disabled' : ''}>${esc(sh.draftNote || '')}</textarea>
+              ${!sealed ? `
+                <div class="quick-note-chips">
+                  ${QUICK_NOTES.map((txt) => `<button type="button" class="quick-note-chip" data-action="sheet-append-note" data-text="${esc(txt)}">+ ${esc(txt)}</button>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+          <div class="sheet-foot">
+            <button type="button" class="btn btn-outline" data-action="close-artisan-sheet">${sealed ? '关闭' : '取消'}</button>
+            ${!sealed ? `<button type="button" class="btn btn-primary" data-action="save-artisan-sheet">保存并同步前台</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ============ 图一：服务详情弹窗 ============ */
   function renderDetailModal() {
     if (!state.detailSessionId) return '';
     const session = state.sessions.find((s) => s.id === state.detailSessionId);
     if (!session) return '';
-
     const stateLabel = session.roomState === 'reserved' ? '已预约' : session.roomState === 'serving' ? '服务中' : '已结束';
     const allFuDone = session.slots.length && session.slots.every((sl) => sl.followup && sl.followup.status === 'done');
 
@@ -2400,16 +2121,9 @@
 
           <div class="detail-body">
             <div class="remark-row">
-              <span class="remark-label">备注</span>
+              <label class="remark-label" for="room-remark-input">备注</label>
               <div class="remark-input-wrap">
-                <input
-                  type="text"
-                  class="remark-input"
-                  value="${esc(session.roomRemark)}"
-                  placeholder="请输入本次服务备注"
-                  data-action="edit-room-remark"
-                  data-session-id="${session.id}"
-                />
+                <input id="room-remark-input" type="text" class="remark-input" value="${esc(session.roomRemark)}" placeholder="请输入本次服务备注" data-action="edit-room-remark" data-session-id="${session.id}" />
               </div>
             </div>
 
@@ -2449,19 +2163,9 @@
                         const text = `${f.short}：${val || '待填'}`;
                         const isOpen = state.tagPopover && state.tagPopover.slotId === slot.slotId && state.tagPopover.prefKey === f.key;
                         if (canQuickEditPref) {
-                          return `
-                            <button
-                              type="button"
-                              class="pref-tag editable ${val ? '' : 'pending'} ${isOpen ? 'open' : ''}"
-                              data-action="open-tag-popover"
-                              data-session-id="${session.id}"
-                              data-slot-id="${slot.slotId}"
-                              data-pref-key="${f.key}"
-                              title="${slot.isAnonymous ? '点击快捷记录或先补录手机号' : '点击快捷修改（同步更新本次快照与客户最新档案）'}"
-                            >${esc(text)}</button>
-                          `;
+                          return `<button type="button" class="pref-tag editable ${val ? '' : 'pending'} ${isOpen ? 'open' : ''}" data-action="open-tag-popover" data-session-id="${session.id}" data-slot-id="${slot.slotId}" data-pref-key="${f.key}">${esc(text)}</button>`;
                         }
-                        return `<span class="pref-tag readonly ${val ? '' : 'pending'}" title="该客户已有下一次新服务，本笔历史快照已封存只读">${esc(text)}</span>`;
+                        return `<span class="pref-tag readonly ${val ? '' : 'pending'}">${esc(text)}</span>`;
                       }).join('')}
                       ${(sealed || diffWithMaster) && slot.customerId ? `
                         <button type="button" class="latest-diff-link" data-action="open-crm-drawer" data-customer-id="${slot.customerId}">
@@ -2469,6 +2173,13 @@
                         </button>
                       ` : ''}
                     </div>
+
+                    ${slot.artisanNote ? `
+                      <div class="artisan-note-box">
+                        <span class="artisan-note-badge">芳疗师手记 · ${esc(slot.artisanName)}</span>
+                        <span>${esc(slot.artisanNote)}</span>
+                      </div>
+                    ` : ''}
 
                     <div class="slot-fields-bar">
                       <div class="field-col">
@@ -2495,17 +2206,14 @@
                           ? '🔒 客户已有下一次新服务，本单偏好已封存只读'
                           : slot.isAnonymous
                             ? '未留手机号，补录后自动补算新老客身份'
-                            : ''}
+                            : slot.lastPrefUpdatedBy
+                              ? `偏好最后更新：${esc(slot.lastPrefUpdatedBy)} ${esc(slot.lastPrefUpdatedAt)}`
+                              : ''}
                       </span>
                       ${slot.followup ? `
-                        <button
-                          type="button"
-                          class="followup-btn ${slot.followup.status === 'done' ? 'done' : 'todo'}"
-                          data-action="open-followup"
-                          data-session-id="${session.id}"
-                          data-slot-id="${slot.slotId}"
-                          data-readonly="0"
-                        >${slot.followup.status === 'done' ? '已回访' : '用户回访'}</button>
+                        <button type="button" class="followup-btn ${slot.followup.status === 'done' ? 'done' : 'todo'}" data-action="open-followup" data-session-id="${session.id}" data-slot-id="${slot.slotId}" data-readonly="0">
+                          ${slot.followup.status === 'done' ? '已回访' : '用户回访'}
+                        </button>
                       ` : ''}
                     </div>
                   </div>
@@ -2516,7 +2224,9 @@
 
           <div class="detail-footer">
             <div>
-              ${session.roomState !== 'reserved' ? `<button type="button" class="btn btn-primary btn-lg" onclick="return false" data-action="noop-toast" data-msg="演示入口：优惠券">优惠券</button>` : `<button type="button" class="btn btn-default btn-lg" data-action="noop-toast" data-msg="演示入口：取消预约">取消预约</button>`}
+              ${session.roomState !== 'reserved'
+                ? `<button type="button" class="btn btn-primary btn-lg" data-action="noop-toast" data-msg="演示入口：优惠券">优惠券</button>`
+                : `<button type="button" class="btn btn-default btn-lg" data-action="noop-toast" data-msg="演示入口：取消预约">取消预约</button>`}
             </div>
             <div class="detail-footer-right">
               ${session.roomState === 'reserved'
@@ -2533,7 +2243,7 @@
     `;
   }
 
-  /* ============ 图二：客户满意度回访弹窗渲染 ============ */
+  /* ============ 图二：客户满意度回访弹窗 ============ */
   function renderFollowupModal() {
     if (!state.followupModal) return '';
     const { sessionId, slotId, readOnly, viewMode } = state.followupModal;
@@ -2545,9 +2255,6 @@
     const idTag = getSlotIdentityTag(session, slot);
     const sealed = isSlotSealed(session, slot);
 
-    // 决定顶部资料胶囊展示哪一套数据：
-    // - 只读查看已提交回访记录：支持在「提交时资料快照」与「当前最新档案」间切换，默认展示提交时快照
-    // - 填写/编辑回访：基础资料读当前主档最新，4项偏好读与图一同源的服务位偏好快照
     const isArchiveView = readOnly && fu.submittedProfileArchive && viewMode === 'snapshot';
     const basicData = isArchiveView
       ? fu.submittedProfileArchive.basic
@@ -2593,11 +2300,7 @@
               </div>
 
               <div class="fu-tag-list">
-                ${pills.map((p) => `
-                  <span class="fu-pill ${p.val ? '' : 'empty'} ${p.isPref ? 'pref-highlight' : ''}">
-                    ${esc(p.label)}：${esc(p.val || '待填')}
-                  </span>
-                `).join('')}
+                ${pills.map((p) => `<span class="fu-pill ${p.val ? '' : 'empty'} ${p.isPref ? 'pref-highlight' : ''}">${esc(p.label)}：${esc(p.val || '待填')}</span>`).join('')}
               </div>
 
               ${readOnly && fu.submittedProfileArchive ? `
@@ -2612,32 +2315,28 @@
                 <div class="fu-snapshot-switch">
                   <span>🔒 客户已有下一次新服务：4项服务偏好展示本次封存快照，编辑资料仅更新基础资料</span>
                 </div>
+              ` : slot.lastPrefUpdatedBy ? `
+                <div class="fu-snapshot-switch">
+                  <span>偏好最后更新：${esc(slot.lastPrefUpdatedBy)} ${esc(slot.lastPrefUpdatedAt)}</span>
+                </div>
               ` : ''}
             </div>
 
             <div class="fu-sec-title">本次服务</div>
             <div class="fu-service-bar">
-              <div class="fu-svc-item">
-                <span class="fu-svc-label">门店 / 房间</span>
-                <span class="fu-svc-val">${esc(session.storeName)} / ${esc(session.roomName.split('·')[0])}</span>
-              </div>
-              <div class="fu-svc-item">
-                <span class="fu-svc-label">服务时间</span>
-                <span class="fu-svc-val">${esc(session.date.replace(/-/g, '/'))} ${esc(session.startTime)}-${esc(session.endTime)}</span>
-              </div>
-              <div class="fu-svc-item">
-                <span class="fu-svc-label">服务项目</span>
-                <span class="fu-svc-val">${esc(slot.projectName)}</span>
-              </div>
-              <div class="fu-svc-item">
-                <span class="fu-svc-label">芳疗师</span>
-                <span class="fu-svc-val">${esc(slot.artisanDisplay)}</span>
-              </div>
-              <div class="fu-svc-item">
-                <span class="fu-svc-label">精油</span>
-                <span class="fu-svc-val">${esc(slot.essentialOil)}</span>
-              </div>
+              <div class="fu-svc-item"><span class="fu-svc-label">门店 / 房间</span><span class="fu-svc-val">${esc(session.storeName)} / ${esc(session.roomName.split('·')[0])}</span></div>
+              <div class="fu-svc-item"><span class="fu-svc-label">服务时间</span><span class="fu-svc-val">${esc(session.date.replace(/-/g, '/'))} ${esc(session.startTime)}-${esc(session.endTime)}</span></div>
+              <div class="fu-svc-item"><span class="fu-svc-label">服务项目</span><span class="fu-svc-val">${esc(slot.projectName)}</span></div>
+              <div class="fu-svc-item"><span class="fu-svc-label">芳疗师</span><span class="fu-svc-val">${esc(slot.artisanDisplay)}</span></div>
+              <div class="fu-svc-item"><span class="fu-svc-label">精油</span><span class="fu-svc-val">${esc(slot.essentialOil)}</span></div>
             </div>
+
+            ${slot.artisanNote ? `
+              <div class="artisan-note-box" style="margin-top:-10px;margin-bottom:18px">
+                <span class="artisan-note-badge">芳疗师手记 · ${esc(slot.artisanName)}</span>
+                <span>${esc(slot.artisanNote)}</span>
+              </div>
+            ` : ''}
 
             <div class="fu-sec-title">本次回访结果</div>
             <div class="result-cards">
@@ -2646,11 +2345,7 @@
                 { val: 'unsatisfied', title: '不满意', sub: '反馈本次不满或问题' },
                 { val: 'no_result', title: '无结果', sub: '已联系但未反馈' }
               ].map((opt) => `
-                <button
-                  type="button"
-                  class="result-card ${fu.result === opt.val ? 'active' : ''}"
-                  ${readOnly ? 'disabled' : `data-action="fu-select-result" data-val="${opt.val}"`}
-                >
+                <button type="button" class="result-card ${fu.result === opt.val ? 'active' : ''}" ${readOnly ? 'disabled' : `data-action="fu-select-result" data-val="${opt.val}"`}>
                   <div class="result-card-title">${opt.title}</div>
                   <div class="result-card-sub">${opt.sub}</div>
                 </button>
@@ -2659,11 +2354,11 @@
 
             <div class="form-grid-2">
               <div class="form-group">
-                <label class="form-label"><span class="req">*</span>到店人数</label>
+                <label class="form-label" for="fu-companion-count"><span class="req">*</span>到店人数</label>
                 <input type="number" min="1" max="10" class="form-input" id="fu-companion-count" value="${fu.companionCount || 1}" ${readOnly ? 'disabled' : ''} />
               </div>
               <div class="form-group">
-                <label class="form-label"><span class="req">*</span>回访方式</label>
+                <label class="form-label" for="fu-visit-method"><span class="req">*</span>回访方式</label>
                 <select class="form-select" id="fu-visit-method" ${readOnly ? 'disabled' : ''}>
                   ${['当面', '微信', '电话', '短信'].map((m) => `<option value="${m}" ${fu.visitMethod === m ? 'selected' : ''}>${m}</option>`).join('')}
                 </select>
@@ -2671,12 +2366,12 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label">关联芳疗师</label>
+              <label class="form-label" for="fu-artisan">关联芳疗师</label>
               <input type="text" class="form-input" id="fu-artisan" value="${esc(fu.relatedArtisan || slot.artisanName)}" ${readOnly ? 'disabled' : ''} />
             </div>
 
             <div class="form-group">
-              <label class="form-label">客户建议</label>
+              <label class="form-label" for="fu-suggestion">客户建议</label>
               <textarea class="form-textarea" id="fu-suggestion" placeholder="请输入客户反馈或建议" ${readOnly ? 'disabled' : ''}>${esc(fu.suggestion || '')}</textarea>
             </div>
           </div>
@@ -2690,7 +2385,6 @@
     `;
   }
 
-  /* ============ 客户资料编辑弹窗（复用在图一、图二、客户档案页） ============ */
   function renderProfileEditorModal() {
     if (!state.profileEditor) return '';
     const ed = state.profileEditor;
@@ -2698,8 +2392,8 @@
     const ctx = !isCrm ? findSlotContext(ed.sessionId, ed.slotId) : null;
     const sealed = ctx ? isSlotSealed(ctx.session, ctx.slot) : false;
     const isAnon = ctx ? ctx.slot.isAnonymous : false;
-
     const draft = ed.draft;
+
     return `
       <div class="modal-backdrop layer-3" data-backdrop="editor">
         <div class="modal-box editor-modal" role="dialog" aria-modal="true" aria-label="编辑客户资料">
@@ -2717,17 +2411,17 @@
                 </div>
                 <div class="form-grid-2" style="margin-bottom:0">
                   <div class="form-group" style="margin-bottom:0">
-                    <label class="form-label"><span class="req">*</span>手机号</label>
+                    <label class="form-label" for="ed-phone"><span class="req">*</span>手机号</label>
                     <input type="text" class="form-input" id="ed-phone" value="${esc(draft.phone || '')}" placeholder="请输入11位手机号" />
                   </div>
                   <div class="form-group" style="margin-bottom:0">
-                    <label class="form-label">姓名/称呼</label>
+                    <label class="form-label" for="ed-name">姓名/称呼</label>
                     <input type="text" class="form-input" id="ed-name" value="${esc(draft.name || '')}" placeholder="如：周小绿" />
                   </div>
                 </div>
                 <div class="quick-fill-bar">
-                  <span>快捷填入已有老客测试：</span>
-                  <button type="button" class="quick-phone-btn" data-action="quick-fill-phone" data-phone="13911223344" data-name="周小绿">周小绿 13911223344（历史2次）</button>
+                  <span>快捷填入：</span>
+                  <button type="button" class="quick-phone-btn" data-action="quick-fill-phone" data-phone="13911223344" data-name="周小绿">周小绿 13911223344（10/1老客·原轻柔）</button>
                   <button type="button" class="quick-phone-btn" data-action="quick-fill-phone" data-phone="13700009999" data-name="陆然">陆然 13700009999（首次新客）</button>
                 </div>
               </div>
@@ -2737,7 +2431,7 @@
               <div class="editor-sec-head">
                 <span class="editor-sec-title">服务偏好（手法 / 加强 / 避免 / 冥想）</span>
                 ${isCrm
-                  ? `<span class="editor-sec-tag">仅更新最新主档，不改历史单</span>`
+                  ? `<span class="editor-sec-tag">仅更新最新活档案，不改历史单</span>`
                   : sealed
                     ? `<span class="editor-sec-tag lock">🔒 本次偏好已封存只读</span>`
                     : `<span class="editor-sec-tag warn">同步更新本次快照与客户主档</span>`}
@@ -2751,13 +2445,7 @@
                     <div class="chip-group">
                       ${f.options.map((opt) => {
                         const active = f.multi ? (Array.isArray(cur) && cur.includes(opt)) : cur === opt;
-                        return `
-                          <button
-                            type="button"
-                            class="chip-option ${active ? 'selected' : ''}"
-                            ${sealed ? 'disabled' : `data-action="ed-toggle-pref" data-pref-key="${f.key}" data-val="${esc(opt)}"`}
-                          >${esc(opt)}</button>
-                        `;
+                        return `<button type="button" class="chip-option ${active ? 'selected' : ''}" ${sealed ? 'disabled' : `data-action="ed-toggle-pref" data-pref-key="${f.key}" data-val="${esc(opt)}"`}>${esc(opt)}</button>`;
                       }).join('')}
                     </div>
                   </div>
@@ -2779,42 +2467,27 @@
               </div>
               <div class="form-grid-2">
                 <div class="form-group" style="margin-bottom:0">
-                  <label class="form-label">性别</label>
-                  <select class="form-select" id="ed-gender">
-                    <option value="">待填</option>
-                    ${BASIC_OPTIONS.gender.map((o) => `<option value="${o}" ${draft.basic.gender === o ? 'selected' : ''}>${o}</option>`).join('')}
-                  </select>
+                  <label class="form-label" for="ed-gender">性别</label>
+                  <select class="form-select" id="ed-gender"><option value="">待填</option>${BASIC_OPTIONS.gender.map((o) => `<option value="${o}" ${draft.basic.gender === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
                 </div>
                 <div class="form-group" style="margin-bottom:0">
-                  <label class="form-label">微信状态</label>
-                  <select class="form-select" id="ed-wechat">
-                    <option value="">待填</option>
-                    ${BASIC_OPTIONS.wechat.map((o) => `<option value="${o}" ${draft.basic.wechat === o ? 'selected' : ''}>${o}</option>`).join('')}
-                  </select>
+                  <label class="form-label" for="ed-wechat">微信状态</label>
+                  <select class="form-select" id="ed-wechat"><option value="">待填</option>${BASIC_OPTIONS.wechat.map((o) => `<option value="${o}" ${draft.basic.wechat === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
                 </div>
                 <div class="form-group" style="margin-bottom:0">
-                  <label class="form-label">年龄段</label>
-                  <select class="form-select" id="ed-age">
-                    <option value="">待填</option>
-                    ${BASIC_OPTIONS.age.map((o) => `<option value="${o}" ${draft.basic.age === o ? 'selected' : ''}>${o}</option>`).join('')}
-                  </select>
+                  <label class="form-label" for="ed-age">年龄段</label>
+                  <select class="form-select" id="ed-age"><option value="">待填</option>${BASIC_OPTIONS.age.map((o) => `<option value="${o}" ${draft.basic.age === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
                 </div>
                 <div class="form-group" style="margin-bottom:0">
-                  <label class="form-label">门店距离</label>
-                  <select class="form-select" id="ed-distance">
-                    <option value="">待填</option>
-                    ${BASIC_OPTIONS.distance.map((o) => `<option value="${o}" ${draft.basic.distance === o ? 'selected' : ''}>${o}</option>`).join('')}
-                  </select>
+                  <label class="form-label" for="ed-distance">门店距离</label>
+                  <select class="form-select" id="ed-distance"><option value="">待填</option>${BASIC_OPTIONS.distance.map((o) => `<option value="${o}" ${draft.basic.distance === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
                 </div>
                 <div class="form-group" style="margin-bottom:0">
-                  <label class="form-label">职业</label>
-                  <select class="form-select" id="ed-job">
-                    <option value="">待填</option>
-                    ${BASIC_OPTIONS.job.map((o) => `<option value="${o}" ${draft.basic.job === o ? 'selected' : ''}>${o}</option>`).join('')}
-                  </select>
+                  <label class="form-label" for="ed-job">职业</label>
+                  <select class="form-select" id="ed-job"><option value="">待填</option>${BASIC_OPTIONS.job.map((o) => `<option value="${o}" ${draft.basic.job === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
                 </div>
                 <div class="form-group" style="margin-bottom:0">
-                  <label class="form-label">客户长期备注</label>
+                  <label class="form-label" for="ed-note">客户长期备注</label>
                   <input type="text" class="form-input" id="ed-note" value="${esc(draft.basic.note || '')}" placeholder="长期有效信息" />
                 </div>
               </div>
@@ -2830,13 +2503,11 @@
     `;
   }
 
-  /* ============ 单标签快捷编辑 Popover ============ */
   function renderTagPopover() {
     if (!state.tagPopover) return '';
     const pop = state.tagPopover;
     const field = PREF_CONFIG.find((f) => f.key === pop.prefKey);
     if (!field) return '';
-
     const top = Math.min(pop.rect.bottom + 8, window.innerHeight - 220);
     const left = Math.min(Math.max(pop.rect.left, 16), window.innerWidth - 296);
 
@@ -2860,7 +2531,6 @@
     `;
   }
 
-  /* ============ 客户最新档案右侧抽屉 ============ */
   function renderCrmDrawer() {
     if (!state.crmDrawerCustomerId) return '';
     return `
@@ -2870,38 +2540,37 @@
             <strong style="font-size:16px">客户完整档案</strong>
             <button type="button" class="modal-close" data-action="close-drawer" aria-label="关闭">×</button>
           </div>
-          <div class="drawer-body">
-            ${renderCustomerProfileInner(state.crmDrawerCustomerId, true)}
-          </div>
+          <div class="drawer-body">${renderCustomerProfileInner(state.crmDrawerCustomerId, true)}</div>
         </div>
       </div>
     `;
   }
 
-  /* ============ 总渲染入口 ============ */
   function render() {
     const allFu = getFollowupRows();
     const doneFu = allFu.filter((r) => r.followup.status === 'done').length;
     const pendingFu = allFu.length - doneFu;
     const pct = allFu.length ? Math.round((doneFu / allFu.length) * 100) : 0;
+    const storeArchive = getArtisanArchiveStats(null);
 
-    const app = document.getElementById('app');
-    app.innerHTML = `
+    document.getElementById('app').innerHTML = `
       <aside class="sidebar">
         <div class="brand-head">
           <div class="brand-logo">隅</div>
           <span class="brand-name">隅间门店工作台</span>
         </div>
         <nav class="nav-list">
-          <button type="button" class="nav-item ${state.activeNav === 'board' ? 'active' : ''}" data-action="nav" data-nav="board">
-            <span class="nav-left">房态看板</span>
-          </button>
+          <div class="nav-group-label">前台看板端</div>
+          <button type="button" class="nav-item ${state.activeNav === 'board' ? 'active' : ''}" data-action="nav" data-nav="board"><span>房态看板</span></button>
           <button type="button" class="nav-item ${state.activeNav === 'followup' ? 'active' : ''}" data-action="nav" data-nav="followup">
-            <span class="nav-left">客户回访</span>
+            <span>客户回访</span>
             ${pendingFu ? `<span class="nav-badge">${pendingFu}</span>` : ''}
           </button>
-          <button type="button" class="nav-item ${state.activeNav === 'crm' ? 'active' : ''}" data-action="nav" data-nav="crm">
-            <span class="nav-left">客户管理</span>
+          <button type="button" class="nav-item ${state.activeNav === 'crm' ? 'active' : ''}" data-action="nav" data-nav="crm"><span>客户管理</span></button>
+          <div class="nav-group-label">手机协同端</div>
+          <button type="button" class="nav-item ${state.activeNav === 'artisan' ? 'active' : ''}" data-action="nav" data-nav="artisan">
+            <span>芳疗师端</span>
+            ${storeArchive.pending ? `<span class="nav-badge">${storeArchive.pending}</span>` : ''}
           </button>
         </nav>
         <div class="sidebar-foot">
@@ -2913,12 +2582,14 @@
       <div class="main-area">
         <header class="topbar">
           <div class="topbar-left">
-            <div class="store-pill">
-              <span class="store-dot"></span>
-              <span>隅间星光大道店</span>
-            </div>
+            <div class="store-pill"><span class="store-dot"></span><span>隅间星光大道店</span></div>
           </div>
           <div class="topbar-right">
+            <div class="progress-mini">
+              <span>档案完善率</span>
+              <div class="progress-track"><div class="progress-fill green" style="width:${storeArchive.rate}%"></div></div>
+              <strong>${storeArchive.rate}%</strong>
+            </div>
             <div class="progress-mini">
               <span>回访进度</span>
               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
@@ -2928,7 +2599,7 @@
         </header>
 
         <main class="page-body">
-          ${state.activeNav === 'board' ? renderBoardView() : state.activeNav === 'followup' ? renderFollowupListView() : renderCrmView()}
+          ${state.activeNav === 'board' ? renderBoardView() : state.activeNav === 'followup' ? renderFollowupListView() : state.activeNav === 'crm' ? renderCrmView() : renderArtisanMobileView()}
         </main>
       </div>
 
@@ -2940,7 +2611,7 @@
     `;
   }
 
-  /* ============ 统一事件委托 ============ */
+  /* ============ 交互事件 ============ */
   function openProfileEditor(mode, opts) {
     if (mode === 'crm') {
       const c = state.customers[opts.customerId];
@@ -2949,12 +2620,7 @@
         mode: 'crm',
         customerId: c.id,
         originalPrefs: clone(c.prefs),
-        draft: {
-          phone: c.phone,
-          name: c.name,
-          basic: clone(c.basic),
-          prefs: clone(c.prefs)
-        }
+        draft: { phone: c.phone, name: c.name, basic: clone(c.basic), prefs: clone(c.prefs) }
       };
     } else {
       const ctx = findSlotContext(opts.sessionId, opts.slotId);
@@ -2981,41 +2647,48 @@
   function syncEditorBasicInputsToDraft() {
     if (!state.profileEditor) return;
     const d = state.profileEditor.draft;
-    const phoneEl = document.getElementById('ed-phone');
-    const nameEl = document.getElementById('ed-name');
-    if (phoneEl) d.phone = phoneEl.value;
-    if (nameEl) d.name = nameEl.value;
-    const g = document.getElementById('ed-gender');
-    const w = document.getElementById('ed-wechat');
-    const a = document.getElementById('ed-age');
-    const dist = document.getElementById('ed-distance');
-    const j = document.getElementById('ed-job');
-    const n = document.getElementById('ed-note');
-    if (g) d.basic.gender = g.value;
-    if (w) d.basic.wechat = w.value;
-    if (a) d.basic.age = a.value;
-    if (dist) d.basic.distance = dist.value;
-    if (j) d.basic.job = j.value;
-    if (n) d.basic.note = n.value;
+    const el = (id) => document.getElementById(id);
+    if (el('ed-phone')) d.phone = el('ed-phone').value;
+    if (el('ed-name')) d.name = el('ed-name').value;
+    if (el('ed-gender')) d.basic.gender = el('ed-gender').value;
+    if (el('ed-wechat')) d.basic.wechat = el('ed-wechat').value;
+    if (el('ed-age')) d.basic.age = el('ed-age').value;
+    if (el('ed-distance')) d.basic.distance = el('ed-distance').value;
+    if (el('ed-job')) d.basic.job = el('ed-job').value;
+    if (el('ed-note')) d.basic.note = el('ed-note').value;
+  }
+
+  function togglePrefValue(prefsObj, key, val) {
+    const field = PREF_CONFIG.find((f) => f.key === key);
+    if (field.multi) {
+      let arr = Array.isArray(prefsObj[key]) ? [...prefsObj[key]] : [];
+      if (val === '无') arr = arr.includes('无') ? [] : ['无'];
+      else {
+        arr = arr.filter((x) => x !== '无');
+        arr = arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val];
+      }
+      prefsObj[key] = arr;
+    } else {
+      prefsObj[key] = prefsObj[key] === val ? '' : val;
+    }
   }
 
   document.addEventListener('click', (e) => {
     const target = e.target.closest('[data-action]');
 
-    // 点击外部关闭快捷标签 Popover
     if (state.tagPopover && !e.target.closest('#active-tag-popover') && (!target || target.dataset.action !== 'open-tag-popover')) {
       state.tagPopover = null;
       render();
       if (!target) return;
     }
 
-    // 点击遮罩关闭顶层弹窗
     if (!target) {
       const bd = e.target.getAttribute('data-backdrop');
       if (bd === 'detail') { state.detailSessionId = null; state.tagPopover = null; render(); }
       else if (bd === 'followup') { state.followupModal = null; render(); }
       else if (bd === 'editor') { state.profileEditor = null; render(); }
       else if (bd === 'drawer') { state.crmDrawerCustomerId = null; render(); }
+      else if (bd === 'artisan-sheet') { state.artisanSheet = null; render(); }
       return;
     }
 
@@ -3024,6 +2697,7 @@
     if (act === 'nav') {
       state.activeNav = target.dataset.nav;
       state.tagPopover = null;
+      state.artisanSheet = null;
       render();
     } else if (act === 'reset-data') {
       state = createInitialState();
@@ -3031,6 +2705,10 @@
       render();
     } else if (act === 'select-date') {
       state.selectedDate = target.dataset.date;
+      render();
+    } else if (act === 'select-artisan') {
+      state.selectedArtisan = target.dataset.artisan;
+      state.artisanSheet = null;
       render();
     } else if (act === 'fu-filter') {
       state.followupFilter = target.dataset.val;
@@ -3048,30 +2726,18 @@
       state.tagPopover = null;
       render();
     } else if (act === 'open-followup') {
-      const readOnly = target.dataset.readonly === '1';
-      state.followupModal = {
-        sessionId: target.dataset.sessionId,
-        slotId: target.dataset.slotId,
-        readOnly,
-        viewMode: 'snapshot'
-      };
+      state.followupModal = { sessionId: target.dataset.sessionId, slotId: target.dataset.slotId, readOnly: target.dataset.readonly === '1', viewMode: 'snapshot' };
       state.tagPopover = null;
       render();
     } else if (act === 'close-followup') {
       state.followupModal = null;
       render();
     } else if (act === 'fu-view-mode') {
-      if (state.followupModal) {
-        state.followupModal.viewMode = target.dataset.mode;
-        render();
-      }
+      if (state.followupModal) { state.followupModal.viewMode = target.dataset.mode; render(); }
     } else if (act === 'fu-select-result') {
       if (!state.followupModal || state.followupModal.readOnly) return;
       const ctx = findSlotContext(state.followupModal.sessionId, state.followupModal.slotId);
-      if (ctx?.slot.followup) {
-        ctx.slot.followup.result = target.dataset.val;
-        render();
-      }
+      if (ctx?.slot.followup) { ctx.slot.followup.result = target.dataset.val; render(); }
     } else if (act === 'submit-followup') {
       if (!state.followupModal) return;
       const ctx = findSlotContext(state.followupModal.sessionId, state.followupModal.slotId);
@@ -3082,9 +2748,7 @@
       fu.relatedArtisan = document.getElementById('fu-artisan')?.value || ctx.slot.artisanName;
       fu.suggestion = document.getElementById('fu-suggestion')?.value || '';
       fu.status = 'done';
-      fu.submittedAt = '2026/12/22 16:08';
-
-      // 提交瞬间固化一份回访提交资料快照
+      fu.submittedAt = '2026/12/22 16:52';
       const c = ctx.slot.customerId ? state.customers[ctx.slot.customerId] : null;
       fu.submittedProfileArchive = {
         basic: c ? clone(c.basic) : { gender: '', wechat: '', age: '', distance: '', job: '', note: '' },
@@ -3113,20 +2777,9 @@
       render();
     } else if (act === 'pop-toggle') {
       if (!state.tagPopover) return;
-      const field = PREF_CONFIG.find((f) => f.key === state.tagPopover.prefKey);
-      const val = target.dataset.val;
-      if (field.multi) {
-        let arr = Array.isArray(state.tagPopover.draft) ? [...state.tagPopover.draft] : [];
-        if (val === '无') {
-          arr = arr.includes('无') ? [] : ['无'];
-        } else {
-          arr = arr.filter((x) => x !== '无');
-          arr = arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val];
-        }
-        state.tagPopover.draft = arr;
-      } else {
-        state.tagPopover.draft = state.tagPopover.draft === val ? '' : val;
-      }
+      const temp = { [state.tagPopover.prefKey]: state.tagPopover.draft };
+      togglePrefValue(temp, state.tagPopover.prefKey, target.dataset.val);
+      state.tagPopover.draft = temp[state.tagPopover.prefKey];
       render();
     } else if (act === 'close-popover') {
       state.tagPopover = null;
@@ -3136,21 +2789,16 @@
       const pop = state.tagPopover;
       const ctx = findSlotContext(pop.sessionId, pop.slotId);
       if (ctx) {
-        const ok = saveSlotPrefsDelta(ctx.session, ctx.slot, { [pop.prefKey]: pop.draft });
+        const ok = saveSlotPrefsDelta(ctx.session, ctx.slot, { [pop.prefKey]: pop.draft }, '前台·小美');
         if (ok) {
-          const msg = ctx.slot.customerId
-            ? '已更新本次服务偏好，并增量同步至客户最新档案'
-            : '已记录本次服务偏好（补录手机号后将关联到客户档案）';
-          showToast(msg, 'success');
+          showToast(ctx.slot.customerId ? '已更新本次服务偏好，并增量同步至客户最新档案' : '已记录本次服务偏好（补录手机号后将自动归档）', 'success');
         }
       }
       state.tagPopover = null;
       render();
     } else if (act === 'open-slot-editor') {
       openProfileEditor('slot', { sessionId: target.dataset.sessionId, slotId: target.dataset.slotId });
-    } else if (act === 'open-crm-editor') {
-      openProfileEditor('crm', { customerId: target.dataset.customerId });
-    } else if (act === 'switch-to-crm-editor') {
+    } else if (act === 'open-crm-editor' || act === 'switch-to-crm-editor') {
       openProfileEditor('crm', { customerId: target.dataset.customerId });
     } else if (act === 'close-editor') {
       state.profileEditor = null;
@@ -3159,41 +2807,28 @@
       if (!state.profileEditor) return;
       syncEditorBasicInputsToDraft();
       const phone = target.dataset.phone;
-      const name = target.dataset.name;
       state.profileEditor.draft.phone = phone;
-      state.profileEditor.draft.name = name;
+      state.profileEditor.draft.name = target.dataset.name;
       const matched = Object.values(state.customers).find((c) => c.phone === phone);
       if (matched) {
         state.profileEditor.draft.basic = clone(matched.basic);
-        // 如果当前服务位还没有填过偏好，把老客主档偏好带入预览
-        const allEmpty = PREF_CONFIG.every((f) => !formatPrefValue(f, state.profileEditor.draft.prefs[f.key]));
-        if (allEmpty) state.profileEditor.draft.prefs = clone(matched.prefs);
+        // 已有值的字段保留（例如芳疗师刚填好的偏重），空字段带入老客原有偏好预览
+        PREF_CONFIG.forEach((f) => {
+          if (!formatPrefValue(f, state.profileEditor.draft.prefs[f.key])) {
+            state.profileEditor.draft.prefs[f.key] = clone(matched.prefs[f.key]);
+          }
+        });
       }
       render();
     } else if (act === 'ed-toggle-pref') {
       if (!state.profileEditor) return;
       syncEditorBasicInputsToDraft();
-      const key = target.dataset.prefKey;
-      const val = target.dataset.val;
-      const field = PREF_CONFIG.find((f) => f.key === key);
-      if (field.multi) {
-        let arr = Array.isArray(state.profileEditor.draft.prefs[key]) ? [...state.profileEditor.draft.prefs[key]] : [];
-        if (val === '无') {
-          arr = arr.includes('无') ? [] : ['无'];
-        } else {
-          arr = arr.filter((x) => x !== '无');
-          arr = arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val];
-        }
-        state.profileEditor.draft.prefs[key] = arr;
-      } else {
-        state.profileEditor.draft.prefs[key] = state.profileEditor.draft.prefs[key] === val ? '' : val;
-      }
+      togglePrefValue(state.profileEditor.draft.prefs, target.dataset.prefKey, target.dataset.val);
       render();
     } else if (act === 'save-editor') {
       if (!state.profileEditor) return;
       syncEditorBasicInputsToDraft();
       const ed = state.profileEditor;
-
       if (ed.mode === 'crm') {
         const c = state.customers[ed.customerId];
         if (c) {
@@ -3209,19 +2844,15 @@
       const ctx = findSlotContext(ed.sessionId, ed.slotId);
       if (!ctx) return;
       const { session, slot } = ctx;
+      const wasAnonymous = slot.isAnonymous;
 
-      // 匿名补录手机号
-      if (slot.isAnonymous && (ed.draft.phone || '').trim()) {
-        const bound = bindPhoneToSlot(session, slot, ed.draft.phone, ed.draft.name);
-        if (!bound) return;
+      if (wasAnonymous && (ed.draft.phone || '').trim()) {
+        if (!bindPhoneToSlot(session, slot, ed.draft.phone, ed.draft.name)) return;
       }
-
-      // 保存基础资料 -> 客户主档
       if (slot.customerId && state.customers[slot.customerId]) {
         state.customers[slot.customerId].basic = clone(ed.draft.basic);
       }
 
-      // 计算本次实际改动的偏好字段（增量同步，防覆盖！）
       const sealed = isSlotSealed(session, slot);
       if (!sealed) {
         const changed = {};
@@ -3231,16 +2862,68 @@
           }
         });
         if (Object.keys(changed).length) {
-          saveSlotPrefsDelta(session, slot, changed);
-          showToast('已保存资料：基础资料已更新，本次偏好已同步至服务快照与客户主档', 'success');
-        } else if (!slot.isAnonymous) {
+          saveSlotPrefsDelta(session, slot, changed, '前台·小美');
+          if (!wasAnonymous) showToast('已保存资料：基础资料已更新，本次偏好已同步至服务快照与客户主档', 'success');
+        } else if (!wasAnonymous) {
           showToast('已更新客户基础资料', 'success');
         }
       } else {
         showToast('已更新客户基础资料（本次旧单偏好快照已封存，未改动）', 'info');
       }
-
       state.profileEditor = null;
+      render();
+    } else if (act === 'open-artisan-sheet') {
+      const ctx = findSlotContext(target.dataset.sessionId, target.dataset.slotId);
+      if (!ctx) return;
+      const effPrefs = clone(getSlotEffectivePrefs(ctx.session, ctx.slot));
+      state.artisanSheet = {
+        sessionId: ctx.session.id,
+        slotId: ctx.slot.slotId,
+        originalPrefs: clone(effPrefs),
+        draftPrefs: effPrefs,
+        draftNote: ctx.slot.artisanNote || ''
+      };
+      render();
+    } else if (act === 'close-artisan-sheet') {
+      state.artisanSheet = null;
+      render();
+    } else if (act === 'sheet-toggle-pref') {
+      if (!state.artisanSheet) return;
+      const noteEl = document.getElementById('artisan-note-input');
+      if (noteEl) state.artisanSheet.draftNote = noteEl.value;
+      togglePrefValue(state.artisanSheet.draftPrefs, target.dataset.prefKey, target.dataset.val);
+      render();
+    } else if (act === 'sheet-append-note') {
+      if (!state.artisanSheet) return;
+      const noteEl = document.getElementById('artisan-note-input');
+      const cur = (noteEl ? noteEl.value : state.artisanSheet.draftNote || '').trim();
+      const add = target.dataset.text;
+      state.artisanSheet.draftNote = cur ? (cur.includes(add) ? cur : `${cur}；${add}`) : add;
+      render();
+    } else if (act === 'save-artisan-sheet') {
+      if (!state.artisanSheet) return;
+      const noteEl = document.getElementById('artisan-note-input');
+      if (noteEl) state.artisanSheet.draftNote = noteEl.value;
+      const sh = state.artisanSheet;
+      const ctx = findSlotContext(sh.sessionId, sh.slotId);
+      if (ctx) {
+        const { session, slot } = ctx;
+        const changed = {};
+        PREF_CONFIG.forEach((f) => {
+          if (JSON.stringify(sh.draftPrefs[f.key]) !== JSON.stringify(sh.originalPrefs[f.key])) {
+            changed[f.key] = sh.draftPrefs[f.key];
+          }
+        });
+        if (Object.keys(changed).length) {
+          saveSlotPrefsDelta(session, slot, changed, `芳疗师·${slot.artisanName}`);
+        }
+        slot.artisanNote = (sh.draftNote || '').trim();
+        if (slot.artisanNote) slot.artisanNoteAt = nowShortTime();
+        showToast(slot.isAnonymous
+          ? '已暂存本次偏好与手记，前台补录手机号后将自动归档至客户档案'
+          : '已保存：偏好已同步前台与客户主档，手记已留存本次服务', 'success');
+      }
+      state.artisanSheet = null;
       render();
     } else if (act === 'open-crm-drawer') {
       state.crmDrawerCustomerId = target.dataset.customerId;
@@ -3259,7 +2942,7 @@
     if (act === 'crm-search') {
       state.crmSearch = e.target.value;
       render();
-      const input = document.querySelector('.crm-search');
+      const input = document.getElementById('crm-search-input');
       if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
     } else if (act === 'edit-room-remark') {
       const sess = state.sessions.find((s) => s.id === e.target.dataset.sessionId);
