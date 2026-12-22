@@ -1031,7 +1031,6 @@
               <option value="">全部原因</option>
               <option value="MISSED">漏访补访</option>
               <option value="NEW_BRAND">品牌新客</option>
-              <option value="OLD_REGULAR">常规老客</option>
             </select>
           </div>
           <div style="margin-left:auto;display:flex;gap:8px;">
@@ -1099,7 +1098,6 @@
     <main class="page-container">
       <div class="page-header">
         <div class="page-title">回访执行看板</div>
-        <button class="btn btn-primary" onclick="openRuleDrawer()">回访规则设置</button>
       </div>
 
       <!-- 复刻 CustomerFollowupDashboard/index.tsx 双层 Tabs -->
@@ -1202,76 +1200,6 @@
     <div class="modal-foot">
       <button class="btn" onclick="closeModal('scriptModal')">关闭</button>
       <button class="btn btn-primary" onclick="copyScript()">复制话术</button>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== 后台回访规则设置抽屉（复用现有 CMS 页面） ==================== -->
-<div class="drawer-overlay" id="ruleDrawer">
-  <div class="drawer">
-    <div class="modal-head">
-      <div class="modal-title">关怀回访规则设置</div>
-      <button class="close-btn" onclick="closeRuleDrawer()">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-section-title" style="margin-top:0;">触发时机</div>
-      <div style="display:flex;gap:16px;margin-bottom:18px;">
-        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="radio" name="ruleTiming" value="T+1" checked style="accent-color:var(--brand);" onchange="previewRuleImpact()" />
-          <span>服务结束后 T+1 天</span>
-        </label>
-        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="radio" name="ruleTiming" value="T+2" style="accent-color:var(--brand);" onchange="previewRuleImpact()" />
-          <span>服务结束后 T+2 天</span>
-        </label>
-      </div>
-
-      <div class="form-section-title">生成人群（多选，同一服务自动去重）</div>
-
-      <div class="rule-card checked" id="rcMissed">
-        <label class="rule-check-row">
-          <input type="checkbox" id="cfgMissed" checked onchange="previewRuleImpact()" />
-          <div>
-            <div class="rule-card-title">前一日未完成满意度回访的顾客</div>
-            <div class="rule-card-desc">不区分新老客，次日内完成，提交时同步补齐满意度结果</div>
-          </div>
-        </label>
-      </div>
-
-      <div class="rule-card checked" id="rcNewBrand">
-        <label class="rule-check-row">
-          <input type="checkbox" id="cfgNewBrand" checked onchange="previewRuleImpact()" />
-          <div>
-            <div class="rule-card-title">品牌新客（首次消费）</div>
-            <div class="rule-card-desc">无论前一日是否已完成满意度回访，次日均生成关怀任务</div>
-          </div>
-        </label>
-      </div>
-
-      <div class="rule-card" id="rcOldRegular">
-        <label class="rule-check-row">
-          <input type="checkbox" id="cfgOldRegular" onchange="previewRuleImpact()" />
-          <div>
-            <div class="rule-card-title">前一日已完成满意度回访的老客</div>
-            <div class="rule-card-desc">已登记「不满意」的老客仍留在客诉处理中跟进，不重复生成</div>
-          </div>
-        </label>
-      </div>
-
-      <div class="form-section-title">排除条件</div>
-      <div class="rule-card checked" id="rcExcludeNoContact">
-        <label class="rule-check-row">
-          <input type="checkbox" id="cfgExcludeNoContact" checked onchange="previewRuleImpact()" />
-          <div>
-            <div class="rule-card-title">排除「用户拒绝发消息/打电话」的顾客</div>
-            <div class="rule-card-desc">在满意度回访中勾选后，本次服务不再生成次日关怀回访任务</div>
-          </div>
-        </label>
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn" onclick="closeRuleDrawer()">取消</button>
-      <button class="btn btn-primary" onclick="saveRuleConfig()">保存</button>
     </div>
   </div>
 </div>
@@ -1926,8 +1854,7 @@
     if (cmsTab === 'CARE') {
       const rows = [
         { label: '昨日漏访补访', count: missedCnt, color: '#ff8800' },
-        { label: '品牌新客关怀', count: newCnt, color: '#1677ff' },
-        { label: '昨日已访常规老客', count: oldCnt, color: '#9ba8b7' }
+        { label: '品牌新客关怀', count: newCnt, color: '#1677ff' }
       ];
       document.getElementById('cmsComposition').innerHTML = rows.map(r => {
         const pct = active.length ? Math.round((r.count / active.length) * 100) : 0;
