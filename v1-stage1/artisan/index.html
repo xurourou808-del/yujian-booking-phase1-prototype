@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><link rel="icon" href="./favicon.ico"/><meta name="viewport" content="width=device-width,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/><title>隅间芳疗师端</title><script>var docEl = document.documentElement,
+        //当设备的方向变化（设备横向持或纵向持）此事件被触发。绑定此事件时，
+        //注意现在当浏览器不支持orientationChange事件的时候我们绑定了resize 事件。
+        //总的来说就是监听当然窗口的变化，一旦有变化就需要重新设置根字体的值
+        resizeEvt = 'onorientationchange' in window ? 'orientationchange' : 'resize',
+        recalc = function () {
+          //设置根字体大小（桌面浏览器打开时按手机宽度上限 430px 计算）
+          var w = Math.min(docEl.clientWidth || 375, 430)
+          docEl.style.fontSize = 50 * (w / 375) + 'px'
+          setTimeout(function () {
+            var w2 = Math.min(docEl.clientWidth || 375, 430)
+            docEl.style.fontSize = 50 * (w2 / 375) + 'px'
+          }, 200)
+        }
+      //绑定浏览器缩放与加载时间
+      window.addEventListener(resizeEvt, recalc, false)
+      document.addEventListener('DOMContentLoaded', recalc, false)</script><script>;(function (n, e, r, t, a, o, s, i, c, l, f, m, p, u) {
+        o = 'precollect'
+        s = 'getAttribute'
+        i = 'addEventListener'
+        c = 'PerformanceObserver'
+        l = function (e) {
+          f = [].slice.call(arguments)
+          f.push(Date.now(), location.href)
+          ;(e == o ? l.p.a : l.q).push(f)
+        }
+        l.q = []
+        l.p = { a: [] }
+        n[a] = l
+        m = document.createElement('script')
+        m.src = r + '?aid=' + t + '&globalName=' + a
+        m.crossorigin = 'anonymous'
+        e.getElementsByTagName('head')[0].appendChild(m)
+        if (i in n) {
+          l.pcErr = function (e) {
+            e = e || n.event
+            p = e.target || e.srcElement
+            if (p instanceof Element || p instanceof HTMLElement) {
+              n[a](o, 'st', { tagName: p.tagName, url: p[s]('href') || p[s]('src') })
+            } else {
+              n[a](o, 'err', e.error || e.message)
+            }
+          }
+          l.pcRej = function (e) {
+            e = e || n.event
+            n[a](o, 'err', e.reason || (e.detail && e.detail.reason))
+          }
+          n[i]('error', l.pcErr, true)
+          n[i]('unhandledrejection', l.pcRej, true)
+        }
+        if ('PerformanceLongTaskTiming' in n) {
+          u = l.pp = { entries: [] }
+          u.observer = new PerformanceObserver(function (e) {
+            u.entries = u.entries.concat(e.getEntries())
+          })
+          u.observer.observe({ entryTypes: ['longtask', 'largest-contentful-paint', 'layout-shift'] })
+        }
+      })(window, document, 'https://cdn.leoao.com/apm/huoshan-apm.js', 0, 'apmPlus')</script><script>;(function (win, export_obj) {
+        win['LogAnalyticsObject'] = export_obj
+        if (!win[export_obj]) {
+          function _collect() {
+            _collect.q.push(arguments)
+          }
+          _collect.q = _collect.q || []
+          win[export_obj] = _collect
+        }
+        win[export_obj].l = +new Date()
+      })(window, 'collectEvent')</script><script async src="https://lf3-data.volccdn.com/obj/data-static/log-sdk/collect/5.0/collect-rangers-v5.0.0.js"></script><style>#__vconsole{display:none!important}@media (min-width:520PX){html{background:#ebeef3}body{width:7.5rem;max-width:7.5rem;margin:0 auto!important;min-height:100vh;background:#f5f6fa;-webkit-box-shadow:0 .16rem .72rem rgba(20,22,30,.1);box-shadow:0 .16rem .72rem rgba(20,22,30,.1);position:relative;overflow-x:hidden}}</style><script defer src="./assets/index-8f85b52a.js"></script><link rel="stylesheet" href="./assets/style-ab183d79.css"></head><body><div id="app"></div></body></html>

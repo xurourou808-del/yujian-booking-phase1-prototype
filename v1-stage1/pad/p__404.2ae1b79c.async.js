@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkyujian_pad=self.webpackChunkyujian_pad||[]).push([[571],{168:function(t,u,n){n.r(u);var e=n(39645),i=n(19328),r=n(31812),s=(n(14384),n(62217));u.default=function(){return(0,s.jsx)(i.ZP,{status:"404",title:"404",subTitle:"对不起, 你访问的页面不存在",extra:(0,s.jsx)(r.ZP,{type:"primary",onClick:function(){return e.history.push("/")},children:"返回主页"})})}}}]);
