@@ -4,7 +4,7 @@
   <link rel="icon" href="data:," />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>隅间 YUJIAN SPA · 精选融合版（共创版 × iOS 规范对齐版）</title>
+  <title>隅间 YUJIAN SPA · 小程序端 1.0 原型演示（非生产实现）</title>
   <style>
     :root {
       --ink: #2a2a2d;
@@ -8950,6 +8950,67 @@
       acceptSplitSingleRoom: true,
       payMode: 'wechat',
       cardRemaining: 3,
+      groupSyncTab: 'phone', // 'phone' | 'manual'
+      manualVoucherCode: '',
+      groupWalletFilter: 'all', // 'all' | '待使用' | '已预约' | '已核销' | '已退款'
+      refundConfirmGroupId: '',
+      rescheduleOrderIdx: -1,
+      rescheduleDayIdx: 1,
+      rescheduleSlot: '15:30',
+      rescheduleTherapistId: '',
+      cancelOrderIdx: -1,
+      pulledPlatformVouchers: [
+        {
+          id: 'pv_mt_1',
+          platform: '美团',
+          title: '小隐 · 全身植物精油SPA 90分钟（通用）',
+          projMin: 90,
+          projId: 'proj_camellia_90',
+          code: '3849 2017 6512',
+          faceValue: 178,
+          expireAt: '2027-01-31',
+          selected: true,
+          converted: false
+        },
+        {
+          id: 'pv_dy_1',
+          platform: '抖音',
+          title: '小隐 · 全身植物精油SPA 60分钟（单人券）',
+          projMin: 60,
+          projId: 'proj_camellia_60',
+          code: '7192 4408 9031',
+          faceValue: 158,
+          expireAt: '2027-02-15',
+          selected: false,
+          converted: false
+        }
+      ],
+      groupOrders: [
+        {
+          id: 'TG2026122001',
+          platform: '美团',
+          title: '小隐 · 全身植物精油SPA 90分钟',
+          projMin: 90,
+          projId: 'proj_camellia_90',
+          voucherCode: '5109 8832 4716',
+          faceValue: 178,
+          status: '待使用', // '待使用' | '已预约' | '已核销' | '已退款'
+          convertedAt: '2026-12-20 14:18',
+          boundOrderId: ''
+        },
+        {
+          id: 'TG2026121002',
+          platform: '抖音',
+          title: '小隐 · 全身植物精油SPA 60分钟',
+          projMin: 60,
+          projId: 'proj_camellia_60',
+          voucherCode: '9042 1175 6389',
+          faceValue: 158,
+          status: '已核销',
+          convertedAt: '2026-12-10 19:05',
+          boundOrderId: 'ORD2026121008'
+        }
+      ],
 
       orders: [
         {
@@ -8962,8 +9023,13 @@
           phoneMasked: '138****8088',
           withinOneHour: false,
           status: '待到店履约',
+          payType: 'existing_card',
+          cardUsed: 1,
+          groupOrderIds: [],
+          cashPaid: 29.9,
+          rescheduleCount: 0,
           prefSummary: '力度适中 · 安静少聊 · 重点肩颈斜方肌',
-          paySummary: '小隐次卡抵扣 1 次（-¥199）+ 微信补喜马拉雅粉晶盐石差价 ¥29.9',
+          paySummary: '小隐次卡抵扣 1 次（-¥178）+ 微信补喜马拉雅粉晶盐石差价 ¥29.9',
           guests: [
             {
               title: '第 1 位',
@@ -11647,7 +11713,7 @@
                   <span style="font-size:11px;color:#aba7b6">基础含 4 款经典香，支持到店试闻</span>
                 </div>
                 <div class="ios-chip-row">
-                  <button type="button" class="ios-chip ${isInStoreOil ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.oilChoice='instore'})">到店闻香选择</button>
+                  <button type="button" class="ios-chip ${isInStoreOil ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.oilChoice='instore'})">到店任选经典油（免费）</button>
                   ${baseOils.map((o) => `
                     <button type="button" class="ios-chip ${!isUpgradedOil && !isInStoreOil && oilChoice === o.id ? 'active' : ''}" onclick="detailQuickUpdateSpec(d=>{d.oilChoice='${o.id}';state.activeOilId='${o.id}'})">${o.name}</button>
                   `).join('')}
@@ -11925,7 +11991,9 @@
       const couponId = state.checkoutCouponId || 'none';
       const couponDisc = payType === 'single' && couponId === 'rev_15' ? 15 : 0;
       const singleTotal = Math.max(0, Number((rawSingleTotal - couponDisc).toFixed(1)));
-      const meituanDeduct = baseUnit; // 1 份团购订单直抵 1 位基础项目
+      const availGroupOrders = (state.groupOrders || []).filter((g) => g.status === '待使用' && !isQuick30);
+      const availGroupUses = Math.min(availGroupOrders.length, qty);
+      const meituanDeduct = Number((baseUnit * availGroupUses).toFixed(1));
       const meituanPayTotal = Math.max(0, Number((rawSingleTotal - meituanDeduct).toFixed(1)));
       const availCardUses = Math.min(state.cardRemaining || 0, qty);
       const existingCardDeduct = Number((baseUnit * availCardUses).toFixed(1));
@@ -11936,7 +12004,7 @@
         store, oil, oilChoice, isUpgradedOil, isInStoreOil, isQuick30, proj, qty, hasStone,
         baseUnit, extraUnit, baseTotal, extraTotal, rawSingleTotal,
         payType, couponId, couponDisc, singleTotal,
-        meituanDeduct, meituanPayTotal,
+        availGroupOrders, availGroupUses, meituanDeduct, meituanPayTotal,
         availCardUses, existingCardDeduct, existingCardPayTotal,
         card3Total, card10Total
       };
@@ -11972,7 +12040,7 @@
       }
       if (defaultPay) {
         state.checkoutPayType = defaultPay;
-      } else if (state.meituanSynced) {
+      } else if ((state.groupOrders || []).some((g) => g.status === '待使用') && (DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId)?.min || 90) !== 30) {
         state.checkoutPayType = 'meituan_order';
       } else {
         state.checkoutPayType = 'single';
@@ -11999,20 +12067,36 @@
       const newOrderId = 'ORD' + String(Date.now()).slice(-8);
 
       let paySummary = `单次微信支付 ¥${m.singleTotal}`;
+      let usedGroupIds = [];
+      let usedCardCount = 0;
+      let cashPaid = m.singleTotal;
       if (payType === 'meituan_order') {
+        const pickedG = m.availGroupOrders.slice(0, m.availGroupUses);
+        pickedG.forEach((g) => {
+          g.status = '已预约';
+          g.boundOrderId = newOrderId;
+        });
+        usedGroupIds = pickedG.map((g) => g.id);
+        cashPaid = m.meituanPayTotal;
         paySummary = m.meituanPayTotal > 0
-          ? `团购转单抵扣 1 份 · 补差价 ¥${m.meituanPayTotal}`
-          : `团购转单抵扣 1 份 · 实付 ¥0`;
+          ? `团购转单抵扣 ${usedGroupIds.length} 份（已转小程序单）· 微信补差价 ¥${m.meituanPayTotal}`
+          : `团购转单抵扣 ${usedGroupIds.length} 份（已转小程序单）· 实付 ¥0`;
       } else if (payType === 'existing_card') {
+        usedCardCount = m.availCardUses;
+        cashPaid = m.existingCardPayTotal;
         state.cardRemaining = Math.max(0, (state.cardRemaining || 0) - m.availCardUses);
         paySummary = m.existingCardPayTotal > 0
           ? `次卡直抵 ${m.availCardUses} 次（余 ${state.cardRemaining} 次）· 补差价 ¥${m.existingCardPayTotal}`
           : `次卡直抵 ${m.availCardUses} 次（余 ${state.cardRemaining} 次）· 实付 ¥0`;
       } else if (payType === 'card_3') {
+        usedCardCount = m.qty;
+        cashPaid = m.card3Total;
         const rem = Math.max(0, 3 - m.qty);
         state.cardRemaining = (state.cardRemaining || 0) + rem;
         paySummary = `三次卡直抵 ${m.qty} 次（卡内余 ${rem} 次）· 实付 ¥${m.card3Total}`;
       } else if (payType === 'card_10') {
+        usedCardCount = m.qty;
+        cashPaid = m.card10Total;
         const rem = Math.max(0, 10 - m.qty);
         state.cardRemaining = (state.cardRemaining || 0) + rem;
         paySummary = `十次卡直抵 ${m.qty} 次（余 ${rem} 次+加时券×2）· 实付 ¥${m.card10Total}`;
@@ -12029,6 +12113,11 @@
         withinOneHour: false,
         status: '待到店履约',
         roomLabel: getSelectedIosRoom(pb).cur.label,
+        payType,
+        groupOrderIds: usedGroupIds,
+        cardUsed: usedCardCount,
+        cashPaid,
+        rescheduleCount: 0,
         prefSummary: '',
         paySummary,
         guests: Array.from({ length: m.qty }).map((_, i) => {
@@ -12077,10 +12166,10 @@
       let payNow = m.singleTotal;
       let deductNote = m.couponDisc > 0 ? `已用现金券减 ¥${m.couponDisc}` : '单次微信支付';
       let ctaLabel = `微信支付 · ¥${payNow}`;
-      if (payType === 'meituan_order') {
+      if (payType === 'meituan_order' && m.availGroupUses > 0) {
         payNow = m.meituanPayTotal;
-        deductNote = `团购订单抵扣 -¥${m.meituanDeduct}${payNow > 0 ? ' · 仅付升级差价' : ' · 本次无需补差价'}`;
-        ctaLabel = payNow > 0 ? `补差价并预约 · ¥${payNow}` : '确认核销并预约';
+        deductNote = `团购转单抵扣 ${m.availGroupUses} 份（-¥${m.meituanDeduct}）${payNow > 0 ? ' · 微信补差价' : ' · 本次 0 元核销'}`;
+        ctaLabel = payNow > 0 ? `补差价并预约 · ¥${payNow}` : '确认抵扣并预约';
       } else if (payType === 'existing_card') {
         payNow = m.existingCardPayTotal;
         deductNote = `次卡抵扣 ${m.availCardUses} 次（-¥${m.existingCardDeduct}）${payNow > 0 ? ' · 仅付升级差价' : ''}`;
@@ -12121,8 +12210,12 @@
 
               <div class="ios-tnum" style="margin-top:11px;padding-top:10px;border-top:0.5px solid #e9e8ec;display:flex;flex-direction:column;gap:5px;font-size:12px;color:#534f63">
                 <div style="display:flex;justify-content:space-between">
-                  <span>基础服务项目（¥${m.baseUnit} × ${m.qty}）</span>
+                  <span>基础服务项目（L1 基准价 ¥${m.baseUnit} × ${m.qty}）</span>
                   <span style="color:#1a1a1a">¥${m.baseTotal}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#8a8697">
+                  <span>精油方案</span>
+                  <span>${m.isUpgradedOil ? `「${m.oil.name}」功效升级` : (m.isInStoreOil ? '到店任选 4 款经典油（免费）' : `意向「${m.oil.name}」· 到店可换`)}</span>
                 </div>
                 ${m.isUpgradedOil ? `
                   <div style="display:flex;justify-content:space-between">
@@ -12137,16 +12230,17 @@
                   </div>
                 ` : ''}
               </div>
+              ${m.qty >= 2 ? `<div style="margin-top:8px;padding:7px 9px;border-radius:4px;background:#f9f9fb;font-size:11px;color:#534f63;line-height:1.5">多人整单规则：本次 ${m.qty} 人预约支持整单统一抵扣/结算及整单退改；如需仅取消其中 1 位，请联系门店前台协助处理。</div>` : ''}
             </section>
 
             <!-- 2. 已购凭证抵扣（团购转小程序订单 & 账户次卡 同级统一逻辑） -->
             <section class="ios-card" style="padding:14px 12px;display:flex;flex-direction:column;gap:9px">
               <div style="display:flex;align-items:center;justify-content:space-between">
                 <span class="ios-label">已购凭证抵扣</span>
-                <span style="font-size:11px;color:#aba7b6">团购转单 / 次卡直抵基础项目</span>
+                <span style="font-size:11px;color:#aba7b6">团购转单 / 次卡直抵 L1 基础项</span>
               </div>
 
-              ${state.meituanSynced ? `
+              ${m.availGroupUses > 0 ? `
                 <button
                   type="button"
                   onclick="state.checkoutPayType='meituan_order';render()"
@@ -12154,16 +12248,20 @@
                 >
                   <div style="min-width:0;flex:1">
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                      <span style="font-size:13.5px;font-weight:600;color:#1a1a1a">团购订单抵扣 · ${m.proj.min}min SPA</span>
-                      <span style="padding:1px 5px;border-radius:2px;background:#b57950;color:#ffffff;font-size:10px;font-weight:500">已转小程序订单</span>
+                      <span style="font-size:13.5px;font-weight:600;color:#1a1a1a">小程序团购单抵扣（可用 ${m.availGroupOrders.length} 份）</span>
+                      <span style="padding:1px 5px;border-radius:2px;background:#b57950;color:#ffffff;font-size:10px;font-weight:500">已转单防重核</span>
                     </div>
-                    <div style="font-size:11px;color:#534f63;margin-top:3px">美团券已转订单（余 1 份）· 直抵基础项目，${m.meituanPayTotal > 0 ? `需补升级项 ¥${m.meituanPayTotal}` : '本次 0 元核销'}</div>
+                    <div style="font-size:11px;color:#534f63;margin-top:3px">本次直抵 ${m.availGroupUses} 份基础项${m.availGroupUses < m.qty ? `（另 ${m.qty - m.availGroupUses} 位微信支付）` : ''}，${m.meituanPayTotal > 0 ? `需微信补差 ¥${m.meituanPayTotal}` : '本次 0 元核销'}</div>
                   </div>
                   <div style="text-align:right;flex-shrink:0">
                     <strong class="ios-tnum" style="font-size:14.5px;color:#b57950">-¥${m.meituanDeduct}</strong>
                     <div class="ios-tnum" style="font-size:10.5px;color:#8a8697">实付 ¥${m.meituanPayTotal}</div>
                   </div>
                 </button>
+                <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:-4px">
+                  <button type="button" onclick="state.showMeituanSyncSheet=true;render()" style="border:0;background:transparent;color:#b57950;font-size:11px;cursor:pointer">+ 再转入新团购券</button>
+                  <button type="button" onclick="openSubpage('groupWallet','checkoutConfirm')" style="border:0;background:transparent;color:#8a8697;font-size:11px;cursor:pointer">管理我的团购单 ›</button>
+                </div>
               ` : `
                 <button
                   type="button"
@@ -12172,7 +12270,7 @@
                 >
                   <div>
                     <div style="font-size:13px;font-weight:500;color:#2a2a2d">我有美团 / 抖音团购券</div>
-                    <div style="font-size:11px;color:#8a8697;margin-top:2px">授权手机号转为小程序团购订单，像次卡一样直接抵扣</div>
+                    <div style="font-size:11px;color:#8a8697;margin-top:2px">${m.isQuick30 ? '30 分钟小恍暂不支持美团主项券抵扣' : '授权手机号或输码转入，转单即在原平台核销并直抵预约'}</div>
                   </div>
                   <span style="font-size:11.5px;color:#b57950;font-weight:500;flex-shrink:0">一键转单 ›</span>
                 </button>
@@ -13611,7 +13709,7 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>
                 </svg>
-                <span>${state.meituanSynced ? '已同步美团券' : '团购兑换'}</span>
+                <span>${(state.groupOrders || []).filter((g) => g.status === '待使用').length > 0 ? `团购单(${(state.groupOrders || []).filter((g) => g.status === '待使用').length})` : '团购兑换'}</span>
               </button>
             </div>
           </div>
@@ -14806,6 +14904,7 @@
     function renderMine() {
       const origMenus = [
         { title: '我的订单', content: 'MY ORDER', action: "openSubpage('myOrders','mine')" },
+        { title: `我的团购单（待用 ${(state.groupOrders || []).filter((g) => g.status === '待使用').length}）`, content: 'GROUP ORDER', action: "openSubpage('groupWallet','mine')" },
         { title: '我的服务偏好', content: 'MY PREFERENCE', action: "state.postPrefFrom='mine';state.tab='postPref';window.scrollTo(0,0);render()" },
         { title: '我的评价', content: 'MY REVIEWS', action: "openSubpage('myReviews','mine')" },
         { title: '轻松卡', content: 'GIFT CARD', action: "openSubpage('myGiftWallet','mine')" },
@@ -15506,23 +15605,223 @@
 
     function rescheduleOrder(idx) {
       const ord = state.orders[idx];
-      state.bag = [
-        {
-          uid: 'g_resched',
-          ...JSON.parse(JSON.stringify(state.draft)),
-          therapistId: 'yingying'
-        }
-      ];
-      state.orders.splice(idx, 1);
-      state.tab = 'schedule';
-      showToast(`请为 ${ord.storeName} 预约单重新选择时间`);
+      if (!ord) return;
+      state.rescheduleOrderIdx = idx;
+      state.rescheduleDayIdx = 1;
+      state.rescheduleSlot = '15:30';
+      state.rescheduleTherapistId = 'yingying';
+      render();
+    }
+
+    function confirmRescheduleOrder() {
+      const ord = state.orders[state.rescheduleOrderIdx];
+      if (!ord) {
+        state.rescheduleOrderIdx = -1;
+        render();
+        return;
+      }
+      const d = IOS_NEXT_7_DAYS[state.rescheduleDayIdx] || IOS_NEXT_7_DAYS[1];
+      const roster = getStoreTherapists(state.selectedStoreId || 's1', false);
+      const th = roster.find((t) => t.id === state.rescheduleTherapistId);
+      ord.dateLabel = `${d.full}（${d.week}）`;
+      ord.startTime = state.rescheduleSlot || '15:30';
+      ord.endTime = state.rescheduleSlot === '15:30' ? '17:00' : '18:00';
+      if (th && ord.guests && ord.guests[0]) {
+        ord.guests[0].therapistName = `${th.name}（已指定 · 平级改期）`;
+      }
+      ord.rescheduleCount = (ord.rescheduleCount || 0) + 1;
+      ord.status = `待到店履约（已改期×${ord.rescheduleCount}）`;
+      state.rescheduleOrderIdx = -1;
+      showToast('改期成功！已自动锁新档并释放原档，预约凭证同步更新');
       render();
     }
 
     function cancelOrder(idx) {
-      state.orders.splice(idx, 1);
-      showToast('已免费取消预约，次卡与微信补差款项已原路退回');
+      if (!state.orders[idx]) return;
+      state.cancelOrderIdx = idx;
       render();
+    }
+
+    function confirmCancelOrder() {
+      const idx = state.cancelOrderIdx;
+      const ord = state.orders[idx];
+      if (!ord) {
+        state.cancelOrderIdx = -1;
+        render();
+        return;
+      }
+      let msg = '预约已取消：';
+      if (ord.payType === 'meituan_order' && Array.isArray(ord.groupOrderIds) && ord.groupOrderIds.length) {
+        ord.groupOrderIds.forEach((gid) => {
+          const g = (state.groupOrders || []).find((x) => x.id === gid);
+          if (g) {
+            g.status = '待使用';
+            g.boundOrderId = '';
+          }
+        });
+        msg += `${ord.groupOrderIds.length} 份团购单已退回「待使用」`;
+        if (ord.cashPaid > 0) msg += `，补差 ¥${ord.cashPaid} 已原路退回微信`;
+      } else if (ord.cardUsed > 0) {
+        state.cardRemaining = (state.cardRemaining || 0) + ord.cardUsed;
+        msg += `次卡 ${ord.cardUsed} 次已退回账户`;
+        if (ord.cashPaid > 0) msg += `，补差 ¥${ord.cashPaid} 已原路退回微信`;
+      } else {
+        msg += `实付 ¥${ord.cashPaid || 178} 已原路退回微信`;
+      }
+      state.orders.splice(idx, 1);
+      state.cancelOrderIdx = -1;
+      showToast(msg);
+      render();
+    }
+
+    function convertSelectedPlatformVouchers() {
+      const picked = (state.pulledPlatformVouchers || []).filter((v) => v.selected && !v.converted);
+      if (!picked.length) {
+        showToast('请先勾选至少 1 张美团 / 抖音团购券');
+        return;
+      }
+      picked.forEach((v) => {
+        v.converted = true;
+        v.selected = false;
+        state.groupOrders.unshift({
+          id: 'TG' + String(Date.now()).slice(-8) + Math.floor(Math.random() * 10),
+          platform: v.platform,
+          title: v.title,
+          projMin: v.projMin,
+          projId: v.projId,
+          voucherCode: v.code,
+          faceValue: v.faceValue,
+          status: '待使用',
+          convertedAt: '刚刚（原平台已核销转入）',
+          boundOrderId: ''
+        });
+      });
+      state.meituanSynced = true;
+      state.checkoutPayType = 'meituan_order';
+      state.showMeituanSyncSheet = false;
+      showToast(`已成功核销并转入 ${picked.length} 份小程序待使用团购单`);
+      render();
+    }
+
+    function convertManualVoucherCode() {
+      const code = (state.manualVoucherCode || '').replace(/\s+/g, '');
+      if (code.length < 8) {
+        showToast('请输入完整的团购券码（或点击下方填入测试券码）');
+        return;
+      }
+      const pretty = code.replace(/(.{4})/g, '$1 ').trim();
+      state.groupOrders.unshift({
+        id: 'TG' + String(Date.now()).slice(-8),
+        platform: '美团',
+        title: '小隐 · 全身植物精油SPA 90分钟（输码转入）',
+        projMin: 90,
+        projId: 'proj_camellia_90',
+        voucherCode: pretty,
+        faceValue: 178,
+        status: '待使用',
+        convertedAt: '刚刚（原平台已核销转入）',
+        boundOrderId: ''
+      });
+      state.manualVoucherCode = '';
+      state.meituanSynced = true;
+      state.checkoutPayType = 'meituan_order';
+      state.showMeituanSyncSheet = false;
+      showToast('券码核验通过！已转为小程序待使用团购单');
+      render();
+    }
+
+    function refundGroupOrderById(gid) {
+      const g = (state.groupOrders || []).find((x) => x.id === gid);
+      if (!g || g.status !== '待使用') return;
+      g.status = '已退款';
+      state.refundConfirmGroupId = '';
+      showToast(`团购单 ${g.id} 已发起原路退款（¥${g.faceValue}），预计 1–3 个工作日到账`);
+      render();
+    }
+
+    function bookWithGroupOrder(gid) {
+      const g = (state.groupOrders || []).find((x) => x.id === gid);
+      if (!g) return;
+      state.selectedStoreId = state.selectedStoreId || 's1';
+      state.pureBooking.entryType = 'classic';
+      state.pureBooking.oilChoice = 'instore';
+      state.pureBooking.detailProjId = g.projId || 'proj_camellia_90';
+      state.pureBooking.guestCount = 1;
+      state.checkoutPayType = 'meituan_order';
+      state.tab = 'customize';
+      window.scrollTo(0, 0);
+      showToast(`已带入「${g.title}」，选完时间后可直接 0 元抵扣基础项`);
+      render();
+    }
+
+    function renderGroupWalletPage() {
+      const filter = state.groupWalletFilter || 'all';
+      const all = state.groupOrders || [];
+      const list = filter === 'all' ? all : all.filter((x) => x.status === filter);
+      const waitCount = all.filter((x) => x.status === '待使用').length;
+      const badgeStyle = (st) => {
+        if (st === '待使用') return 'background:#faf1e8;color:#b57950';
+        if (st === '已预约') return 'background:#eef5ff;color:#2f6db8';
+        if (st === '已核销') return 'background:#edf8f2;color:#2f8f5b';
+        return 'background:#f2f1f4;color:#8a8697';
+      };
+      return `
+        <div class="ios-flow-page">
+          <header class="ios-nav">
+            <button type="button" class="ios-nav__btn" aria-label="返回" onclick="goBackFromSubpage()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span class="ios-nav__title">我的团购单</span>
+            <button type="button" class="ios-nav__btn" style="font-size:12px;color:#b57950;font-weight:600;width:auto;padding-right:2px" onclick="state.showMeituanSyncSheet=true;render()">+ 兑换新券</button>
+          </header>
+
+          <div class="ios-stack">
+            <section class="ios-card" style="padding:12px;background:#faf4ef;border:0.5px solid rgba(181,121,80,0.28)">
+              <div style="font-size:12.5px;font-weight:600;color:#2a2a2d">美团 / 抖音即转即核销规则</div>
+              <div style="font-size:11.5px;color:#534f63;line-height:1.6;margin-top:4px">
+                转入小程序时原平台券码即刻核销，防止到店重复核销。预约取消后权益自动退回本页「待使用」（当前可用 <strong>${waitCount}</strong> 份）；未消费如需退现金，可在本页点击「申请原路退款」。
+              </div>
+            </section>
+
+            <div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0">
+              ${['all', '待使用', '已预约', '已核销', '已退款'].map((st) => `
+                <button type="button" onclick="state.groupWalletFilter='${st}';render()" style="padding:5px 12px;border-radius:4px;font-size:12px;cursor:pointer;white-space:nowrap;border:1px solid ${filter === st ? '#b57950' : '#e9e8ec'};background:${filter === st ? '#faf1e8' : '#ffffff'};color:${filter === st ? '#b57950' : '#534f63'};font-weight:${filter === st ? '600' : '400'}">${st === 'all' ? '全部' : st}</button>
+              `).join('')}
+            </div>
+
+            ${list.length ? list.map((g) => `
+              <section class="ios-card" style="padding:14px 12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span style="padding:1px 6px;border-radius:2px;background:${g.platform === '美团' ? '#fff7d6' : '#f1f0ff'};color:${g.platform === '美团' ? '#a66b00' : '#4a3fb8'};font-size:10.5px;font-weight:600">${g.platform}团购</span>
+                    <span class="ios-tnum" style="font-size:11px;color:#8a8697">${g.id}</span>
+                  </div>
+                  <span style="padding:2px 7px;border-radius:2px;font-size:11px;font-weight:600;${badgeStyle(g.status)}">${g.status}</span>
+                </div>
+                <div style="font-size:14px;font-weight:600;color:#1a1a1a;margin-top:8px">${g.title}</div>
+                <div class="ios-tnum" style="font-size:11.5px;color:#534f63;margin-top:5px;line-height:1.6">
+                  <div>原券码：${g.voucherCode} · 抵扣 L1 基准价 ¥${g.faceValue}</div>
+                  <div style="color:#8a8697">转入时间：${g.convertedAt}${g.boundOrderId ? ` · 绑定单 ${g.boundOrderId}` : ''}</div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:11px;padding-top:10px;border-top:0.5px solid #e9e8ec">
+                  ${g.status === '待使用' ? `
+                    <button type="button" onclick="state.refundConfirmGroupId='${g.id}';render()" style="height:30px;padding:0 11px;border-radius:4px;border:1px solid #e9e8ec;background:#fff;color:#534f63;font-size:12px;cursor:pointer">申请原路退款</button>
+                    <button type="button" onclick="bookWithGroupOrder('${g.id}')" style="height:30px;padding:0 12px;border-radius:4px;border:0;background:#b57950;color:#fff;font-size:12px;font-weight:500;cursor:pointer">去预约使用</button>
+                  ` : g.status === '已预约' ? `
+                    <button type="button" onclick="openSubpage('orders','groupWallet')" style="height:30px;padding:0 12px;border-radius:4px;border:1px solid #b57950;background:#faf1e8;color:#b57950;font-size:12px;cursor:pointer">查看关联预约单</button>
+                  ` : `<span style="font-size:11px;color:#aba7b6">${g.status === '已核销' ? '已到店完成服务核销' : '已由隅间小程序原路退款'}</span>`}
+                </div>
+              </section>
+            `).join('') : `
+              <div style="padding:36px 16px;text-align:center;color:#8a8697;font-size:12.5px">当前分类暂无团购单，可点击右上角「+ 兑换新券」转入</div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExchangePage() {
+      return renderGroupWalletPage();
     }
 
     function bindCarouselScrollSync() {
@@ -15882,17 +16181,155 @@
       let out = '';
 
       if (state.showMeituanSyncSheet) {
+        const sTab = state.groupSyncTab || 'phone';
+        const unconv = (state.pulledPlatformVouchers || []).filter((v) => !v.converted);
+        const pickedCnt = unconv.filter((v) => v.selected).length;
         out += `
           <div class="modal-mask" style="z-index:240" onclick="if(event.target===this){state.showMeituanSyncSheet=false;render();}">
-            <div class="modal-sheet" style="border-radius:12px 12px 0 0;background:#ffffff;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-                <strong style="font-size:15.5px;color:#1a1a1a">美团团购一键核销</strong>
+            <div class="modal-sheet" style="border-radius:12px 12px 0 0;background:#ffffff;max-height:86vh;overflow-y:auto;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <strong style="font-size:15.5px;color:#1a1a1a">美团 / 抖音团购转小程序订单</strong>
                 <button type="button" style="border:0;background:transparent;color:#aba7b6;font-size:13px;cursor:pointer" onclick="state.showMeituanSyncSheet=false;render()">关闭</button>
               </div>
-              <div style="padding:12px;border-radius:4px;background:#f9f9fb;font-size:12.5px;color:#534f63;line-height:1.6">
-                无需手动复制输码：授权绑定手机号 <strong class="ios-tnum" style="color:#1a1a1a">138****8088</strong>，系统将美团/抖音团购券自动转为<strong>小程序待核销团购订单</strong>，预约时同次卡一样直抵基础项目，升级项仅补差价。
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px">
+                <button type="button" onclick="state.groupSyncTab='phone';render()" style="height:34px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${sTab === 'phone' ? '#b57950' : '#e9e8ec'};background:${sTab === 'phone' ? '#faf1e8' : '#fff'};color:${sTab === 'phone' ? '#b57950' : '#534f63'};font-weight:${sTab === 'phone' ? '600' : '400'}">手机号一键拉取</button>
+                <button type="button" onclick="state.groupSyncTab='manual';render()" style="height:34px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${sTab === 'manual' ? '#b57950' : '#e9e8ec'};background:${sTab === 'manual' ? '#faf1e8' : '#fff'};color:${sTab === 'manual' ? '#b57950' : '#534f63'};font-weight:${sTab === 'manual' ? '600' : '400'}">手动输码转单（兜底）</button>
               </div>
-              <button type="button" class="ios-btn-primary" style="width:100%;margin-top:14px" onclick="state.meituanSynced=true;state.checkoutPayType='meituan_order';state.showMeituanSyncSheet=false;showToast('已转为 1 份小程序团购订单，本次预约可直接抵扣');render()">授权手机号 · 一键转小程序订单</button>
+              <div style="padding:9px 10px;border-radius:4px;background:#fff8eb;border:0.5px solid #f0d7a7;font-size:11.5px;color:#7a5311;line-height:1.55;margin-bottom:12px">
+                <strong>转单即核销提醒：</strong>确认转入后，原平台券码将立即核销并转为隅间小程序「待使用团购单」；预约取消后退回待使用，未消费如需退现金请在「我的团购单」原路退款，避免到店重复核销。
+              </div>
+              ${sTab === 'phone' ? `
+                <div style="font-size:11.5px;color:#8a8697;margin-bottom:8px">已授权手机号 <strong class="ios-tnum" style="color:#2a2a2d">138****8088</strong> · 查询到 ${unconv.length} 张可转入团购券：</div>
+                ${unconv.length ? `
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    ${unconv.map((v) => `
+                      <label style="display:flex;align-items:flex-start;gap:9px;padding:10px;border-radius:4px;border:1px solid ${v.selected ? '#b57950' : '#e9e8ec'};background:${v.selected ? '#faf1e8' : '#f9f9fb'};cursor:pointer">
+                        <input type="checkbox" ${v.selected ? 'checked' : ''} onchange="const x=state.pulledPlatformVouchers.find(i=>i.id==='${v.id}');if(x){x.selected=this.checked;render();}" style="accent-color:#b57950;margin-top:2px" />
+                        <div style="flex:1;min-width:0">
+                          <div style="display:flex;align-items:center;gap:6px">
+                            <span style="padding:1px 5px;border-radius:2px;background:${v.platform === '美团' ? '#fff7d6' : '#f1f0ff'};color:${v.platform === '美团' ? '#a66b00' : '#4a3fb8'};font-size:10px;font-weight:600">${v.platform}</span>
+                            <strong style="font-size:12.5px;color:#1a1a1a">${v.title}</strong>
+                          </div>
+                          <div class="ios-tnum" style="font-size:11px;color:#534f63;margin-top:3px">券码 ${v.code} · 抵扣 ¥${v.faceValue} · 有效期至 ${v.expireAt}</div>
+                        </div>
+                      </label>
+                    `).join('')}
+                  </div>
+                  <button type="button" class="ios-btn-primary" style="width:100%;margin-top:14px" onclick="convertSelectedPlatformVouchers()">确认核销原券 · 转入小程序团购单（${pickedCnt} 份）</button>
+                ` : `
+                  <div style="padding:18px;text-align:center;background:#f9f9fb;border-radius:4px;font-size:12px;color:#8a8697">该手机号下团购券已全部转入，可点击上方「手动输码转单」核验其他账号券码</div>
+                `}
+              ` : `
+                <div style="font-size:12px;color:#534f63;margin-bottom:6px">若团购下单手机号与当前小程序不同，请粘贴 12 位券码：</div>
+                <input type="text" value="${(state.manualVoucherCode || '').replace(/"/g, '&quot;')}" oninput="state.manualVoucherCode=this.value" placeholder="请输入 12 位美团 / 抖音团购券码" style="width:100%;height:40px;padding:0 12px;border-radius:4px;border:1px solid #e9e8ec;background:#f9f9fb;font-size:13px;outline:none" />
+                <div style="margin-top:7px;display:flex;justify-content:space-between;align-items:center">
+                  <button type="button" onclick="state.manualVoucherCode='6294 8810 3302';render()" style="border:0;background:transparent;color:#b57950;font-size:11.5px;cursor:pointer">填入演示券码（6294 8810 3302）</button>
+                  <span style="font-size:11px;color:#8a8697">映射：小隐 90min（¥178）</span>
+                </div>
+                <button type="button" class="ios-btn-primary" style="width:100%;margin-top:14px" onclick="convertManualVoucherCode()">核验券码并立即转入小程序</button>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.refundConfirmGroupId) {
+        const g = (state.groupOrders || []).find((x) => x.id === state.refundConfirmGroupId);
+        if (g) {
+          out += `
+            <div class="modal-mask" style="z-index:250" onclick="if(event.target===this){state.refundConfirmGroupId='';render();}">
+              <div class="modal-sheet" style="border-radius:12px 12px 0 0;background:#ffffff;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                  <strong style="font-size:15.5px;color:#1a1a1a">申请团购单原路退款</strong>
+                  <button type="button" style="border:0;background:transparent;color:#aba7b6;font-size:13px;cursor:pointer" onclick="state.refundConfirmGroupId='';render()">关闭</button>
+                </div>
+                <div style="padding:11px 12px;border-radius:4px;background:#f9f9fb;font-size:12px;color:#534f63;line-height:1.65">
+                  <div><strong>团购单号：</strong>${g.id}（${g.platform}转入）</div>
+                  <div><strong>对应项目：</strong>${g.title}</div>
+                  <div><strong>退款金额：</strong><strong class="ios-tnum" style="color:#b57950">¥${g.faceValue}</strong>（由隅间小程序原路退回，原平台券已核销不会重复退券）</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+                  <button type="button" onclick="state.refundConfirmGroupId='';render()" style="height:40px;border-radius:4px;border:1px solid #e9e8ec;background:#fff;color:#534f63;font-size:13px;cursor:pointer">再想想</button>
+                  <button type="button" class="ios-btn-primary" style="height:40px" onclick="refundGroupOrderById('${g.id}')">确认原路退款</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      if (state.rescheduleOrderIdx >= 0 && state.orders[state.rescheduleOrderIdx]) {
+        const ord = state.orders[state.rescheduleOrderIdx];
+        const roster = getStoreTherapists(state.selectedStoreId || 's1', false);
+        const slots = ['13:30', '14:30', '15:30', '17:00', '18:30', '20:00'];
+        out += `
+          <div class="modal-mask" style="z-index:250" onclick="if(event.target===this){state.rescheduleOrderIdx=-1;render();}">
+            <div class="modal-sheet" style="border-radius:12px 12px 0 0;background:#ffffff;max-height:86vh;overflow-y:auto;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <strong style="font-size:15.5px;color:#1a1a1a">自助改期（原子锁新释旧）</strong>
+                <button type="button" style="border:0;background:transparent;color:#aba7b6;font-size:13px;cursor:pointer" onclick="state.rescheduleOrderIdx=-1;render()">关闭</button>
+              </div>
+              <div style="padding:9px 10px;border-radius:4px;background:#faf4ef;font-size:11.5px;color:#534f63;line-height:1.55;margin-bottom:12px">
+                <div>当前预约：<strong>${ord.storeName}</strong> · ${ord.dateLabel} ${ord.startTime}</div>
+                <div style="color:#8a6a53;margin-top:2px">退改规则：下单后【待业务拍定】分钟免责，开钟前【待业务拍定】小时免费改期，每单上限【待业务拍定】次。</div>
+              </div>
+              <div style="font-size:12px;font-weight:600;color:#2a2a2d;margin-bottom:6px">1. 选择新日期（仅展示已批排班可约日）</div>
+              <div class="ios-date-rail" style="margin-bottom:12px">
+                ${IOS_NEXT_7_DAYS.slice(0, 5).map((d) => `
+                  <button type="button" class="ios-date-chip ios-tnum ${state.rescheduleDayIdx === d.idx ? 'active' : ''}" onclick="state.rescheduleDayIdx=${d.idx};render()">
+                    <span style="font-size:11px;opacity:0.8">${d.week}</span>
+                    <span style="font-size:12.5px">${d.shortDate}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div style="font-size:12px;font-weight:600;color:#2a2a2d;margin-bottom:6px">2. 选择新时段</div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
+                ${slots.map((s) => `
+                  <button type="button" class="ios-slot-btn ios-tnum ${state.rescheduleSlot === s ? 'active' : ''}" onclick="state.rescheduleSlot='${s}';render()">${s}</button>
+                `).join('')}
+              </div>
+              <div style="font-size:12px;font-weight:600;color:#2a2a2d;margin-bottom:6px">3. 确认芳疗师（平级 ¥0 · 跨职级按规则补/退差）</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+                ${roster.slice(0, 4).map((t) => `
+                  <button type="button" onclick="state.rescheduleTherapistId='${t.id}';render()" style="padding:6px 11px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${state.rescheduleTherapistId === t.id ? '#b57950' : '#e9e8ec'};background:${state.rescheduleTherapistId === t.id ? '#faf1e8' : '#fff'};color:${state.rescheduleTherapistId === t.id ? '#b57950' : '#534f63'}">${t.name} · L1（补差 ¥0）</button>
+                `).join('')}
+              </div>
+              <button type="button" class="ios-btn-primary" style="width:100%" onclick="confirmRescheduleOrder()">确认改期（锁定新档并释放原档）</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.cancelOrderIdx >= 0 && state.orders[state.cancelOrderIdx]) {
+        const ord = state.orders[state.cancelOrderIdx];
+        const refundLines = [];
+        if (ord.payType === 'meituan_order' && Array.isArray(ord.groupOrderIds) && ord.groupOrderIds.length) {
+          refundLines.push(`团购转单（${ord.groupOrderIds.length} 份）→ 退回小程序「待使用团购单」（可重约或去团购单页原路退款）`);
+          if (ord.cashPaid > 0) refundLines.push(`微信补差额 ¥${ord.cashPaid} → 原路退回微信零钱/银行卡`);
+        } else if (ord.cardUsed > 0) {
+          refundLines.push(`次卡权益（${ord.cardUsed} 次）→ 立刻退回账户次卡余额`);
+          if (ord.cashPaid > 0) refundLines.push(`微信补差额 ¥${ord.cashPaid} → 原路退回微信零钱/银行卡`);
+        } else {
+          refundLines.push(`单次微信实付 ¥${ord.cashPaid || 178} → 原路退回微信零钱/银行卡`);
+        }
+        out += `
+          <div class="modal-mask" style="z-index:250" onclick="if(event.target===this){state.cancelOrderIdx=-1;render();}">
+            <div class="modal-sheet" style="border-radius:12px 12px 0 0;background:#ffffff;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <strong style="font-size:15.5px;color:#1a1a1a">确认取消预约 · 退款明细</strong>
+                <button type="button" style="border:0;background:transparent;color:#aba7b6;font-size:13px;cursor:pointer" onclick="state.cancelOrderIdx=-1;render()">关闭</button>
+              </div>
+              <div style="padding:11px 12px;border-radius:4px;background:#f9f9fb;font-size:12px;color:#2a2a2d;line-height:1.7">
+                <div style="font-weight:600;margin-bottom:4px">取消后将即时释放房间与芳疗师档期，并按以下明细退回：</div>
+                ${refundLines.map((l) => `<div>· ${l}</div>`).join('')}
+              </div>
+              <div style="font-size:11px;color:#8a8697;margin-top:8px;line-height:1.5">
+                说明：当前处于免费退改窗内（免责期 / 免费退改截止时间与临期扣费规则【待业务拍定】，后台可随时调整）。
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+                <button type="button" onclick="state.cancelOrderIdx=-1;render()" style="height:40px;border-radius:4px;border:1px solid #e9e8ec;background:#fff;color:#534f63;font-size:13px;cursor:pointer">保留预约</button>
+                <button type="button" class="ios-btn-primary" style="height:40px;background:#a84d3b" onclick="confirmCancelOrder()">确认整单取消并退回</button>
+              </div>
             </div>
           </div>
         `;
@@ -16025,6 +16462,7 @@
       else if (state.tab === 'notes') screen = renderNotes();
       else if (state.tab === 'myOrders') screen = renderMyOrdersPage();
       else if (state.tab === 'coupons') screen = renderCouponsPage();
+      else if (state.tab === 'groupWallet') screen = renderGroupWalletPage();
       else if (state.tab === 'exchange') screen = renderExchangePage();
       else if (state.tab === 'about') screen = renderAboutPage();
       else if (state.tab === 'settings') screen = renderSettingsPage();

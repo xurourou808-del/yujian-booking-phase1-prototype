@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:," />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>隅间运营后台 · 1.0 第一阶段原型（非生产实现）</title>
+<style>
+  :root {
+    --primary: #b67a4f;
+    --primary-hover: #9e653d;
+    --primary-bg: #faf4ef;
+    --primary-border: #e7d1bf;
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --border: #ebe8e4;
+    --border-light: #f2efeb;
+    --text: #1f1f1f;
+    --text-2: #595959;
+    --text-3: #8c8c8c;
+    --success: #2f8f5b;
+    --success-bg: #edf8f2;
+    --warning: #c87b08;
+    --warning-bg: #fff9e6;
+    --danger: #cf1322;
+    --danger-bg: #fff1f0;
+    --info: #2f6db8;
+    --info-bg: #eef5ff;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(31, 31, 31, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  /* Layout */
+  .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar {
+    height: 56px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; color: var(--text); }
+  .brand img { width: 28px; height: 28px; border-radius: 6px; object-fit: contain; background: var(--primary-bg); }
+  .proto-pill {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    background: var(--primary-bg); color: var(--primary); border: 1px solid var(--primary-border); font-weight: 500;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: 12.5px; }
+  .user-pill { display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 16px; background: #faf8f6; border: 1px solid var(--border); }
+  .avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }
+
+  .main-wrap { display: flex; flex: 1; min-height: calc(100vh - 56px); }
+  .sider {
+    width: 232px;
+    background: #ffffff;
+    border-right: 1px solid var(--border);
+    padding: 12px 10px 24px;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .menu-group-title {
+    font-size: 11.5px; color: var(--text-3); padding: 12px 12px 4px; font-weight: 600; letter-spacing: 0.3px;
+  }
+  .menu-item {
+    display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 6px;
+    color: var(--text-2); cursor: pointer; transition: all .15s; margin-bottom: 2px;
+    user-select: none; font-size: 13px;
+  }
+  .menu-item:hover { background: #f7f4f1; color: var(--text); }
+  .menu-item.active { background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+  .menu-badge {
+    margin-left: auto; font-size: 10.5px; padding: 1px 6px; border-radius: 10px; white-space: nowrap; flex-shrink: 0;
+    background: var(--primary-bg); color: var(--primary); border: 1px solid var(--primary-border); font-weight: 600;
+  }
+  .menu-badge.warn { background: var(--warning-bg); color: var(--warning); border-color: #f5d896; }
+
+  .content { flex: 1; padding: 20px 24px 40px; min-width: 0; max-width: 1360px; }
+  .page-header {
+    display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap;
+  }
+  .page-title { font-size: 19px; font-weight: 600; color: var(--text); }
+  .page-desc { font-size: 12.5px; color: var(--text-3); margin-top: 3px; }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 33px; padding: 0 13px; border-radius: 6px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); cursor: pointer; font-size: 12.5px; font-weight: 500;
+    transition: all .15s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+  .btn-danger { color: var(--danger); border-color: #ffccc7; background: #fff; }
+  .btn-danger:hover { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+  .btn-sm { height: 27px; padding: 0 9px; font-size: 12px; }
+  .btn-link { border: none; background: transparent; color: var(--primary); padding: 0 5px; height: auto; }
+  .btn-link:hover { color: var(--primary-hover); text-decoration: underline; }
+  .btn-link.danger { color: var(--danger); }
+
+  /* Cards, Tabs, Alerts */
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+  .card-title { font-size: 14.5px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .alert {
+    padding: 10px 14px; border-radius: 6px; font-size: 12.5px; line-height: 1.6; margin-bottom: 14px;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .alert-info { background: var(--primary-bg); border: 1px solid var(--primary-border); color: #6c462b; }
+  .alert-warn { background: var(--warning-bg); border: 1px solid #f4da9c; color: #7a5205; }
+  .alert-danger { background: var(--danger-bg); border: 1px solid #ffccc7; color: #9c1a23; }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .tab-btn {
+    padding: 9px 16px; border: none; background: transparent; cursor: pointer; font-size: 13.5px;
+    color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .15s;
+  }
+  .tab-btn:hover { color: var(--primary); }
+  .tab-btn.active { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
+
+  /* Table */
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; padding: 10px 12px; background: #faf8f6; color: var(--text-2);
+    font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: 12.5px;
+  }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+  tr:hover td { background: #fdfbf9; }
+
+  /* Tags & Switches */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px;
+    font-size: 11.5px; font-weight: 500; white-space: nowrap;
+  }
+  .tag-brand { background: var(--primary-bg); color: var(--primary); border: 1px solid var(--primary-border); }
+  .tag-green { background: var(--success-bg); color: var(--success); }
+  .tag-warn { background: var(--warning-bg); color: var(--warning); }
+  .tag-red { background: var(--danger-bg); color: var(--danger); }
+  .tag-blue { background: var(--info-bg); color: var(--info); }
+  .tag-gray { background: #f3f1ee; color: var(--text-2); }
+  .tag-tbd { background: #fff4e5; color: #b55d00; border: 1px dashed #e6a23c; }
+
+  .switch {
+    position: relative; display: inline-block; width: 36px; height: 20px; vertical-align: middle; cursor: pointer;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; background: #d4cfc9; border-radius: 20px; transition: .2s;
+  }
+  .slider::before {
+    content: ""; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px;
+    background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .switch input:checked + .slider { background: var(--primary); }
+  .switch input:checked + .slider::before { transform: translateX(16px); }
+
+  /* Forms & Filter Bar */
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .input, .select, .textarea {
+    height: 33px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); outline: none; transition: border-color .15s;
+  }
+  .textarea { height: auto; padding: 8px 10px; width: 100%; resize: vertical; }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .form-item { display: flex; flex-direction: column; gap: 5px; }
+  .form-item.full { grid-column: 1 / -1; }
+  .form-label { font-size: 12.5px; font-weight: 500; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+  .form-hint { font-size: 11.5px; color: var(--text-3); }
+
+  /* KPI Stats */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .kpi-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--text-3); }
+  .kpi-val { font-size: 22px; font-weight: 700; color: var(--text); margin-top: 4px; }
+  .kpi-sub { font-size: 11.5px; color: var(--text-2); margin-top: 3px; }
+
+  /* Drawer & Modal */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.42); z-index: 60;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-box {
+    background: #fff; border-radius: 10px; width: 100%; max-width: 620px; max-height: 88vh;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 36px rgba(0,0,0,0.18);
+  }
+  .drawer-mask {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.38); z-index: 60;
+    display: flex; justify-content: flex-end;
+  }
+  .drawer-box {
+    background: #fff; width: 100%; max-width: 600px; height: 100vh;
+    display: flex; flex-direction: column; box-shadow: -8px 0 28px rgba(0,0,0,0.14);
+  }
+  .panel-head {
+    padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex;
+    align-items: center; justify-content: space-between; font-size: 15.5px; font-weight: 600;
+  }
+  .panel-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+  .panel-foot {
+    padding: 12px 20px; border-top: 1px solid var(--border); display: flex;
+    justify-content: flex-end; gap: 10px; background: #faf8f6;
+  }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-check {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 5px;
+    border: 1px solid var(--border); background: #fff; font-size: 12px; cursor: pointer; user-select: none;
+  }
+  .chip-check.on { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); font-weight: 500; }
+
+  .toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(31, 31, 31, 0.92); color: #fff; padding: 9px 18px; border-radius: 6px;
+    font-size: 13px; z-index: 90; box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const STATE = {
+  nav: 'goods-main',
+  storeId: 'hz_center',
+  storeSubTab: 'xiaohuang', // 'xiaohuang' | 'route' | 'shift' | 'closed'
+  ruleSubTab: 'oils', // 'oils' | 'contra' | 'params'
+  addonFilter: 'all',
+  orderFilterChannel: 'all',
+  orderFilterPoint: 'all',
+  toast: '',
+  modal: null, // { type, data }
+
+  stores: [
+    {
+      id: 'hz_center', name: '隅间杭州中心店', city: '杭州', isNew: false, newTagCopy: '', newTagEnd: '',
+      bookDays: 7,
+      xiaohuangEnabled: true,
+      weeklyRules: [
+        { day: '周一', open: true, slots: [{ start: '10:00', end: '16:30' }] },
+        { day: '周二', open: true, slots: [{ start: '10:00', end: '16:30' }] },
+        { day: '周三', open: true, slots: [{ start: '10:00', end: '16:30' }] },
+        { day: '周四', open: true, slots: [{ start: '10:00', end: '16:30' }] },
+        { day: '周五', open: true, slots: [{ start: '10:00', end: '15:00' }] },
+        { day: '周六', open: false, slots: [] },
+        { day: '周日', open: false, slots: [] }
+      ],
+      dateExceptions: [
+        { id: 'ex1', date: '2026-12-24', mode: 'custom', slotsText: '10:00-14:00', note: '平安夜午后高客流收口' },
+        { id: 'ex2', date: '2026-12-25', mode: 'closed', slotsText: '当日全天关闭', note: '圣诞节仅开放 60/90min 主项目' }
+      ],
+      routes: {
+        subway: '地铁 1/6 号线江陵路站 B 口出站，沿江南大道向西步行 450m，星光国际广场 2 幢客梯上 3 楼右转即达。',
+        walk: '定位「星光国际广场 2 幢」，从星巴克旁东门步入，直行 30m 乘 2 号客梯至 3 楼 302 室。',
+        drive: '导航至星光国际广场地下停车场 B2 层 C 区（靠近 2 幢电梯厅），享 2 小时免费停车券。',
+        night: '22:00 后商场正门关闭，请走 2 幢北侧夜间独立通道（瑞幸旁），刷门禁或致电前台 130 6939 7271 一键开门。'
+      },
+      shifts: [
+        { id: 'sh1', name: '早班', start: '10:00', end: '19:00', breakTime: '12:30-13:30' },
+        { id: 'sh2', name: '中班', start: '11:30', end: '20:30', breakTime: '14:00-15:00' },
+        { id: 'sh3', name: '晚班', start: '13:30', end: '22:30', breakTime: '17:30-18:30' }
+      ],
+      closedDates: [
+        { id: 'cd1', date: '2027-01-01', reason: '元旦门店深度消杀与全员培训', affectedShifts: 0, affectedOrders: 0 }
+      ]
+    },
+    {
+      id: 'hz_yintai', name: '隅间杭州城西银泰店', city: '杭州', isNew: true, newTagCopy: '新店首单立减¥30', newTagEnd: '2027-01-31',
+      bookDays: 7,
+      xiaohuangEnabled: true,
+      weeklyRules: [
+        { day: '周一', open: true, slots: [{ start: '10:30', end: '17:00' }] },
+        { day: '周二', open: true, slots: [{ start: '10:30', end: '17:00' }] },
+        { day: '周三', open: true, slots: [{ start: '10:30', end: '17:00' }] },
+        { day: '周四', open: true, slots: [{ start: '10:30', end: '17:00' }] },
+        { day: '周五', open: true, slots: [{ start: '10:30', end: '16:00' }] },
+        { day: '周六', open: true, slots: [{ start: '10:30', end: '13:00' }] },
+        { day: '周日', open: false, slots: [] }
+      ],
+      dateExceptions: [],
+      routes: {
+        subway: '地铁 2/5 号线三坝站 F 口直达城西银泰城，上 4 楼西区隅间门店。',
+        walk: '由丰潭路主入口进入，乘中庭观光梯至 4 楼。',
+        drive: '城西银泰城 B3 层紫区车位，电梯直达 4 楼。',
+        night: '22:00 后请由萍水街写字楼东侧夜间通道进场，凭预约短信门禁通行。'
+      },
+      shifts: [
+        { id: 'sh4', name: '早班', start: '10:30', end: '19:30', breakTime: '13:00-14:00' },
+        { id: 'sh5', name: '晚班', start: '13:30', end: '22:30', breakTime: '17:30-18:30' }
+      ],
+      closedDates: []
+    }
+  ],
+
+  projects: [
+    {
+      id: 'p_30', name: '小恍 · 单部位释压 SPA', min: 30, roomType: '独立芳疗房间（非按摩椅）',
+      oilLimit: '仅限 4 款免费经典精油（不支持功效油升级）',
+      areaRule: '强制单选：肩颈 / 头部 / 腰部',
+      story: '面向工作日午休与碎片时间，30 分钟精准舒缓单一酸痛部位。',
+      steps: '闻香嗅吸（3min）→ 部位温敷放松（5min）→ 定点渗透舒压（20min）→ 唤醒收尾（2min）',
+      ranks: [
+        { level: 'L1', title: '资深芳疗师', price: 88, enabled: true },
+        { level: 'L2', title: '星级芳疗师', price: 108, enabled: false },
+        { level: 'L3', title: '首席芳疗师', price: 128, enabled: false }
+      ]
+    },
+    {
+      id: 'p_60', name: '小隐 · 全身植物精油 SPA（60min）', min: 60, roomType: '独立芳疗房间（单人/双人间）',
+      oilLimit: '含 4 款经典免费油，支持 +¥10 升级功效精油',
+      areaRule: '全身舒缓，可加选加强部位',
+      story: '隅间经典全身芳疗，通过法系嗅吸与深层渗透手法释放日常疲惫。',
+      steps: '闻香调息（5min）→ 背部深层舒缓（25min）→ 肩颈四肢放松（25min）→ 头部收尾（5min）',
+      ranks: [
+        { level: 'L1', title: '资深芳疗师', price: 158, enabled: true },
+        { level: 'L2', title: '星级芳疗师', price: 188, enabled: false },
+        { level: 'L3', title: '首席芳疗师', price: 218, enabled: false }
+      ]
+    },
+    {
+      id: 'p_90', name: '小隐 · 全身植物精油 SPA（90min）', min: 90, roomType: '独立芳疗房间（单人/双人间）',
+      oilLimit: '含 4 款经典免费油，支持 +¥10 升级功效精油',
+      areaRule: '全身深度疗愈，可叠加粉晶盐石',
+      story: '90 分钟完整沉浸式芳疗体验，兼顾情绪安抚与深层肌筋膜释放。',
+      steps: '法系闻香嗅吸（6min）→ 全背经络放松（35min）→ 腿部与肩颈精修（38min）→ 头部助眠收尾（11min）',
+      ranks: [
+        { level: 'L1', title: '资深芳疗师', price: 178, enabled: true },
+        { level: 'L2', title: '星级芳疗师', price: 208, enabled: false },
+        { level: 'L3', title: '首席芳疗师', price: 238, enabled: false }
+      ]
+    }
+  ],
+
+  addons: [
+    { id: 'ad1', name: '蒸汽眼罩', type: '免费体验', price: 0, applyTo: '全部主项目', stores: '全门店', sort: 1, enabled: true },
+    { id: 'ad2', name: '暖足贴 / 暖宝宝', type: '免费体验', price: 0, applyTo: '全部主项目', stores: '全门店', sort: 2, enabled: true },
+    { id: 'ad3', name: '全程安静少聊', type: '免费体验', price: 0, applyTo: '全部主项目', stores: '全门店', sort: 3, enabled: true },
+    { id: 'ad4', name: '喜马拉雅粉晶盐石热敷', type: '体验升级', price: 39.9, applyTo: '小隐 60 / 90min', stores: '全门店', sort: 10, enabled: true },
+    { id: 'ad5', name: '头部深层精油加项（15min）', type: '体验升级', price: 49.0, applyTo: '小隐 60 / 90min', stores: '杭州中心店', sort: 11, enabled: false }
+  ],
+
+  cards: [
+    { id: 'c3', name: '三次卡 · 全身精油 SPA 任选', times: 3, price: 520, originPrice: 984, unitLabel: '¥173.3/次', bonus: '无赠券', badge: '更划算', showOnCheckout: true, sort: 1 },
+    { id: 'c10', name: '十次卡 · 全身精油 SPA 尊享', times: 10, price: 1688, originPrice: 3280, unitLabel: '¥168.8/次', bonus: '赠 15min 加时券 × 2', badge: '超值囤货', showOnCheckout: true, sort: 2 }
+  ],
+
+  groupMappings: [
+    { id: 'gm1', platform: '美团', thirdSkuId: 'MT-90881201', thirdName: '【隅间】90分钟全身植物精油SPA单人券', targetProj: '小隐 90min（L1 基准）', deductAmount: 178, stores: '杭州全门店', instantRedeem: true, enabled: true },
+    { id: 'gm2', platform: '美团', thirdSkuId: 'MT-60881209', thirdName: '【隅间】60分钟全身芳香舒压SPA单人券', targetProj: '小隐 60min（L1 基准）', deductAmount: 158, stores: '全门店通用', instantRedeem: true, enabled: true },
+    { id: 'gm3', platform: '抖音', thirdSkuId: 'DY-77319044', thirdName: '隅间 60min 经典香氛SPA体验券', targetProj: '小隐 60min（L1 基准）', deductAmount: 158, stores: '杭州全门店', instantRedeem: true, enabled: true },
+    { id: 'gm4', platform: '抖音', thirdSkuId: 'DY-90128831', thirdName: '隅间 90min 冬季暖身SPA双人囤券（2份拆用）', targetProj: '小隐 90min（L1 基准）', deductAmount: 178, stores: '全门店通用', instantRedeem: true, enabled: true }
+  ],
+
+  staff: [
+    { id: 'st1', name: '莹莹', store: '杭州中心店', rank: 'L1', status: '在岗', skills: ['小隐 60/90min', '小恍 30min', '粉晶盐石', '功效升级油'], tags: ['肩颈精修', '手法渗透', '温柔安静', '回头客多'], lockedOrders7d: 6 },
+    { id: 'st2', name: '沐沐', store: '杭州中心店', rank: 'L1', status: '在岗', skills: ['小隐 60/90min', '小恍 30min', '粉晶盐石', '功效升级油'], tags: ['助眠轻柔', '沟通细腻', '腰背放松'], lockedOrders7d: 4 },
+    { id: 'st3', name: '苏苏', store: '杭州中心店', rank: 'L1', status: '在岗', skills: ['小隐 60/90min', '功效升级油'], tags: ['深层有力', '斜方肌专家'], lockedOrders7d: 2 },
+    { id: 'st4', name: '安安', store: '杭州中心店', rank: 'L1', status: '在岗（新入职）', skills: ['小隐 60/90min', '小恍 30min'], tags: ['热情周到', '手法稳重'], lockedOrders7d: 0 },
+    { id: 'st5', name: '林溪', store: '杭州中心店 → 支援城西银泰店', rank: 'L1', status: '跨店支援中', skills: ['小隐 60/90min', '小恍 30min', '粉晶盐石', '功效升级油'], tags: ['全能口碑', '细节满分'], lockedOrders7d: 5 }
+  ],
+
+  orders: [
+    {
+      id: 'ORD2026122201', time: '2026-12-22 14:00', store: '杭州中心店', guest: '林女士 138****8088',
+      project: '小隐 90min + 桂与山茶(+¥10) + 粉晶盐石(+¥39.9)', guestsCount: 1,
+      channel: '美团团购转单', voucherCode: '5109 8832 4716',
+      pointClock: true, therapist: '莹莹（L1）',
+      baseAmount: 178, deductLabel: '团购核销 -¥178', cashDiff: 49.9,
+      status: '待到店履约',
+      logs: [
+        '12-22 10:15 顾客授权手机号，美团券 5109 8832 4716 已在美团原平台立即核销并转为小程序团购单 TG2026122001',
+        '12-22 10:18 预约提交成功，锁定 2026-12-22 14:00 芳疗师莹莹（L1）+ 单人间，微信补差 ¥49.9（功效油 ¥10 + 粉晶盐石 ¥39.9）'
+      ]
+    },
+    {
+      id: 'ORD2026122202', time: '2026-12-22 15:30', store: '杭州中心店', guest: '周女士 159****2214',
+      project: '小隐 60min（到店任选经典油）× 2人（双人间）', guestsCount: 2,
+      channel: '账户次卡抵扣', voucherCode: 'CARD-10-0082',
+      pointClock: true, therapist: '沐沐（L1）、苏苏（L1）',
+      baseAmount: 316, deductLabel: '次卡抵扣 2 次（-¥316）', cashDiff: 0,
+      status: '待到店履约',
+      logs: [
+        '12-22 11:02 整单统一使用账户次卡抵扣 2 次，微信实付 ¥0，锁定双人间 + 沐沐/苏苏（L1）'
+      ]
+    },
+    {
+      id: 'ORD2026122203', time: '2026-12-22 11:30', store: '杭州中心店', guest: '陈先生 136****9017',
+      project: '小恍 30min（肩颈单部位 · 旷野森林）', guestsCount: 1,
+      channel: '小程序微信支付', voucherCode: 'WX-420091882',
+      pointClock: false, therapist: '门店安排（安安 L1）',
+      baseAmount: 88, deductLabel: '评价券 -¥15', cashDiff: 73,
+      status: '已核销完成',
+      logs: [
+        '12-22 09:40 微信单次支付 ¥73（原价 ¥88 - 代金券 ¥15）',
+        '12-22 11:31 前台扫码开房上钟，12:02 正常下钟完成'
+      ]
+    },
+    {
+      id: 'ORD2026122109', time: '2026-12-21 19:00', store: '杭州中心店', guest: '王女士 186****5540',
+      project: '小隐 90min + 粉晶盐石(+¥39.9)', guestsCount: 1,
+      channel: '美团团购转单', voucherCode: '3911 0482 7720',
+      pointClock: true, therapist: '林溪（L1·降级/改派）',
+      baseAmount: 178, deductLabel: '团购核销 -¥178', cashDiff: 39.9,
+      status: '已部分退款',
+      logs: [
+        '12-21 15:00 团购转单抵扣 ¥178 + 微信补盐石差价 ¥39.9',
+        '12-21 19:05 到店后顾客决定不做粉晶盐石，前台发起部分退升级项，¥39.9 原路退回微信，主项目正常履约完成'
+      ]
+    }
+  ],
+
+  oils: [
+    { id: 'o1', name: '大地摇篮曲', type: '经典免费油', addPrice: 0, notes: '雪松 / 广藿香 / 岩兰草', psych: '安抚焦虑、沉静助眠', phys: '放松深层肌肉紧绷', audio: 'lullaby-forest.mp3', enabled: true },
+    { id: 'o2', name: '遇见彩虹', type: '经典免费油', addPrice: 0, notes: '甜橙 / 佛手柑 / 薰衣草', psych: '提振情绪、驱散倦意', phys: '温和舒缓肩颈僵硬', audio: 'rainbow-morning.mp3', enabled: true },
+    { id: 'o3', name: '旷野森林', type: '经典免费油', addPrice: 0, notes: '冷杉 / 尤加利 / 松针', psych: '清醒思绪、如入山林', phys: '畅通呼吸、舒展胸背', audio: 'wild-pine.mp3', enabled: true },
+    { id: 'o4', name: '奥斯汀的玫瑰', type: '经典免费油', addPrice: 0, notes: '大马士革玫瑰 / 天竺葵 / 白麝香', psych: '柔和宠溺、愉悦舒心', phys: '柔润肌肤、缓解疲态', audio: 'austin-rose.mp3', enabled: true },
+    { id: 'o5', name: '桂与山茶', type: '功效升级油', addPrice: 10, notes: '金桂 / 山茶籽油 / 檀香', psych: '冬日暖意、柔和治愈', phys: '温润修护秋冬干燥肌', audio: 'camellia-winter.mp3', enabled: true },
+    { id: 'o6', name: '艾草与姜', type: '功效升级油', addPrice: 10, notes: '陈年艾叶 / 老姜 / 肉桂', psych: '驱寒安心、恢复元气', phys: '温通经络、驱散手脚湿冷', audio: 'mugwort-ginger.mp3', enabled: true }
+  ],
+
+  contras: [
+    { id: 'ct1', title: '1. 孕期与哺乳期', desc: '孕期全程不建议全身精油芳疗；哺乳期满 6 个月后可做经典舒缓项目（避开胸部与腹部）。' },
+    { id: 'ct2', title: '2. 年龄限制', desc: '14 周岁以下谢绝体验；65 周岁以上长者因心血管及骨质耐受差异，不建议进行深层渗透按摩。' },
+    { id: 'ct3', title: '3. 术后、外伤与皮肤破损', desc: '手术恢复期（3 个月内）、急性扭伤、骨折未愈、大面积皮肤破损/过敏期间请勿体验。' },
+    { id: 'ct4', title: '4. 心脑血管与特殊慢病', desc: '严重高血压、心脏病、凝血障碍、发烧感染期间严禁 SPA 按摩。' },
+    { id: 'ct5', title: '5. 饮酒与入店须知', desc: '饮酒后、极度空腹或过饱 1 小时内不宜按压；纯绿色正规芳疗空间，请勿携带宠物入店。' }
+  ],
+
+  params: {
+    misbuyMinutes: '【待业务拍定，建议 15 分钟】',
+    freeCancelHours: '【待业务拍定，建议开钟前 2 小时】',
+    lateCancelPolicy: '【待业务拍定，建议限制自助取消或扣 20% 爽约金】',
+    maxReschedules: '【待业务拍定，建议每单 2 次】',
+    scheduleDeadline: '【待业务拍定，建议每周四 18:00 前提报下周班表】',
+    freezeTimeoutMins: '【待业务拍定，建议审批超 2 小时钉钉催办，超 12 小时自动解冻】',
+    dingSyncMins: '每 5 分钟定时兜底轮询钉钉审批状态（防回调延迟/漏推）',
+    crossStorePerm: '【待业务拍定，默认主理人 / 运营可发起跨店支援】',
+    approverArtisan: '所属门店主理人（钉钉审批节点自动读取门店负责人）',
+    approverCaptain: '区域经理 / 总部运营负责人（钉钉审批节点）'
+  }
+};
+
+function showToast(msg) {
+  STATE.toast = msg;
+  render();
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => { STATE.toast = ''; render(); }, 2800);
+}
+
+function getStore() {
+  return STATE.stores.find(s => s.id === STATE.storeId) || STATE.stores[0];
+}
+
+function openModal(type, data) {
+  STATE.modal = { type, data: data ? JSON.parse(JSON.stringify(data)) : {} };
+  render();
+}
+function closeModal() {
+  STATE.modal = null;
+  render();
+}
+
+function renderSider() {
+  const groups = [
+    {
+      title: '商品与价格管理',
+      items: [
+        { id: 'goods-main', label: '主项目与分级售价', badge: 'L1-L3' },
+        { id: 'goods-addons', label: '内嵌体验项池' },
+        { id: 'goods-cards', label: '次卡与结算页推购' }
+      ]
+    },
+    {
+      title: '团购与订单管理',
+      items: [
+        { id: 'group-mapping', label: '三方团购商品映射', badge: '美团/抖音' },
+        { id: 'order-manage', label: '预约订单与退款明细' }
+      ]
+    },
+    {
+      title: '门店与人员供给',
+      items: [
+        { id: 'store-config', label: '小恍时段、路线与店休' },
+        { id: 'staff-manage', label: '芳疗师资质与离职校验' }
+      ]
+    },
+    {
+      title: '内容与业务规则',
+      items: [
+        { id: 'content-rules', label: '精油、禁忌与规则', badge: '待拍定', warn: true }
+      ]
+    }
+  ];
+  return `
+    <aside class="sider">
+      ${groups.map(g => `
+        <div class="menu-group-title">${g.title}</div>
+        ${g.items.map(it => `
+          <div class="menu-item ${STATE.nav === it.id ? 'active' : ''}" onclick="STATE.nav='${it.id}';render()">
+            <span>${it.label}</span>
+            ${it.badge ? `<span class="menu-badge ${it.warn ? 'warn' : ''}">${it.badge}</span>` : ''}
+          </div>
+        `).join('')}
+      `).join('')}
+    </aside>
+  `;
+}
+
+/* 1. 主项目与分级售价 */
+function renderGoodsMain() {
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">主项目与 L1–L3 分级售价</div>
+        <div class="page-desc">复用现有商品表单扩展：维护 30min 小恍单部位约束、60/90min 小隐详情，并在同一商品内配置 L1 / L2 / L3 三行职级定价与启用开关。</div>
+      </div>
+    </div>
+    <div class="alert alert-info">
+      <strong>分级定价校验规则：</strong>1.0 首批全员启用 L1 资深芳疗师售价，L2 / L3 提前建好开关与售价行，待评估定级后一键开启即可生效。校验规则：已启用职级售价必须大于 0，且满足 <strong>L1 ≤ L2 ≤ L3</strong>。
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>主项目名称</th>
+              <th>时长 / 空间</th>
+              <th>精油与部位约束</th>
+              <th>L1 资深</th>
+              <th>L2 星级</th>
+              <th>L3 首席</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${STATE.projects.map(p => `
+              <tr>
+                <td>
+                  <strong>${p.name}</strong>
+                  <div style="font-size:11.5px;color:var(--text-3);margin-top:2px">${p.story}</div>
+                </td>
+                <td class="tnum">${p.min} min<div style="font-size:11.5px;color:var(--text-3)">${p.roomType}</div></td>
+                <td style="font-size:12px;color:var(--text-2)">
+                  <div>${p.areaRule}</div>
+                  <div style="color:var(--text-3);margin-top:2px">${p.oilLimit}</div>
+                </td>
+                ${p.ranks.map(r => `
+                  <td class="tnum">
+                    <strong style="color:${r.enabled ? 'var(--primary)' : 'var(--text-3)'}">¥${r.price}</strong>
+                    <div style="margin-top:3px"><span class="tag ${r.enabled ? 'tag-green' : 'tag-gray'}">${r.enabled ? '已启用' : '待启用'}</span></div>
+                  </td>
+                `).join('')}
+                <td>
+                  <button class="btn btn-sm" onclick='openModal("editProject", ${JSON.stringify(p).replace(/'/g, "&#39;")})'>编辑售价与详情</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 2. 内嵌体验项池 */
+function renderGoodsAddons() {
+  const list = STATE.addonFilter === 'all' ? STATE.addons : STATE.addons.filter(a => a.type === STATE.addonFilter);
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">内嵌体验项池（免费体验 / 体验升级）</div>
+        <div class="page-desc">统一管理小程序定制页展示的免费附加项（¥0）与付费升级项（>¥0），停用后不影响已下单待履约订单。</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick='openModal("editAddon", {id:"",name:"",type:"体验升级",price:39.9,applyTo:"小隐 60 / 90min",stores:"全门店",sort:15,enabled:true})'>+ 新建体验项</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="filter-bar">
+        ${['all', '免费体验', '体验升级'].map(f => `
+          <button class="btn btn-sm ${STATE.addonFilter === f ? 'btn-primary' : ''}" onclick="STATE.addonFilter='${f}';render()">${f === 'all' ? '全部类型' : f}</button>
+        `).join('')}
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>排序</th><th>体验项名称</th><th>分类</th><th>加价金额</th><th>适用主项目</th><th>适用门店</th><th>启用状态</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map(a => `
+              <tr>
+                <td class="tnum">${a.sort}</td>
+                <td><strong>${a.name}</strong></td>
+                <td><span class="tag ${a.type === '免费体验' ? 'tag-green' : 'tag-brand'}">${a.type}</span></td>
+                <td class="tnum"><strong>${a.price === 0 ? '¥0（锁免费）' : `+¥${a.price}`}</strong></td>
+                <td>${a.applyTo}</td>
+                <td>${a.stores}</td>
+                <td>
+                  <label class="switch">
+                    <input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="toggleAddon('${a.id}', this.checked)" />
+                    <span class="slider"></span>
+                  </label>
+                </td>
+                <td>
+                  <button class="btn-link" onclick='openModal("editAddon", ${JSON.stringify(a).replace(/'/g, "&#39;")})'>编辑</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 3. 次卡与结算页推购 */
+function renderGoodsCards() {
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">次卡管理与结算页推购配置</div>
+        <div class="page-desc">基于现有组合商品 / 次卡扩展：控制哪些次卡在小程序「确认预约订单」页展示推购，支持即买即抵本次预约。</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick='openModal("editCard", {id:"",name:"五次卡 · 畅享全身 SPA",times:5,price:850,originPrice:1640,unitLabel:"¥170.0/次",bonus:"赠加时券 × 1",badge:"推荐",showOnCheckout:true,sort:3})'>+ 新增次卡商品</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>排序</th><th>次卡名称</th><th>次数与单次折算</th><th>售价 / 原价</th><th>赠品权益</th><th>营销角标</th><th>结算页推购展示</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            ${STATE.cards.map(c => `
+              <tr>
+                <td class="tnum">${c.sort}</td>
+                <td><strong>${c.name}</strong></td>
+                <td class="tnum">${c.times} 次 <span class="tag tag-brand">${c.unitLabel}</span></td>
+                <td class="tnum"><strong>¥${c.price}</strong> <span style="color:var(--text-3);text-decoration:line-through;font-size:12px">¥${c.originPrice}</span></td>
+                <td>${c.bonus}</td>
+                <td><span class="tag tag-warn">${c.badge}</span></td>
+                <td>
+                  <label class="switch">
+                    <input type="checkbox" ${c.showOnCheckout ? 'checked' : ''} onchange="toggleCardShow('${c.id}', this.checked)" />
+                    <span class="slider"></span>
+                  </label>
+                </td>
+                <td><button class="btn-link" onclick='openModal("editCard", ${JSON.stringify(c).replace(/'/g, "&#39;")})'>配置推购项</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>小程序结算页推购实时预览</span><span class="tag tag-gray">当前开启 ${STATE.cards.filter(c => c.showOnCheckout).length} 款</span></div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+        ${STATE.cards.filter(c => c.showOnCheckout).map(c => `
+          <div style="border:1px solid var(--primary-border);background:var(--primary-bg);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:600">${c.name} <span class="tag tag-brand">${c.badge}</span></div>
+              <div style="font-size:12px;color:var(--text-2);margin-top:4px">${c.unitLabel} · ${c.bonus} · 购卡本次直抵 1 次</div>
+            </div>
+            <div class="tnum" style="text-align:right">
+              <strong style="font-size:17px;color:var(--primary)">¥${c.price}</strong>
+              <div style="font-size:11px;color:var(--text-3);text-decoration:line-through">¥${c.originPrice}</div>
+            </div>
+          </div>
+        `).join('') || '<div style="color:var(--text-3)">已全部关闭结算页推购展示</div>'}
+      </div>
+    </div>
+  `;
+}
+
+/* 4. 三方团购商品映射（补齐核心缺口） */
+function renderGroupMapping() {
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">三方团购商品映射配置（美团 / 抖音）</div>
+        <div class="page-desc">决定美团/抖音团购券转入小程序后对应哪个隅间主项目、抵扣金额与适用门店；支撑小程序「转单即在原平台核销」闭环。</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick='openModal("editGroupMap", {id:"",platform:"美团",thirdSkuId:"",thirdName:"",targetProj:"小隐 90min（L1 基准）",deductAmount:178,stores:"全门店通用",instantRedeem:true,enabled:true})'>+ 新增团购映射</button>
+      </div>
+    </div>
+    <div class="alert alert-warn">
+      <strong>已拍定核心防重核销规则：</strong>顾客在小程序授权手机号或手动输码确认转单时，服务端<strong>立即调用美团 / 抖音核销接口核销原平台券码</strong>，生成隅间小程序「待使用团购订单」。未消费取消预约退回待使用；退现金走隅间小程序原路退款，彻底杜绝到店重复核销或顾客在美团退券。
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>三方平台</th><th>三方商品 / 团单 ID</th><th>三方团购商品名称</th><th>映射隅间主项目</th><th>直抵 L1 基准价</th><th>适用门店</th><th>转单即核销</th><th>状态</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            ${STATE.groupMappings.map(g => `
+              <tr>
+                <td><span class="tag ${g.platform === '美团' ? 'tag-warn' : 'tag-blue'}">${g.platform}</span></td>
+                <td class="tnum" style="font-family:monospace;font-size:12px">${g.thirdSkuId}</td>
+                <td><strong>${g.thirdName}</strong></td>
+                <td>${g.targetProj}</td>
+                <td class="tnum"><strong style="color:var(--primary)">¥${g.deductAmount}</strong></td>
+                <td>${g.stores}</td>
+                <td><span class="tag tag-green">已开启（防重核）</span></td>
+                <td>
+                  <label class="switch">
+                    <input type="checkbox" ${g.enabled ? 'checked' : ''} onchange="toggleGroupMap('${g.id}', this.checked)" />
+                    <span class="slider"></span>
+                  </label>
+                </td>
+                <td><button class="btn-link" onclick='openModal("editGroupMap", ${JSON.stringify(g).replace(/'/g, "&#39;")})'>编辑</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 5. 门店管理：小恍时段、4类路线、班次模板、店休联动 */
+function renderStoreConfig() {
+  const st = getStore();
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">门店配置 · 小恍精确时段、4 类路线、班次与店休联动</div>
+        <div class="page-desc">按门店独立维护 30min 小恍两层开放规则、第 4 类夜间通道图文、7 天可约上限与店休停业日期联动。</div>
+      </div>
+      <div class="header-actions">
+        <span style="font-size:12.5px;color:var(--text-2)">当前门店：</span>
+        <select class="select" onchange="STATE.storeId=this.value;render()">
+          ${STATE.stores.map(s => `<option value="${s.id}" ${s.id === STATE.storeId ? 'selected' : ''}>${s.name}${s.isNew ? '（新店）' : ''}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn ${STATE.storeSubTab === 'xiaohuang' ? 'active' : ''}" onclick="STATE.storeSubTab='xiaohuang';render()">30min 小恍精确开放时段</button>
+        <button class="tab-btn ${STATE.storeSubTab === 'route' ? 'active' : ''}" onclick="STATE.storeSubTab='route';render()">4 类路线（含夜间通道）与新店标</button>
+        <button class="tab-btn ${STATE.storeSubTab === 'shift' ? 'active' : ''}" onclick="STATE.storeSubTab='shift';render()">可约天数与班次模板</button>
+        <button class="tab-btn ${STATE.storeSubTab === 'closed' ? 'active' : ''}" onclick="STATE.storeSubTab='closed';render()">门店停业日期（店休联动）</button>
+      </div>
+
+      ${STATE.storeSubTab === 'xiaohuang' ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#faf8f6;border-radius:6px;margin-bottom:14px">
+          <div>
+            <strong>门店 30min「小恍」总开关</strong>
+            <span style="font-size:12px;color:var(--text-3);margin-left:8px">小恍在独立芳疗房间内完成，支持精确到某一天某个起止时段开放</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" ${st.xiaohuangEnabled ? 'checked' : ''} onchange="getStore().xiaohuangEnabled=this.checked;showToast(this.checked?'已开启本门店小恍预约':'已关闭本门店小恍新单预约（已约单正常履约）');render()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="card-title">
+          <span>① 常规周规则（周一至周日精确起止时段）</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" onclick="copyMondayToWeekdays()">一键将周一复制到周二～周五</button>
+            <button class="btn btn-sm btn-primary" onclick="saveXiaoHuangWeekly()">保存周规则（触发已约单检测）</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-bottom:18px">
+          <table>
+            <thead><tr><th>星期</th><th>是否开放小恍</th><th>开放起止时间（可多段）</th><th>备注</th></tr></thead>
+            <tbody>
+              ${st.weeklyRules.map((w, idx) => `
+                <tr>
+                  <td><strong>${w.day}</strong></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" ${w.open ? 'checked' : ''} onchange="getStore().weeklyRules[${idx}].open=this.checked;if(this.checked && !getStore().weeklyRules[${idx}].slots.length)getStore().weeklyRules[${idx}].slots=[{start:'10:00',end:'16:00'}];render()" />
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                  <td>
+                    ${w.open ? w.slots.map((sl, si) => `
+                      <span class="tnum" style="display:inline-flex;align-items:center;gap:6px;margin-right:10px">
+                        <input type="time" class="input" style="height:28px;width:105px" value="${sl.start}" onchange="getStore().weeklyRules[${idx}].slots[${si}].start=this.value" />
+                        <span>至</span>
+                        <input type="time" class="input" style="height:28px;width:105px" value="${sl.end}" onchange="getStore().weeklyRules[${idx}].slots[${si}].end=this.value" />
+                      </span>
+                    `).join('') : '<span class="tag tag-gray">不开放</span>'}
+                  </td>
+                  <td style="font-size:12px;color:var(--text-3)">${w.open ? '精确时段内且房间空闲时 C 端可约' : '当日隐藏 30min 小恍档位'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-title">
+          <span>② 指定具体日期例外规则（优先级高于周规则，精确到某年某月某日）</span>
+          <button class="btn btn-sm btn-primary" onclick='openModal("addException", {date:"2026-12-31",mode:"custom",slotsText:"10:00-13:00",note:"跨年夜午后停开小恍"})'>+ 新增日期例外</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>具体日期</th><th>覆盖方式</th><th>当日开放时段</th><th>运营说明</th><th>操作</th></tr></thead>
+            <tbody>
+              ${st.dateExceptions.length ? st.dateExceptions.map(ex => `
+                <tr>
+                  <td class="tnum"><strong>${ex.date}</strong></td>
+                  <td><span class="tag ${ex.mode === 'closed' ? 'tag-red' : 'tag-brand'}">${ex.mode === 'closed' ? '全天关闭' : '指定时段覆盖'}</span></td>
+                  <td class="tnum">${ex.slotsText}</td>
+                  <td>${ex.note}</td>
+                  <td><button class="btn-link danger" onclick="deleteException('${ex.id}')">删除</button></td>
+                </tr>
+              `).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:18px">暂无指定日期例外，全部按上方常规周规则生效</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      ` : STATE.storeSubTab === 'route' ? `
+        <div class="form-grid">
+          <div class="form-item">
+            <label class="form-label">① 地铁到达指引</label>
+            <textarea class="textarea" rows="3" oninput="getStore().routes.subway=this.value">${st.routes.subway}</textarea>
+          </div>
+          <div class="form-item">
+            <label class="form-label">② 步行到达指引</label>
+            <textarea class="textarea" rows="3" oninput="getStore().routes.walk=this.value">${st.routes.walk}</textarea>
+          </div>
+          <div class="form-item">
+            <label class="form-label">③ 开车与停车指引</label>
+            <textarea class="textarea" rows="3" oninput="getStore().routes.drive=this.value">${st.routes.drive}</textarea>
+          </div>
+          <div class="form-item">
+            <label class="form-label">④ 夜间通道图文指引 <span class="tag tag-brand">1.0 新增第 4 类</span></label>
+            <textarea class="textarea" rows="3" oninput="getStore().routes.night=this.value">${st.routes.night}</textarea>
+            <div class="form-hint">同步至小程序预约小票与 4 页签导航弹层（已确认不做门店实时营业状态开关）</div>
+          </div>
+          <div class="form-item full" style="border-top:1px solid var(--border);padding-top:14px;margin-top:4px">
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <label class="form-label">「新店」标签开关：
+                <label class="switch"><input type="checkbox" ${st.isNew ? 'checked' : ''} onchange="getStore().isNew=this.checked;render()" /><span class="slider"></span></label>
+              </label>
+              <input class="input" style="width:220px" placeholder="新店福利短文案（≤12字）" value="${st.newTagCopy}" oninput="getStore().newTagCopy=this.value" ${st.isNew ? '' : 'disabled'} />
+              <input type="date" class="input" value="${st.newTagEnd}" oninput="getStore().newTagEnd=this.value" ${st.isNew ? '' : 'disabled'} />
+              <button class="btn btn-primary" onclick="showToast('已保存门店 4 类路线与新店标配置，实时同步小程序选店页与热敏凭证')">保存配置</button>
+            </div>
+          </div>
+        </div>
+      ` : STATE.storeSubTab === 'shift' ? `
+        <div class="alert alert-info">
+          门店开放预约天数上限由 <strong>5 天扩展至 7 天</strong>；C 端实际可约日期遵循<strong>「门店上限 7 天 ∩ 芳疗师已获钉钉审批通过的个人排班日」</strong>动态展示（例如已批 5 天仅展示 5 天）。
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <span style="font-weight:600">门店最大可约天数上限：</span>
+          <select class="select tnum" onchange="getStore().bookDays=Number(this.value);showToast('已更新门店可约天数上限为 '+this.value+' 天');render()">
+            ${[3, 5, 7].map(d => `<option value="${d}" ${st.bookDays === d ? 'selected' : ''}>${d} 天${d === 7 ? '（1.0 推荐）' : ''}</option>`).join('')}
+          </select>
+        </div>
+        <div class="card-title">
+          <span>门店班次模板（供芳疗师 / 主理人 7 天报班及跨店支援一键选用）</span>
+          <button class="btn btn-sm btn-primary" onclick='openModal("addShift", {name:"全天班",start:"10:30",end:"21:30",breakTime:"13:30-14:30"})'>+ 新增班次模板</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>班次名称</th><th>班次起止时间</th><th>午休 / 用餐剔除段（自动扣减库存）</th><th>操作</th></tr></thead>
+            <tbody>
+              ${st.shifts.map(sh => `
+                <tr>
+                  <td><strong>${sh.name}</strong></td>
+                  <td class="tnum">${sh.start} – ${sh.end}</td>
+                  <td class="tnum"><span class="tag tag-gray">${sh.breakTime}</span></td>
+                  <td><button class="btn-link danger" onclick="deleteShift('${sh.id}')">删除</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : `
+        <div class="alert alert-warn">
+          <strong>店休与 7 天排班/锁定单联动规则（补齐存量缺口）：</strong>设置停业日期后，芳疗师端/主理人端该日自动灰显禁止报班；若该日已有已批排班或顾客锁定预约单，提交店休前必须弹窗预警，确认后自动失效班次并将锁定单推送至前台看板红标改派队列。
+        </div>
+        <div class="card-title">
+          <span>已配置的门店停业日期（店休）</span>
+          <button class="btn btn-sm btn-primary" onclick='openModal("addClosedDate", {date:"2026-12-26",reason:"商场电力检修全天闭店"})'>+ 新增停业日期（模拟撞单检测）</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>停业日期</th><th>停业原因</th><th>联动失效班次</th><th>推送前台改派单</th><th>操作</th></tr></thead>
+            <tbody>
+              ${st.closedDates.length ? st.closedDates.map(cd => `
+                <tr>
+                  <td class="tnum"><strong>${cd.date}</strong></td>
+                  <td>${cd.reason}</td>
+                  <td class="tnum">${cd.affectedShifts} 人次</td>
+                  <td class="tnum">${cd.affectedOrders > 0 ? `<span class="tag tag-red">${cd.affectedOrders} 笔已推红标改派</span>` : '<span class="tag tag-green">无撞单</span>'}</td>
+                  <td><button class="btn-link danger" onclick="deleteClosedDate('${cd.id}')">取消店休</button></td>
+                </tr>
+              `).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:18px">暂无停业日期</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+/* 6. 芳疗师资质、标签与离职冲突校验 */
+function renderStaffManage() {
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">人员管理 · 芳疗师项目资质、冷启动标签与离职校验</div>
+        <div class="page-desc">决定每位芳疗师在 C 端能接哪些主项目（如是否具备 30min 小恍/粉晶盐石资质），维护冷启动人工标签，并在办理离职/下架前校验未来 7 天锁定点钟单。</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>芳疗师</th><th>当前归属 / 支援态</th><th>当前职级</th><th>已勾选项目资质</th><th>冷启动人工标签（≤4个）</th><th>未来 7 天已锁点钟单</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            ${STATE.staff.map(s => `
+              <tr>
+                <td><strong>${s.name}</strong><div style="font-size:11.5px;color:var(--text-3)">${s.status}</div></td>
+                <td>${s.store}</td>
+                <td><span class="tag tag-brand">${s.rank} 资深</span></td>
+                <td><div class="chip-group">${s.skills.map(k => `<span class="tag tag-gray">${k}</span>`).join('')}</div></td>
+                <td><div class="chip-group">${s.tags.map(t => `<span class="tag tag-blue">${t}</span>`).join('')}</div></td>
+                <td class="tnum">
+                  ${s.lockedOrders7d > 0 ? `<span class="tag tag-warn">已锁 ${s.lockedOrders7d} 单</span>` : '<span class="tag tag-green">0 单</span>'}
+                </td>
+                <td>
+                  <button class="btn-link" onclick='openModal("editStaff", ${JSON.stringify(s).replace(/'/g, "&#39;")})'>资质与标签</button>
+                  <button class="btn-link danger" onclick='openModal("offboardStaff", ${JSON.stringify(s).replace(/'/g, "&#39;")})'>下架 / 离职</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 7. 预约订单与退款明细 */
+function renderOrderManage() {
+  let list = STATE.orders;
+  if (STATE.orderFilterChannel !== 'all') list = list.filter(o => o.channel === STATE.orderFilterChannel);
+  if (STATE.orderFilterPoint === 'point') list = list.filter(o => o.pointClock);
+  if (STATE.orderFilterPoint === 'auto') list = list.filter(o => !o.pointClock);
+
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">预约订单与退款明细（含团购转单拆账与点钟标）</div>
+        <div class="page-desc">统一核查小程序预付单、美团/抖音转单、次卡抵扣单的混合拆账金额、点钟归属、部分退升级项与降级退差流水。</div>
+      </div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-label">今日预约总单数</div><div class="kpi-val tnum">${STATE.orders.length}</div><div class="kpi-sub">含指定点钟 ${STATE.orders.filter(o => o.pointClock).length} 笔</div></div>
+      <div class="kpi-card"><div class="kpi-label">美团/抖音团购转单</div><div class="kpi-val tnum" style="color:var(--primary)">${STATE.orders.filter(o => o.channel === '美团团购转单').length}</div><div class="kpi-sub">全部转单即原平台核销</div></div>
+      <div class="kpi-card"><div class="kpi-label">微信补差 / 现金实收</div><div class="kpi-val tnum">¥${STATE.orders.reduce((s, o) => s + o.cashDiff, 0).toFixed(1)}</div><div class="kpi-sub">含升级油 / 盐石 / 职级差价</div></div>
+      <div class="kpi-card"><div class="kpi-label">异常退钟 / 部分退款</div><div class="kpi-val tnum" style="color:var(--warning)">${STATE.orders.filter(o => o.status.includes('退')).length}</div><div class="kpi-sub">已退升级项不扣主项目权益</div></div>
+    </div>
+    <div class="card">
+      <div class="filter-bar">
+        <select class="select" onchange="STATE.orderFilterChannel=this.value;render()">
+          <option value="all" ${STATE.orderFilterChannel === 'all' ? 'selected' : ''}>全部结算渠道</option>
+          <option value="美团团购转单" ${STATE.orderFilterChannel === '美团团购转单' ? 'selected' : ''}>美团团购转单</option>
+          <option value="账户次卡抵扣" ${STATE.orderFilterChannel === '账户次卡抵扣' ? 'selected' : ''}>账户次卡抵扣</option>
+          <option value="小程序微信支付" ${STATE.orderFilterChannel === '小程序微信支付' ? 'selected' : ''}>小程序微信支付</option>
+        </select>
+        <select class="select" onchange="STATE.orderFilterPoint=this.value;render()">
+          <option value="all" ${STATE.orderFilterPoint === 'all' ? 'selected' : ''}>全部点钟类型</option>
+          <option value="point" ${STATE.orderFilterPoint === 'point' ? 'selected' : ''}>指定点钟单</option>
+          <option value="auto" ${STATE.orderFilterPoint === 'auto' ? 'selected' : ''}>门店安排单</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>预约单号 / 时间</th><th>顾客 / 项目明细</th><th>渠道与券码</th><th>点钟与芳疗师</th><th>金额拆解（抵扣 + 补差）</th><th>状态</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            ${list.map(o => `
+              <tr>
+                <td class="tnum"><strong>${o.id}</strong><div style="font-size:11.5px;color:var(--text-3)">${o.time} · ${o.store}</div></td>
+                <td><div>${o.guest}</div><div style="font-size:12px;color:var(--text-2);margin-top:2px">${o.project}</div></td>
+                <td>
+                  <span class="tag ${o.channel.includes('团购') ? 'tag-warn' : o.channel.includes('次卡') ? 'tag-brand' : 'tag-blue'}">${o.channel}</span>
+                  <div class="tnum" style="font-size:11.5px;color:var(--text-3);margin-top:3px">${o.voucherCode}</div>
+                </td>
+                <td>
+                  <span class="tag ${o.pointClock ? 'tag-brand' : 'tag-gray'}">${o.pointClock ? '指定点钟' : '门店安排'}</span>
+                  <div style="font-size:12px;margin-top:3px">${o.therapist}</div>
+                </td>
+                <td class="tnum">
+                  <div style="font-size:12px;color:var(--text-2)">${o.deductLabel}</div>
+                  <div>微信实付：<strong style="color:var(--primary)">¥${o.cashDiff}</strong></div>
+                </td>
+                <td><span class="tag ${o.status.includes('退') ? 'tag-red' : o.status.includes('完成') ? 'tag-green' : 'tag-blue'}">${o.status}</span></td>
+                <td><button class="btn btn-sm" onclick='openModal("orderDetail", ${JSON.stringify(o).replace(/'/g, "&#39;")})'>拆账与退款流水</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 8. 内容与规则配置：精油档案、禁忌、可配业务参数 */
+function renderContentRules() {
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">内容与规则配置 · 可扩展精油、护理禁忌与业务参数</div>
+        <div class="page-desc">动态维护精油档案（不写死 6 款）、5 类护理禁忌文案，以及待业务拍定规则的后台可配置参数与钉钉审批人映射。</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn ${STATE.ruleSubTab === 'oils' ? 'active' : ''}" onclick="STATE.ruleSubTab='oils';render()">可扩展植物精油档案（${STATE.oils.length} 款）</button>
+        <button class="tab-btn ${STATE.ruleSubTab === 'contra' ? 'active' : ''}" onclick="STATE.ruleSubTab='contra';render()">5 类护理禁忌文案</button>
+        <button class="tab-btn ${STATE.ruleSubTab === 'params' ? 'active' : ''}" onclick="STATE.ruleSubTab='params';render()">业务规则与钉钉审批配置 <span class="tag tag-tbd" style="margin-left:4px">含待拍定</span></button>
+      </div>
+
+      ${STATE.ruleSubTab === 'oils' ? `
+        <div class="card-title">
+          <span>精油档案列表（校验：任何时刻至少保持 1 款「经典免费油」处于上架状态）</span>
+          <button class="btn btn-sm btn-primary" onclick='openModal("editOil", {id:"",name:"",type:"功效升级油",addPrice:10,notes:"",psych:"",phys:"",audio:"new-oil.mp3",enabled:true})'>+ 新增精油</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>精油名称</th><th>类型与加价</th><th>前中后调香气分子</th><th>心理 + 生理双功效</th><th>疗愈音频</th><th>上架状态</th><th>操作</th></tr></thead>
+            <tbody>
+              ${STATE.oils.map(o => `
+                <tr>
+                  <td><strong>${o.name}</strong></td>
+                  <td class="tnum"><span class="tag ${o.type === '经典免费油' ? 'tag-green' : 'tag-brand'}">${o.type}${o.addPrice > 0 ? ` +¥${o.addPrice}` : ' ¥0'}</span></td>
+                  <td style="font-size:12px">${o.notes}</td>
+                  <td style="font-size:12px;color:var(--text-2)"><div>心理：${o.psych}</div><div>生理：${o.phys}</div></td>
+                  <td style="font-family:monospace;font-size:11.5px;color:var(--text-3)">${o.audio}</td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" ${o.enabled ? 'checked' : ''} onchange="toggleOil('${o.id}', this.checked)" />
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                  <td><button class="btn-link" onclick='openModal("editOil", ${JSON.stringify(o).replace(/'/g, "&#39;")})'>编辑素材</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : STATE.ruleSubTab === 'contra' ? `
+        <div style="display:flex;flex-direction:column;gap:12px">
+          ${STATE.contras.map((c, idx) => `
+            <div style="border:1px solid var(--border);border-radius:6px;padding:12px 14px;background:#faf8f6">
+              <div style="font-weight:600;margin-bottom:6px">${c.title}</div>
+              <textarea class="textarea" rows="2" oninput="STATE.contras[${idx}].desc=this.value">${c.desc}</textarea>
+            </div>
+          `).join('')}
+          <div style="text-align:right">
+            <button class="btn btn-primary" onclick="showToast('已保存 5 类护理禁忌文案，同步更新小程序定制页与结算页勾选弹层')">保存禁忌文案</button>
+          </div>
+        </div>
+      ` : `
+        <div class="alert alert-warn">
+          以下参数均已预留为<strong>运营后台可配置项</strong>，数值标有「待业务拍定」的待业务方确认后直接填入即可上线，无需研发改代码发版。
+        </div>
+        <div class="form-grid">
+          <div class="form-item">
+            <label class="form-label">下单拍错免责期 <span class="tag tag-tbd">待业务拍定</span></label>
+            <input class="input" value="${STATE.params.misbuyMinutes}" oninput="STATE.params.misbuyMinutes=this.value" />
+            <div class="form-hint">下单后 N 分钟内无条件免费取消（不计临期）</div>
+          </div>
+          <div class="form-item">
+            <label class="form-label">免费退改截止时间 <span class="tag tag-tbd">待业务拍定</span></label>
+            <input class="input" value="${STATE.params.freeCancelHours}" oninput="STATE.params.freeCancelHours=this.value" />
+            <div class="form-hint">距离开钟 ≥ N 小时允许全额原路退改</div>
+          </div>
+          <div class="form-item">
+            <label class="form-label">临期退改限制 / 扣费策略 <span class="tag tag-tbd">待业务拍定</span></label>
+            <input class="input" value="${STATE.params.lateCancelPolicy}" oninput="STATE.params.lateCancelPolicy=this.value" />
+          </div>
+          <div class="form-item">
+            <label class="form-label">单笔订单最大改期次数 <span class="tag tag-tbd">待业务拍定</span></label>
+            <input class="input" value="${STATE.params.maxReschedules}" oninput="STATE.params.maxReschedules=this.value" />
+          </div>
+          <div class="form-item">
+            <label class="form-label">每周报班截止与锁盘红线 <span class="tag tag-tbd">待业务拍定</span></label>
+            <input class="input" value="${STATE.params.scheduleDeadline}" oninput="STATE.params.scheduleDeadline=this.value" />
+          </div>
+          <div class="form-item">
+            <label class="form-label">审批冻结超时提醒与兜底 <span class="tag tag-tbd">待业务拍定</span></label>
+            <input class="input" value="${STATE.params.freezeTimeoutMins}" oninput="STATE.params.freezeTimeoutMins=this.value" />
+          </div>
+          <div class="form-item">
+            <label class="form-label">钉钉审批状态定时兜底同步</label>
+            <input class="input" value="${STATE.params.dingSyncMins}" oninput="STATE.params.dingSyncMins=this.value" />
+          </div>
+          <div class="form-item">
+            <label class="form-label">跨店支援发起权限与补贴配置 <span class="tag tag-tbd">待业务拍定</span></label>
+            <input class="input" value="${STATE.params.crossStorePerm}" oninput="STATE.params.crossStorePerm=this.value" />
+          </div>
+          <div class="form-item">
+            <label class="form-label">钉钉审批流指定审批人（芳疗师报班/请假）</label>
+            <input class="input" value="${STATE.params.approverArtisan}" oninput="STATE.params.approverArtisan=this.value" />
+          </div>
+          <div class="form-item">
+            <label class="form-label">钉钉审批流指定审批人（主理人/跨店支援）</label>
+            <input class="input" value="${STATE.params.approverCaptain}" oninput="STATE.params.approverCaptain=this.value" />
+          </div>
+        </div>
+        <div style="text-align:right;margin-top:16px">
+          <button class="btn btn-primary" onclick="showToast('已保存全部可配业务规则与钉钉审批人映射，实时下发至各端')">保存规则配置</button>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+/* Actions */
+function toggleAddon(id, val) {
+  const a = STATE.addons.find(x => x.id === id);
+  if (a) a.enabled = val;
+  showToast(val ? `已启用「${a.name}」` : `已停用「${a.name}」（不影响已下单待履约订单）`);
+}
+function toggleCardShow(id, val) {
+  const c = STATE.cards.find(x => x.id === id);
+  if (c) c.showOnCheckout = val;
+  showToast(val ? `「${c.name}」已开启结算页推购展示` : `已隐藏「${c.name}」在结算页的推购`);
+}
+function toggleGroupMap(id, val) {
+  const g = STATE.groupMappings.find(x => x.id === id);
+  if (g) g.enabled = val;
+  showToast(val ? `已启用映射 ${g.thirdSkuId}` : `已停用映射 ${g.thirdSkuId}`);
+}
+function copyMondayToWeekdays() {
+  const st = getStore();
+  const mon = st.weeklyRules[0];
+  for (let i = 1; i <= 4; i++) {
+    st.weeklyRules[i].open = mon.open;
+    st.weeklyRules[i].slots = JSON.parse(JSON.stringify(mon.slots));
+  }
+  showToast('已将周一的小恍时段规则复制到周二至周五');
+}
+function saveXiaoHuangWeekly() {
+  openModal('xiaohuangImpact', { count: 2 });
+}
+function deleteException(id) {
+  const st = getStore();
+  st.dateExceptions = st.dateExceptions.filter(x => x.id !== id);
+  showToast('已删除该日期例外规则');
+}
+function deleteShift(id) {
+  const st = getStore();
+  st.shifts = st.shifts.filter(x => x.id !== id);
+  showToast('已删除班次模板');
+}
+function deleteClosedDate(id) {
+  const st = getStore();
+  st.closedDates = st.closedDates.filter(x => x.id !== id);
+  showToast('已取消该停业日期');
+}
+function toggleOil(id, val) {
+  const o = STATE.oils.find(x => x.id === id);
+  if (!o) return;
+  if (!val && o.type === '经典免费油') {
+    const activeClassic = STATE.oils.filter(x => x.type === '经典免费油' && x.enabled);
+    if (activeClassic.length <= 1) {
+      showToast('拦截失败：系统要求任何时刻至少保持 1 款「经典免费油」处于上架状态');
+      render();
+      return;
+    }
+  }
+  o.enabled = val;
+  showToast(val ? `精油「${o.name}」已上架至小程序首页` : `精油「${o.name}」已下架`);
+}
+
+function renderModal() {
+  if (!STATE.modal) return '';
+  const { type, data } = STATE.modal;
+
+  if (type === 'editProject') {
+    return `
+      <div class="drawer-mask" onclick="if(event.target===this)closeModal()">
+        <div class="drawer-box">
+          <div class="panel-head"><span>编辑主项目与 L1–L3 分级售价</span><button class="btn-link" onclick="closeModal()">关闭</button></div>
+          <div class="panel-body">
+            <div class="form-item" style="margin-bottom:12px">
+              <label class="form-label">项目名称</label>
+              <input class="input" value="${data.name}" oninput="STATE.modal.data.name=this.value" />
+            </div>
+            <div class="form-item" style="margin-bottom:12px">
+              <label class="form-label">项目开发理念</label>
+              <textarea class="textarea" rows="2" oninput="STATE.modal.data.story=this.value">${data.story}</textarea>
+            </div>
+            <div class="form-item" style="margin-bottom:16px">
+              <label class="form-label">标准服务步骤（同步小程序项目详情页）</label>
+              <textarea class="textarea" rows="2" oninput="STATE.modal.data.steps=this.value">${data.steps}</textarea>
+            </div>
+            <div style="font-weight:600;margin-bottom:8px">L1–L3 职级售价配置（校验：启用售价 &gt; 0 且 L1 ≤ L2 ≤ L3）</div>
+            ${data.ranks.map((r, i) => `
+              <div style="display:grid;grid-template-columns:110px 1fr 90px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:6px;margin-bottom:8px;background:#faf8f6">
+                <strong>${r.level} ${r.title}</strong>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span>¥</span>
+                  <input type="number" class="input tnum" style="width:110px" value="${r.price}" oninput="STATE.modal.data.ranks[${i}].price=Number(this.value)" />
+                </div>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px">
+                  <input type="checkbox" ${r.enabled ? 'checked' : ''} onchange="STATE.modal.data.ranks[${i}].enabled=this.checked;render()" />
+                  <span>${r.enabled ? '已启用' : '暂不启用'}</span>
+                </label>
+              </div>
+            `).join('')}
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveProjectModal()">校验并保存</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'editAddon') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box">
+          <div class="panel-head"><span>${data.id ? '编辑' : '新建'}内嵌体验项</span><button class="btn-link" onclick="closeModal()">关闭</button></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="form-item full"><label class="form-label">体验项名称（≤20字）</label><input class="input" value="${data.name}" oninput="STATE.modal.data.name=this.value" /></div>
+              <div class="form-item">
+                <label class="form-label">体验项类型</label>
+                <select class="select" onchange="STATE.modal.data.type=this.value;if(this.value==='免费体验')STATE.modal.data.price=0;render()">
+                  <option value="免费体验" ${data.type === '免费体验' ? 'selected' : ''}>免费体验（加价锁 0）</option>
+                  <option value="体验升级" ${data.type === '体验升级' ? 'selected' : ''}>体验升级（加价 > 0）</option>
+                </select>
+              </div>
+              <div class="form-item">
+                <label class="form-label">加价金额（元）</label>
+                <input type="number" step="0.1" class="input tnum" value="${data.price}" ${data.type === '免费体验' ? 'disabled' : ''} oninput="STATE.modal.data.price=Number(this.value)" />
+              </div>
+              <div class="form-item"><label class="form-label">适用主项目</label><input class="input" value="${data.applyTo}" oninput="STATE.modal.data.applyTo=this.value" /></div>
+              <div class="form-item"><label class="form-label">适用门店</label><input class="input" value="${data.stores}" oninput="STATE.modal.data.stores=this.value" /></div>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveAddonModal()">保存体验项</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'editCard') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box">
+          <div class="panel-head"><span>配置次卡与结算页推购</span><button class="btn-link" onclick="closeModal()">关闭</button></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="form-item full"><label class="form-label">次卡名称</label><input class="input" value="${data.name}" oninput="STATE.modal.data.name=this.value" /></div>
+              <div class="form-item"><label class="form-label">包含次数</label><input type="number" class="input tnum" value="${data.times}" oninput="STATE.modal.data.times=Number(this.value)" /></div>
+              <div class="form-item"><label class="form-label">次卡售价（元）</label><input type="number" class="input tnum" value="${data.price}" oninput="STATE.modal.data.price=Number(this.value)" /></div>
+              <div class="form-item"><label class="form-label">赠品权益</label><input class="input" value="${data.bonus}" oninput="STATE.modal.data.bonus=this.value" /></div>
+              <div class="form-item"><label class="form-label">推购角标</label><input class="input" value="${data.badge}" oninput="STATE.modal.data.badge=this.value" /></div>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveCardModal()">保存配置</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'editGroupMap') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box">
+          <div class="panel-head"><span>${data.id ? '编辑' : '新增'}三方团购商品映射</span><button class="btn-link" onclick="closeModal()">关闭</button></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="form-item">
+                <label class="form-label">三方平台</label>
+                <select class="select" onchange="STATE.modal.data.platform=this.value">
+                  <option value="美团" ${data.platform === '美团' ? 'selected' : ''}>美团 / 大众点评</option>
+                  <option value="抖音" ${data.platform === '抖音' ? 'selected' : ''}>抖音生活服务</option>
+                </select>
+              </div>
+              <div class="form-item"><label class="form-label">三方团单 SKU ID</label><input class="input" placeholder="如 MT-90881201" value="${data.thirdSkuId}" oninput="STATE.modal.data.thirdSkuId=this.value" /></div>
+              <div class="form-item full"><label class="form-label">三方团购商品名称</label><input class="input" value="${data.thirdName}" oninput="STATE.modal.data.thirdName=this.value" /></div>
+              <div class="form-item">
+                <label class="form-label">映射隅间主项目</label>
+                <select class="select" onchange="STATE.modal.data.targetProj=this.value;STATE.modal.data.deductAmount=this.value.includes('90')?178:158;render()">
+                  <option value="小隐 90min（L1 基准）" ${data.targetProj.includes('90') ? 'selected' : ''}>小隐 90min（L1 基准）</option>
+                  <option value="小隐 60min（L1 基准）" ${data.targetProj.includes('60') ? 'selected' : ''}>小隐 60min（L1 基准）</option>
+                </select>
+              </div>
+              <div class="form-item"><label class="form-label">直抵 L1 基准价（元）</label><input type="number" class="input tnum" value="${data.deductAmount}" oninput="STATE.modal.data.deductAmount=Number(this.value)" /></div>
+              <div class="form-item full"><label class="form-label">适用门店范围</label><input class="input" value="${data.stores}" oninput="STATE.modal.data.stores=this.value" /></div>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveGroupMapModal()">保存映射规则</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'xiaohuangImpact') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box" style="max-width:480px">
+          <div class="panel-head"><span>小恍时段缩减预警</span><button class="btn-link" onclick="closeModal()">关闭</button></div>
+          <div class="panel-body">
+            <div class="alert alert-warn">检测到新规则命中未来 7 天内 <strong>${data.count} 笔已预约小恍订单</strong>（周三 16:00、周五 14:30）。</div>
+            <p style="font-size:13px;color:var(--text-2);line-height:1.7">确认保存后：<strong>已预约的 ${data.count} 笔订单正常履约不受影响</strong>，小程序端新单将立刻按新起止时段生效拦截。</p>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="closeModal()">返回修改</button>
+            <button class="btn btn-primary" onclick="closeModal();showToast('已保存小恍周规则：已约单正常履约，新单即刻按新时段生效')">确认保存并生效</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'addException') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box" style="max-width:480px">
+          <div class="panel-head"><span>新增指定具体日期例外规则</span><button class="btn-link" onclick="closeModal()">关闭</button></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="form-item"><label class="form-label">指定日期</label><input type="date" class="input" value="${data.date}" oninput="STATE.modal.data.date=this.value" /></div>
+              <div class="form-item">
+                <label class="form-label">覆盖方式</label>
+                <select class="select" onchange="STATE.modal.data.mode=this.value;if(this.value==='closed')STATE.modal.data.slotsText='当日全天关闭';render()">
+                  <option value="custom" ${data.mode === 'custom' ? 'selected' : ''}>指定起止时段覆盖</option>
+                  <option value="closed" ${data.mode === 'closed' ? 'selected' : ''}>当日全天关闭</option>
+                </select>
+              </div>
+              <div class="form-item full"><label class="form-label">当日开放时段</label><input class="input" value="${data.slotsText}" ${data.mode === 'closed' ? 'disabled' : ''} oninput="STATE.modal.data.slotsText=this.value" /></div>
+              <div class="form-item full"><label class="form-label">运营说明</label><input class="input" value="${data.note}" oninput="STATE.modal.data.note=this.value" /></div>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveExceptionModal()">确认添加</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'addShift') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box" style="max-width:460px">
+          <div class="panel-head"><span>新增门店班次模板</span><button class="btn-link" onclick="closeModal()">关闭</button></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="form-item full"><label class="form-label">班次名称</label><input class="input" value="${data.name}" oninput="STATE.modal.data.name=this.value" /></div>
+              <div class="form-item"><label class="form-label">上班时间</label><input type="time" class="input" value="${data.start}" oninput="STATE.modal.data.start=this.value" /></div>
+              <div class="form-item"><label class="form-label">下班时间</label><input type="time" class="input" value="${data.end}" oninput="STATE.modal.data.end=this.value" /></div>
+              <div class="form-item full"><label class="form-label">午休 / 用餐剔除段</label><input class="input" value="${data.breakTime}" oninput="STATE.modal.data.breakTime=this.value" /></div>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveShiftModal()">保存模板</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'addClosedDate') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box" style="max-width:500px">
+          <div class="panel-head"><span>新增门店停业日期（店休撞单联动检测）</span><button class="btn-link" onclick="closeModal()">关闭</button></div>
+          <div class="panel-body">
+            <div class="form-grid" style="margin-bottom:14px">
+              <div class="form-item"><label class="form-label">停业日期</label><input type="date" class="input" value="${data.date}" oninput="STATE.modal.data.date=this.value" /></div>
+              <div class="form-item"><label class="form-label">停业原因</label><input class="input" value="${data.reason}" oninput="STATE.modal.data.reason=this.value" /></div>
+            </div>
+            <div class="alert alert-danger">
+              <div>
+                <strong>系统自动扫描结果：</strong>该日已存在 <strong>4 位芳疗师的已批排班</strong> 及 <strong>3 笔顾客预付锁定预约单</strong>！<br/>
+                确认设置店休后将自动：① 失效当日 4 条班次并清空 C 端库存；② 将 3 笔锁定单推送至<strong>前台看板红标改派/退改队列</strong>。
+              </div>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn btn-danger" onclick="saveClosedDateModal()">确认停业并推送 3 笔单改派</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'editStaff') {
+    const allSkills = ['小隐 60/90min', '小恍 30min', '粉晶盐石', '功效升级油'];
+    const allTags = ['肩颈精修', '手法渗透', '温柔安静', '回头客多', '助眠轻柔', '深层有力', '斜方肌专家', '沟通细腻', '热情周到'];
+    return `
+      <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box">
+          <div class="panel-head"><span>编辑资质与冷启动标签 · ${data.name}</span><button class="btn-link" onclick="closeModal()">关闭</button></div>
+          <div class="panel-body">
+            <div style="margin-bottom:14px">
+              <div class="form-label" style="margin-bottom:8px">可服务项目资质勾选（未勾选项目在 C 端不出现该芳疗师）</div>
+              <div class="chip-group">
+                ${allSkills.map(k => {
+                  const on = data.skills.includes(k);
+                  return `<span class="chip-check ${on ? 'on' : ''}" onclick="toggleModalArr('skills','${k}',10)">${on ? '✓ ' : '+ '}${k}</span>`;
+                }).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="form-label" style="margin-bottom:8px">冷启动人工擅长标签（最多勾选 4 个，已选 ${data.tags.length}/4）</div>
+              <div class="chip-group">
+                ${allTags.map(t => {
+                  const on = data.tags.includes(t);
+                  return `<span class="chip-check ${on ? 'on' : ''}" onclick="toggleModalArr('tags','${t}',4)">${on ? '✓ ' : '+ '}${t}</span>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveStaffModal()">保存并同步 C 端</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'offboardStaff') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box" style="max-width:480px">
+          <div class="panel-head"><span>下架 / 办理离职冲突校验 · ${data.name}</span><button class="btn-link" onclick="closeModal()">关闭</button></div>
+          <div class="panel-body">
+            ${data.lockedOrders7d > 0 ? `
+              <div class="alert alert-danger">
+                <div><strong>拦截预警：</strong>检测到 ${data.name} 未来 7 天内尚有 <strong>${data.lockedOrders7d} 笔已锁定点钟预约单</strong>！禁止静默下架造成履约失联。</div>
+              </div>
+              <p style="font-size:13px;color:var(--text-2);line-height:1.7">确认继续后，系统将立刻停止该芳疗师 C 端新单可约、失效未来排班，并将全部 <strong>${data.lockedOrders7d} 笔锁定单推送至前台看板红标改派任务队列</strong>，由前台联系顾客改派或全额退款。</p>
+            ` : `
+              <div class="alert alert-info">校验通过：${data.name} 未来 7 天内无已锁定点钟预约单，可直接安全下架 / 办理离职。</div>
+            `}
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn btn-danger" onclick="confirmOffboardStaff('${data.id}')">${data.lockedOrders7d > 0 ? `确认下架并推送 ${data.lockedOrders7d} 单改派` : '确认安全下架'}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'orderDetail') {
+    return `
+      <div class="drawer-mask" onclick="if(event.target===this)closeModal()">
+        <div class="drawer-box">
+          <div class="panel-head"><span>订单拆账与退款流水 · ${data.id}</span><button class="btn-link" onclick="closeModal()">关闭</button></div>
+          <div class="panel-body">
+            <div class="card" style="background:#faf8f6">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px">
+                <div><strong>顾客：</strong>${data.guest}</div>
+                <div><strong>门店：</strong>${data.store}</div>
+                <div><strong>预约时段：</strong><span class="tnum">${data.time}</span></div>
+                <div><strong>芳疗师：</strong>${data.therapist}</div>
+                <div style="grid-column:1/-1"><strong>服务内容：</strong>${data.project}</div>
+                <div><strong>渠道：</strong>${data.channel}</div>
+                <div><strong>原券码 / 流水：</strong><span class="tnum">${data.voucherCode}</span></div>
+                <div><strong>抵扣金额：</strong><span class="tnum">${data.deductLabel}</span></div>
+                <div><strong>微信实付补差：</strong><strong class="tnum" style="color:var(--primary)">¥${data.cashDiff}</strong></div>
+              </div>
+            </div>
+            <div style="font-weight:600;margin:14px 0 8px">全链路履约与账务流水</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px">
+              ${data.logs.map(l => `<div style="padding:9px 12px;border-left:3px solid var(--primary);background:#faf8f6;font-size:12.5px;color:var(--text-2)">${l}</div>`).join('')}
+            </div>
+            <div style="font-weight:600;margin-bottom:8px">售后与异常操作演示</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" onclick="simulateOrderAction('${data.id}','partial')">模拟部分退升级项（盐石 ¥39.9）</button>
+              <button class="btn btn-sm" onclick="simulateOrderAction('${data.id}','downgrade')">模拟降级改派自动退差价（¥30）</button>
+              <button class="btn btn-sm btn-danger" onclick="simulateOrderAction('${data.id}','cancel')">模拟异常退钟（退权退款且不计点钟率）</button>
+            </div>
+          </div>
+          <div class="panel-foot"><button class="btn btn-primary" onclick="closeModal()">完成查看</button></div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'editOil') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box">
+          <div class="panel-head"><span>${data.id ? '编辑' : '新增'}植物精油档案</span><button class="btn-link" onclick="closeModal()">关闭</button></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="form-item"><label class="form-label">精油名称</label><input class="input" value="${data.name}" oninput="STATE.modal.data.name=this.value" /></div>
+              <div class="form-item">
+                <label class="form-label">精油属性</label>
+                <select class="select" onchange="STATE.modal.data.type=this.value;STATE.modal.data.addPrice=this.value==='经典免费油'?0:10;render()">
+                  <option value="经典免费油" ${data.type === '经典免费油' ? 'selected' : ''}>经典免费油（¥0）</option>
+                  <option value="功效升级油" ${data.type === '功效升级油' ? 'selected' : ''}>功效升级油（+¥10 等）</option>
+                </select>
+              </div>
+              <div class="form-item"><label class="form-label">升级加价（元）</label><input type="number" class="input tnum" value="${data.addPrice}" ${data.type === '经典免费油' ? 'disabled' : ''} oninput="STATE.modal.data.addPrice=Number(this.value)" /></div>
+              <div class="form-item"><label class="form-label">疗愈音频 MP3</label><input class="input" value="${data.audio}" oninput="STATE.modal.data.audio=this.value" /></div>
+              <div class="form-item full"><label class="form-label">前中后调香气分子</label><input class="input" value="${data.notes}" oninput="STATE.modal.data.notes=this.value" /></div>
+              <div class="form-item"><label class="form-label">心理情绪功效</label><input class="input" value="${data.psych}" oninput="STATE.modal.data.psych=this.value" /></div>
+              <div class="form-item"><label class="form-label">生理体感功效</label><input class="input" value="${data.phys}" oninput="STATE.modal.data.phys=this.value" /></div>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveOilModal()">保存并同步首页</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  return '';
+}
+
+function toggleModalArr(key, val, maxLen) {
+  const arr = STATE.modal.data[key];
+  if (arr.includes(val)) {
+    STATE.modal.data[key] = arr.filter(x => x !== val);
+  } else {
+    if (arr.length >= maxLen) { showToast(`最多选择 ${maxLen} 个`); return; }
+    arr.push(val);
+  }
+  render();
+}
+function saveProjectModal() {
+  const d = STATE.modal.data;
+  const r = d.ranks;
+  for (const x of r) { if (x.enabled && !(x.price > 0)) { showToast(`${x.level} 启用售价必须大于 0`); return; } }
+  if (!(r[0].price <= r[1].price && r[1].price <= r[2].price)) { showToast('校验失败：必须满足 L1 ≤ L2 ≤ L3 价格递增'); return; }
+  const idx = STATE.projects.findIndex(p => p.id === d.id);
+  if (idx >= 0) STATE.projects[idx] = d;
+  closeModal();
+  showToast(`已保存「${d.name}」L1–L3 分级售价配置`);
+}
+function saveAddonModal() {
+  const d = STATE.modal.data;
+  if (!d.name.trim()) { showToast('请填写体验项名称'); return; }
+  if (d.type === '体验升级' && !(d.price > 0)) { showToast('体验升级项加价必须大于 0'); return; }
+  if (d.id) {
+    const i = STATE.addons.findIndex(x => x.id === d.id);
+    if (i >= 0) STATE.addons[i] = d;
+  } else {
+    d.id = 'ad' + Date.now();
+    STATE.addons.push(d);
+  }
+  closeModal();
+  showToast(`已保存体验项「${d.name}」`);
+}
+function saveCardModal() {
+  const d = STATE.modal.data;
+  d.unitLabel = `¥${(d.price / Math.max(1, d.times)).toFixed(1)}/次`;
+  if (d.id) {
+    const i = STATE.cards.findIndex(x => x.id === d.id);
+    if (i >= 0) STATE.cards[i] = d;
+  } else {
+    d.id = 'c' + Date.now();
+    STATE.cards.push(d);
+  }
+  closeModal();
+  showToast(`已保存次卡「${d.name}」推购配置`);
+}
+function saveGroupMapModal() {
+  const d = STATE.modal.data;
+  if (!d.thirdSkuId.trim() || !d.thirdName.trim()) { showToast('请填写三方商品 ID 与名称'); return; }
+  if (d.id) {
+    const i = STATE.groupMappings.findIndex(x => x.id === d.id);
+    if (i >= 0) STATE.groupMappings[i] = d;
+  } else {
+    d.id = 'gm' + Date.now();
+    STATE.groupMappings.unshift(d);
+  }
+  closeModal();
+  showToast(`已保存 ${d.platform} 团购映射 ${d.thirdSkuId}`);
+}
+function saveExceptionModal() {
+  const d = STATE.modal.data;
+  getStore().dateExceptions.unshift({ id: 'ex' + Date.now(), ...d });
+  closeModal();
+  showToast(`已添加 ${d.date} 小恍例外规则（优先级高于周规则）`);
+}
+function saveShiftModal() {
+  const d = STATE.modal.data;
+  getStore().shifts.push({ id: 'sh' + Date.now(), ...d });
+  closeModal();
+  showToast(`已新增班次模板「${d.name}」`);
+}
+function saveClosedDateModal() {
+  const d = STATE.modal.data;
+  getStore().closedDates.unshift({ id: 'cd' + Date.now(), date: d.date, reason: d.reason, affectedShifts: 4, affectedOrders: 3 });
+  closeModal();
+  showToast(`已生效 ${d.date} 停业日：4 人次班次失效，3 笔锁定单已推前台红标改派`);
+}
+function saveStaffModal() {
+  const d = STATE.modal.data;
+  const i = STATE.staff.findIndex(x => x.id === d.id);
+  if (i >= 0) STATE.staff[i] = d;
+  closeModal();
+  showToast(`已保存 ${d.name} 的项目资质与冷启动标签`);
+}
+function confirmOffboardStaff(id) {
+  const s = STATE.staff.find(x => x.id === id);
+  if (s) {
+    const n = s.lockedOrders7d;
+    s.status = '已下架（待离职）';
+    s.lockedOrders7d = 0;
+    closeModal();
+    showToast(n > 0 ? `${s.name} 已下架，未来 ${n} 笔锁定单已全部推送至前台红标改派队列` : `${s.name} 已安全下架`);
+  }
+}
+function simulateOrderAction(id, action) {
+  const o = STATE.orders.find(x => x.id === id);
+  if (!o) return;
+  if (action === 'partial') {
+    o.status = '已部分退款';
+    o.logs.push('刚刚 前台/运营发起部分退升级项：粉晶盐石 ¥39.9 原路退回微信，主项目及团购核销不受影响');
+    showToast('已生成部分退升级项流水（¥39.9 原路退回微信）');
+  } else if (action === 'downgrade') {
+    o.logs.push('刚刚 改派触发强制降级自动退差：L2→L1 职级差价 ¥30.0 已原路退回微信');
+    showToast('已生成降级自动退差流水（¥30.0 原路退回微信）');
+  } else {
+    o.status = '异常退钟已退款';
+    o.logs.push('刚刚 异常退钟处理完成：团购单/次卡权益退回待使用，微信补差全额原路退回，已标记不计芳疗师点钟率');
+    showToast('异常退钟完成：权益与差价已退回，且不计入点钟考核');
+  }
+  STATE.modal.data = JSON.parse(JSON.stringify(o));
+  render();
+}
+function saveOilModal() {
+  const d = STATE.modal.data;
+  if (!d.name.trim()) { showToast('请填写精油名称'); return; }
+  if (d.id) {
+    const i = STATE.oils.findIndex(x => x.id === d.id);
+    if (i >= 0) STATE.oils[i] = d;
+  } else {
+    d.id = 'o' + Date.now();
+    STATE.oils.push(d);
+  }
+  closeModal();
+  showToast(`精油「${d.name}」已保存并同步小程序首页精油列表`);
+}
+
+function renderContent() {
+  if (STATE.nav === 'goods-main') return renderGoodsMain();
+  if (STATE.nav === 'goods-addons') return renderGoodsAddons();
+  if (STATE.nav === 'goods-cards') return renderGoodsCards();
+  if (STATE.nav === 'group-mapping') return renderGroupMapping();
+  if (STATE.nav === 'store-config') return renderStoreConfig();
+  if (STATE.nav === 'staff-manage') return renderStaffManage();
+  if (STATE.nav === 'order-manage') return renderOrderManage();
+  return renderContentRules();
+}
+
+function render() {
+  document.getElementById('app').innerHTML = `
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img src="https://res.leoao.com/1720669594162_Ft270AXiNBYS2cQ0wHYuODDwginW.png" alt="隅间" onerror="this.style.display='none'" />
+          <span>隅间运营后台</span>
+          <span class="proto-pill">1.0 第一阶段交互原型 · 非生产实现</span>
+        </div>
+        <div class="topbar-right">
+          <span>覆盖：商品分级 / 团购映射 / 小恍时段 / 店休联动 / 资质离职 / 订单退款 / 可配规则</span>
+          <div class="user-pill"><span class="avatar">运</span><span>总部运营 · 肉肉</span></div>
+        </div>
+      </header>
+      <div class="main-wrap">
+        ${renderSider()}
+        <main class="content">${renderContent()}</main>
+      </div>
+    </div>
+    ${renderModal()}
+    ${STATE.toast ? `<div class="toast">${STATE.toast}</div>` : ''}
+  `;
+}
+
+render();
+</script>
+</body>
+</html>

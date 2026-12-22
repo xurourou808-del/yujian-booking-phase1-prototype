@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:," />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>隅间前台看板 · 1.0 第一阶段原型（非生产实现）</title>
+<style>
+  :root {
+    --brand: #ff8800;
+    --brand-hover: #e67a00;
+    --brand-soft: #fff6eb;
+    --brand-border: #ffd29d;
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --text: #20242d;
+    --text-2: #525969;
+    --muted: #8590a1;
+    --border: #e3e6ee;
+    --success: #1f8f53;
+    --success-bg: #eaf8f0;
+    --danger: #d92632;
+    --danger-bg: #fff1f0;
+    --info: #2563c8;
+    --info-bg: #eef4ff;
+    --teal: #0f766e;
+    --teal-bg: #ecfdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.48;
+    min-height: 100vh;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .shell { display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar {
+    height: 56px; background: #fff; border-bottom: 1px solid var(--border);
+    padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 30; gap: 12px;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; }
+  .brand-wrap img { height: 28px; width: auto; border-radius: 5px; }
+  .brand-title { font-size: 15.5px; font-weight: 700; }
+  .proto-pill {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-border); font-weight: 600;
+  }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid #d5dae5;
+    background: #fff; color: var(--text); font-size: 12.5px; font-weight: 500; cursor: pointer;
+    transition: all .15s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-danger:hover { opacity: 0.92; color: #fff; }
+  .btn-danger-soft { background: var(--danger-bg); border-color: #ffccc7; color: var(--danger); }
+  .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+
+  .workspace { display: flex; flex: 1; min-height: calc(100vh - 56px); }
+  .sider {
+    width: 136px; background: #fff; border-right: 1px solid var(--border);
+    padding: 12px 8px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px;
+  }
+  .nav-item {
+    display: flex; align-items: center; justify-content: space-between; padding: 10px 10px;
+    border-radius: 7px; color: var(--text-2); cursor: pointer; font-size: 13px; font-weight: 500;
+  }
+  .nav-item:hover { background: #f6f7fa; }
+  .nav-item.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .badge-red {
+    background: var(--danger); color: #fff; font-size: 10.5px; font-weight: 700;
+    padding: 1px 6px; border-radius: 10px;
+  }
+
+  .main { flex: 1; padding: 16px 20px 32px; min-width: 0; }
+
+  /* Conflict Banner */
+  .conflict-banner {
+    background: linear-gradient(90deg, #fff1f0 0%, #fff7ed 100%);
+    border: 1px solid #ffccc7; border-left: 4px solid var(--danger);
+    border-radius: 8px; padding: 11px 16px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  /* Board */
+  .board-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(32,36,45,0.04);
+  }
+  .board-toolbar {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .legend { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-2); flex-wrap: wrap; }
+  .lg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .lg-box { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  .grid-scroll { overflow-x: auto; }
+  .board-grid {
+    min-width: 1260px; display: flex; flex-direction: column;
+  }
+  .time-hdr {
+    display: flex; border-bottom: 1px solid var(--border); background: #fafbfd;
+  }
+  .room-col-hdr {
+    width: 122px; flex-shrink: 0; padding: 10px 12px; font-weight: 600; font-size: 12.5px;
+    color: var(--text-2); border-right: 1px solid var(--border);
+  }
+  .time-slots-hdr { flex: 1; display: grid; grid-template-columns: repeat(11, 1fr); }
+  .time-cell-hdr {
+    padding: 10px 6px; font-size: 12px; font-weight: 600; color: var(--muted);
+    border-right: 1px dashed #eceff5; text-align: left;
+  }
+
+  .room-row {
+    display: flex; border-bottom: 1px solid var(--border); min-height: 104px;
+  }
+  .room-label {
+    width: 122px; flex-shrink: 0; padding: 12px; border-right: 1px solid var(--border);
+    background: #fcfcfd; display: flex; flex-direction: column; justify-content: center;
+  }
+  .room-name { font-weight: 700; font-size: 13.5px; }
+  .room-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .room-track {
+    flex: 1; position: relative;
+    background-image: linear-gradient(to right, #f0f2f7 1px, transparent 1px);
+    background-size: calc(100% / 11) 100%;
+  }
+
+  /* Tofu block */
+  .tofu {
+    position: absolute; top: 8px; bottom: 8px; border-radius: 7px; padding: 7px 9px; min-width: 96px;
+    cursor: pointer; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    transition: box-shadow .15s, transform .12s;
+  }
+  .tofu:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.12); transform: translateY(-1px); z-index: 5; }
+  .tofu.locked {
+    background: #fff8f0; border: 1.5px solid var(--brand); border-left: 4px solid var(--brand);
+  }
+  .tofu.auto {
+    background: #f3f7ff; border: 1px solid #bcd4ff; border-left: 4px solid var(--info);
+  }
+  .tofu.pad-assist {
+    background: var(--teal-bg); border: 1px dashed #5ec4b6; border-left: 4px solid var(--teal);
+  }
+  .tofu.serving {
+    background: var(--success-bg); border: 1.5px solid var(--success); border-left: 4px solid var(--success);
+  }
+  .tofu.conflict {
+    background: #fff1f0; border: 1.5px solid var(--danger); border-left: 4px solid var(--danger);
+  }
+  .tofu-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .tofu-mid { font-size: 11.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
+  .tofu-bot { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow: hidden; }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 4px;
+    font-size: 10.5px; font-weight: 600; white-space: nowrap;
+  }
+  .tag-orange { background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-border); }
+  .tag-green { background: var(--success-bg); color: var(--success); }
+  .tag-red { background: var(--danger-bg); color: var(--danger); }
+  .tag-blue { background: var(--info-bg); color: var(--info); }
+  .tag-teal { background: var(--teal-bg); color: var(--teal); }
+  .tag-gray { background: #eef0f5; color: var(--text-2); }
+
+  /* Cards & Tables */
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 9px 11px; background: #fafbfd; color: var(--text-2); border-bottom: 1px solid var(--border); font-size: 12px; }
+  td { padding: 10px 11px; border-bottom: 1px solid #f0f2f6; vertical-align: middle; }
+
+  /* Drawer & Modal */
+  .drawer-mask, .modal-mask {
+    position: fixed; inset: 0; background: rgba(16, 20, 28, 0.44); z-index: 60; display: flex;
+  }
+  .drawer-mask { justify-content: flex-end; }
+  .modal-mask { align-items: center; justify-content: center; padding: 20px; }
+  .drawer-box {
+    width: 100%; max-width: 540px; height: 100vh; background: #fff;
+    display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.16);
+  }
+  .modal-box {
+    width: 100%; max-width: 540px; max-height: 88vh; background: #fff; border-radius: 10px;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 36px rgba(0,0,0,0.2);
+  }
+  .panel-head {
+    padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex;
+    justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px;
+  }
+  .panel-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+  .panel-foot {
+    padding: 12px 18px; border-top: 1px solid var(--border); background: #fafbfd;
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+
+  .alert { padding: 10px 12px; border-radius: 7px; font-size: 12.5px; line-height: 1.58; margin-bottom: 12px; }
+  .alert-green { background: var(--success-bg); border: 1px solid #b8e6cd; color: #166534; }
+  .alert-warn { background: #fff8e6; border: 1px solid #f4d68c; color: #855200; }
+  .alert-danger { background: var(--danger-bg); border: 1px solid #ffccc7; color: #9c1a23; }
+  .alert-info { background: var(--info-bg); border: 1px solid #c5dcff; color: #1d4e9e; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-item { display: flex; flex-direction: column; gap: 5px; }
+  .form-item.full { grid-column: 1 / -1; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .input, .select, .textarea {
+    height: 34px; padding: 0 10px; border-radius: 6px; border: 1px solid #d5dae5; outline: none; background: #fff;
+  }
+  .textarea { height: auto; padding: 8px 10px; resize: none; }
+
+  .toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(24, 28, 36, 0.92); color: #fff; padding: 9px 18px; border-radius: 6px;
+    font-size: 13px; z-index: 95; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// 时间轴：11:00 - 22:00（共 11 小时 = 660 分钟）
+const AXIS_START = 11 * 60;
+const AXIS_LEN = 11 * 60;
+
+const ROOMS = [
+  { id: 'r1', name: '单人间 01', type: '单人间 · 静谧窗景' },
+  { id: 'r2', name: '单人间 02', type: '单人间 · 经典房' },
+  { id: 'r3', name: '单人间 03', type: '单人间 · 暖光房' },
+  { id: 'r4', name: '双人间 01', type: '双人间 · 闺蜜/伴侣' },
+  { id: 'r5', name: '双人间 02', type: '双人间 · 宽享房' }
+];
+
+const STATE = {
+  nav: 'board', // 'board' | 'conflicts' | 'shifts'
+  selectedDay: '今天 12-22（周二）',
+  drawer: null, // null | { type: 'order', orderId } | { type: 'conflicts' } | { type: 'assistBook' }
+  modal: null, // null | { type: 'swapConfirm' | 'addClockConflict' | 'verifyInStore' | 'cancelClock', data }
+  toast: '',
+
+  assistForm: {
+    guestName: '赵女士', phone: '137****9921',
+    project: '小隐 90min', startMin: 17 * 60, roomId: 'r2',
+    therapist: '门店智能安排', payChannel: '到店核销美团券',
+    overrideReason: ''
+  },
+
+  shifts: [
+    { name: '苏婉', rank: 'L1', role: '主理人', shift: '早班 10:00–19:00', source: '本店在岗', locks: 2, status: '正常接单' },
+    { name: '莹莹', rank: 'L1', role: '资深芳疗师', shift: '早班 10:00–19:00', source: '本店在岗', locks: 2, status: '15:30 后已锁点钟单' },
+    { name: '沐沐', rank: 'L2（示例）', role: '星级芳疗师', shift: '晚班 13:30–22:30', source: '本店在岗', locks: 2, status: '正常接单' },
+    { name: '苏苏', rank: 'L1', role: '资深芳疗师', shift: '中班 11:30–20:30', source: '本店在岗', locks: 1, status: '正常接单' },
+    { name: '林溪', rank: 'L1', role: '跨店支援', shift: '早班 10:00–19:00', source: '城西银泰调入支援', locks: 1, status: '支援入库 · 明日自动回城西' }
+  ],
+
+  orders: [
+    {
+      id: 'ORD2026122201', roomId: 'r3', startMin: 14 * 60, durMin: 90,
+      guest: '林女士', phone: '138****8088',
+      project: '小隐 90min', oil: '桂与山茶（功效升级 +¥10）', addons: ['粉晶盐石 +¥39.9', '蒸汽眼罩(免费)', '安静少聊(免费)'],
+      hasStone: true, pointClock: true, therapist: '莹莹', rank: 'L1',
+      payTag: '美团已转单·免二次核销', voucherCode: '5109 8832 4716', isPrepaid: true,
+      status: '待到店上钟',
+      nextConflictHint: '莹莹 15:30 在单人间 01 有「许女士」已锁定点钟单（测试加钟撞单硬拦截）'
+    },
+    {
+      id: 'ORD2026122209', roomId: 'r1', startMin: 15 * 60 + 30, durMin: 90,
+      guest: '许女士', phone: '139****6610',
+      project: '小隐 90min', oil: '到店任选经典油（免费）', addons: ['暖足贴(免费)'],
+      hasStone: false, pointClock: true, therapist: '莹莹', rank: 'L1',
+      payTag: '小程序微信已付 ¥178', voucherCode: 'WX-882910', isPrepaid: true,
+      status: '待到店上钟',
+      nextConflictHint: ''
+    },
+    {
+      id: 'ORD2026122202', roomId: 'r4', startMin: 15 * 60 + 30, durMin: 60,
+      guest: '周女士（2人同行）', phone: '159****2214',
+      project: '小隐 60min × 2人', oil: '到店任选经典油（免费）', addons: ['蒸汽眼罩 ×2(免费)'],
+      hasStone: false, pointClock: true, therapist: '沐沐(L2) + 苏苏(L1)', rank: 'L2+L1',
+      payTag: '账户次卡抵扣 2 次', voucherCode: 'CARD-0082', isPrepaid: true,
+      status: '服务中',
+      nextConflictHint: ''
+    },
+    {
+      id: 'ORD2026122203', roomId: 'r2', startMin: 11 * 60 + 30, durMin: 30,
+      guest: '陈先生', phone: '136****9017',
+      project: '小恍 30min（肩颈单部位）', oil: '旷野森林（经典免费）', addons: [],
+      hasStone: false, pointClock: false, therapist: '苏婉（门店安排）', rank: 'L1',
+      payTag: '小程序微信已付 ¥73', voucherCode: 'WX-420091', isPrepaid: true,
+      status: '服务中',
+      nextConflictHint: ''
+    },
+    {
+      id: 'ORD2026122207', roomId: 'r1', startMin: 12 * 60 + 30, durMin: 90,
+      guest: '吴女士（跨店支援接单）', phone: '188****3021',
+      project: '小隐 90min', oil: '奥斯汀的玫瑰（经典免费）', addons: ['粉晶盐石 +¥39.9'],
+      hasStone: true, pointClock: true, therapist: '林溪（调入支援）', rank: 'L1',
+      payTag: '抖音已转单·免二次核销', voucherCode: '7192 4408 9031', isPrepaid: true,
+      status: '待到店上钟',
+      nextConflictHint: ''
+    },
+    {
+      id: 'PAD2026122211', roomId: 'r5', startMin: 18 * 60, durMin: 60,
+      guest: '钱先生（电话帮约）', phone: '135****7740',
+      project: '小隐 60min', oil: '到店任选经典油（免费）', addons: [],
+      hasStone: false, pointClock: false, therapist: '门店智能安排（待到店分派）', rank: 'L1',
+      payTag: '门店帮约·待到店核销美团券', voucherCode: '到店现场核销', isPrepaid: false,
+      status: '待到店核销',
+      nextConflictHint: ''
+    }
+  ],
+
+  conflicts: [
+    {
+      id: 'CF-01', orderId: 'ORD2026122302', time: '明天 12-23 14:30–16:00',
+      guest: '许女士', phone: '139****6610', project: '小隐 90min + 艾草与姜(+¥10)',
+      sourceReason: '钉钉审批通过：莹莹（L1）12-23 14:00–18:00 事假',
+      origTherapist: '莹莹', origRank: 'L1',
+      pickedTarget: '苏婉|L1|平级改派 · 顾客补差 ¥0',
+      candidates: [
+        '苏婉|L1|平级改派 · 顾客补差 ¥0',
+        '沐沐|L2|免费升舱 · 顾客不补差 ¥0（芳疗师仍按 L2 结算）',
+        '林溪(支援)|L1|平级改派 · 顾客补差 ¥0'
+      ],
+      done: false
+    },
+    {
+      id: 'CF-02', orderId: 'ORD2026122504', time: '12-25 19:00–20:30',
+      guest: '沈女士', phone: '186****1189', project: '小隐 90min（原锁定 L2 星级价 ¥208）',
+      sourceReason: '钉钉审批通过：沐沐（L2）12-25 跨店支援杭州城西银泰店',
+      origTherapist: '沐沐', origRank: 'L2',
+      pickedTarget: '苏苏|L1|强制降级 · 系统自动原路退职级差价 ¥30.0',
+      candidates: [
+        '苏苏|L1|强制降级 · 系统自动原路退职级差价 ¥30.0',
+        '苏婉|L1|强制降级 · 系统自动原路退职级差价 ¥30.0'
+      ],
+      done: false
+    }
+  ]
+};
+
+function showToast(msg) {
+  STATE.toast = msg;
+  render();
+  clearTimeout(window._t);
+  window._t = setTimeout(() => { STATE.toast = ''; render(); }, 3200);
+}
+
+function fmtTime(m) {
+  const h = Math.floor(m / 60);
+  const mm = m % 60;
+  return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
+function getOrder(id) {
+  return STATE.orders.find(o => o.id === id);
+}
+
+function renderBoardView() {
+  const hours = Array.from({ length: 11 }, (_, i) => `${11 + i}:00`);
+  return `
+    <div class="board-card">
+      <div class="board-toolbar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <select class="select" style="height:31px;font-weight:600" onchange="STATE.selectedDay=this.value;render()">
+            <option ${STATE.selectedDay.includes('12-22') ? 'selected' : ''}>今天 12-22（周二）</option>
+            <option ${STATE.selectedDay.includes('12-23') ? 'selected' : ''}>明天 12-23（周三）</option>
+            <option ${STATE.selectedDay.includes('12-24') ? 'selected' : ''}>12-24（周四）</option>
+          </select>
+          <span class="tag tag-orange">小恍今日开放：10:00–16:30</span>
+          <span class="tag tag-blue">今日在岗 5 人（含城西调入支援 1 人）</span>
+        </div>
+        <div class="legend">
+          <span class="lg-item"><i class="lg-box" style="background:#fff8f0;border:1.5px solid #ff8800"></i>🔒 指定点钟锁单</span>
+          <span class="lg-item"><i class="lg-box" style="background:#f3f7ff;border:1px solid #2563c8"></i>门店安排单</span>
+          <span class="lg-item"><i class="lg-box" style="background:#ecfdf8;border:1px dashed #0f766e"></i>门店帮约(到店核销)</span>
+          <span class="lg-item"><i class="lg-box" style="background:#eaf8f0;border:1.5px solid #1f8f53"></i>已开房服务中</span>
+        </div>
+      </div>
+
+      <div class="grid-scroll">
+        <div class="board-grid">
+          <div class="time-hdr">
+            <div class="room-col-hdr">房间 / 时间轴</div>
+            <div class="time-slots-hdr">
+              ${hours.map(h => `<div class="time-cell-hdr tnum">${h}</div>`).join('')}
+            </div>
+          </div>
+          ${ROOMS.map(rm => {
+            const rmOrders = STATE.orders.filter(o => o.roomId === rm.id);
+            return `
+              <div class="room-row">
+                <div class="room-label">
+                  <div class="room-name">${rm.name}</div>
+                  <div class="room-meta">${rm.type}</div>
+                </div>
+                <div class="room-track">
+                  ${rmOrders.map(o => {
+                    const leftPct = ((o.startMin - AXIS_START) / AXIS_LEN) * 100;
+                    const widthPct = (o.durMin / AXIS_LEN) * 100;
+                    const cls = o.status === '服务中' ? 'serving' : (!o.isPrepaid ? 'pad-assist' : o.pointClock ? 'locked' : 'auto');
+                    return `
+                      <div class="tofu ${cls}" style="left:${leftPct}%;width:${widthPct}%" onclick="STATE.drawer={type:'order',orderId:'${o.id}'};render()">
+                        <div class="tofu-top">
+                          <span class="tnum">${o.pointClock ? '🔒' : ''}${fmtTime(o.startMin)}–${fmtTime(o.startMin + o.durMin)}</span>
+                          <span style="font-size:10px;flex-shrink:0;color:${o.status === '服务中' ? 'var(--success)' : 'var(--brand)'}">${o.status.replace('待到店', '待')}</span>
+                        </div>
+                        <div class="tofu-mid"><strong>${o.therapist}</strong> · ${o.guest} · ${o.project}</div>
+                        <div class="tofu-bot">
+                          <span class="tag ${o.payTag.includes('免二次核销') ? 'tag-green' : o.isPrepaid ? 'tag-orange' : 'tag-teal'}">${o.payTag}</span>
+                          ${o.oil.includes('到店任选') ? `<span class="tag tag-gray">到店选油</span>` : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:var(--muted)">
+      交互提示：点击任意房态豆腐块，可完整体验「扫码上钟（防美团重复核销）」「指定点钟强确认换人」「现场加钟防顶单硬拦截」「部分退升级项（盐石）」「异常退钟」；点击顶栏「+ 门店人工帮约」可体验保留先约后核销与小恍超窗留痕。
+    </div>
+  `;
+}
+
+function renderConflictsView() {
+  const pending = STATE.conflicts.filter(c => !c.done);
+  return `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <strong style="font-size:16px">红标冲突锁定单 · 强制改派队列</strong>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">来源于钉钉审批通过（请假 / 跨店支援）或运营后台设置店休/离职下架命中的已锁点钟单</div>
+        </div>
+        <button class="btn btn-sm" onclick="addDemoConflict()">+ 模拟钉钉通过新增 1 笔撞单</button>
+      </div>
+      ${STATE.conflicts.map((c, idx) => {
+        const parts = c.pickedTarget.split('|');
+        return `
+          <div style="border:1px solid ${c.done ? '#d9f2e3' : '#ffccc7'};background:${c.done ? '#f6fdf9' : '#fffafa'};border-radius:9px;padding:14px 16px;margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <div>
+                <span class="tag ${c.done ? 'tag-green' : 'tag-red'}">${c.done ? '已处理闭环' : '红标待改派'}</span>
+                <strong class="tnum" style="margin-left:6px">${c.orderId}</strong>
+                <span style="margin-left:8px;font-weight:600">${c.time}</span>
+              </div>
+              <span style="font-size:12px;color:var(--danger);font-weight:600">${c.sourceReason}</span>
+            </div>
+            <div style="margin-top:8px;font-size:13px">
+              顾客：<strong>${c.guest} ${c.phone}</strong> · 项目：${c.project} · 原锁芳疗师：${c.origTherapist}（${c.origRank}）
+            </div>
+            ${c.done ? `
+              <div style="margin-top:8px;font-size:12.5px;color:var(--success);font-weight:600">处理结果：${c.resultText}</div>
+            ` : `
+              <div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span style="font-size:12px;color:var(--text-2);font-weight:600">改派至同店空闲芳疗师：</span>
+                <select class="select" style="min-width:340px" onchange="STATE.conflicts[${idx}].pickedTarget=this.value;render()">
+                  ${c.candidates.map(opt => `<option value="${opt}" ${opt === c.pickedTarget ? 'selected' : ''}>${opt.replace(/\|/g, ' · ')}</option>`).join('')}
+                </select>
+              </div>
+              <div class="alert ${parts[2].includes('退职级差价') ? 'alert-warn' : 'alert-info'}" style="margin-top:10px;margin-bottom:10px">
+                <strong>自动算价口径预览：</strong>改派至 <strong>${parts[0]}（${parts[1]}）</strong> → ${parts[2]}。确认后自动推送微信通知并更新顾客预约小票。
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-primary btn-sm" onclick="resolveConflict(${idx},'reassign')">确认一键改派</button>
+                <button class="btn btn-danger-soft btn-sm" onclick="resolveConflict(${idx},'cancel')">顾客不接受 · 协助取消全额退权退款</button>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderShiftsView() {
+  return `
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;margin-bottom:12px">今日在岗芳疗师与跨店支援状态（同步自 7 天排班表）</div>
+      <table>
+        <thead><tr><th>芳疗师</th><th>职级 / 岗位</th><th>今日已批班次</th><th>人员来源</th><th>当日锁定点钟</th><th>接单状态</th></tr></thead>
+        <tbody>
+          ${STATE.shifts.map(s => `
+            <tr>
+              <td><strong>${s.name}</strong></td>
+              <td><span class="tag tag-orange">${s.rank}</span> ${s.role}</td>
+              <td class="tnum">${s.shift}</td>
+              <td><span class="tag ${s.source.includes('支援') ? 'tag-blue' : 'tag-green'}">${s.source}</span></td>
+              <td class="tnum"><strong>${s.locks} 单</strong></td>
+              <td style="font-size:12px;color:var(--text-2)">${s.status}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderDrawer() {
+  if (!STATE.drawer) return '';
+
+  if (STATE.drawer.type === 'order') {
+    const o = getOrder(STATE.drawer.orderId);
+    if (!o) return '';
+    return `
+      <div class="drawer-mask" onclick="if(event.target===this){STATE.drawer=null;render();}">
+        <div class="drawer-box">
+          <div class="panel-head">
+            <span>预约单履约操作 · ${o.id}</span>
+            <button class="btn btn-sm" onclick="STATE.drawer=null;render()">关闭</button>
+          </div>
+          <div class="panel-body">
+            ${o.payTag.includes('免二次核销') ? `
+              <div class="alert alert-green">
+                <strong>防重核销保护已生效：</strong>该单为小程序团购转单（原券码 <span class="tnum">${o.voucherCode}</span> 已在顾客转单时核销完成）。<strong>前台只需直接扫码上钟开房，严禁再打开美团/抖音二次核销！</strong>
+              </div>
+            ` : !o.isPrepaid ? `
+              <div class="alert alert-warn">
+                <strong>门店人工帮约单（未预付）：</strong>顾客到店后请先核销美团/抖音团购券、账户次卡或现场收银，再开房上钟。
+              </div>
+            ` : ''}
+
+            <div class="card" style="background:#fafbfd;margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <strong style="font-size:15px">${o.guest} · ${o.phone}</strong>
+                <span class="tag ${o.pointClock ? 'tag-orange' : 'tag-blue'}">${o.pointClock ? '🔒 指定点钟锁定单' : '门店安排单'}</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--text-2);line-height:1.75">
+                <div><strong>时间与房间：</strong><span class="tnum">${fmtTime(o.startMin)} – ${fmtTime(o.startMin + o.durMin)}（${o.durMin}min）</span> · ${ROOMS.find(r => r.id === o.roomId)?.name}</div>
+                <div><strong>芳疗师：</strong>${o.therapist}（${o.rank}）</div>
+                <div><strong>主项目：</strong>${o.project}</div>
+                <div><strong>精油方案：</strong>${o.oil}</div>
+                <div><strong>免费 / 升级项：</strong>${o.addons.length ? o.addons.join('、') : '无'}</div>
+                <div><strong>支付 / 核销凭证：</strong>${o.payTag}（${o.voucherCode}）</div>
+              </div>
+            </div>
+
+            <div style="font-weight:700;margin-bottom:10px">到店履约与异常处理操作</div>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              ${o.status !== '服务中' && o.status !== '已退钟' ? `
+                ${o.isPrepaid ? `
+                  <button class="btn btn-primary" onclick="clockInPrepaid('${o.id}')">扫码上钟 / 开房（预付单直接核销开单）</button>
+                ` : `
+                  <button class="btn btn-primary" onclick="STATE.modal={type:'verifyInStore',data:{orderId:'${o.id}',code:'6120 9948 3102'}};render()">到店核销美团券 / 次卡并上钟（兼容老链路）</button>
+                `}
+              ` : `<div class="alert alert-green" style="margin-bottom:0">当前订单状态：<strong>${o.status}</strong></div>`}
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <button class="btn" onclick="requestSwapTherapist('${o.id}')">更换芳疗师${o.pointClock ? '（点钟强确认）' : ''}</button>
+                <button class="btn" onclick="requestAddClock('${o.id}')">现场加钟 +30min（防顶单校验）</button>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <button class="btn" ${o.hasStone ? '' : 'disabled style="opacity:0.45;cursor:not-allowed"'} onclick="partialRefundStone('${o.id}')">部分退升级项（退盐石 ¥39.9）</button>
+                <button class="btn btn-danger-soft" onclick="STATE.modal={type:'cancelClock',data:{orderId:'${o.id}'}};render()">异常退钟（退权退款不计点钟）</button>
+              </div>
+            </div>
+
+            ${o.nextConflictHint ? `
+              <div style="margin-top:12px;font-size:11.5px;color:var(--muted)">
+                演示提示：${o.nextConflictHint}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (STATE.drawer.type === 'assistBook') {
+    const f = STATE.assistForm;
+    const isXhOutOfWindow = f.project.includes('小恍') && (f.startMin >= 16 * 60 + 30);
+    return `
+      <div class="drawer-mask" onclick="if(event.target===this){STATE.drawer=null;render();}">
+        <div class="drawer-box">
+          <div class="panel-head"><span>门店人工帮约（保留免先付兜底）</span><button class="btn btn-sm" onclick="STATE.drawer=null;render()">关闭</button></div>
+          <div class="panel-body">
+            <div class="alert alert-info">
+              针对现场进店、电话/企微预约顾客，保留「先帮约锁房、到店再核销美团券/次卡/收银」老链路；与小程序预付单共用同一套 5 分钟防超卖库存。
+            </div>
+            <div class="form-grid">
+              <div class="form-item"><label class="form-label">顾客称呼</label><input class="input" value="${f.guestName}" oninput="STATE.assistForm.guestName=this.value" /></div>
+              <div class="form-item"><label class="form-label">手机号</label><input class="input tnum" value="${f.phone}" oninput="STATE.assistForm.phone=this.value" /></div>
+              <div class="form-item">
+                <label class="form-label">选择主项目</label>
+                <select class="select" onchange="STATE.assistForm.project=this.value;render()">
+                  <option value="小隐 90min" ${f.project === '小隐 90min' ? 'selected' : ''}>小隐 90min</option>
+                  <option value="小隐 60min" ${f.project === '小隐 60min' ? 'selected' : ''}>小隐 60min</option>
+                  <option value="小恍 30min（肩颈单部位）" ${f.project.includes('小恍') ? 'selected' : ''}>小恍 30min（测超窗校验）</option>
+                </select>
+              </div>
+              <div class="form-item">
+                <label class="form-label">开始时间</label>
+                <select class="select tnum" onchange="STATE.assistForm.startMin=Number(this.value);render()">
+                  <option value="${13*60}" ${f.startMin === 13*60 ? 'selected' : ''}>13:00（小恍窗口内）</option>
+                  <option value="${17*60}" ${f.startMin === 17*60 ? 'selected' : ''}>17:00（小恍超窗）</option>
+                  <option value="${19*60}" ${f.startMin === 19*60 ? 'selected' : ''}>19:00（小恍超窗）</option>
+                </select>
+              </div>
+              <div class="form-item">
+                <label class="form-label">锁定房间</label>
+                <select class="select" onchange="STATE.assistForm.roomId=this.value">
+                  ${ROOMS.map(r => `<option value="${r.id}" ${r.id === f.roomId ? 'selected' : ''}>${r.name}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-item">
+                <label class="form-label">到店核销方式</label>
+                <select class="select" onchange="STATE.assistForm.payChannel=this.value">
+                  <option>到店核销美团券</option>
+                  <option>到店核销抖音券</option>
+                  <option>到店扣账户次卡</option>
+                  <option>到店现场收银</option>
+                </select>
+              </div>
+            </div>
+            ${isXhOutOfWindow ? `
+              <div class="alert alert-warn" style="margin-top:12px">
+                <strong>小恍时段超窗提醒：</strong>今日小恍仅配置 10:00–16:30 开放。前台使用特权放行必须填写原因留痕，记录进运营审计日志！
+                <input class="input" style="width:100%;margin-top:8px" placeholder="请输入特权放行原因（如：老客临时补差体验）" value="${f.overrideReason}" oninput="STATE.assistForm.overrideReason=this.value" />
+              </div>
+            ` : ''}
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="STATE.drawer=null;render()">取消</button>
+            <button class="btn btn-primary" onclick="confirmAssistBook()">确认帮约并锁定房态</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  return '';
+}
+
+function renderModal() {
+  if (!STATE.modal) return '';
+  const { type, data } = STATE.modal;
+
+  if (type === 'swapConfirm') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this){STATE.modal=null;render();}">
+        <div class="modal-box">
+          <div class="panel-head"><span style="color:var(--danger)">⚠️ 指定点钟单 · 更换芳疗师强二次确认</span></div>
+          <div class="panel-body">
+            <div class="alert alert-danger">
+              本单为顾客<strong>指定点钟锁定单（${data.origTherapist}）</strong>！擅自换人将破坏点钟考核与顾客预期，请务必确认已与顾客沟通同意。
+            </div>
+            <div class="form-item" style="margin-bottom:10px">
+              <label class="form-label">改派目标空闲芳疗师</label>
+              <select class="select" onchange="STATE.modal.data.newTh=this.value">
+                <option value="苏婉">苏婉（L1 · 平级 ¥0）</option>
+                <option value="沐沐">沐沐（L2 · 免费升舱 ¥0）</option>
+                <option value="苏苏">苏苏（L1 · 平级 ¥0）</option>
+              </select>
+            </div>
+            <div class="form-item">
+              <label class="form-label">换人原因留痕（必填）</label>
+              <input class="input" placeholder="如：原芳疗师临时身体不适，已致电顾客确认同意换人" value="${data.reason || ''}" oninput="STATE.modal.data.reason=this.value" />
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="STATE.modal=null;render()">取消</button>
+            <button class="btn btn-danger" onclick="confirmSwapTherapist()">确认换人并写审计日志</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'addClockConflict') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this){STATE.modal=null;render();}">
+        <div class="modal-box">
+          <div class="panel-head"><span style="color:var(--danger)">⛔ 现场加钟拦截：命中后续锁定点钟单</span></div>
+          <div class="panel-body">
+            <div class="alert alert-danger">
+              <strong>强校验拦截：</strong>芳疗师 <strong>${data.therapist}</strong> 在 <strong class="tnum">15:30</strong> 已锁定单人间 01「许女士」的指定点钟预约单，<strong>禁止原师加钟 30 分钟</strong>（防止顶掉下一位已预付点钟顾客）！
+            </div>
+            <p style="font-size:13px;color:var(--text-2);line-height:1.65">
+              建议方案：① 告知顾客本单准点下钟；② 或点击下方改由空闲芳疗师「苏婉（L1）」衔接续钟 30 分钟（不占用莹莹 15:30 点钟档期）。
+            </p>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="STATE.modal=null;render()">放弃加钟</button>
+            <button class="btn btn-primary" onclick="addClockWithAltTherapist('${data.orderId}')">换空闲芳疗师「苏婉」续钟 +30min</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'verifyInStore') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this){STATE.modal=null;render();}">
+        <div class="modal-box">
+          <div class="panel-head"><span>门店帮约单 · 到店核销美团/抖音券</span></div>
+          <div class="panel-body">
+            <div class="alert alert-info">兼容现有前台现场核销链路：输入顾客现场出示的美团/抖音券码完成核销，即刻开房上钟。</div>
+            <div class="form-item">
+              <label class="form-label">美团 / 抖音券码</label>
+              <input class="input tnum" value="${data.code}" oninput="STATE.modal.data.code=this.value" />
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="STATE.modal=null;render()">取消</button>
+            <button class="btn btn-primary" onclick="confirmInStoreVerify('${data.orderId}')">核销券码并开房上钟</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'cancelClock') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this){STATE.modal=null;render();}">
+        <div class="modal-box">
+          <div class="panel-head"><span style="color:var(--danger)">确认异常退钟</span></div>
+          <div class="panel-body">
+            <div class="alert alert-danger">
+              执行退钟后系统将自动完成 3 项闭环：<br/>
+              1. 团购单退回小程序「待使用」/ 次卡退回账户余额，微信补差全额原路退回；<br/>
+              2. 即刻释放剩余房间与芳疗师档期库存；<br/>
+              3. 本单标记为<strong>异常退钟，不计入芳疗师点钟率与有效单量考核</strong>。
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" onclick="STATE.modal=null;render()">取消</button>
+            <button class="btn btn-danger" onclick="confirmCancelClock('${data.orderId}')">确认异常退钟</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  return '';
+}
+
+function clockInPrepaid(id) {
+  const o = getOrder(id);
+  if (o) o.status = '服务中';
+  showToast(`已扫码开房上钟（预付/转单核销闭环，未触发二次美团核销）`);
+}
+function confirmInStoreVerify(id) {
+  const o = getOrder(id);
+  if (o) {
+    o.status = '服务中';
+    o.isPrepaid = true;
+    o.payTag = '到店已核销美团券';
+    o.voucherCode = STATE.modal.data.code;
+  }
+  STATE.modal = null;
+  showToast('到店核销美团券成功并已开房上钟！');
+}
+function requestSwapTherapist(id) {
+  const o = getOrder(id);
+  if (!o) return;
+  if (o.pointClock) {
+    STATE.modal = { type: 'swapConfirm', data: { orderId: id, origTherapist: o.therapist, newTh: '苏婉', reason: '' } };
+    render();
+  } else {
+    o.therapist = '苏苏（门店改派）';
+    showToast('门店安排单已快速改派给「苏苏」');
+  }
+}
+function confirmSwapTherapist() {
+  const d = STATE.modal.data;
+  if (!d.reason || !d.reason.trim()) { showToast('指定点钟单换人必须填写换人原因留痕'); return; }
+  const o = getOrder(d.orderId);
+  if (o) o.therapist = `${d.newTh}（前台确认改派）`;
+  STATE.modal = null;
+  showToast(`已改派至 ${d.newTh}，换人原因已写入审计日志并通知顾客`);
+}
+function requestAddClock(id) {
+  const o = getOrder(id);
+  if (!o) return;
+  if (o.nextConflictHint) {
+    STATE.modal = { type: 'addClockConflict', data: { orderId: id, therapist: o.therapist } };
+    render();
+  } else {
+    o.durMin += 30;
+    showToast(`校验通过（后段无撞单）：已成功加钟 +30min，房态延长至 ${fmtTime(o.startMin + o.durMin)}`);
+  }
+}
+function addClockWithAltTherapist(id) {
+  const o = getOrder(id);
+  if (o) {
+    o.durMin += 30;
+    o.therapist += ' + 苏婉(续钟30m)';
+    o.nextConflictHint = '';
+  }
+  STATE.modal = null;
+  showToast('已由空闲芳疗师苏婉衔接续钟 30min，未影响莹莹 15:30 点钟锁单！');
+}
+function partialRefundStone(id) {
+  const o = getOrder(id);
+  if (!o || !o.hasStone) return;
+  o.hasStone = false;
+  o.addons = o.addons.filter(x => !x.includes('盐石'));
+  o.addons.push('粉晶盐石（已部分退 ¥39.9）');
+  showToast('已发起部分退升级项：¥39.9 原路退回微信，主项目正常履约不受影响');
+}
+function confirmCancelClock(id) {
+  const o = getOrder(id);
+  if (o) o.status = '已退钟';
+  STATE.modal = null;
+  STATE.drawer = null;
+  showToast('异常退钟完成：权益与差价已原路退回，已标记不计点钟考核');
+}
+function resolveConflict(idx, action) {
+  const c = STATE.conflicts[idx];
+  c.done = true;
+  if (action === 'reassign') {
+    const p = c.pickedTarget.split('|');
+    c.resultText = `已一键改派给 ${p[0]}（${p[1]}）· ${p[2]}，已发微信通知更新顾客凭证`;
+    showToast(`改派成功！已通知顾客改由 ${p[0]} 服务`);
+  } else {
+    c.resultText = '已协助取消并全额退回团购单/次卡及微信补差，不扣临期费用';
+    showToast('已协助顾客全额取消退款，房间与档期已释放');
+  }
+}
+function addDemoConflict() {
+  STATE.conflicts.unshift({
+    id: 'CF-' + Math.floor(10 + Math.random() * 89),
+    orderId: 'ORD2026122408', time: '12-24 16:00–17:30',
+    guest: '孙女士', phone: '139****3318', project: '小隐 90min（桂与山茶）',
+    sourceReason: '钉钉审批通过：苏苏（L1）临时病假',
+    origTherapist: '苏苏', origRank: 'L1',
+    pickedTarget: '苏婉|L1|平级改派 · 顾客补差 ¥0',
+    candidates: ['苏婉|L1|平级改派 · 顾客补差 ¥0', '沐沐|L2|免费升舱 · 顾客不补差 ¥0（芳疗师仍按 L2 结算）'],
+    done: false
+  });
+  showToast('已模拟钉钉审批通过，新增 1 笔红标冲突改派任务！');
+}
+function confirmAssistBook() {
+  const f = STATE.assistForm;
+  const isXhOut = f.project.includes('小恍') && f.startMin >= 16 * 60 + 30;
+  if (isXhOut && !f.overrideReason.trim()) {
+    showToast('超出小恍开放时段，请填写前台特权放行原因留痕');
+    return;
+  }
+  const dur = f.project.includes('90') ? 90 : f.project.includes('60') ? 60 : 30;
+  STATE.orders.push({
+    id: 'PAD' + String(Date.now()).slice(-8),
+    roomId: f.roomId, startMin: f.startMin, durMin: dur,
+    guest: `${f.guestName}（门店帮约）`, phone: f.phone,
+    project: f.project, oil: '到店任选经典油（免费）',
+    addons: isXhOut ? [`特权放行留痕：${f.overrideReason}`] : [],
+    hasStone: false, pointClock: false, therapist: f.therapist, rank: 'L1',
+    payTag: `门店帮约·${f.payChannel}`, voucherCode: '到店现场核销', isPrepaid: false,
+    status: '待到店核销', nextConflictHint: ''
+  });
+  STATE.drawer = null;
+  STATE.nav = 'board';
+  showToast(isXhOut ? '特权放行帮约成功（已记录审计日志），已锁定房态！' : '门店帮约成功，已锁定房间档期！');
+}
+
+function render() {
+  const pendingConflicts = STATE.conflicts.filter(c => !c.done).length;
+  document.getElementById('app').innerHTML = `
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand-wrap">
+          <img src="https://res.leoao.com/1734672725856_5saty6i03jm.png" alt="隅间" onerror="this.style.display='none'" />
+          <span class="brand-title">隅间前台看板 · 杭州中心店</span>
+          <span class="proto-pill">1.0 第一阶段交互原型 · 非生产实现</span>
+        </div>
+        <div class="top-actions">
+          ${pendingConflicts > 0 ? `
+            <button class="btn btn-danger" onclick="STATE.nav='conflicts';render()">🚨 红标冲突改派（${pendingConflicts}）</button>
+          ` : ''}
+          <button class="btn btn-primary" onclick="STATE.drawer={type:'assistBook'};render()">+ 门店人工帮约</button>
+        </div>
+      </header>
+      <div class="workspace">
+        <aside class="sider">
+          <div class="nav-item ${STATE.nav === 'board' ? 'active' : ''}" onclick="STATE.nav='board';render()"><span>房态看板</span></div>
+          <div class="nav-item ${STATE.nav === 'conflicts' ? 'active' : ''}" onclick="STATE.nav='conflicts';render()">
+            <span>冲突改派</span>
+            ${pendingConflicts > 0 ? `<span class="badge-red tnum">${pendingConflicts}</span>` : ''}
+          </div>
+          <div class="nav-item ${STATE.nav === 'shifts' ? 'active' : ''}" onclick="STATE.nav='shifts';render()"><span>今日班表</span></div>
+        </aside>
+        <main class="main">
+          ${pendingConflicts > 0 && STATE.nav === 'board' ? `
+            <div class="conflict-banner">
+              <div>
+                <strong style="color:var(--danger)">🚨 紧急待处理：当前有 ${pendingConflicts} 笔锁定点钟单因请假 / 跨店支援钉钉审批通过触发撞单！</strong>
+                <div style="font-size:12px;color:var(--text-2);margin-top:2px">请尽快联系顾客完成平级改派、免费升舱或降级自动退差，避免到店无师履约。</div>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="STATE.nav='conflicts';render()">立即去改派 ›</button>
+            </div>
+          ` : ''}
+          ${STATE.nav === 'board' ? renderBoardView() : STATE.nav === 'conflicts' ? renderConflictsView() : renderShiftsView()}
+        </main>
+      </div>
+    </div>
+    ${renderDrawer()}
+    ${renderModal()}
+    ${STATE.toast ? `<div class="toast">${STATE.toast}</div>` : ''}
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
