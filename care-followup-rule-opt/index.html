@@ -1228,15 +1228,14 @@
     { taskId: 102, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '陈明轩', phone: '13957128830', profile: '已完善', taskType: 'SATISFACTION', reasons: ['NEW_BRAND'], companion: '双人同行', room: '201 栖云', project: '热石能量舒缓 75分钟', serviceTime: '12-18 11:00-12:15', artisan: '青禾', deadline: '12-18 离店前', status: 'READY', result: '', content: '', noContact: false },
     { taskId: 103, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '周思琪', phone: '13777819204', profile: '待完善', taskType: 'SATISFACTION', reasons: [], companion: '双人同行', room: '201 栖云', project: '热石能量舒缓 75分钟', serviceTime: '12-18 11:00-12:15', artisan: '念安', deadline: '12-18 离店前', status: 'READY', result: '', content: '', noContact: false },
     { taskId: 104, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '吴景行', phone: '18668103391', profile: '已完善', taskType: 'SATISFACTION', reasons: [], companion: '单人', room: '105 见山', project: '头疗减压焕活 60分钟', serviceTime: '12-18 10:00-11:00', artisan: '微光', deadline: '12-18 离店前', status: 'COMPLETED_ON_TIME', result: '满意（9分）', content: '环境安静，下次还来', noContact: false },
-    // 不满意再跟进示例：前一天满意度不满意且未处理完成
+    // 仅满意度回访不满意且未结束进入「不满意再跟进」
     { taskId: 105, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '顾沉舟', phone: '13958112203', profile: '已完善', taskType: 'SATISFACTION', reasons: [], companion: '单人', room: '104 拾光', project: '肩颈深度理疗 60分钟', serviceTime: '12-17 18:00-19:00', artisan: '青禾', deadline: '12-17 离店前', status: 'COMPLETED_ON_TIME', satResult: 'UNSATISFIED', result: '不满意', negativeReason: '手法力度不合适', processStatus: '沟通中', processResult: '', processCost: '无成本', content: '反馈肩颈按得偏重，今日需再次致电确认恢复情况', noContact: false },
-    // 关怀回访中反馈仍有不适/不满意且未处理完成
-    { taskId: 207, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '苏念初', phone: '18657189021', profile: '已完善', taskType: 'CARE', reasons: ['NEW_BRAND'], companion: '单人', room: '105 见山', project: '隅间定制芳香舒压 90分钟', serviceTime: '12-17 19:30-21:00', artisan: '微光', deadlineType: 'NORMAL', status: 'COMPLETED_ON_TIME', careResult: 'REPLIED', bodyFeedback: '仍有不适需跟进', satResult: 'UNSATISFIED', result: '仍有不适需跟进', negativeReason: '手法力度不合适', processStatus: '排查中', processResult: '', processCost: '无成本', content: '首次护理后左肩酸痛明显，需店长回访跟进', noContact: false },
+    { taskId: 106, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '林致远', phone: '18657189021', profile: '已完善', taskType: 'SATISFACTION', reasons: [], companion: '单人', room: '105 见山', project: '隅间定制芳香舒压 90分钟', serviceTime: '12-17 19:30-21:00', artisan: '微光', deadline: '12-17 离店前', status: 'COMPLETED_ON_TIME', satResult: 'UNSATISFIED', result: '不满意', negativeReason: '房间环境/温度问题', processStatus: '排查中', processResult: '', processCost: '无成本', content: '房间空调偏冷，待店长致电回访确认', noContact: false },
 
     // 次日关怀回访（新规则精准命中的 6 条：漏访 + 品牌新客 + 双标签去重）
     { taskId: 201, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '沈嘉宁', phone: '13605719920', profile: '已完善', taskType: 'CARE', reasons: ['MISSED', 'NEW_BRAND'], companion: '单人', room: '103 松风', project: '隅间定制芳香舒压 90分钟', serviceTime: '12-17 22:00-23:30', artisan: '苏木', deadlineType: 'NORMAL', status: 'READY', result: '', content: '' },
     { taskId: 202, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '陆知远', phone: '15868124408', profile: '已完善', taskType: 'CARE', reasons: ['MISSED'], companion: '单人', room: '106 浮岚', project: '肩颈深度理疗 60分钟', serviceTime: '12-17 22:15-23:15', artisan: '青禾', deadlineType: 'MISSED', status: 'READY', result: '', content: '' },
-    { taskId: 203, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '许清欢', phone: '18857190312', profile: '已完善', taskType: 'CARE', reasons: ['MISSED'], companion: '双人同行', room: '202 望月', project: '古法经络疏通 90分钟', serviceTime: '12-17 21:40-23:10', artisan: '念安', deadlineType: 'MISSED', status: 'COMPLETED_ON_TIME', result: '满意（9分）· 恢复良好', content: '昨晚走得急没来得及说，今天睡醒肩颈轻松很多' },
+    { taskId: 203, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '许清欢', phone: '18857190312', profile: '已完善', taskType: 'CARE', reasons: ['MISSED'], companion: '双人同行', room: '202 望月', project: '古法经络疏通 90分钟', serviceTime: '12-17 21:40-23:10', artisan: '念安', deadlineType: 'MISSED', status: 'COMPLETED_ON_TIME', result: '身体恢复良好', content: '昨晚走得急没来得及说，今天睡醒肩颈轻松很多' },
     { taskId: 204, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '唐语嫣', phone: '13588451129', profile: '已完善', taskType: 'CARE', reasons: ['NEW_BRAND'], companion: '单人', room: '101 归林', project: '隅间定制芳香舒压 75分钟', serviceTime: '12-17 15:00-16:15', artisan: '微光', deadlineType: 'NORMAL', status: 'READY', result: '', content: '' },
     { taskId: 205, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '韩子墨', phone: '13968027745', profile: '已完善', taskType: 'CARE', reasons: ['NEW_BRAND'], companion: '单人', room: '104 拾光', project: '深度舒压精油SPA 90分钟', serviceTime: '12-17 16:30-18:00', artisan: '苏木', deadlineType: 'NORMAL', status: 'READY', result: '', content: '' },
     { taskId: 206, storeName: '隅间·舒压SPA(七堡花园店)', customerName: '叶轻舟', phone: '17757146610', profile: '已完善', taskType: 'CARE', reasons: ['NEW_BRAND'], companion: '单人', room: '102 听竹', project: '热石能量舒缓 75分钟', serviceTime: '12-17 19:00-20:15', artisan: '青禾', deadlineType: 'NORMAL', status: 'READY', result: '', content: '' },
@@ -1288,7 +1287,6 @@
   function isUnsatisfiedFollowup(t) {
     if (t.processStatus === '已结束') return false;
     if (t.taskType === 'SATISFACTION' && (t.satResult === 'UNSATISFIED' || t.result === '不满意')) return true;
-    if (t.taskType === 'CARE' && (t.satResult === 'UNSATISFIED' || t.bodyFeedback === '仍有不适需跟进' || (t.result && (t.result.includes('不满意') || t.result.includes('仍有不适'))))) return true;
     return false;
   }
 
@@ -1553,7 +1551,7 @@
     const isCare = t.taskType === 'CARE';
     const hasMissed = t.reasons.includes('MISSED');
     const isNew = t.reasons.includes('NEW_BRAND');
-    const showSatSection = !isCare || hasMissed;
+    const showSatSection = !isCare;
 
     let html = `
       <section class="customer-card">
@@ -1580,7 +1578,7 @@
         <div class="service-grid-item"><span>服务项目</span><strong>${t.project}</strong></div>
         <div class="service-grid-item"><span>芳疗师</span><strong>${t.artisan}</strong></div>
         <div class="service-grid-item"><span>精油</span><strong>小隐·安神助眠</strong></div>
-        ${isCare ? `<div class="service-grid-item"><span>服务后满意度</span><strong>${hasMissed ? '未回访（本次补齐）' : '满意'}</strong></div>` : ''}
+        ${isCare ? `<div class="service-grid-item"><span>服务后满意度</span><strong>${hasMissed ? '未回访' : '满意'}</strong></div>` : ''}
       </div>
 
       <h5 class="modal-section-heading">本次回访结果</h5>
@@ -1680,9 +1678,7 @@
 
     if (isCare) {
       html += `
-        ${hasMissed ? '<h5 class="modal-section-heading" style="margin-top:14px;">护理后身体关怀</h5>' : ''}
         <div class="form-grid">
-          ${!hasMissed ? `
           <div class="form-field">
             <label class="req">回访方式</label>
             <select id="fmMethod" class="select" ${dis} onchange="syncModalDraftFromDom()">
@@ -1697,26 +1693,12 @@
               <option value="UNREACHABLE" ${d.careResult === 'UNREACHABLE' ? 'selected' : ''}>联系不上</option>
               <option value="REFUSED" ${d.careResult === 'REFUSED' ? 'selected' : ''}>拒绝回访</option>
             </select>
-          </div>` : ''}
-          ${(hasMissed ? d.satResult !== 'NO_RESULT' : d.careResult === 'REPLIED') ? `
+          </div>
+          ${d.careResult === 'REPLIED' ? `
           <div class="form-field">
             <label class="req">身体反馈</label>
-            <select id="fmBody" class="select" ${dis} onchange="onModalFieldChange()">
+            <select id="fmBody" class="select" ${dis} onchange="syncModalDraftFromDom()">
               ${['身体恢复良好','酸胀已有缓解','仍有不适需跟进','未获得反馈'].map(v => `<option value="${v}" ${d.bodyFeedback === v ? 'selected' : ''}>${v}</option>`).join('')}
-            </select>
-          </div>` : ''}
-          ${(!hasMissed && d.careResult === 'REPLIED' && d.bodyFeedback === '仍有不适需跟进') ? `
-          <div class="form-field">
-            <label class="req">处理进度</label>
-            <select id="fmProcStatus" class="select" ${dis} onchange="syncModalDraftFromDom()">
-              ${['沟通中','排查中','已结束'].map(v => `<option value="${v}" ${d.processStatus === v ? 'selected' : ''}>${v}</option>`).join('')}
-            </select>
-          </div>
-          <div class="form-field">
-            <label>处理结果</label>
-            <select id="fmProcResult" class="select" ${dis} onchange="syncModalDraftFromDom()">
-              <option value="" ${!d.processResult ? 'selected' : ''}>请选择</option>
-              ${['客户已接受致歉','赠送护理券安抚','部分退款','全额退款'].map(v => `<option value="${v}" ${d.processResult === v ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
           </div>` : ''}
         </div>
@@ -1775,8 +1757,6 @@
       t.noContact = d.noContact;
       if (d.noContact) noContactPhones.add(t.phone);
       else noContactPhones.delete(t.phone);
-    } else if (hasMissed) {
-      t.result = d.satResult === 'NO_RESULT' ? '无结果' : `${satMap[d.satResult]} · ${d.bodyFeedback}`;
     } else {
       t.result = d.careResult === 'REPLIED' ? d.bodyFeedback : careMap[d.careResult];
     }
