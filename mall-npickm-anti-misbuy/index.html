@@ -1968,6 +1968,20 @@
         bg: '#fef2f2',
         accent: '#be123c',
         icon: 'tub'
+      },
+      {
+        id: 'p96',
+        name: '定制高弹力运动筋膜球',
+        subtitle: '足底肩颈放松 · 特惠引流款不参与满减',
+        category: '常规商品',
+        price: 29,
+        sales: '月销 4300+',
+        inNPick: false,
+        inGlobalFR: false,
+        skus: ['炭黑色 6.5cm', '浅灰色 6.5cm'],
+        bg: '#f1f5f9',
+        accent: '#475569',
+        icon: 'ball'
       }
     ];
 
@@ -1986,7 +2000,8 @@
         drink: `<rect x="24" y="24" width="14" height="36" rx="4" fill="${c}"/><rect x="42" y="20" width="14" height="40" rx="4" fill="${c}" opacity="0.65"/><rect x="27" y="18" width="8" height="5" rx="1.5" fill="${c}"/><rect x="45" y="14" width="8" height="5" rx="1.5" fill="${c}" opacity="0.65"/>`,
         mat: `<rect x="16" y="30" width="48" height="20" rx="10" fill="${c}" opacity="0.85"/><circle cx="26" cy="40" r="6" fill="#fff" opacity="0.85"/><circle cx="26" cy="40" r="2.5" fill="${c}"/>`,
         rope: `<rect x="22" y="24" width="10" height="28" rx="4" fill="${c}"/><rect x="48" y="24" width="10" height="28" rx="4" fill="${c}"/><path d="M27 52c0 12 26 12 26 0" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-        tub: `<rect x="24" y="16" width="32" height="8" rx="3" fill="${c}"/><rect x="21" y="25" width="38" height="39" rx="6" fill="${c}" opacity="0.88"/><rect x="27" y="36" width="26" height="14" rx="3" fill="#fff" opacity="0.9"/>`
+        tub: `<rect x="24" y="16" width="32" height="8" rx="3" fill="${c}"/><rect x="21" y="25" width="38" height="39" rx="6" fill="${c}" opacity="0.88"/><rect x="27" y="36" width="26" height="14" rx="3" fill="#fff" opacity="0.9"/>`,
+        ball: `<circle cx="40" cy="40" r="20" fill="${c}" opacity="0.88"/><circle cx="33" cy="33" r="5" fill="#fff" opacity="0.4"/>`
       };
       return `<svg width="${size}" height="${size}" viewBox="0 0 80 80" fill="none">${shapes[p.icon] || shapes.pack}</svg>`;
     }
@@ -2000,7 +2015,8 @@
       detailSource: 'search', // 'search' | 'activity' | 'fullReduction'
       config: {
         frBaseMode: 'afterN', // 'afterN' (折后价入满减) | 'orig' (原价入满减)
-        multiFrMode: false,   // false (单全场阶梯满减) | true (并行命中2个满减)
+        multiFrMode: false,   // false (单满减) | true (并行命中2个满减)
+        isMember: true,       // true (符合满减会员限制) | false (非会员不可享满减)
         nPickUnderMode: 'confirm' // 'confirm' (二次确认弹窗) | 'block' (刚性阻断)
       },
       cart: [],
@@ -2013,7 +2029,8 @@
     function createInitialCart() {
       return [
         { key: 'p3__香草冰淇淋', productId: 'p3', sku: '香草冰淇淋', qty: 1, checked: true },
-        { key: 'p99__暮山紫 183×61cm', productId: 'p99', sku: '暮山紫 183×61cm', qty: 1, checked: true }
+        { key: 'p99__暮山紫 183×61cm', productId: 'p99', sku: '暮山紫 183×61cm', qty: 1, checked: true },
+        { key: 'p96__炭黑色 6.5cm', productId: 'p96', sku: '炭黑色 6.5cm', qty: 1, checked: true }
       ];
     }
 
@@ -2027,7 +2044,7 @@
       state.checkoutItems = [];
       state.category = '全部';
       state.frPageActivityId = FULL_REDUCTION_GLOBAL.id;
-      state.config = { frBaseMode: 'afterN', multiFrMode: false, nPickUnderMode: 'confirm' };
+      state.config = { frBaseMode: 'afterN', multiFrMode: false, isMember: true, nPickUnderMode: 'confirm' };
       closeSheet();
       closeDialog();
       render();
@@ -2143,21 +2160,24 @@
       // Compute effective post-N price ratio for distributing into category-scoped FR
       const nRatio = nOrigTotal > 0 ? (nFinal / nOrigTotal) : 1;
 
-      // Step 2: Global Tiered Full Reduction (Stackable!)
+      // Step 2: Global Tiered Full Reduction (Stackable! Respects product scope & member eligibility!)
+      const frEligible = Boolean(state.config.isMember);
+      const nGlobalTotalRaw = nItems.filter(i => i.product.inGlobalFR).reduce((s, i) => s + i.qty * i.product.price, 0);
       const otherGlobalTotal = otherItems
         .filter(i => i.product.inGlobalFR)
         .reduce((s, i) => s + i.qty * i.product.price, 0);
-      const nGlobalBase = state.config.frBaseMode === 'orig' ? nOrigTotal : nFinal;
-      const globalFRBase = Math.round(nGlobalBase + otherGlobalTotal);
+      const nGlobalBase = state.config.frBaseMode === 'orig' ? nGlobalTotalRaw : (nGlobalTotalRaw * nRatio);
+      const globalFRBase = frEligible ? Math.round(nGlobalBase + otherGlobalTotal) : 0;
       const globalFR = {
         ...FULL_REDUCTION_GLOBAL,
-        ...evalTiers(globalFRBase, FULL_REDUCTION_GLOBAL.tiers)
+        ...evalTiers(globalFRBase, FULL_REDUCTION_GLOBAL.tiers),
+        eligible: frEligible
       };
 
       // Step 3: Optional Local Nutrition Full Reduction (for multi-FR folding demo)
-      const frList = [globalFR];
+      const frList = frEligible ? [globalFR] : [];
       let localFROff = 0;
-      if (state.config.multiFrMode) {
+      if (frEligible && state.config.multiFrMode) {
         let nutriBase = 0;
         items.forEach(item => {
           const prod = getProduct(item.productId);
@@ -2169,23 +2189,23 @@
         nutriBase = Math.round(nutriBase);
         const nutriFR = {
           ...FULL_REDUCTION_NUTRITION,
-          ...evalTiers(nutriBase, FULL_REDUCTION_NUTRITION.tiers)
+          ...evalTiers(nutriBase, FULL_REDUCTION_NUTRITION.tiers),
+          eligible: true
         };
         localFROff = nutriFR.off;
         if (nutriBase > 0) frList.push(nutriFR);
       }
 
-      // Pick the primary FR bar to display on Layer 1:
-      // Prefer the unachieved / next-tier one with smallest need; fallback to globalFR
+      // Pick the primary FR bar to display on Layer 1
       const withNext = frList.filter(f => f.next && f.amount > 0);
-      let primaryFR = globalFR;
+      let primaryFR = frList.length ? globalFR : null;
       if (withNext.length > 0) {
         primaryFR = [...withNext].sort((a, b) => a.need - b.need)[0];
       }
 
       const otherOrigTotal = otherItems.reduce((s, i) => s + i.qty * i.product.price, 0);
       const origTotal = nOrigTotal + otherOrigTotal;
-      const frTotalOff = globalFR.off + localFROff;
+      const frTotalOff = frEligible ? (globalFR.off + localFROff) : 0;
       const finalTotal = Math.max(0, nFinal + otherOrigTotal - frTotalOff);
       const totalSaved = nSaved + frTotalOff;
 
@@ -2630,12 +2650,23 @@
       const checkedItems = state.cart.filter(i => i.checked);
       const p = calcPricing(checkedItems);
 
-      // Layer 1: Sticky Top Full-Reduction Bar (Counts Money Across All Groups!)
-      if (state.cart.length > 0) {
+      const nCartItems = state.cart.filter(i => getProduct(i.productId).inNPick);
+      const nonNCartItems = state.cart.filter(i => !getProduct(i.productId).inNPick);
+      const frOnlyItems = nonNCartItems.filter(i => getProduct(i.productId).inGlobalFR);
+      const plainItems = nonNCartItems.filter(i => !getProduct(i.productId).inGlobalFR);
+
+      const hasFRInNPick = nCartItems.some(i => getProduct(i.productId).inGlobalFR);
+      const hasAnyFRInCart = hasFRInNPick || frOnlyItems.length > 0;
+      // Zero-duplication rule:
+      // - When FR overlaps with N元任选 (cross-group), render FR ONLY in the top sticky bar; bottom card becomes clean "其他商品" with NO duplicate FR header.
+      // - When cart has NO N元任选 items (no cross-group overlap), HIDE top sticky bar and render FR directly on the FR card header!
+      const useTopStickyFR = state.config.isMember && hasAnyFRInCart && hasFRInNPick;
+
+      if (useTopStickyFR && p.primaryFR) {
         const pf = p.primaryFR;
         const moreCount = p.frList.length;
         topSlot.innerHTML = `
-          <div class="cart-top-fr-bar ${pf.isHit && !pf.next ? 'achieved' : (pf.isHit ? 'achieved' : '')}">
+          <div class="cart-top-fr-bar ${pf.isHit ? 'achieved' : ''}">
             <div class="fr-bar-left">
               <span class="fr-pill">${pf.id === FULL_REDUCTION_NUTRITION.id ? '营养满减' : '满减'}</span>
               <span class="fr-bar-text">${pf.text}</span>
@@ -2650,20 +2681,17 @@
         topSlot.innerHTML = '';
       }
 
-      const nCartItems = state.cart.filter(i => getProduct(i.productId).inNPick);
-      const frOnlyItems = state.cart.filter(i => !getProduct(i.productId).inNPick);
-
       if (state.cart.length === 0) {
         body.innerHTML = `
           <div class="empty-box">
             <div style="font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:6px;">购物车还是空的</div>
-            <div style="font-size:12.5px;">去挑几件「99元任选3件」或「全场满减」商品吧</div>
+            <div style="font-size:12.5px;">去挑几件「99元任选3件」或「满减」商品吧</div>
             <button class="cta-btn" onclick="goPage('activity')">逛 99元任选3件</button>
           </div>
         `;
       } else {
         let nHeadCls = '';
-        let nHeadText = '勾选满 3 件立享 ¥99（可叠加满减）';
+        let nHeadText = state.config.isMember ? '勾选满 3 件立享 ¥99（可叠加满减）' : '勾选满 3 件立享 ¥99';
         let nHeadLink = '去凑单 &gt;';
         if (p.nQty > 0 && p.nQty < NPICK.minQty) {
           nHeadText = `已选 ${p.nQty}/3 件，再选 ${p.needForN} 件享 ¥99`;
@@ -2689,8 +2717,9 @@
                 <div class="cart-name" onclick="openDetail('${prod.id}', 'search')">${prod.name}</div>
                 <div class="cart-sku-row">
                   <span class="cart-sku">${item.sku}</span>
-                  ${prod.inGlobalFR ? `<span class="goods-promo-tag fr">满200减30</span>` : ''}
-                  ${state.config.multiFrMode && prod.category === '营养补给' ? `<span class="goods-promo-tag fr">营养满150减20</span>` : ''}
+                  ${state.config.isMember && prod.inGlobalFR ? `<span class="goods-promo-tag fr">满200减30</span>` : ''}
+                  ${state.config.isMember && state.config.multiFrMode && prod.category === '营养补给' ? `<span class="goods-promo-tag fr">营养满150减20</span>` : ''}
+                  ${!prod.inNPick && !prod.inGlobalFR ? `<span style="font-size:11px;color:var(--text-muted);">不参与满减</span>` : ''}
                 </div>
                 <div class="cart-item-bottom">
                   <span class="cart-price">¥${prod.price}</span>
@@ -2704,6 +2733,54 @@
             </div>
           `;
         };
+
+        // Build non-N-pick cards cleanly without ANY duplicate FR bar!
+        let lowerCardsHtml = '';
+        if (useTopStickyFR) {
+          // FR is already shown on top sticky bar -> merge all non-N-pick items into a single clean "其他商品" card (no duplicate FR bar!)
+          if (nonNCartItems.length) {
+            lowerCardsHtml = `
+              <div class="cart-group">
+                <div class="cart-group-head normal">
+                  <div class="cart-group-title">
+                    <span class="cart-group-msg" style="color:var(--text-primary);">其他商品</span>
+                  </div>
+                </div>
+                ${nonNCartItems.map(renderRow).join('')}
+              </div>
+            `;
+          }
+        } else {
+          // No cross-group overlap -> show standalone FR card (with live progress!) + separate plain items card
+          if (state.config.isMember && frOnlyItems.length && p.primaryFR) {
+            const pf = p.primaryFR;
+            lowerCardsHtml += `
+              <div class="cart-group">
+                <div class="cart-group-head ${pf.isHit ? 'ok' : ''}" style="${!pf.isHit ? 'background:var(--fr-soft);border-bottom-color:var(--fr-border);' : ''}">
+                  <div class="cart-group-title">
+                    <span class="fr-pill" style="${pf.isHit ? 'background:var(--green);' : ''}">满减</span>
+                    <span class="cart-group-msg" style="color:${pf.isHit ? '#166534' : '#9a3412'};">${pf.text}</span>
+                  </div>
+                  <button class="cart-group-link" style="color:${pf.isHit ? 'var(--green)' : 'var(--fr)'};" onclick="goPage('fullReduction')">${pf.next ? '去凑单 &gt;' : '逛更多 &gt;'}</button>
+                </div>
+                ${frOnlyItems.map(renderRow).join('')}
+              </div>
+            `;
+          }
+          const restPlain = state.config.isMember ? plainItems : nonNCartItems;
+          if (restPlain.length) {
+            lowerCardsHtml += `
+              <div class="cart-group">
+                <div class="cart-group-head normal">
+                  <div class="cart-group-title">
+                    <span class="cart-group-msg" style="color:var(--text-primary);">其他商品</span>
+                  </div>
+                </div>
+                ${restPlain.map(renderRow).join('')}
+              </div>
+            `;
+          }
+        }
 
         body.innerHTML = `
           <div class="cart-wrap">
@@ -2719,19 +2796,7 @@
                 ${nCartItems.map(renderRow).join('')}
               </div>
             ` : ''}
-
-            ${frOnlyItems.length ? `
-              <div class="cart-group">
-                <div class="cart-group-head normal">
-                  <div class="cart-group-title">
-                    <span class="fr-pill">满减商品</span>
-                    <span class="cart-group-msg">参与全场满200减30 / 满300减60</span>
-                  </div>
-                  <button class="cart-group-link" style="color:var(--fr);" onclick="goPage('fullReduction')">去凑单 &gt;</button>
-                </div>
-                ${frOnlyItems.map(renderRow).join('')}
-              </div>
-            ` : ''}
+            ${lowerCardsHtml}
           </div>
         `;
       }
@@ -2849,7 +2914,7 @@
             ${pAct.nQty === 0 ? '任选 3 件立享 ¥99' : disabled ? `已选 ${pAct.nQty}/3 件，再选 ${pAct.needForN} 件享 ¥99` : `已享「99元任选3件」，立省 ¥${pAct.nSaved}`}
           </span>
         </div>
-        <div class="act-progress-sub">叠加进度：全场满减 ${pAll.globalFR.text}</div>
+        ${state.config.isMember ? `<div class="act-progress-sub">叠加进度：满减 ${pAll.globalFR.text}</div>` : ''}
         <div class="progress-track">
           <div class="progress-fill ${!disabled ? 'done' : ''}" style="width:${pct}%;"></div>
         </div>
@@ -3055,8 +3120,8 @@
                 <div class="dual-promo-left">
                   <span class="fr-pill">阶梯满减</span>
                   <div class="dual-promo-text">
-                    满200减30 / 满300减60 / 满500减120
-                    <span class="dual-promo-sub">${prod.inNPick ? '可与「99元任选3件」叠加 · ' : ''}${pCart.globalFR.text}</span>
+                    满200减30 / 满300减60 / 满500减120${!state.config.isMember ? '（仅限会员）' : ''}
+                    <span class="dual-promo-sub">${!state.config.isMember ? '开通会员后可与「99元任选3件」叠加' : `${prod.inNPick ? '可与「99元任选3件」叠加 · ' : ''}${pCart.globalFR.text}`}</span>
                   </div>
                 </div>
                 <span class="dual-promo-go">去凑单 &gt;</span>
@@ -3140,7 +3205,7 @@
 
       const p = calcPricing(state.checkoutItems);
       const isOrigUnderN = p.nQty > 0 && p.nQty < NPICK.minQty;
-      const frNext = p.globalFR.next;
+      const frNext = state.config.isMember ? p.globalFR.next : null;
 
       body.innerHTML = `
         <div class="checkout-wrap">
@@ -3266,6 +3331,20 @@
                   <label class="radio-opt ${state.config.multiFrMode ? 'active' : ''}" onclick="setCfg('multiFrMode',true)">
                     <span class="radio-dot"></span>
                     <span>多满减并行命中（叠加「营养补给满150减20」，顶部自动展示差额最小项 +「全部(2)」折叠抽屉）</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-label">满减会员资格模拟</div>
+              <div>
+                <div class="radio-stack">
+                  <label class="radio-opt ${state.config.isMember ? 'active' : ''}" onclick="setCfg('isMember',true)">
+                    <span class="radio-dot"></span>
+                    <span>已符合会员资格（正常展示满减凑单条并参与叠加抵扣）</span>
+                  </label>
+                  <label class="radio-opt ${!state.config.isMember ? 'active' : ''}" onclick="setCfg('isMember',false)">
+                    <span class="radio-dot"></span>
+                    <span>非会员 / 不符合资格（购物车自动隐藏满减凑单条，防止凑完无法使用引发客诉）</span>
                   </label>
                 </div>
               </div>
