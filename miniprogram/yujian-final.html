@@ -920,6 +920,220 @@
       border-radius: 22px 22px 0 0;
       padding: 20px 18px calc(env(safe-area-inset-bottom, 0px) + 22px);
     }
+
+    /* 底部拉起「本次护理偏好」友好浮层弹窗 */
+    .pref-sheet-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 245;
+      background: rgba(30, 24, 20, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: opacity 220ms ease;
+    }
+    .pref-sheet-mask.is-entering {
+      animation: prefMaskFadeIn 240ms ease both;
+    }
+    .pref-sheet-mask.is-closing {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pref-sheet {
+      width: 100%;
+      max-width: 430px;
+      max-height: 84vh;
+      background: #ffffff;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -14px 40px rgba(32, 24, 18, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      will-change: transform;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pref-sheet.is-entering {
+      animation: prefSheetSlideUp 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .pref-sheet.is-closing {
+      transform: translate3d(0, 100%, 0);
+      transition: transform 220ms cubic-bezier(0.4, 0, 1, 1);
+    }
+    .pref-sheet.is-dragging {
+      transition: none;
+    }
+    @keyframes prefMaskFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes prefSheetSlideUp {
+      from { transform: translate3d(0, 100%, 0); }
+      to { transform: translate3d(0, 0, 0); }
+    }
+    .pref-sheet__dragzone {
+      padding: 10px 18px 10px;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .pref-sheet__handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #e2dad1;
+      margin: 0 auto 12px;
+    }
+    .pref-sheet__headrow {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .pref-sheet__title-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .pref-sheet__title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #241e1a;
+      letter-spacing: 0.01em;
+    }
+    .pref-sheet__badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #faf1e8;
+      color: #a86b42;
+      font-size: 10.5px;
+      font-weight: 500;
+    }
+    .pref-sheet__sub {
+      margin-top: 4px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #8a7e73;
+    }
+    .pref-sheet__close {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 0;
+      background: #f5f1ec;
+      color: #7b7065;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .pref-sheet__body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .pref-group__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .pref-group__label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #2b231e;
+    }
+    .pref-group__hint {
+      font-size: 11px;
+      color: #a3978c;
+    }
+    .pref-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pref-tag {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: #f7f4f0;
+      color: #534940;
+      font-size: 12.5px;
+      line-height: 1.25;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+    }
+    .pref-tag:active {
+      transform: scale(0.96);
+    }
+    .pref-tag.active {
+      background: #faf0e6;
+      color: #9c6038;
+      border-color: #cfa07d;
+      font-weight: 500;
+    }
+    .pref-sheet__input {
+      margin-top: 10px;
+      width: 100%;
+      box-sizing: border-box;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: #f7f4f0;
+      color: #2a231e;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 160ms ease, background 160ms ease;
+    }
+    .pref-sheet__input:focus {
+      background: #ffffff;
+      border-color: #d7b296;
+    }
+    .pref-sheet__footer {
+      padding: 12px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+      background: #ffffff;
+      border-top: 0.5px solid #f1ece6;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pref-sheet__skip {
+      flex: 0 0 98px;
+      height: 44px;
+      border-radius: 10px;
+      border: 0;
+      background: #f5f1ec;
+      color: #6b6158;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pref-sheet__save {
+      flex: 1;
+      height: 44px;
+      border-radius: 10px;
+      border: 0;
+      background: #b57950;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
     .toast-tip {
       position: fixed;
       top: 68px;
@@ -14702,19 +14916,12 @@
           }
         }, 170);
       } else if (_yjRcpPhase === 'printed') {
-        _yjRcpPhase = 'dismissing';
         btnEl.classList.add('depressed');
         setTimeout(() => btnEl.classList.remove('depressed'), 130);
-        paperEl.classList.add('dismissed');
         showToast('预约单已收进「我的 · 预约凭证」');
         setTimeout(() => {
-          _yjRcpPhase = 'idle';
-          state.rcpPrintedOnce = false;
-          state.postPrefFrom = 'bookingReceipt';
-          state.tab = 'postPref';
-          window.scrollTo(0, 0);
-          render();
-        }, 460);
+          openPostPrefSheet('bookingReceipt');
+        }, 260);
       }
     }
 
@@ -15065,7 +15272,7 @@
       const origMenus = [
         { title: '我的订单', content: 'MY ORDER', action: "openSubpage('myOrders','mine')" },
         { title: `我的团购单（待用 ${(state.groupOrders || []).filter((g) => g.status === '待使用').length}）`, content: 'GROUP ORDER', action: "openSubpage('groupWallet','mine')" },
-        { title: '我的服务偏好', content: 'MY PREFERENCE', action: "state.postPrefFrom='mine';state.tab='postPref';window.scrollTo(0,0);render()" },
+        { title: '我的服务偏好', content: 'MY PREFERENCE', action: "openPostPrefSheet('mine')" },
         { title: '我的评价', content: 'MY REVIEWS', action: "openSubpage('myReviews','mine')" },
         { title: '轻松卡', content: 'GIFT CARD', action: "openSubpage('myGiftWallet','mine')" },
         { title: '优惠券', content: 'COUPON', action: "openSubpage('coupons','mine')" },
@@ -16314,6 +16521,85 @@
       `;
     }
 
+    function openPostPrefSheet(from = 'bookingReceipt') {
+      if (!state.userPref) {
+        state.userPref = { pressure: '适中渗透', vibe: '安静少聊', focus: ['肩颈'], avoidTags: [], avoid: '' };
+      }
+      if (!Array.isArray(state.userPref.focus)) state.userPref.focus = ['肩颈'];
+      if (!Array.isArray(state.userPref.avoidTags)) state.userPref.avoidTags = [];
+      state.postPrefFrom = from;
+      state.showPostPrefSheet = true;
+      state._prefSheetAnimateIn = true;
+      render();
+    }
+
+    function closePostPrefSheet(afterAction = 'skip', customToast = '') {
+      const mask = document.getElementById('postPrefMask');
+      const sheet = document.getElementById('postPrefSheet');
+      const fromMine = state.postPrefFrom === 'mine';
+      const finish = () => {
+        state.showPostPrefSheet = false;
+        state._prefSheetAnimateIn = false;
+        if (!fromMine && state.tab === 'bookingReceipt') {
+          _yjRcpPhase = 'idle';
+          state.rcpPrintedOnce = false;
+          state.tab = 'home';
+          window.scrollTo(0, 0);
+        }
+        const msg = customToast || (afterAction === 'skip' && !fromMine ? '已跳过，随时可在「我的」补充偏好' : '');
+        if (msg) {
+          showToast(msg);
+        } else {
+          render();
+        }
+      };
+      if (mask && sheet) {
+        mask.classList.remove('is-entering');
+        sheet.classList.remove('is-entering');
+        mask.classList.add('is-closing');
+        sheet.classList.add('is-closing');
+        setTimeout(finish, 220);
+      } else {
+        finish();
+      }
+    }
+
+    function bindPostPrefSheetDrag() {
+      const dragZone = document.getElementById('postPrefDragZone');
+      const sheet = document.getElementById('postPrefSheet');
+      if (!dragZone || !sheet) return;
+      let startY = 0;
+      let dy = 0;
+      let dragging = false;
+      dragZone.onpointerdown = (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        startY = e.clientY;
+        dy = 0;
+        sheet.classList.remove('is-entering');
+        sheet.classList.add('is-dragging');
+        dragZone.setPointerCapture(e.pointerId);
+      };
+      dragZone.onpointermove = (e) => {
+        if (!dragging) return;
+        dy = Math.max(0, e.clientY - startY);
+        sheet.style.transform = `translate3d(0, ${dy}px, 0)`;
+      };
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.classList.remove('is-dragging');
+        if (dy > 72) {
+          sheet.style.transform = '';
+          closePostPrefSheet('skip');
+        } else {
+          sheet.style.transform = '';
+        }
+      };
+      dragZone.onpointerup = endDrag;
+      dragZone.onpointercancel = endDrag;
+    }
+
     function savePostPrefAndSync() {
       const p = state.userPref || (state.userPref = { pressure: '适中渗透', vibe: '安静少聊', focus: ['肩颈'], avoidTags: [], avoid: '' });
       const parts = [p.pressure, p.vibe];
@@ -16323,11 +16609,14 @@
       const summary = parts.filter(Boolean).join(' · ');
       const targetOrd = (state.orders || []).find((o) => o.id === state.receiptOrderId) || (state.orders && state.orders[0]);
       if (targetOrd) targetOrd.prefSummary = summary;
-      state.showPostPrefSheet = false;
-      state.tab = state.postPrefFrom === 'mine' ? 'mine' : 'home';
-      window.scrollTo(0, 0);
-      showToast('护理偏好已保存并同步给芳疗师');
-      render();
+      const fromMine = state.postPrefFrom === 'mine';
+      const thName = targetOrd && targetOrd.guests && targetOrd.guests[0]
+        ? (targetOrd.guests[0].therapistName || '').replace('（已指定）', '')
+        : '';
+      const toastMsg = fromMine
+        ? '服务偏好已保存，后续预约将自动带入'
+        : `偏好已收好，已同步给${thName ? '芳疗师 ' + thName : '芳疗师'}`;
+      closePostPrefSheet('save', toastMsg);
     }
 
     function renderP0ExtraSheetsHtml() {
@@ -16500,48 +16789,113 @@
       }
 
       if (state.showPostPrefSheet) {
-        if (!state.userPref) state.userPref = { pressure: '适中渗透', vibe: '安静少聊', focus: ['肩颈'], avoid: '' };
+        if (!state.userPref) state.userPref = { pressure: '适中渗透', vibe: '安静少聊', focus: ['肩颈'], avoidTags: [], avoid: '' };
         const p = state.userPref;
+        if (!Array.isArray(p.focus)) p.focus = ['肩颈'];
+        if (!Array.isArray(p.avoidTags)) p.avoidTags = [];
+        const fromMine = state.postPrefFrom === 'mine';
+        const animateCls = state._prefSheetAnimateIn ? 'is-entering' : '';
+        state._prefSheetAnimateIn = false;
         const focusList = ['肩颈', '腰背', '头部', '小腿'];
+        const avoidPresets = ['避开腰腹', '避开肩颈旧伤', '房间调暖', '不用热毛巾'];
+        const ord = (state.orders || []).find((o) => o.id === state.receiptOrderId) || (state.orders && state.orders[0]);
+        const thName = ord && ord.guests && ord.guests[0]
+          ? (ord.guests[0].therapistName || '').replace('（已指定）', '')
+          : '';
+        const checkSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
         out += `
-          <div class="modal-mask" style="z-index:240" onclick="if(event.target===this){state.showPostPrefSheet=false;render();}">
-            <div class="modal-sheet" style="border-radius:12px 12px 0 0;background:#ffffff;max-height:86vh;overflow-y:auto;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-                <strong style="font-size:15.5px;color:#1a1a1a">本次护理偏好（选填）</strong>
-                <button type="button" style="border:0;background:transparent;color:#aba7b6;font-size:13px;cursor:pointer" onclick="state.showPostPrefSheet=false;render()">关闭</button>
-              </div>
-              <div style="font-size:11.5px;color:#8a8697;margin-bottom:12px">填写后将自动同步至芳疗师端与本次预约单，随时可在「我的」修改</div>
-
-              <div style="margin-bottom:12px">
-                <div style="font-size:12.5px;font-weight:600;color:#2a2a2d;margin-bottom:7px">手法力度</div>
-                <div style="display:flex;flex-wrap:wrap;gap:7px">
-                  ${['舒缓轻柔', '适中渗透', '深层有力'].map((v) => `<button type="button" onclick="state.userPref.pressure='${v}';render()" style="padding:6px 12px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${p.pressure === v ? '#b57950' : 'transparent'};background:${p.pressure === v ? '#faf1e8' : '#f9f9fb'};color:${p.pressure === v ? '#b57950' : '#534f63'}">${v}</button>`).join('')}
+          <div id="postPrefMask" class="pref-sheet-mask ${animateCls}" onclick="if(event.target===this)closePostPrefSheet('skip')">
+            <div id="postPrefSheet" class="pref-sheet ${animateCls}" role="dialog" aria-modal="true" aria-label="${fromMine ? '我的服务偏好' : '本次护理偏好'}">
+              <div id="postPrefDragZone" class="pref-sheet__dragzone">
+                <div class="pref-sheet__handle" aria-hidden="true"></div>
+                <div class="pref-sheet__headrow">
+                  <div style="min-width:0">
+                    <div class="pref-sheet__title-line">
+                      <span class="pref-sheet__title">${fromMine ? '我的服务偏好' : '本次护理偏好'}</span>
+                      <span class="pref-sheet__badge">${fromMine ? '自动同步' : '选填 · 5秒'}</span>
+                    </div>
+                    <div class="pref-sheet__sub">
+                      ${fromMine
+                        ? '轻点标签保存习惯，后续预约自动同步给芳疗师。'
+                        : `轻点标签告诉${thName ? '芳疗师 ' + thName : '芳疗师'}，到店按你舒服的节奏来。`
+                      }
+                    </div>
+                  </div>
+                  <button type="button" class="pref-sheet__close" aria-label="关闭" onclick="closePostPrefSheet('skip')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
                 </div>
               </div>
 
-              <div style="margin-bottom:12px">
-                <div style="font-size:12.5px;font-weight:600;color:#2a2a2d;margin-bottom:7px">服务氛围</div>
-                <div style="display:flex;flex-wrap:wrap;gap:7px">
-                  ${['安静少聊', '适度交流'].map((v) => `<button type="button" onclick="state.userPref.vibe='${v}';render()" style="padding:6px 12px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${p.vibe === v ? '#b57950' : 'transparent'};background:${p.vibe === v ? '#faf1e8' : '#f9f9fb'};color:${p.vibe === v ? '#b57950' : '#534f63'}">${v}</button>`).join('')}
+              <div class="pref-sheet__body">
+                <div>
+                  <div class="pref-group__head">
+                    <span class="pref-group__label">手法力度</span>
+                    <span class="pref-group__hint">单选</span>
+                  </div>
+                  <div class="pref-tag-row">
+                    ${['舒缓轻柔', '适中渗透', '深层有力'].map((v) => {
+                      const on = p.pressure === v;
+                      return `<button type="button" class="pref-tag ${on ? 'active' : ''}" onclick="state.userPref.pressure='${v}';render()">${on ? checkSvg : ''}<span>${v}</span></button>`;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <div class="pref-group__head">
+                    <span class="pref-group__label">服务氛围</span>
+                    <span class="pref-group__hint">单选 · 决定互动节奏</span>
+                  </div>
+                  <div class="pref-tag-row">
+                    ${['安静少聊', '适度交流'].map((v) => {
+                      const on = p.vibe === v;
+                      return `<button type="button" class="pref-tag ${on ? 'active' : ''}" onclick="state.userPref.vibe='${v}';render()">${on ? checkSvg : ''}<span>${v}</span></button>`;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <div class="pref-group__head">
+                    <span class="pref-group__label">重点加强部位</span>
+                    <span class="pref-group__hint">可多选</span>
+                  </div>
+                  <div class="pref-tag-row">
+                    ${focusList.map((v) => {
+                      const on = p.focus.includes(v);
+                      return `<button type="button" class="pref-tag ${on ? 'active' : ''}" onclick="state.userPref.focus=state.userPref.focus.includes('${v}')?state.userPref.focus.filter(x=>x!=='${v}'):[...state.userPref.focus,'${v}'];render()">${on ? checkSvg : ''}<span>${v}</span></button>`;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <div class="pref-group__head">
+                    <span class="pref-group__label">避开部位 / 特别叮嘱</span>
+                    <span class="pref-group__hint">选填 · 直达芳疗师端</span>
+                  </div>
+                  <div class="pref-tag-row">
+                    ${avoidPresets.map((v) => {
+                      const on = p.avoidTags.includes(v);
+                      return `<button type="button" class="pref-tag ${on ? 'active' : ''}" onclick="state.userPref.avoidTags=state.userPref.avoidTags.includes('${v}')?state.userPref.avoidTags.filter(x=>x!=='${v}'):[...state.userPref.avoidTags,'${v}'];render()">${on ? checkSvg : ''}<span>${v}</span></button>`;
+                    }).join('')}
+                  </div>
+                  <input
+                    type="text"
+                    class="pref-sheet__input"
+                    value="${(p.avoid || '').replace(/"/g, '&quot;')}"
+                    oninput="state.userPref.avoid=this.value"
+                    placeholder="还有其他小习惯？比如忌按部位、室温偏好…"
+                  />
                 </div>
               </div>
 
-              <div style="margin-bottom:12px">
-                <div style="font-size:12.5px;font-weight:600;color:#2a2a2d;margin-bottom:7px">加强部位（60/90 分钟可选）</div>
-                <div style="display:flex;flex-wrap:wrap;gap:7px">
-                  ${focusList.map((v) => {
-                    const on = (p.focus || []).includes(v);
-                    return `<button type="button" onclick="state.userPref.focus=state.userPref.focus.includes('${v}')?state.userPref.focus.filter(x=>x!=='${v}'):[...state.userPref.focus,'${v}'];render()" style="padding:6px 12px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid ${on ? '#b57950' : 'transparent'};background:${on ? '#faf1e8' : '#f9f9fb'};color:${on ? '#b57950' : '#534f63'}">${v}</button>`;
-                  }).join('')}
-                </div>
+              <div class="pref-sheet__footer">
+                ${fromMine
+                  ? `<button type="button" class="pref-sheet__save" onclick="savePostPrefAndSync()">保存服务偏好</button>`
+                  : `<button type="button" class="pref-sheet__skip" onclick="closePostPrefSheet('skip')">暂不填写</button>
+                     <button type="button" class="pref-sheet__save" onclick="savePostPrefAndSync()">保存并同步芳疗师</button>`
+                }
               </div>
-
-              <div>
-                <div style="font-size:12.5px;font-weight:600;color:#2a2a2d;margin-bottom:7px">避开部位 / 其他叮嘱</div>
-                <input type="text" value="${(p.avoid || '').replace(/"/g, '&quot;')}" oninput="state.userPref.avoid=this.value" placeholder="例如：避开左肩旧伤、房间稍微调暖一点…" style="width:100%;box-sizing:border-box;height:38px;padding:0 11px;border-radius:4px;border:0;background:#f9f9fb;color:#2a2a2d;font-size:12.5px;outline:none" />
-              </div>
-
-              <button type="button" class="ios-btn-primary" style="width:100%;margin-top:16px" onclick="savePostPrefAndSync()">保存并同步至芳疗师</button>
             </div>
           </div>
         `;
@@ -16658,6 +17012,9 @@
         bindPinnedNoteDrag();
       }
       if (state.tab === 'gift') { const r = document.getElementById('origFaceRail'); if (r && !r.dataset.centered) { r.scrollLeft = 278; r.dataset.centered = '1'; } }
+      if (state.showPostPrefSheet) {
+        bindPostPrefSheetDrag();
+      }
     }
 
     window.addEventListener(
@@ -16737,6 +17094,13 @@
         state.tab = 'schedule';
       } else if (h === '#/orders') state.tab = 'orders';
       else if (h === '#/receipt') state.tab = 'bookingReceipt';
+      else if (h === '#/pref') {
+        state.tab = 'bookingReceipt';
+        state.rcpPrintedOnce = true;
+        state.postPrefFrom = 'bookingReceipt';
+        state.showPostPrefSheet = true;
+        state._prefSheetAnimateIn = true;
+      }
       else if (h === '#/notes') {
         state.unreadNote = false;
         state.tab = 'notes';
