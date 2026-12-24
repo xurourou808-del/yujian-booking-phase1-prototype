@@ -3,31 +3,37 @@
 @font-face {
   font-family: 'Mi-Normal';
   src: url('https://res.leoao.com/yujian/MiSansLatin-Normal.ttf') format('truetype');
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Mi-Regular';
   src: url('https://res.leoao.com/yujian/MiSansLatin-Regular.ttf') format('truetype');
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Mi-Regular-Digits';
   src: url('https://res.leoao.com/yujian/MiSansLatin-Regular.ttf') format('truetype');
   unicode-range: U+0030-0039, U+002F, U+003A, U+002D;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Mi-Medium';
   src: url('https://res.leoao.com/yujian/MiSansLatin-Medium.ttf') format('truetype');
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Mi-Medium-Digits';
   src: url('https://res.leoao.com/yujian/MiSansLatin-Medium.ttf') format('truetype');
   unicode-range: U+0030-0039, U+002F, U+003A, U+002D;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Mi-Bold';
   src: url('https://res.leoao.com/yujian/MiSansLatin-Bold.ttf') format('truetype');
+  font-display: swap;
 }
