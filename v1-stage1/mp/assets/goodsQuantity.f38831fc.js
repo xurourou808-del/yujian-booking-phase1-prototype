@@ -1,1 +1,0 @@
-import{o as t}from"./index.es5.c0a39a86.js";const a=(t,a)=>{const n=Math.trunc(a.min),r=Math.max(n,Math.trunc(a.max)),m=Math.min(r,Math.max(n,Math.trunc(a.fallback))),i=String(t).trim();if(!i)return m;const h=Number(i);if(!Number.isFinite(h))return m;const M=Math.trunc(h);return Math.min(r,Math.max(n,M))},n=(a,n,r)=>Math.min(r,Math.max(0,t(r,t(a,n))));export{n as g,a as n};
