@@ -5715,6 +5715,20 @@
       z-index: 5;
       pointer-events: none;
       overflow: hidden;
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ad-bubble-layer.is-hiding {
+      opacity: 0;
+      transform: translate3d(0, -10px, 0) scale(0.94);
+    }
+
+    .ad-bubble-layer.is-hiding .ad-scent-bubble {
+      pointer-events: none;
     }
 
     .ad-mol-links {
@@ -5724,7 +5738,7 @@
       height: 100%;
       pointer-events: none;
       opacity: 0;
-      animation: molLinkFadeIn 680ms ease 180ms forwards;
+      animation: molLinkFadeIn 680ms ease 220ms forwards;
     }
 
     @keyframes molLinkFadeIn {
@@ -5758,7 +5772,7 @@
       color: #2b211b;
       cursor: pointer;
       pointer-events: auto;
-      opacity: 0;
+      opacity: 1;
       z-index: 6;
       transition:
         width 320ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -5770,9 +5784,14 @@
         background 240ms ease,
         opacity 240ms ease,
         box-shadow 240ms ease;
+      animation: bubbleFloatBob 4.6s ease-in-out infinite;
+    }
+
+    .ad-scent-bubble.is-entering {
+      opacity: 0;
       animation:
-        bubbleRiseIn 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
-        bubbleFloatBob 4.4s ease-in-out 680ms infinite;
+        bubbleRiseIn 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
+        bubbleFloatBob 4.6s ease-in-out 760ms infinite;
     }
 
     /* 极细呼吸香晕外环（替代土味高光椭圆） */
@@ -5887,13 +5906,14 @@
     }
 
     @keyframes bubbleRiseIn {
-      0% { opacity: 0; transform: translateY(34px) scale(0.55); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.62); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
     @keyframes bubbleFloatBob {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-7px) scale(1.03); }
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      35% { transform: translate3d(2px, -7px, 0) scale(1.025); }
+      70% { transform: translate3d(-2px, -3px, 0) scale(0.99); }
     }
 
     @keyframes microRise {
@@ -11086,6 +11106,8 @@
     /* ================= 精油详情页：沉浸式背景图渐隐切换 + 前景名称与左下角精油瓶左右滑切 ================= */
     let _aromaBgTimer = null;
     let _aromaBgActiveSlot = 'A';
+    let _aromaBubbleTimer = null;
+    let _aromaHideTimer = null;
 
     function switchDetailOilSmooth(nextIdx) {
       const total = COCREATE_HOME_OILS.length;
@@ -11093,7 +11115,7 @@
       const oil = COCREATE_HOME_OILS[safeIdx];
       state.activeOilId = oil.id;
       state.pendingBookingOilId = oil.id;
-      state.showMolecules = false;
+      state.showMolecules = true;
       state.activeMoleculeIdx = -1;
       if (state.audioPlaying) playAmbientChord();
 
@@ -11122,7 +11144,7 @@
       if (ntThumb) ntThumb.src = oil.bgImg;
       if (ntTitle) ntTitle.textContent = `调香师手记 · ${pNote.titleTop}${pNote.titleBotL}${pNote.titleBotAccent}`;
       if (ntSub) ntSub.textContent = pNote.teaser;
-      clearScentBubblesOnHero();
+      clearScentBubblesOnHero(false);
       if (sumEl) {
         const pb = state.pureBooking;
         const proj = DETAIL_PROJECTS.find((p) => p.id === pb.detailProjId) || DETAIL_PROJECTS[0];
@@ -11135,7 +11157,7 @@
         if (origEl) origEl.textContent = oil.origin || '天然复方植物精油';
       }
 
-      // 3. 沉浸式背景大图：随滑动切换，旧背景渐隐消失、新背景渐显出现
+      // 3. 沉浸式背景大图：随滑动切换，旧背景渐隐消失、新背景渐显出现；新精油就位后自动在画幅中央飘出香气分子
       clearTimeout(_aromaBgTimer);
       _aromaBgTimer = setTimeout(() => {
         const layerA = document.getElementById('adBgA');
@@ -11149,39 +11171,79 @@
         outgoing.classList.remove('is-visible');
         _aromaBgActiveSlot = _aromaBgActiveSlot === 'A' ? 'B' : 'A';
       }, 280);
+      scheduleAutoScentBubbles(340);
     }
 
-    function clearScentBubblesOnHero() {
+    function clearScentBubblesOnHero(resetFlag = true) {
+      clearTimeout(_aromaBubbleTimer);
+      clearTimeout(_aromaHideTimer);
+      if (resetFlag) state.showMolecules = false;
+      state.activeMoleculeIdx = -1;
+      const layer = document.getElementById('adBubbleLayer');
+      if (layer) {
+        layer.classList.remove('is-hiding');
+        layer.innerHTML = '';
+      }
+    }
+
+    function hideScentBubblesSmooth() {
+      clearTimeout(_aromaBubbleTimer);
+      clearTimeout(_aromaHideTimer);
       state.showMolecules = false;
       state.activeMoleculeIdx = -1;
       const layer = document.getElementById('adBubbleLayer');
-      if (layer) layer.innerHTML = '';
+      if (!layer || !layer.childElementCount) return;
+      layer.classList.add('is-hiding');
+      _aromaHideTimer = setTimeout(() => {
+        if (!state.showMolecules && layer) {
+          layer.innerHTML = '';
+          layer.classList.remove('is-hiding');
+        }
+      }, 280);
     }
 
-    function spawnScentBubblesAtTap(clientX, clientY) {
+    function spawnScentBubblesCentered() {
+      clearTimeout(_aromaBubbleTimer);
+      clearTimeout(_aromaHideTimer);
       const hero = document.getElementById('adHeroImmersive');
       const layer = document.getElementById('adBubbleLayer');
       if (!hero || !layer) return;
 
+      const oil = COCREATE_HOME_OILS.find((o) => o.id === state.activeOilId) || COCREATE_HOME_OILS[0];
+      const molecules = Array.isArray(oil.molecules) ? oil.molecules : [];
+      if (!molecules.length) {
+        state.showMolecules = false;
+        layer.innerHTML = '';
+        return;
+      }
+
       const rect = hero.getBoundingClientRect();
-      const tapX = Math.max(28, Math.min(rect.width - 28, clientX - rect.left));
-      const tapY = Math.max(76, Math.min(rect.height - 96, clientY - rect.top));
+      if (!rect.width || !rect.height) return;
 
       state.showMolecules = true;
-      const oil = COCREATE_HOME_OILS.find((o) => o.id === state.activeOilId) || COCREATE_HOME_OILS[0];
+      state.activeMoleculeIdx = -1;
+      layer.classList.remove('is-hiding');
 
-      // 围绕点击位置非对称散开的液态玻璃露珠坐标 + 极细分子连线
-      const offsets = [
-        { dx: -56, dy: -52, size: 92, delay: 0 },
-        { dx: 54, dy: -8, size: 78, delay: 130 },
-        { dx: -16, dy: 52, size: 68, delay: 240 }
-      ];
+      // 画面中央视觉黄金区（避开上方精油标题与左下角瓶身底座，且展开功效卡时不遮挡另一气泡）
+      const centerX = rect.width * 0.5;
+      const centerY = rect.height * 0.56;
+      const offsets =
+        molecules.length === 2
+          ? [
+              { dx: -64, dy: -34, size: 94, delay: 60 },
+              { dx: 64, dy: 40, size: 86, delay: 200 }
+            ]
+          : [
+              { dx: -66, dy: -38, size: 90, delay: 60 },
+              { dx: 64, dy: -4, size: 82, delay: 190 },
+              { dx: -8, dy: 50, size: 76, delay: 310 }
+            ];
       const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
-      const placed = oil.molecules.map((m, idx) => {
+      const placed = molecules.map((m, idx) => {
         const o = offsets[idx % offsets.length];
-        const bx = clamp(tapX + o.dx - o.size / 2, 18, rect.width - o.size - 18);
-        const by = clamp(tapY + o.dy - o.size / 2, 82, rect.height - o.size - 104);
+        const bx = clamp(centerX + o.dx - o.size / 2, 18, rect.width - o.size - 18);
+        const by = clamp(centerY + o.dy - o.size / 2, 162, rect.height - o.size - 102);
         return { m, idx, bx, by, cx: bx + o.size / 2, cy: by + o.size / 2, size: o.size, delay: o.delay };
       });
 
@@ -11192,27 +11254,26 @@
                 .slice(0, -1)
                 .map(
                   (p, i) =>
-                    `<line x1="${p.cx}" y1="${p.cy}" x2="${placed[i + 1].cx}" y2="${placed[i + 1].cy}" stroke="rgba(255,255,255,0.52)" stroke-width="0.85" stroke-dasharray="3 4"/>`
+                    `<line x1="${p.cx}" y1="${p.cy}" x2="${placed[i + 1].cx}" y2="${placed[i + 1].cy}" stroke="rgba(255,255,255,0.56)" stroke-width="0.85" stroke-dasharray="3 4"/>`
                 )
                 .join('')}
             </svg>`
           : '';
 
       const micros = [
-        { dx: -32, dy: -16, size: 9, delay: 0 },
-        { dx: 24, dy: -34, size: 6, delay: 0.25 },
-        { dx: -8, dy: 20, size: 7, delay: 0.5 },
-        { dx: 46, dy: 18, size: 11, delay: 0.14 },
-        { dx: -48, dy: 24, size: 6, delay: 0.7 }
+        { dx: -36, dy: -12, size: 9, delay: 0.1 },
+        { dx: 28, dy: -36, size: 6, delay: 0.32 },
+        { dx: -6, dy: 24, size: 7, delay: 0.55 },
+        { dx: 48, dy: 16, size: 11, delay: 0.2 },
+        { dx: -52, dy: 30, size: 6, delay: 0.72 }
       ];
 
       layer.innerHTML =
-        `<span class="ad-tap-ripple" style="left:${tapX}px;top:${tapY}px"></span>` +
         linkSvg +
         micros
           .map((mb) => {
-            const mx = clamp(tapX + mb.dx, 16, rect.width - 24);
-            const my = clamp(tapY + mb.dy, 64, rect.height - 84);
+            const mx = clamp(centerX + mb.dx, 18, rect.width - 24);
+            const my = clamp(centerY + mb.dy, 164, rect.height - 96);
             return `<span class="ad-micro-bubble" style="left:${mx}px;top:${my}px;width:${mb.size}px;height:${mb.size}px;animation-delay:${mb.delay}s"></span>`;
           })
           .join('') +
@@ -11221,11 +11282,11 @@
             (p) => `
               <button
                 type="button"
-                class="ad-scent-bubble"
+                class="ad-scent-bubble is-entering"
                 data-bx="${p.bx}"
                 data-by="${p.by}"
                 data-size="${p.size}"
-                style="left:${p.bx}px;top:${p.by}px;width:${p.size}px;height:${p.size}px;animation-delay:${p.delay}ms,${p.delay + 680}ms"
+                style="left:${p.bx}px;top:${p.by}px;width:${p.size}px;height:${p.size}px;animation-delay:${p.delay}ms,${p.delay + 760}ms"
                 onclick="event.stopPropagation();selectHeroScentBubble('${oil.id}',${p.idx},this)"
               >
                 <span class="ad-scent-bubble__name">${p.m.name}</span>
@@ -11237,6 +11298,23 @@
           .join('');
     }
 
+    function scheduleAutoScentBubbles(delayMs = 140) {
+      clearTimeout(_aromaBubbleTimer);
+      _aromaBubbleTimer = setTimeout(() => {
+        if (state.tab === 'productDetail' && state.showMolecules) {
+          spawnScentBubblesCentered();
+        }
+      }, delayMs);
+    }
+
+    function toggleHeroScentBubbles() {
+      if (state.showMolecules) {
+        hideScentBubblesSmooth();
+      } else {
+        spawnScentBubblesCentered();
+      }
+    }
+
     function selectHeroScentBubble(oilId, idx, btnEl) {
       const hero = document.getElementById('adHeroImmersive');
       const all = Array.from(document.querySelectorAll('#adBubbleLayer .ad-scent-bubble'));
@@ -11245,9 +11323,10 @@
       const wasActive = btnEl.classList.contains('active');
       const rect = hero.getBoundingClientRect();
 
-      // 先将所有泡泡恢复原圆形与原位置
-      all.forEach((b) => {
-        b.classList.remove('active', 'is-dimmed');
+      // 先将所有泡泡恢复原圆形与原位置（移除入场态，避免收起时重播入场动画）
+      all.forEach((b, i) => {
+        b.classList.remove('is-entering', 'active', 'is-dimmed');
+        b.style.animationDelay = `${i * 0.4}s`;
         b.style.left = `${b.dataset.bx}px`;
         b.style.top = `${b.dataset.by}px`;
         b.style.width = `${b.dataset.size}px`;
@@ -11255,17 +11334,24 @@
       });
 
       // 再次点击当前已展开的胶囊则收起回圆球
-      if (wasActive) return;
+      if (wasActive) {
+        state.activeMoleculeIdx = -1;
+        return;
+      }
 
-      // 原地展开为通透液态玻璃香评胶囊（自动防出界，绝不遮挡）
-      const cardW = 216;
+      // 原地展开为通透液态玻璃香评胶囊（自动防出界并避让相邻气泡，绝不遮挡）
+      const cardW = 220;
       const origX = Number(btnEl.dataset.bx || 0);
       const origY = Number(btnEl.dataset.by || 0);
       const origSize = Number(btnEl.dataset.size || 84);
       const centerX = origX + origSize / 2;
-      const nextLeft = Math.max(16, Math.min(rect.width - cardW - 16, centerX - cardW / 2));
-      const nextTop = Math.max(88, Math.min(rect.height - 196, origY));
+      const isUpper = origY + origSize / 2 < rect.height * 0.56;
+      const nextLeft = Math.max(16, Math.min(rect.width - cardW - 16, centerX - cardW / 2 + (isUpper ? -6 : 6)));
+      const nextTop = isUpper
+        ? Math.max(152, Math.min(rect.height - 208, origY - 12))
+        : Math.max(168, Math.min(rect.height - 174, origY + 10));
 
+      state.activeMoleculeIdx = idx;
       btnEl.classList.add('active');
       btnEl.style.left = `${nextLeft}px`;
       btnEl.style.top = `${nextTop}px`;
@@ -11280,6 +11366,7 @@
     function bindAromaDetailSwipe() {
       const hero = document.getElementById('adHeroImmersive');
       const track = document.getElementById('adFgTrack');
+      const content = document.querySelector('#aromaDetailRoot .ad-content');
       if (!hero || !track) return;
 
       let startX = 0;
@@ -11319,7 +11406,7 @@
         const total = COCREATE_HOME_OILS.length;
         if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && e && typeof e.clientX === 'number') {
           track.style.transform = `translate3d(${-cur * 100}%, 0, 0)`;
-          spawnScentBubblesAtTap(e.clientX, e.clientY);
+          toggleHeroScentBubbles();
           return;
         }
         if (dx < -45 && cur < total - 1) switchDetailOilSmooth(cur + 1);
@@ -11328,6 +11415,14 @@
       };
       hero.onpointerup = finish;
       hero.onpointercancel = () => finish(null);
+
+      // 下方空白区域轻触同样支持隐藏/再现香气分子（跳过按钮与卡片交互）
+      if (content) {
+        content.onclick = (e) => {
+          if (e.target.closest('button, a, input')) return;
+          toggleHeroScentBubbles();
+        };
+      }
     }
 
     function detailQuickUpdateSpec(fn) {
@@ -11562,11 +11657,11 @@
                 type="button"
                 class="ad-back-btn"
                 aria-label="返回"
-                onclick="clearTimeout(_aromaBgTimer);state.tab='${backTarget}';state.prevDetailFrom='';window.scrollTo(0,0);render()"
+                onclick="clearTimeout(_aromaBgTimer);clearTimeout(_aromaBubbleTimer);clearTimeout(_aromaHideTimer);state.tab='${backTarget}';state.prevDetailFrom='';window.scrollTo(0,0);render()"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
               </button>
-              <span style="font-size:11px;color:#534f63;letter-spacing:0.04em">左右滑动切换 · 轻触画面释放香气</span>
+              <span style="font-size:11px;color:#534f63;letter-spacing:0.04em">左右滑动切换 · 轻触空白隐显香气</span>
               <span style="width:36px"></span>
             </header>
 
@@ -16552,6 +16647,7 @@
       }
       if (state.tab === 'productDetail') {
         bindAromaDetailSwipe();
+        if (state.showMolecules) scheduleAutoScentBubbles(140);
       }
       if (state.tab === 'bookingReceipt') { setTimeout(() => { if (state.tab === 'bookingReceipt' && _yjPrinterPhase === 'idle') yjStartThermalPrint(); }, 320); }
       if (state.tab === 'customize') {
@@ -16567,9 +16663,6 @@
     window.addEventListener(
       'scroll',
       () => {
-        if (state.tab === 'productDetail') {
-        bindAromaDetailSwipe();
-      }
       if (state.tab === 'customize') {
           const mini = document.getElementById('heyteaStickyMini');
           if (mini) mini.classList.toggle('is-stuck', window.scrollY > 190);
@@ -16585,7 +16678,7 @@
       else if (h === '#/mall' || h === '#/goods') state.tab = 'mall';
       else if (h === '#/gift') state.tab = 'gift';
       else if (h === '#/mine') state.tab = 'mine';
-      else if (h === '#/detail') state.tab = 'productDetail';
+      else if (h === '#/detail') { state.tab = 'productDetail'; state.showMolecules = true; }
       else if (h === '#/select-store') state.tab = 'selectStore';
       else if (h === '#/customize') state.tab = 'customize';
       else if (h === '#/pick-time') {
