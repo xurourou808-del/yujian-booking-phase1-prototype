@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="320" viewBox="0 0 560 320">
+  <rect width="560" height="320" rx="14" fill="#fff7e6" stroke="#d46b08" stroke-opacity="0.3" stroke-width="2"/>
+  <rect x="28" y="26" width="180" height="28" rx="14" fill="#d46b08" fill-opacity="0.14"/>
+  <text x="118" y="45" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="13" font-weight="600" fill="#d46b08">DRIVING ROUTE · 消费满 2 小时免停</text>
+  <text x="28" y="92" font-family="PingFang SC,sans-serif" font-size="22" font-weight="700" fill="#1f1f1f">停车场 / 驾车路线指引图</text>
+  <rect x="28" y="118" width="504" height="116" rx="10" fill="#ffffff" stroke="#d46b08" stroke-opacity="0.22"/>
+  <circle cx="88" cy="176" r="22" fill="#d46b08" fill-opacity="0.16"/>
+  <text x="88" y="181" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="13" font-weight="600" fill="#d46b08">起点</text>
+  <line x1="116" y1="176" x2="246" y2="176" stroke="#d46b08" stroke-width="3" stroke-dasharray="6,5"/>
+  <circle cx="280" cy="176" r="22" fill="#d46b08" fill-opacity="0.16"/>
+  <text x="280" y="181" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="13" font-weight="600" fill="#d46b08">电梯</text>
+  <line x1="308" y1="176" x2="438" y2="176" stroke="#d46b08" stroke-width="3" stroke-dasharray="6,5"/>
+  <circle cx="472" cy="176" r="24" fill="#d46b08"/>
+  <text x="472" y="181" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="13" font-weight="600" fill="#ffffff">隅间</text>
+  <text x="28" y="274" font-family="PingFang SC,sans-serif" font-size="14" fill="#434343">B3 地下车库 C 区停车 → 4 号客梯直达 L4 → 出梯左转 20 米</text>
+</svg>

@@ -1,0 +1,33 @@
+/* 若要新增MiSansLatin其他字体文件，https://leoao-inc.feishu.cn/wiki/RLPKw254TiU7mEkkKcKcfGTWnC4有字体包 */
+
+@font-face {
+  font-family: 'Mi-Normal';
+  src: url('https://res.leoao.com/yujian/MiSansLatin-Normal.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Mi-Regular';
+  src: url('https://res.leoao.com/yujian/MiSansLatin-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Mi-Regular-Digits';
+  src: url('https://res.leoao.com/yujian/MiSansLatin-Regular.ttf') format('truetype');
+  unicode-range: U+0030-0039, U+002F, U+003A, U+002D;
+}
+
+@font-face {
+  font-family: 'Mi-Medium';
+  src: url('https://res.leoao.com/yujian/MiSansLatin-Medium.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Mi-Medium-Digits';
+  src: url('https://res.leoao.com/yujian/MiSansLatin-Medium.ttf') format('truetype');
+  unicode-range: U+0030-0039, U+002F, U+003A, U+002D;
+}
+
+@font-face {
+  font-family: 'Mi-Bold';
+  src: url('https://res.leoao.com/yujian/MiSansLatin-Bold.ttf') format('truetype');
+}
