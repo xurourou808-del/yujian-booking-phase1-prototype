@@ -1,1 +1,0 @@
-import{d as s,q as e,v as a,o as n,a as o,A as r,am as t}from"./index-07cf10f6.js";const l=s({__name:"index",setup(s){const l=e();return a((s=>{l.value=decodeURIComponent(null==s?void 0:s.src)})),(s,e)=>{const a=t;return l.value?(n(),o(a,{key:0,src:l.value,"webview-styles":{progress:!0}},null,8,["src"])):r("",!0)}}});export{l as default};
