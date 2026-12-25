@@ -1,0 +1,1 @@
+import{J as s,R as e,T as t}from"./index-07cf10f6.js";const i=new Set,o=o=>{const n=Symbol("native-loading");let a=!1,l=!1;const r=()=>{if(!l&&a&&o()){if(i.has(n))return;const s=i.size>0;i.add(n),s||e({title:"加载中...",mask:!0})}else i.delete(n)&&!i.size&&t()},d=s(o,r,{flush:"post"});return{setVisible:s=>{a=s,r()},dispose:()=>{l=!0,d(),r()}}};export{o as u};
