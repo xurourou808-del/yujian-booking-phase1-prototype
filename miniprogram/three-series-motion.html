@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <link rel="icon" href="data:," />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>隅间 · 三境卡片入场动效演示（概念预览）</title>
+  <style>
+    :root {
+      --bg-stage: #EAE3D8;
+      --paper: #F7F3EC;
+      --card: #FFFFFF;
+      --ink: #261F1A;
+      --ink-2: #62564D;
+      --ink-3: #96897E;
+      --brand: #B57950;
+      --brand-deep: #965F3A;
+      --brand-soft: #F8EFE6;
+      --line: rgba(38, 31, 26, 0.08);
+      --serif: "Songti SC", "STSong", "Hiragino Mincho ProN", "Noto Serif SC", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: radial-gradient(circle at 20% 10%, #F4EFE7 0%, #E7DFD3 58%, #DDD3C5 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+      padding: 28px 24px;
+    }
+
+    /* ===== Left Control Panel (Desktop) / Top Compact Bar (Mobile) ===== */
+    .control-panel {
+      width: 340px;
+      background: rgba(255, 252, 247, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 20px 50px rgba(46, 33, 24, 0.09);
+      border-radius: 18px;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--brand);
+      text-transform: uppercase;
+    }
+    .panel-title {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 6px;
+      line-height: 1.3;
+    }
+    .panel-desc {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      margin-top: 6px;
+      line-height: 1.55;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ctrl-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ctrl-hint {
+      font-size: 10.5px;
+      font-weight: 400;
+      color: var(--ink-3);
+    }
+
+    .seg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .seg-btn {
+      width: 100%;
+      border: 1px solid rgba(38, 31, 26, 0.09);
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 140ms var(--ease-out), border-color 180ms ease, background-color 180ms ease;
+    }
+    .seg-btn:active { transform: scale(0.98); }
+    .seg-btn.active {
+      background: #261F1A;
+      border-color: #261F1A;
+      color: #FAF6F0;
+    }
+    .seg-btn-t { font-size: 13px; font-weight: 600; }
+    .seg-btn-s { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+    .seg-btn.active .seg-btn-s { color: rgba(250, 246, 240, 0.68); }
+    .seg-tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .seg-btn.active .seg-tag {
+      background: rgba(181, 121, 80, 0.28);
+      color: #F2CEAB;
+    }
+
+    .ratio-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .ratio-btn {
+      border: 1px solid rgba(38, 31, 26, 0.1);
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 8px;
+      padding: 8px 4px;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
+    }
+    .ratio-btn:active { transform: scale(0.97); }
+    .ratio-btn.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-deep);
+    }
+    .ratio-btn-t { font-size: 12px; font-weight: 600; }
+    .ratio-btn-s { font-size: 10px; color: var(--ink-3); margin-top: 2px; }
+    .ratio-btn.active .ratio-btn-s { color: var(--brand); }
+
+    .replay-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(181, 121, 80, 0.26);
+      transition: transform 140ms var(--ease-out), background-color 160ms ease;
+    }
+    .replay-btn:active { transform: scale(0.97); }
+    @media (hover: hover) and (pointer: fine) {
+      .replay-btn:hover { background: var(--brand-deep); }
+    }
+
+    .bg-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 0.5px solid var(--line);
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
+    .mini-switch {
+      display: inline-flex;
+      background: rgba(38, 31, 26, 0.07);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mini-switch button {
+      border: 0;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+    .mini-switch button.active {
+      background: #FFFFFF;
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(38, 31, 26, 0.1);
+    }
+
+    /* ===== Phone Frame (375 × 812) ===== */
+    .phone-stage {
+      flex-shrink: 0;
+      position: relative;
+    }
+    .iphone {
+      width: 375px;
+      height: 812px;
+      border-radius: 46px;
+      position: relative;
+      overflow: hidden;
+      background-color: #F4EDE2;
+      background-size: cover;
+      background-position: center 20%;
+      box-shadow:
+        0 0 0 9px #231D19,
+        0 0 0 10.5px #4A3F38,
+        0 28px 66px rgba(38, 28, 20, 0.24),
+        0 8px 22px rgba(38, 28, 20, 0.12);
+      display: flex;
+      flex-direction: column;
+      transition: background-image 420ms ease;
+    }
+
+    .photo-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(250, 245, 236, 0.46) 0%,
+        rgba(250, 245, 236, 0.03) 28%,
+        rgba(249, 243, 234, 0.08) 54%,
+        rgba(246, 240, 230, 0.86) 76%,
+        rgba(245, 239, 229, 0.97) 100%
+      );
+      transition: opacity 320ms ease;
+    }
+
+    .iphone.bg-forest .photo-veil {
+      background: linear-gradient(
+        180deg,
+        rgba(246, 244, 238, 0.56) 0%,
+        rgba(246, 244, 238, 0.08) 32%,
+        rgba(245, 242, 235, 0.18) 56%,
+        rgba(245, 241, 234, 0.88) 77%,
+        rgba(245, 240, 232, 0.97) 100%
+      );
+    }
+
+    /* Status bar + WeChat capsule */
+    .wx-top {
+      position: relative;
+      z-index: 20;
+      height: 92px;
+      padding: 14px 20px 0;
+      flex-shrink: 0;
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      height: 24px;
+      color: var(--ink);
+    }
+    .island {
+      width: 102px;
+      height: 26px;
+      border-radius: 999px;
+      background: #14110F;
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .status-icons { font-size: 11px; }
+    .wx-nav-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 32px;
+    }
+    .store-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--ink);
+      border: 0.5px solid rgba(38, 31, 26, 0.08);
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out);
+    }
+    .store-chip:active { transform: scale(0.96); }
+
+    .audio-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      border: 0.5px solid rgba(38, 31, 26, 0.08);
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out);
+    }
+    .audio-btn:active { transform: scale(0.94); }
+    .wave { width: 1.8px; border-radius: 2px; background: #6E513E; }
+    .wave:nth-child(1) { height: 6px; }
+    .wave:nth-child(2) { height: 11px; }
+    .wave:nth-child(3) { height: 7px; }
+    .audio-btn.playing .wave:nth-child(1) { animation: soundWave 1.05s infinite ease-in-out; }
+    .audio-btn.playing .wave:nth-child(2) { animation: soundWave 0.85s infinite ease-in-out 0.16s; }
+    .audio-btn.playing .wave:nth-child(3) { animation: soundWave 0.95s infinite ease-in-out 0.28s; }
+    @keyframes soundWave {
+      0%, 100% { transform: scaleY(0.55); }
+      50% { transform: scaleY(1.28); }
+    }
+
+    .wx-capsule {
+      width: 76px;
+      height: 28px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(8px);
+      border: 0.5px solid rgba(38, 31, 26, 0.14);
+      color: var(--ink);
+    }
+    .wx-capsule-div { width: 0.5px; height: 13px; background: currentColor; opacity: 0.25; }
+
+    /* Body */
+    .home-body {
+      flex: 1;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 0 12px;
+    }
+
+    .hero-block {
+      padding: 4px 22px 0;
+    }
+    .hero-h1 {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+
+    .bottom-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .aroma-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 18px;
+      cursor: pointer;
+    }
+    .aroma-name { font-size: 17px; font-weight: 600; color: var(--ink); }
+    .aroma-sub { font-size: 11px; color: #6E5E52; margin-top: 2px; }
+    .aroma-track { font-size: 11px; color: var(--brand); font-weight: 500; }
+    .down-cue {
+      text-align: center;
+      font-size: 10px;
+      color: #8F8174;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    /* ================= CARD LAYOUTS (3 PROPORTIONS) ================= */
+    .cards-container {
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .cards-container.layout-3 {
+      display: flex;
+      padding: 0 16px;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .cards-container.layout-3::-webkit-scrollbar { display: none; }
+
+    .series-card {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      background: #FFFFFF;
+      border: 0.5px solid rgba(38, 31, 26, 0.06);
+      box-shadow: 0 6px 20px rgba(46, 33, 24, 0.08);
+      display: flex;
+      flex-direction: column;
+      transition: transform 160ms var(--ease-out), box-shadow 220ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+    .series-card:active {
+      transform: scale(0.965);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .series-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(46, 33, 24, 0.13);
+      }
+      .series-card:hover:active {
+        transform: scale(0.97);
+      }
+    }
+
+    /* Layout 1: 3:4 上图下文短卡 (111 × 158) */
+    .layout-1 .series-card { height: 158px; }
+    .layout-1 .card-visual { height: 92px; }
+    .layout-1 .card-num { font-size: 27px; left: 8px; top: 7px; }
+
+    /* Layout 2: 3:4 全图画册卡 (111 × 150) */
+    .layout-2 .series-card {
+      height: 150px;
+      background: #2C221B;
+      border: 0.5px solid rgba(255, 255, 255, 0.48);
+      box-shadow: 0 8px 22px rgba(46, 33, 24, 0.14);
+    }
+    .layout-2 .card-visual { height: 100%; }
+    .layout-2 .card-foot { display: none; }
+    .layout-2 .card-overlay-foot { display: flex; }
+    .layout-2 .card-num { font-size: 28px; left: 9px; top: 8px; }
+
+    /* Layout 3: 4:5 横滑宽卡 (148 × 180) */
+    .layout-3 .series-card {
+      flex: 0 0 148px;
+      height: 180px;
+      border-radius: 12px;
+      scroll-snap-align: start;
+    }
+    .layout-3 .card-visual { height: 104px; }
+    .layout-3 .card-num { font-size: 30px; left: 10px; top: 9px; }
+
+    /* Visual Layer inside each card */
+    .card-visual {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #F4EFE7;
+    }
+    .card-photo {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      will-change: transform, opacity, clip-path;
+    }
+    .card-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 251, 244, 0) 28%,
+        rgba(255, 251, 244, 0.62) 48%,
+        rgba(255, 251, 244, 0) 68%
+      );
+      transform: translateX(-115%);
+    }
+
+    .card-grad {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .layout-1 .card-grad.tone-light,
+    .layout-3 .card-grad.tone-light {
+      background: linear-gradient(180deg, rgba(250,246,240,0.12) 0%, rgba(38,28,20,0.05) 58%, rgba(255,255,255,0.96) 100%);
+    }
+    .layout-1 .card-grad.tone-warm,
+    .layout-3 .card-grad.tone-warm {
+      background: linear-gradient(180deg, rgba(42,30,22,0.06) 0%, rgba(42,28,18,0.16) 62%, rgba(255,255,255,0.96) 100%);
+    }
+    .layout-1 .card-grad.tone-deep,
+    .layout-3 .card-grad.tone-deep {
+      background: linear-gradient(180deg, rgba(24,18,14,0.18) 0%, rgba(24,18,14,0.22) 64%, rgba(255,255,255,0.96) 100%);
+    }
+
+    .layout-2 .card-grad.tone-light {
+      background: linear-gradient(180deg, rgba(252,248,242,0.28) 0%, rgba(38,28,20,0.04) 40%, rgba(32,23,17,0.62) 76%, rgba(28,20,14,0.85) 100%);
+    }
+    .layout-2 .card-grad.tone-warm {
+      background: linear-gradient(180deg, rgba(38,26,18,0.12) 0%, rgba(38,26,18,0.08) 42%, rgba(30,20,14,0.66) 76%, rgba(24,16,11,0.88) 100%);
+    }
+    .layout-2 .card-grad.tone-deep {
+      background: linear-gradient(180deg, rgba(20,14,10,0.22) 0%, rgba(20,14,10,0.12) 44%, rgba(16,12,9,0.72) 78%, rgba(14,10,8,0.90) 100%);
+    }
+
+    .card-num {
+      position: absolute;
+      z-index: 4;
+      font-family: var(--serif);
+      font-weight: 600;
+      line-height: 1;
+      will-change: transform, opacity, filter;
+    }
+    .card-num small {
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      margin-left: 2px;
+      opacity: 0.85;
+    }
+    .card-num.ink { color: #2B221B; text-shadow: 0 1px 10px rgba(255,252,246,0.72); }
+    .card-num.ivory { color: #FAF6F0; text-shadow: 0 2px 10px rgba(18,12,8,0.45); }
+
+    /* Full-bleed card overlay footer (Layout 2) */
+    .card-overlay-foot {
+      display: none;
+      position: absolute;
+      left: 9px;
+      right: 9px;
+      bottom: 9px;
+      z-index: 4;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ov-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      color: #FAF6F0;
+    }
+    .ov-name { font-family: var(--serif); font-size: 14.5px; font-weight: 600; letter-spacing: 0.04em; }
+    .ov-scene { font-size: 9.5px; color: #F0CBA8; font-weight: 500; }
+    .ov-desc { font-size: 9.5px; color: rgba(250, 246, 240, 0.8); line-height: 1.3; }
+
+    /* White Footer (Layout 1 & 3) */
+    .card-foot {
+      padding: 5px 8px 8px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #FFFFFF;
+    }
+    .layout-3 .card-foot { padding: 7px 10px 9px; }
+
+    .cf-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .cf-name {
+      font-family: var(--serif);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .layout-3 .cf-name { font-size: 15px; }
+    .cf-scene {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--brand);
+    }
+    .layout-3 .cf-scene {
+      padding: 1.5px 6px;
+      border-radius: 3px;
+      background: var(--brand-soft);
+    }
+    .cf-desc {
+      font-size: 9.5px;
+      color: var(--ink-3);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .layout-3 .cf-desc { font-size: 10px; }
+    .cf-price {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .layout-3 .cf-price {
+      font-size: 11px;
+      color: var(--ink);
+      padding-top: 4px;
+      border-top: 0.5px solid rgba(38, 31, 26, 0.06);
+    }
+
+    /* ================= 3 REFINED FIRST-ENTRANCE MOTION STYLES ================= */
+    /* Stagger delays (non-uniform Emil-style rhythm: 0ms, 95ms, 175ms) */
+    .series-card[data-idx="0"] { --stagger: 0ms; }
+    .series-card[data-idx="1"] { --stagger: 95ms; }
+    .series-card[data-idx="2"] { --stagger: 175ms; }
+
+    /* --- MOTION 1: 光雾轻扫 (Diagonal Warm Light Veil Reveal — Recommended) --- */
+    .motion-veil.pre-enter .card-photo {
+      clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+      transform: scale(1.07);
+      opacity: 0.35;
+    }
+    .motion-veil.pre-enter .card-num {
+      opacity: 0;
+      transform: translateY(7px);
+      filter: blur(2px);
+    }
+    .motion-veil.pre-enter .card-overlay-foot {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    .motion-veil.entering .card-photo {
+      animation: veilPhotoIn 640ms var(--ease-reveal) var(--stagger) both;
+    }
+    .motion-veil.entering .card-sheen {
+      animation: warmSheenSweep 680ms var(--ease-out) var(--stagger) both;
+    }
+    .motion-veil.entering .card-num {
+      animation: numFocusIn 520ms var(--ease-out) calc(var(--stagger) + 120ms) both;
+    }
+    .motion-veil.entering .card-overlay-foot {
+      animation: textSoftUp 460ms var(--ease-out) calc(var(--stagger) + 160ms) both;
+    }
+
+    @keyframes veilPhotoIn {
+      0% {
+        clip-path: polygon(0 0, 0 0, -28% 100%, 0 100%);
+        transform: scale(1.07);
+        opacity: 0.35;
+      }
+      100% {
+        clip-path: polygon(0 0, 128% 0, 100% 100%, 0 100%);
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    @keyframes warmSheenSweep {
+      0% { opacity: 0; transform: translateX(-115%); }
+      35% { opacity: 0.85; }
+      100% { opacity: 0; transform: translateX(120%); }
+    }
+    @keyframes numFocusIn {
+      0% { opacity: 0; transform: translateY(7px); filter: blur(2px); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0px); }
+    }
+    @keyframes textSoftUp {
+      0% { opacity: 0; transform: translateY(5px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- MOTION 2: 帘幕渐启 (Vertical Linen Curtain Reveal) --- */
+    .motion-curtain.pre-enter .card-photo {
+      clip-path: inset(100% 0 0 0);
+      transform: scale(1.06);
+      opacity: 0.4;
+    }
+    .motion-curtain.pre-enter .card-num {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    .motion-curtain.pre-enter .card-overlay-foot {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    .motion-curtain.entering .card-photo {
+      animation: curtainUp 580ms var(--ease-reveal) var(--stagger) both;
+    }
+    .motion-curtain.entering .card-num {
+      animation: numFocusIn 460ms var(--ease-out) calc(var(--stagger) + 140ms) both;
+    }
+    .motion-curtain.entering .card-overlay-foot {
+      animation: textSoftUp 440ms var(--ease-out) calc(var(--stagger) + 150ms) both;
+    }
+    @keyframes curtainUp {
+      0% { clip-path: inset(100% 0 0 0); transform: scale(1.06); opacity: 0.4; }
+      100% { clip-path: inset(0 0 0 0); transform: scale(1); opacity: 1; }
+    }
+
+    /* --- MOTION 3: 晨息浮现 (Ultra-minimal Stagger Lift) --- */
+    .motion-lift.pre-enter .series-card {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+    }
+    .motion-lift.entering .series-card {
+      animation: cardLiftIn 460ms var(--ease-out) var(--stagger) both;
+    }
+    @keyframes cardLiftIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .motion-veil.entering .card-photo,
+      .motion-curtain.entering .card-photo,
+      .motion-lift.entering .series-card {
+        animation: reducedFade 220ms ease both;
+      }
+      @keyframes reducedFade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+    }
+
+    /* Bottom Tabbar */
+    .tabbar {
+      height: 76px;
+      padding: 8px 10px 20px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      position: relative;
+      z-index: 20;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 0.5px solid rgba(38, 31, 26, 0.08);
+      color: #A0958B;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 500;
+    }
+    .tab-item.active { color: var(--brand); font-weight: 600; }
+    .home-indicator {
+      position: absolute;
+      bottom: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 124px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(38, 31, 26, 0.2);
+    }
+
+    /* ================= CLICK PREVIEW BOTTOM SHEET ================= */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(24, 18, 14, 0.36);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 41;
+      background: #FAF7F2;
+      border-radius: 22px 22px 0 0;
+      padding: 10px 20px 30px;
+      transform: translateY(102%);
+      transition: transform 300ms var(--ease-drawer);
+      box-shadow: 0 -10px 36px rgba(24, 18, 14, 0.2);
+    }
+    .sheet-panel.open { transform: translateY(0); }
+    .sheet-panel.closing { transition-duration: 200ms; }
+    .sheet-grab {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(38, 31, 26, 0.16);
+      margin: 0 auto 14px;
+    }
+    .sheet-hero {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .sheet-thumb {
+      width: 78px;
+      height: 98px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .sheet-title {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .sheet-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--brand-soft);
+      color: var(--brand-deep);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .sheet-meta {
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+    .sheet-specs {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .sheet-spec-box {
+      background: #FFFFFF;
+      border-radius: 8px;
+      padding: 9px 8px;
+      text-align: center;
+      border: 0.5px solid var(--line);
+    }
+    .sheet-spec-k { font-size: 10px; color: var(--ink-3); }
+    .sheet-spec-v { font-size: 12px; font-weight: 600; color: var(--ink); margin-top: 3px; }
+    .sheet-cta-row {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sheet-price {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .sheet-price small { font-size: 11px; font-weight: 400; color: var(--ink-3); margin-left: 2px; }
+    .sheet-cta-btn {
+      flex: 1;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out);
+    }
+    .sheet-cta-btn:active { transform: scale(0.97); }
+
+    /* Mobile responsive: stack compact controls above phone */
+    @media (max-width: 820px) {
+      .stage-wrap {
+        flex-direction: column;
+        padding: 14px 12px 28px;
+        gap: 16px;
+      }
+      .control-panel {
+        width: 100%;
+        max-width: 390px;
+        padding: 16px;
+        gap: 14px;
+      }
+      .panel-title { font-size: 18px; }
+      .panel-desc { display: none; }
+      .iphone {
+        width: min(375px, calc(100vw - 24px));
+        height: 760px;
+        border-radius: 38px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <!-- Left / Top Preview Control Panel -->
+    <aside class="control-panel">
+      <div>
+        <div class="panel-badge">✦ 独立动效概念预览 · 未改原原型</div>
+        <h1 class="panel-title">棕米极简三卡片入场动效</h1>
+        <p class="panel-desc">仅在首次进入首页时播放约 0.7 秒，定格后安静呈现。可随时切换 3 种微动效与 3 种黄金卡片比例对比手感，也可以直接点卡片看弹层反馈。</p>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">
+          <span>入场微动效风格</span>
+          <span class="ctrl-hint">点选自动重播</span>
+        </div>
+        <div class="seg-list" id="motionList">
+          <button type="button" class="seg-btn active" data-motion="veil">
+            <div>
+              <div class="seg-btn-t">① 光雾轻扫（借鉴斜向渐显）</div>
+              <div class="seg-btn-s">暖光由左至右轻扫揭幕，数字柔焦浮出</div>
+            </div>
+            <span class="seg-tag">推荐</span>
+          </button>
+          <button type="button" class="seg-btn" data-motion="curtain">
+            <div>
+              <div class="seg-btn-t">② 帘幕渐启（自下而上舒展）</div>
+              <div class="seg-btn-s">如拉开亚麻帘幕般平稳浮现，温和舒缓</div>
+            </div>
+          </button>
+          <button type="button" class="seg-btn" data-motion="lift">
+            <div>
+              <div class="seg-btn-t">③ 晨息浮现（极简错落轻起）</div>
+              <div class="seg-btn-s">三张卡依次轻抬 14px 定格，最轻最快</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">
+          <span>卡片宽高比例</span>
+          <span class="ctrl-hint">切换并重播</span>
+        </div>
+        <div class="ratio-row" id="layoutList">
+          <button type="button" class="ratio-btn active" data-layout="1">
+            <div class="ratio-btn-t">3:4 短卡</div>
+            <div class="ratio-btn-s">上图下文</div>
+          </button>
+          <button type="button" class="ratio-btn" data-layout="2">
+            <div class="ratio-btn-t">3:4 画册</div>
+            <div class="ratio-btn-s">全图沉浸</div>
+          </button>
+          <button type="button" class="ratio-btn" data-layout="3">
+            <div class="ratio-btn-t">4:5 宽卡</div>
+            <div class="ratio-btn-s">舒展横滑</div>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="replay-btn" id="replayBtn">
+        <span>↻</span>
+        <span>重播一次首次入场动效</span>
+      </button>
+
+      <div class="bg-toggle-row">
+        <span>首页底图切换</span>
+        <div class="mini-switch" id="bgSwitch">
+          <button type="button" class="active" data-bg="camellia">桂与山茶</button>
+          <button type="button" data-bg="forest">森林漫步</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Live Interactive Phone Preview -->
+    <main class="phone-stage">
+      <div class="iphone" id="phoneScreen" style="background-image:url('./assets/official-camellia-bg.jpg')">
+        <div class="photo-veil"></div>
+
+        <header class="wx-top">
+          <div class="island"></div>
+          <div class="status-bar">
+            <span>19:20</span>
+            <span class="status-icons">5G ▮▮▮ 95%</span>
+          </div>
+          <div class="wx-nav-row">
+            <button type="button" class="store-chip" onclick="replayMotion()">杭州中心店 · 420m ▾</button>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button type="button" class="audio-btn playing" id="audioBtn" aria-label="背景音开关">
+                <span class="wave"></span>
+                <span class="wave"></span>
+                <span class="wave"></span>
+              </button>
+              <div class="wx-capsule">
+                <span>•••</span>
+                <span class="wx-capsule-div"></span>
+                <span>◎</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="home-body">
+          <div class="hero-block">
+            <div class="hero-h1">撷取<br/>片刻松弛</div>
+          </div>
+
+          <div class="bottom-dock">
+            <div class="aroma-row" id="aromaRow" title="点击切换当季氛围底图">
+              <div>
+                <div class="aroma-name" id="aromaTitle">桂与山茶 · 当季在香</div>
+                <div class="aroma-sub" id="aromaSub">温润花香，像雨后的桂花巷</div>
+              </div>
+              <span class="aroma-track" id="aromaTrack">♪ 山茶序曲</span>
+            </div>
+
+            <!-- The 3 Duration Cards -->
+            <div class="cards-container layout-1 motion-veil" id="cardsHost">
+              <!-- Card 1: 30min 小恍 -->
+              <article class="series-card" data-idx="0" data-id="xiaohuang">
+                <div class="card-visual">
+                  <div class="card-photo" style="background-image:url('./assets/three-series/xiaohuang.jpg')"></div>
+                  <div class="card-grad tone-light"></div>
+                  <div class="card-sheen"></div>
+                  <div class="card-num ink">30<small>MIN</small></div>
+                  <div class="card-overlay-foot">
+                    <div class="ov-row">
+                      <span class="ov-name">小恍</span>
+                      <span class="ov-scene">忙里偷闲</span>
+                    </div>
+                    <div class="ov-desc">片刻小憩 · 局部舒压</div>
+                  </div>
+                </div>
+                <div class="card-foot">
+                  <div class="cf-row">
+                    <span class="cf-name">小恍</span>
+                    <span class="cf-scene">忙里偷闲</span>
+                  </div>
+                  <div class="cf-desc">片刻小憩 · 局部舒压</div>
+                  <div class="cf-price">
+                    <span>¥118 起</span>
+                    <span style="color:#B57950" class="cf-arrow">→</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 2: 60min 小逸 -->
+              <article class="series-card" data-idx="1" data-id="xiaoyi">
+                <div class="card-visual">
+                  <div class="card-photo" style="background-image:url('./assets/three-series/xiaoyi.jpg')"></div>
+                  <div class="card-grad tone-warm"></div>
+                  <div class="card-sheen"></div>
+                  <div class="card-num ink">60<small>MIN</small></div>
+                  <div class="card-overlay-foot">
+                    <div class="ov-row">
+                      <span class="ov-name">小逸</span>
+                      <span class="ov-scene">劳后解乏</span>
+                    </div>
+                    <div class="ov-desc">一身轻松 · 深层肌肉</div>
+                  </div>
+                </div>
+                <div class="card-foot">
+                  <div class="cf-row">
+                    <span class="cf-name">小逸</span>
+                    <span class="cf-scene">劳后解乏</span>
+                  </div>
+                  <div class="cf-desc">一身轻松 · 深层肌肉</div>
+                  <div class="cf-price">
+                    <span>¥178 起</span>
+                    <span style="color:#B57950" class="cf-arrow">→</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 3: 90min 小隐 -->
+              <article class="series-card" data-idx="2" data-id="xiaoyin">
+                <div class="card-visual">
+                  <div class="card-photo" style="background-image:url('./assets/three-series/xiaoyin.jpg')"></div>
+                  <div class="card-grad tone-deep"></div>
+                  <div class="card-sheen"></div>
+                  <div class="card-num ivory">90<small>MIN</small></div>
+                  <div class="card-overlay-foot">
+                    <div class="ov-row">
+                      <span class="ov-name">小隐</span>
+                      <span class="ov-scene">慢生活</span>
+                    </div>
+                    <div class="ov-desc">身心松弛 · 沉浸舒压</div>
+                  </div>
+                </div>
+                <div class="card-foot">
+                  <div class="cf-row">
+                    <span class="cf-name">小隐</span>
+                    <span class="cf-scene">慢生活</span>
+                  </div>
+                  <div class="cf-desc">身心松弛 · 沉浸舒压</div>
+                  <div class="cf-price">
+                    <span>¥258 起</span>
+                    <span style="color:#B57950" class="cf-arrow">→</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="down-cue">下滑查看会员礼遇与当季植物精油 ↓</div>
+          </div>
+        </section>
+
+        <nav class="tabbar">
+          <div class="tab-item active"><span>✦</span><span>首页</span></div>
+          <div class="tab-item"><span>◷</span><span>预约</span></div>
+          <div class="tab-item"><span>◈</span><span>轻松卡</span></div>
+          <div class="tab-item"><span>○</span><span>我的</span></div>
+          <div class="home-indicator"></div>
+        </nav>
+
+        <!-- Tactile Click Preview Sheet -->
+        <div class="sheet-backdrop" id="sheetBackdrop"></div>
+        <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true">
+          <div class="sheet-grab"></div>
+          <div class="sheet-hero">
+            <img class="sheet-thumb" id="sheetThumb" src="./assets/three-series/xiaoyi.jpg" alt="" />
+            <div>
+              <div class="sheet-title" id="sheetTitle">小逸 · 60 分钟</div>
+              <span class="sheet-pill" id="sheetPill">劳后解乏</span>
+              <div class="sheet-meta" id="sheetMeta">深层肌肉舒压 · 一身的轻松</div>
+            </div>
+          </div>
+          <div class="sheet-specs">
+            <div class="sheet-spec-box">
+              <div class="sheet-spec-k">产品定位</div>
+              <div class="sheet-spec-v" id="specPos">深层肌肉舒压</div>
+            </div>
+            <div class="sheet-spec-box">
+              <div class="sheet-spec-k">情绪价值</div>
+              <div class="sheet-spec-v" id="specEmo">一身的轻松</div>
+            </div>
+            <div class="sheet-spec-box">
+              <div class="sheet-spec-k">服务时长</div>
+              <div class="sheet-spec-v" id="specMin">60 分钟</div>
+            </div>
+          </div>
+          <div class="sheet-cta-row">
+            <div class="sheet-price" id="sheetPrice">¥178<small>起</small></div>
+            <button type="button" class="sheet-cta-btn" id="sheetCloseBtn">去定制香气与时间 →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SERIES_DATA = {
+      xiaohuang: {
+        name: '小恍',
+        minutes: '30 分钟',
+        scene: '忙里偷闲',
+        positioning: '轻享局部舒压',
+        emotion: '片刻的小憩',
+        meta: '午休或间隙的 30 分钟，聚焦肩颈、头部或腰部快速卸下疲惫（特定门店闲时可约）。',
+        price: '¥118',
+        img: './assets/three-series/xiaohuang.jpg'
+      },
+      xiaoyi: {
+        name: '小逸',
+        minutes: '60 分钟',
+        scene: '劳后解乏',
+        positioning: '深层肌肉舒压',
+        emotion: '一身的轻松',
+        meta: '针对久坐或运动后的肌肉紧绷，基础含 4 款经典精油，可加选当季功效油或盐石。',
+        price: '¥178',
+        img: './assets/three-series/xiaoyi.jpg'
+      },
+      xiaoyin: {
+        name: '小隐',
+        minutes: '90 分钟',
+        scene: '闲享慢生活',
+        positioning: '沉浸身心舒压',
+        emotion: '身心的松弛',
+        meta: '90 分钟全身慢节奏芳疗仪式，支持轻松卡抵扣，推荐搭配当季桂与山茶功效油。',
+        price: '¥258',
+        img: './assets/three-series/xiaoyin.jpg'
+      }
+    };
+
+    const BG_THEMES = {
+      camellia: {
+        img: './assets/official-camellia-bg.jpg',
+        title: '桂与山茶 · 当季在香',
+        sub: '温润花香，像雨后的桂花巷',
+        track: '♪ 山茶序曲',
+        cls: ''
+      },
+      forest: {
+        img: './assets/official-forest-bg.jpg',
+        title: '森林漫步 · 经典木质',
+        sub: '雨后松针与雪松，把思绪带回林间',
+        track: '♪ 林间晨露',
+        cls: 'bg-forest'
+      }
+    };
+
+    let currentMotion = 'veil';
+    let currentLayout = '1';
+    let currentBg = 'camellia';
+    let replayTimer = null;
+
+    const cardsHost = document.getElementById('cardsHost');
+    const phoneScreen = document.getElementById('phoneScreen');
+
+    function updateArrowCopy() {
+      const arrows = cardsHost.querySelectorAll('.cf-arrow');
+      arrows.forEach((el) => {
+        el.textContent = currentLayout === '3' ? '去预约 →' : '→';
+      });
+    }
+
+    function replayMotion() {
+      clearTimeout(replayTimer);
+      cardsHost.className = `cards-container layout-${currentLayout} motion-${currentMotion} pre-enter`;
+      updateArrowCopy();
+      void cardsHost.offsetWidth; // force clean reflow so animation replays from frame 0
+      replayTimer = setTimeout(() => {
+        cardsHost.classList.remove('pre-enter');
+        cardsHost.classList.add('entering');
+      }, 60);
+    }
+
+    // Motion selector
+    document.querySelectorAll('#motionList .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#motionList .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMotion = btn.dataset.motion;
+        replayMotion();
+      });
+    });
+
+    // Layout ratio selector
+    document.querySelectorAll('#layoutList .ratio-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#layoutList .ratio-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLayout = btn.dataset.layout;
+        cardsHost.scrollLeft = 0;
+        replayMotion();
+      });
+    });
+
+    // Background aroma toggle
+    function applyBg(key) {
+      currentBg = key;
+      const t = BG_THEMES[key];
+      phoneScreen.style.backgroundImage = `url('${t.img}')`;
+      phoneScreen.classList.toggle('bg-forest', key === 'forest');
+      document.getElementById('aromaTitle').textContent = t.title;
+      document.getElementById('aromaSub').textContent = t.sub;
+      document.getElementById('aromaTrack').textContent = t.track;
+      document.querySelectorAll('#bgSwitch button').forEach((b) => {
+        b.classList.toggle('active', b.dataset.bg === key);
+      });
+    }
+
+    document.querySelectorAll('#bgSwitch button').forEach((btn) => {
+      btn.addEventListener('click', () => applyBg(btn.dataset.bg));
+    });
+    document.getElementById('aromaRow').addEventListener('click', () => {
+      applyBg(currentBg === 'camellia' ? 'forest' : 'camellia');
+    });
+
+    document.getElementById('replayBtn').addEventListener('click', replayMotion);
+
+    // Audio toggle
+    document.getElementById('audioBtn').addEventListener('click', function () {
+      this.classList.toggle('playing');
+    });
+
+    // Card click -> silky preview bottom sheet
+    const sheetBackdrop = document.getElementById('sheetBackdrop');
+    const sheetPanel = document.getElementById('sheetPanel');
+
+    function openSheet(id) {
+      const d = SERIES_DATA[id];
+      if (!d) return;
+      document.getElementById('sheetThumb').src = d.img;
+      document.getElementById('sheetTitle').textContent = `${d.name} · ${d.minutes}`;
+      document.getElementById('sheetPill').textContent = d.scene;
+      document.getElementById('sheetMeta').textContent = d.meta;
+      document.getElementById('specPos').textContent = d.positioning;
+      document.getElementById('specEmo').textContent = d.emotion;
+      document.getElementById('specMin').textContent = d.minutes;
+      document.getElementById('sheetPrice').innerHTML = `${d.price}<small>起</small>`;
+      sheetPanel.classList.remove('closing');
+      sheetBackdrop.classList.add('open');
+      sheetPanel.classList.add('open');
+    }
+
+    function closeSheet() {
+      sheetPanel.classList.add('closing');
+      sheetBackdrop.classList.remove('open');
+      sheetPanel.classList.remove('open');
+    }
+
+    document.querySelectorAll('.series-card').forEach((card) => {
+      card.addEventListener('click', () => openSheet(card.dataset.id));
+    });
+    sheetBackdrop.addEventListener('click', closeSheet);
+    document.getElementById('sheetCloseBtn').addEventListener('click', closeSheet);
+
+    // Trigger gentle entrance shortly after load
+    window.addEventListener('DOMContentLoaded', () => {
+      replayMotion();
+    });
+  </script>
+</body>
+</html>
