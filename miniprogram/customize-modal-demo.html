@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%232F2823'/></svg>" />
-  <title>隅间 SPA · 极简详情页 × Open UI 丝滑微交互演示</title>
+  <title>隅间 SPA · 极简详情页 × 丝滑共享元素定制弹窗</title>
   <style>
     :root {
       --bg: #F8F6F2;
@@ -16,12 +16,9 @@
       --btn: #2F2823;
       --accent: #B57950;
       --accent-soft: #F3ECE4;
-      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-      --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
-      --dur-open: 440ms;
-      --dur-close: 360ms;
-      --dur-ui: 260ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.32, 0.08, 0.24, 1);
+      --dur-ui: 280ms;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -59,7 +56,7 @@
       padding: 5px 9px;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 150ms var(--ease-out), background 160ms ease, color 160ms ease, border-color 160ms ease;
+      transition: transform 150ms var(--ease-out), background 180ms ease, color 180ms ease, border-color 180ms ease;
     }
     .demo-btn:active { transform: scale(0.96); }
     .demo-btn.active { background: var(--btn); color: #FFF; border-color: var(--btn); }
@@ -77,6 +74,19 @@
       flex-direction: column;
     }
 
+    .notch {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 114px;
+      height: 28px;
+      background: #141210;
+      border-radius: 18px;
+      z-index: 55;
+      pointer-events: none;
+    }
+
     /* Status + Nav */
     .status-bar {
       height: 46px;
@@ -91,18 +101,6 @@
       flex-shrink: 0;
       position: relative;
       z-index: 4;
-    }
-    .notch {
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 114px;
-      height: 28px;
-      background: #141210;
-      border-radius: 18px;
-      z-index: 55;
-      pointer-events: none;
     }
 
     .nav-bar {
@@ -146,20 +144,16 @@
       overflow-y: auto;
       padding: 6px 20px 104px;
       -webkit-overflow-scrolling: touch;
-      transform-origin: center 28%;
-      transition: transform var(--dur-open) var(--ease-drawer), opacity var(--dur-open) var(--ease-drawer);
+      transform-origin: center 24%;
+      will-change: transform;
     }
     .detail-scroll::-webkit-scrollbar { display: none; }
-    .detail-scroll.dragging { transition: none !important; }
-    .phone.sheet-open .detail-scroll {
-      transform: scale(0.968);
-    }
 
-    /* Hero frame keeps subtle paper well when the photo flies out */
+    /* Hero frame — NO opacity transition so handoff to/from morph layer is 0ms gap */
     .hero-frame {
       width: 100%;
       aspect-ratio: 4 / 4.45;
-      background: #ECE6DC;
+      background: transparent;
       overflow: hidden;
       position: relative;
       cursor: pointer;
@@ -170,17 +164,8 @@
       object-fit: cover;
       object-position: center 35%;
       display: block;
-      transition: opacity 60ms linear;
     }
-    .hero-frame.morphed-away img { opacity: 0; }
-
-    .detail-copy {
-      transition: opacity 280ms var(--ease-out), transform 360ms var(--ease-drawer);
-    }
-    .phone.sheet-open .detail-copy {
-      opacity: 0.34;
-      transform: translateY(6px);
-    }
+    .hero-frame.morphed-away img { visibility: hidden; }
 
     .meta-head {
       padding: 20px 0 16px;
@@ -226,7 +211,7 @@
       justify-content: space-between;
       gap: 12px;
       cursor: pointer;
-      transition: opacity 150ms ease;
+      transition: opacity 160ms ease;
     }
     .quick-custom-row:active { opacity: 0.65; }
     .qc-left {
@@ -289,9 +274,7 @@
       border-top: 1px solid var(--line);
       padding: 12px 20px 26px;
       z-index: 6;
-      transition: opacity 220ms var(--ease-out);
     }
-    .phone.sheet-open .detail-dock { opacity: 0; pointer-events: none; }
 
     .primary-cta {
       width: 100%;
@@ -307,20 +290,21 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 150ms var(--ease-out), background 150ms ease;
+      transition: transform 150ms var(--ease-out), background 160ms ease;
     }
     .primary-cta:active { transform: scale(0.975); background: #1C1714; }
 
-    /* ==================== SHARED ELEMENT FLYING LAYER (Plasma 1439893651 + Eimi 1151903453) ==================== */
+    /* ==================== PURE GPU SHARED-ELEMENT LAYER ==================== */
+    /* Fixed at hero size; animates ONLY GPU transform + clip-path (0 layout recalcs!) */
     .morph-layer {
       position: absolute;
       z-index: 38;
       pointer-events: none;
       overflow: hidden;
       display: none;
-      background: #E7E1D8;
-      will-change: left, top, width, height, box-shadow;
-      contain: layout style;
+      transform-origin: 0 0;
+      will-change: transform, clip-path;
+      background: #ECE6DC;
     }
     .morph-layer img {
       width: 100%;
@@ -330,25 +314,17 @@
       display: block;
     }
 
-    /* ==================== BOTTOM SHEET MODAL (Plasma + Family 1835634269 + Drag Damping) ==================== */
+    /* ==================== BOTTOM SHEET MODAL (100% GPU opacity + translate3d) ==================== */
     .sheet-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(28, 22, 18, 0.34);
-      backdrop-filter: blur(0px);
-      -webkit-backdrop-filter: blur(0px);
+      background: rgba(36, 31, 27, 0.28);
       opacity: 0;
       pointer-events: none;
-      transition: opacity var(--dur-open) var(--ease-drawer), backdrop-filter var(--dur-open) var(--ease-drawer), -webkit-backdrop-filter var(--dur-open) var(--ease-drawer);
       z-index: 20;
+      will-change: opacity;
     }
-    .sheet-backdrop.open {
-      opacity: 1;
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
-      pointer-events: auto;
-    }
-    .sheet-backdrop.dragging { transition: none !important; }
+    .sheet-backdrop.interactive { pointer-events: auto; }
 
     .sheet {
       position: absolute;
@@ -360,14 +336,14 @@
       z-index: 25;
       display: flex;
       flex-direction: column;
-      transform: translateY(100%);
-      transition: transform var(--dur-open) var(--ease-drawer);
+      transform: translate3d(0, 100%, 0);
       border-top: 1px solid var(--line);
+      box-shadow: 0 -10px 34px rgba(36, 31, 27, 0.08);
       outline: none;
+      will-change: transform;
+      pointer-events: none;
     }
-    .sheet.open { transform: translateY(0); }
-    .sheet.closing { transition-duration: var(--dur-close); }
-    .sheet.dragging { transition: none !important; }
+    .sheet.interactive { pointer-events: auto; }
 
     .sheet-drag-zone {
       touch-action: none;
@@ -409,25 +385,19 @@
       overflow: hidden;
       position: relative;
     }
+    /* NO transition on sheet-thumb visibility so handoff has 0ms flash */
     .sheet-thumb {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center 35%;
       display: block;
-      opacity: 1;
     }
-    .sheet-thumb.waiting-morph { opacity: 0; }
+    .sheet-thumb.waiting-morph { visibility: hidden; }
 
     .sheet-head-info {
       flex: 1;
       min-width: 0;
-      transition: opacity 260ms var(--ease-out) 70ms, transform 340ms var(--ease-drawer) 50ms;
-    }
-    .sheet:not(.open) .sheet-head-info {
-      opacity: 0;
-      transform: translateY(8px);
-      transition-delay: 0ms;
     }
     .sheet-head-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
     .sheet-head-sub {
@@ -452,7 +422,7 @@
     }
     .sheet-close:active { transform: scale(0.9); color: var(--ink); }
 
-    /* ==================== SMOOTH SHEET HEIGHT MORPH FOR MULTI-GUEST TABS (Family 1835634269 + Fold 1597364899) ==================== */
+    /* ==================== SMOOTH SHEET HEIGHT MORPH FOR MULTI-GUEST TABS ==================== */
     .guest-tabs-collapse {
       display: grid;
       grid-template-rows: 0fr;
@@ -461,8 +431,8 @@
       background: #F3EFE8;
       border-bottom: 0 solid var(--line);
       transition:
-        grid-template-rows 340ms var(--ease-drawer),
-        opacity 240ms var(--ease-out),
+        grid-template-rows 340ms var(--ease-smooth),
+        opacity 260ms ease,
         border-bottom-width 200ms ease;
     }
     .guest-tabs-collapse.visible {
@@ -495,14 +465,15 @@
       align-items: flex-start;
       gap: 1px;
       position: relative;
-      transition: color 180ms ease, transform 150ms var(--ease-out);
-      animation: tabEnter 240ms var(--ease-out) both;
+      transition: color 180ms ease, opacity 200ms ease;
     }
-    @keyframes tabEnter {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .guest-tab.entering {
+      animation: tabFadeIn 220ms var(--ease-out) both;
     }
-    .guest-tab:active { transform: scale(0.97); }
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translate3d(6px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
     .guest-tab.active { color: var(--ink); font-weight: 600; }
     .guest-tab-sub {
       font-size: 10.5px;
@@ -521,10 +492,11 @@
       height: 2px;
       background: var(--btn);
       pointer-events: none;
-      transition: transform var(--dur-ui) var(--ease-drawer), width var(--dur-ui) var(--ease-drawer);
+      will-change: transform, width;
+      transition: transform var(--dur-ui) var(--ease-smooth), width var(--dur-ui) var(--ease-smooth);
     }
 
-    /* Sheet Body */
+    /* Sheet Body — Always crisp inside sheet, zero delayed flash-in */
     .sheet-body {
       flex: 1;
       overflow-y: auto;
@@ -532,12 +504,6 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      transition: opacity 260ms var(--ease-out) 80ms, transform 340ms var(--ease-drawer) 60ms;
-    }
-    .sheet:not(.open) .sheet-body {
-      opacity: 0;
-      transform: translateY(12px);
-      transition-delay: 0ms;
     }
     .sheet-body::-webkit-scrollbar { display: none; }
 
@@ -545,11 +511,6 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      transition: opacity 150ms var(--ease-out), filter 150ms var(--ease-out);
-    }
-    .guest-config-area.switching {
-      opacity: 0.55;
-      filter: blur(1.5px);
     }
 
     .sec-head {
@@ -563,7 +524,7 @@
 
     .top-inline { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
-    /* ==================== SLIDING SEGMENTED CONTROL (Family 1940261900 + Fold 1597364899) ==================== */
+    /* Sliding Segmented Control */
     .dur-segment {
       position: relative;
       display: grid;
@@ -581,12 +542,13 @@
       left: 2px;
       width: calc(50% - 2px);
       background: var(--btn);
-      transition: transform var(--dur-ui) var(--ease-drawer);
+      will-change: transform;
+      transition: transform var(--dur-ui) var(--ease-smooth);
       z-index: 0;
       pointer-events: none;
     }
     .dur-segment[data-dur="90"] .dur-slider {
-      transform: translateX(100%);
+      transform: translate3d(100%, 0, 0);
     }
     .dur-btn {
       position: relative;
@@ -601,14 +563,13 @@
       align-items: center;
       justify-content: center;
       gap: 1px;
-      transition: color 200ms ease, transform 140ms var(--ease-out);
+      transition: color 200ms ease;
     }
-    .dur-btn:active { transform: scale(0.97); }
     .dur-btn .sub { font-size: 10.5px; color: var(--ink-3); transition: color 200ms ease; }
     .dur-btn.selected { color: #FFFFFF; font-weight: 500; }
     .dur-btn.selected .sub { color: rgba(255,255,255,0.74); }
 
-    /* ==================== STEPPER WITH ROLLING TICKER (Habitastic 1986908826 + Airbnb 1777369751) ==================== */
+    /* Stepper */
     .stepper {
       display: inline-flex;
       align-items: center;
@@ -616,15 +577,6 @@
       background: var(--surface);
       height: 46px;
       flex-shrink: 0;
-      transition: border-color 180ms ease;
-    }
-    .stepper.bumped {
-      animation: stepperBump 240ms var(--ease-spring);
-    }
-    @keyframes stepperBump {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.045); border-color: var(--accent); }
-      100% { transform: scale(1); }
     }
     .step-btn {
       width: 32px;
@@ -634,38 +586,51 @@
       font-size: 16px;
       color: var(--ink);
       cursor: pointer;
-      transition: background 120ms ease, transform 120ms var(--ease-out);
+      transition: background 140ms ease, transform 120ms var(--ease-out);
     }
     .step-btn:disabled { color: #CFC8BE; cursor: not-allowed; }
-    .step-btn:active:not(:disabled) { background: var(--accent-soft); transform: scale(0.9); }
+    .step-btn:active:not(:disabled) { background: var(--accent-soft); transform: scale(0.92); }
 
-    .ticker-slot {
-      position: relative;
+    /* True Per-Digit Odometer (¥ never blinks, only changed digits smoothly roll) */
+    .odometer {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      vertical-align: bottom;
       font-variant-numeric: tabular-nums;
       line-height: 1.2;
     }
-    .ticker-slot .ticker-current {
-      display: inline-block;
-      will-change: transform, opacity;
+    .odo-static { display: inline-block; }
+    .odo-col {
+      position: relative;
+      display: inline-flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow: hidden;
+      height: 1.2em;
+      width: 0.64em;
+      transition: width 220ms var(--ease-smooth), opacity 180ms ease;
     }
-    .ticker-slot .ticker-exit {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      display: inline-block;
-      text-align: center;
-      pointer-events: none;
-      will-change: transform, opacity;
+    .odo-col.dot { width: 0.32em; }
+    .odo-col.collapsed { width: 0 !important; opacity: 0; }
+    .odo-track {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 12em;
+      flex-shrink: 0;
+      will-change: transform;
+      transition: transform var(--dur-ui) var(--ease-smooth);
     }
-    .step-count { min-width: 28px; height: 22px; font-size: 13.5px; font-weight: 600; }
+    .odo-digit {
+      height: 1.2em;
+      flex: 0 0 1.2em;
+      line-height: 1.2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-count { min-width: 28px; justify-content: center; font-size: 13.5px; font-weight: 600; }
 
-    /* ==================== SELECTION PULSE CHIPS (Quartr 1455614462) ==================== */
+    /* Calm Blue Bottle Tactile Chips — zero harsh glow flash */
     .opt-chip {
       position: relative;
       border: 1px solid var(--line);
@@ -681,42 +646,31 @@
       gap: 2px;
       transition:
         transform 150ms var(--ease-out),
-        border-color 180ms ease,
-        background 180ms ease,
-        color 180ms ease;
+        border-color 200ms ease,
+        background-color 200ms ease,
+        color 200ms ease;
     }
-    .opt-chip:active { transform: scale(0.97); }
-    .opt-chip .sub { font-size: 10.5px; color: var(--ink-3); transition: color 180ms ease; }
+    .opt-chip:active { transform: scale(0.975); }
+    .opt-chip .sub { font-size: 10.5px; color: var(--ink-3); transition: color 200ms ease; }
     .opt-chip.selected { background: var(--btn); border-color: var(--btn); color: #FFFFFF; }
     .opt-chip.selected .sub { color: rgba(255,255,255,0.72); }
 
     .opt-chip.soft.selected { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
     .opt-chip.soft.selected .sub { color: var(--accent); font-weight: 500; }
 
-    /* Restrained warm paper-gold pulse ring (adapted from Quartr 1455614462) */
-    .opt-chip.pulse-once {
-      animation: warmPulse 360ms var(--ease-out);
-    }
-    @keyframes warmPulse {
-      0% { box-shadow: 0 0 0 0 rgba(181, 121, 80, 0.34); }
-      100% { box-shadow: 0 0 0 7px rgba(181, 121, 80, 0); }
-    }
-
     .check-mark {
       display: inline-block;
       width: 0;
       opacity: 0;
       overflow: hidden;
-      transform: scale(0.6);
       color: var(--accent);
       font-weight: 700;
-      transition: width 180ms var(--ease-out), opacity 160ms ease, transform 240ms var(--ease-spring), margin-right 180ms var(--ease-out);
+      transition: width 200ms var(--ease-out), opacity 180ms ease, margin-right 200ms var(--ease-out);
       margin-right: 0;
     }
     .opt-chip.selected .check-mark {
       width: 11px;
       opacity: 1;
-      transform: scale(1);
       margin-right: 3px;
     }
 
@@ -746,15 +700,13 @@
       color: var(--ink);
       letter-spacing: -0.01em;
     }
-    .sheet-price .ticker-slot { height: 24px; justify-content: flex-end; }
-    .sheet-price .ticker-exit { text-align: right; }
     .sheet-price small { font-size: 12px; font-weight: 400; color: var(--ink-3); margin-left: 5px; }
 
     .toast {
       position: absolute;
       top: 98px;
       left: 50%;
-      transform: translate(-50%, -8px);
+      transform: translate3d(-50%, -8px, 0);
       background: rgba(36, 31, 27, 0.92);
       color: #FFF;
       font-size: 12.5px;
@@ -765,38 +717,19 @@
       z-index: 45;
       white-space: nowrap;
     }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
 
-    /* External Open UI Match Indicator Strip (outside phone) */
-    .openui-strip {
-      width: 100%;
-      max-width: 396px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 5px;
-    }
-    .ou-chip {
-      font-size: 10.5px;
-      color: var(--ink-2);
-      background: #F4F0E9;
-      border: 1px solid #DDD5C9;
-      padding: 3px 8px;
-      text-decoration: none;
-      transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms var(--ease-out);
-    }
-    .ou-chip.lit {
-      background: var(--btn);
-      border-color: var(--btn);
-      color: #FFFFFF;
-      transform: translateY(-1px);
-    }
     .demo-foot {
       font-size: 11px;
       color: var(--ink-3);
       text-align: center;
       max-width: 396px;
-      line-height: 1.5;
+      line-height: 1.6;
+    }
+    .demo-foot a {
+      color: var(--ink-2);
+      text-decoration: none;
+      border-bottom: 1px solid #D3CBBF;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -804,13 +737,12 @@
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
       }
-      .sheet-backdrop.open { backdrop-filter: none; -webkit-backdrop-filter: none; }
     }
   </style>
 </head>
 <body>
   <div class="demo-bar">
-    <strong>隅间 × Open UI 微交互融合演示</strong>
+    <strong>极简详情页 × 共享主图弹窗（GPU 丝滑版）</strong>
     <div class="demo-pill">
       <button class="demo-btn" id="btnToggleSheet" onclick="toggleSheet()">打开定制弹窗</button>
       <button class="demo-btn" id="btnSlowMo" onclick="toggleSlowMo()">慢放 0.4×</button>
@@ -867,15 +799,15 @@
       </div>
     </div>
 
-    <div class="detail-dock">
+    <div class="detail-dock" id="detailDock">
       <button class="primary-cta" id="detailCta" onclick="openSheet()">
-        <span class="ticker-slot" id="detailCtaPrice"><span class="ticker-current">¥178</span></span>
+        <span id="detailCtaPrice">¥178</span>
         <span>·</span>
         <span>定制预约</span>
       </button>
     </div>
 
-    <!-- Shared Element Flying Layer: Hero Photo <-> Sheet Thumbnail -->
+    <!-- Pure GPU Shared Element Layer (transform + clip-path only) -->
     <div class="morph-layer" id="morphLayer">
       <img src="assets/card-face-aroma.jpg" alt="" />
     </div>
@@ -897,7 +829,6 @@
         </div>
       </div>
 
-      <!-- Smooth height-morph wrapper (Family 1835634269) -->
       <div class="guest-tabs-collapse" id="guestTabsCollapse">
         <div class="guest-tabs-inner">
           <div class="guest-tabs-wrap" id="guestTabs">
@@ -926,7 +857,7 @@
             </div>
             <div class="stepper" id="guestStepper" aria-label="预约人数">
               <button class="step-btn" id="btnMinus" onclick="changeGuests(-1)" aria-label="减少人数">−</button>
-              <span class="ticker-slot step-count" id="guestCountVal"><span class="ticker-current">1</span></span>
+              <span class="odometer step-count" id="guestOdometer"></span>
               <button class="step-btn" id="btnPlus" onclick="changeGuests(1)" aria-label="增加人数">+</button>
             </div>
           </div>
@@ -963,7 +894,7 @@
         <div class="sheet-summary">
           <span id="footerBreakdown">共 1 位 · 预计占时 60 分钟</span>
           <span class="sheet-price">
-            <span class="ticker-slot" id="footerPriceNum"><span class="ticker-current">¥178</span></span>
+            <span class="odometer" id="priceOdometer"></span>
             <small id="footerPriceUnit">单人</small>
           </span>
         </div>
@@ -976,16 +907,13 @@
     <div class="toast" id="toast"></div>
   </div>
 
-  <!-- Live Open UI Pattern Indicator (outside the phone frame) -->
-  <div class="openui-strip" aria-label="已融合的 Open UI 真实交互机制">
-    <a class="ou-chip" id="ou-morph" href="https://openui.lol/shots/plasma-duo-style-bottom-sheet-open-interaction" target="_blank" rel="noopener">① 共享主图缩入 · Plasma</a>
-    <a class="ou-chip" id="ou-height" href="https://openui.lol/shots/family-sequence-of-sheets-vary-in-height-interaction" target="_blank" rel="noopener">② 弹窗原地长高 · Family</a>
-    <a class="ou-chip" id="ou-ticker" href="https://openui.lol/shots/habitastic-sleep-hours-counter-text-flip-interaction" target="_blank" rel="noopener">③ 数字方向滚轮 · Habitastic</a>
-    <a class="ou-chip" id="ou-segment" href="https://openui.lol/shots/fold-calendar-filter-year-month-tab-swipe-interaction" target="_blank" rel="noopener">④ 连续滑动条 · Fold</a>
-    <a class="ou-chip" id="ou-pulse" href="https://openui.lol/shots/quartr-selection-liquid-glass-pulse-interaction" target="_blank" rel="noopener">⑤ 轻弹脉冲反馈 · Quartr</a>
+  <div class="demo-foot">
+    点大图/按钮看无闪烁 GPU 共享缩放 · 按住顶部横条下拉阻尼收起 · 切 60/90 分钟与加项看逐位数字滚轮（参考
+    <a href="https://openui.lol/shots/plasma-duo-style-bottom-sheet-open-interaction" target="_blank" rel="noopener">Plasma</a> ·
+    <a href="https://openui.lol/shots/family-sequence-of-sheets-vary-in-height-interaction" target="_blank" rel="noopener">Family</a> ·
+    <a href="https://openui.lol/shots/habitastic-sleep-hours-counter-text-flip-interaction" target="_blank" rel="noopener">Habitastic</a> ·
+    <a href="https://openui.lol/shots/fold-calendar-filter-year-month-tab-swipe-interaction" target="_blank" rel="noopener">Fold</a>）
   </div>
-
-  <div class="demo-foot">可体验：点大图/按钮缩入弹窗 · 拖顶部手柄下拉阻尼关闭 · 点「+」看 2 人弹窗原地平滑长高 · 切 60/90 分钟与加项看价格滚轮与滑块</div>
 
   <script>
     const OILS = [
@@ -1013,6 +941,7 @@
 
     const phoneEl = document.getElementById('phone');
     const detailScrollEl = document.getElementById('detailScroll');
+    const detailDockEl = document.getElementById('detailDock');
     const heroFrameEl = document.getElementById('heroFrame');
     const thumbSlotEl = document.getElementById('thumbSlot');
     const sheetThumbEl = document.getElementById('sheetThumb');
@@ -1023,16 +952,10 @@
     const guestTabsCollapseEl = document.getElementById('guestTabsCollapse');
     const guestTabsEl = document.getElementById('guestTabs');
     const guestTabIndicatorEl = document.getElementById('guestTabIndicator');
-    const guestConfigAreaEl = document.getElementById('guestConfigArea');
-    const guestStepperEl = document.getElementById('guestStepper');
 
-    let activeMorphAnim = null;
-    let morphSessionId = 0;
+    let activeAnims = [];
+    let animSessionId = 0;
     let lastOpenerEl = null;
-    let lastGuestCount = 1;
-    let lastTotalPrice = 178;
-    let switchBlurTimer = null;
-    const ouTimers = {};
 
     const prefersReducedMotion = () =>
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1053,81 +976,106 @@
       return parts.join('·');
     }
 
-    function flashOpenUIBadge(id) {
-      const el = document.getElementById('ou-' + id);
-      if (!el) return;
-      el.classList.add('lit');
-      clearTimeout(ouTimers[id]);
-      ouTimers[id] = setTimeout(() => el.classList.remove('lit'), 1200);
-    }
-
     function getTiming() {
       const mul = state.slowMo ? 2.5 : 1;
-      const openMs = Math.round(440 * mul);
+      const openMs = Math.round(420 * mul);
       const closeMs = Math.round(360 * mul);
       const uiMs = Math.round(260 * mul);
-      document.documentElement.style.setProperty('--dur-open', openMs + 'ms');
-      document.documentElement.style.setProperty('--dur-close', closeMs + 'ms');
       document.documentElement.style.setProperty('--dur-ui', uiMs + 'ms');
       return { openMs, closeMs, uiMs };
     }
 
-    // Habitastic [1986908826]: Directional vertical rolling ticker (increment rolls up, decrement rolls down)
-    function updateTicker(slotEl, nextText, direction) {
-      const curSpan = slotEl.querySelector('.ticker-current');
-      if (!curSpan) {
-        slotEl.innerHTML = `<span class="ticker-current">${nextText}</span>`;
-        return;
+    /* ==================== TRUE PER-DIGIT ODOMETER (0 flicker, fixed ¥) ==================== */
+    function buildDigitCol() {
+      const col = document.createElement('span');
+      col.className = 'odo-col';
+      const track = document.createElement('span');
+      track.className = 'odo-track';
+      for (let d = 0; d <= 9; d++) {
+        const cell = document.createElement('span');
+        cell.className = 'odo-digit';
+        cell.textContent = String(d);
+        track.appendChild(cell);
       }
-      if (curSpan.textContent === nextText) return;
+      col.appendChild(track);
+      return col;
+    }
 
-      // Clear any leftover exiting spans on rapid clicks
-      slotEl.querySelectorAll('.ticker-exit').forEach(n => n.remove());
-
-      if (!direction || prefersReducedMotion()) {
-        curSpan.textContent = nextText;
-        return;
+    function setDigitCol(col, digitChar, immediate) {
+      const track = col.firstElementChild;
+      if (immediate) track.style.transition = 'none';
+      const idx = parseInt(digitChar, 10) || 0;
+      track.style.transform = `translate3d(0, ${(-idx * 1.2).toFixed(2)}em, 0)`;
+      if (immediate) {
+        void track.offsetHeight;
+        track.style.transition = '';
       }
-
-      const { uiMs } = getTiming();
-      const oldSpan = document.createElement('span');
-      oldSpan.className = 'ticker-exit';
-      oldSpan.textContent = curSpan.textContent;
-      slotEl.appendChild(oldSpan);
-
-      curSpan.textContent = nextText;
-
-      const exitY = direction > 0 ? '-100%' : '100%';
-      const enterY = direction > 0 ? '100%' : '-100%';
-      const easing = 'cubic-bezier(0.23, 1, 0.32, 1)';
-
-      const exitAnim = oldSpan.animate([
-        { transform: 'translateY(0)', opacity: 1 },
-        { transform: `translateY(${exitY})`, opacity: 0 }
-      ], { duration: uiMs, easing, fill: 'forwards' });
-      exitAnim.onfinish = () => oldSpan.remove();
-
-      curSpan.animate([
-        { transform: `translateY(${enterY})`, opacity: 0 },
-        { transform: 'translateY(0)', opacity: 1 }
-      ], { duration: uiMs, easing });
     }
 
-    function pulseChip(btnEl) {
-      if (!btnEl || prefersReducedMotion()) return;
-      btnEl.classList.remove('pulse-once');
-      void btnEl.offsetWidth;
-      btnEl.classList.add('pulse-once');
-      flashOpenUIBadge('pulse');
+    // Guest count odometer (1..4)
+    const guestOdoEl = document.getElementById('guestOdometer');
+    const guestDigitCol = buildDigitCol();
+    guestOdoEl.appendChild(guestDigitCol);
+
+    // Price odometer: ¥ [thousands?][hundreds][tens][ones][.][tenths?]
+    const priceOdoEl = document.getElementById('priceOdometer');
+    const pricePrefix = document.createElement('span');
+    pricePrefix.className = 'odo-static';
+    pricePrefix.textContent = '¥';
+    priceOdoEl.appendChild(pricePrefix);
+
+    const pCols = {
+      d3: buildDigitCol(), // thousands (optional)
+      d2: buildDigitCol(), // hundreds
+      d1: buildDigitCol(), // tens
+      d0: buildDigitCol(), // ones
+      dot: (() => {
+        const s = document.createElement('span');
+        s.className = 'odo-col dot';
+        s.innerHTML = '<span class="odo-digit">.</span>';
+        return s;
+      })(),
+      dec: buildDigitCol(), // tenths (optional)
+    };
+    Object.values(pCols).forEach(el => priceOdoEl.appendChild(el));
+
+    function updatePriceOdometer(val, immediate = false) {
+      const hasDec = !Number.isInteger(val);
+      const rounded = Math.round(val * 10);
+      const intPart = Math.floor(rounded / 10);
+      const decDigit = rounded % 10;
+      const intStr = String(intPart); // e.g. "178" or "1032"
+
+      if (intStr.length >= 4) {
+        pCols.d3.classList.remove('collapsed');
+        setDigitCol(pCols.d3, intStr[intStr.length - 4], immediate);
+      } else {
+        pCols.d3.classList.add('collapsed');
+      }
+      if (intStr.length >= 3) {
+        pCols.d2.classList.remove('collapsed');
+        setDigitCol(pCols.d2, intStr[intStr.length - 3], immediate);
+      } else {
+        pCols.d2.classList.add('collapsed');
+      }
+      setDigitCol(pCols.d1, intStr[intStr.length - 2] || '0', immediate);
+      setDigitCol(pCols.d0, intStr[intStr.length - 1] || '0', immediate);
+
+      pCols.dot.classList.toggle('collapsed', !hasDec);
+      pCols.dec.classList.toggle('collapsed', !hasDec);
+      if (hasDec) setDigitCol(pCols.dec, String(decDigit), immediate);
     }
 
-    function relRect(el) {
-      const p = phoneEl.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
-      return { left: r.left - p.left, top: r.top - p.top, width: r.width, height: r.height };
+    /* ==================== SINGLE-CLOCK PURE GPU CHOREOGRAPHY ==================== */
+    // Exact geometry for GPU uniform-scale + clip-path morph between hero (4:4.45) and square thumb (1:1)
+    function computeHeroBaseRect() {
+      const scrollTop = detailScrollEl.scrollTop;
+      const w = phoneEl.clientWidth - 40;
+      const h = heroFrameEl.offsetHeight;
+      return { left: 20, top: 46 + 44 + 6 - scrollTop, width: w, height: h };
     }
 
-    function computeOpenThumbRect() {
+    function computeThumbOpenRect() {
       const phoneH = phoneEl.clientHeight;
       const sheetH = sheetEl.offsetHeight;
       const sheetFinalTop = phoneH - sheetH;
@@ -1141,146 +1089,269 @@
       };
     }
 
-    function computeRestHeroRect() {
-      const scrollTop = detailScrollEl.scrollTop;
-      const statusH = 46;
-      const navH = 44;
-      const padTop = 6;
-      const padLeft = 20;
-      const w = phoneEl.clientWidth - padLeft * 2;
-      const h = heroFrameEl.offsetHeight;
+    // Compute exact GPU keyframe (transform + clipPath) to map morphLayer (anchored at heroBase) onto any target rect
+    function makeMorphKeyframe(heroBase, targetRect) {
+      const W = heroBase.width;
+      const H = heroBase.height;
+      const targetAspect = targetRect.width / targetRect.height;
+      const baseAspect = W / H;
+
+      let s, cropTop = 0, cropBottom = 0, cropLeft = 0, cropRight = 0;
+      if (targetAspect > baseAspect) {
+        // Wider target (e.g. 1:1 thumb from 4:4.45 portrait hero): crop vertically at 35% object-position
+        s = targetRect.width / W;
+        const visibleH = targetRect.height / s;
+        const excessH = Math.max(0, H - visibleH);
+        cropTop = excessH * 0.35;
+        cropBottom = excessH * 0.65;
+      } else {
+        // Taller target: crop horizontally centered
+        s = targetRect.height / H;
+        const visibleW = targetRect.width / s;
+        const excessW = Math.max(0, W - visibleW);
+        cropLeft = excessW * 0.5;
+        cropRight = excessW * 0.5;
+      }
+
+      const dx = targetRect.left - heroBase.left - cropLeft * s;
+      const dy = targetRect.top - heroBase.top - cropTop * s;
       return {
-        left: padLeft,
-        top: statusH + navH + padTop - scrollTop,
-        width: w,
-        height: h,
+        transform: `translate3d(${dx.toFixed(3)}px, ${dy.toFixed(3)}px, 0) scale(${s.toFixed(5)})`,
+        clipPath: `inset(${cropTop.toFixed(2)}px ${cropRight.toFixed(2)}px ${cropBottom.toFixed(2)}px ${cropLeft.toFixed(2)}px)`,
       };
     }
 
-    function runMorph(fromRect, toRect, durationMs, shadowPeak, onDone) {
-      const sid = ++morphSessionId;
-      if (activeMorphAnim) {
-        activeMorphAnim.cancel();
-        activeMorphAnim = null;
-      }
+    function readLiveTransform(el, fallback) {
+      const t = getComputedStyle(el).transform;
+      return (!t || t === 'none') ? fallback : t;
+    }
 
-      if (prefersReducedMotion()) {
-        morphLayerEl.style.display = 'none';
-        onDone();
-        return;
-      }
+    function readLiveClipPath(el) {
+      const c = getComputedStyle(el).clipPath;
+      return (!c || c === 'none') ? 'inset(0px 0px 0px 0px)' : c;
+    }
 
-      morphLayerEl.style.display = 'block';
-      morphLayerEl.style.left = fromRect.left + 'px';
-      morphLayerEl.style.top = fromRect.top + 'px';
-      morphLayerEl.style.width = fromRect.width + 'px';
-      morphLayerEl.style.height = fromRect.height + 'px';
-
-      const anim = morphLayerEl.animate([
-        {
-          left: fromRect.left + 'px',
-          top: fromRect.top + 'px',
-          width: fromRect.width + 'px',
-          height: fromRect.height + 'px',
-          boxShadow: '0 0 0 rgba(36, 31, 27, 0)',
-        },
-        {
-          boxShadow: shadowPeak,
-          offset: 0.42,
-        },
-        {
-          left: toRect.left + 'px',
-          top: toRect.top + 'px',
-          width: toRect.width + 'px',
-          height: toRect.height + 'px',
-          boxShadow: '0 0 0 rgba(36, 31, 27, 0)',
-        }
-      ], {
-        duration: durationMs,
-        easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
-        fill: 'forwards',
+    function cancelActiveAnims() {
+      activeAnims.forEach(a => {
+        try { a.cancel(); } catch (_) {}
       });
-
-      let settled = false;
-      const finishOnce = () => {
-        if (settled || sid !== morphSessionId) return;
-        settled = true;
-        activeMorphAnim = null;
-        morphLayerEl.style.display = 'none';
-        onDone();
-      };
-      activeMorphAnim = anim;
-      anim.onfinish = finishOnce;
-      setTimeout(finishOnce, durationMs + 120);
+      activeAnims = [];
     }
 
     function openSheet() {
       if (state.open) return;
+      const sid = ++animSessionId;
       const { openMs } = getTiming();
       lastOpenerEl = document.activeElement;
 
-      const fromRect = morphLayerEl.style.display === 'block'
-        ? relRect(morphLayerEl)
-        : relRect(heroFrameEl);
-      const toRect = computeOpenThumbRect();
+      const heroBase = computeHeroBaseRect();
+      const thumbOpen = computeThumbOpenRect();
+      const endKf = makeMorphKeyframe(heroBase, thumbOpen);
 
+      // Snapshot current live visual state BEFORE cancelling any interrupted closing animation
+      const wasFlying = morphLayerEl.style.display === 'block';
+      const startMorphKf = wasFlying
+        ? { transform: readLiveTransform(morphLayerEl, 'translate3d(0px, 0px, 0) scale(1)'), clipPath: readLiveClipPath(morphLayerEl) }
+        : { transform: 'translate3d(0px, 0px, 0) scale(1)', clipPath: 'inset(0px 0px 0px 0px)' };
+      const startSheetT = readLiveTransform(sheetEl, 'translate3d(0px, 100%, 0)');
+      const startBackdropOp = parseFloat(getComputedStyle(backdropEl).opacity) || 0;
+      const startDetailT = readLiveTransform(detailScrollEl, 'scale(1)');
+      const startDockOp = parseFloat(getComputedStyle(detailDockEl).opacity) || 1;
+
+      cancelActiveAnims();
       state.open = true;
-      heroFrameEl.classList.add('morphed-away');
-      sheetThumbEl.classList.add('waiting-morph');
-      sheetEl.classList.remove('closing');
-
-      phoneEl.classList.add('sheet-open');
-      backdropEl.classList.add('open');
-      sheetEl.classList.add('open');
       syncControlBar();
-      flashOpenUIBadge('morph');
+      backdropEl.classList.add('interactive');
+      sheetEl.classList.add('interactive');
 
-      runMorph(fromRect, toRect, openMs, '0 14px 36px rgba(36, 31, 27, 0.22)', () => {
+      if (prefersReducedMotion()) {
+        heroFrameEl.classList.add('morphed-away');
         sheetThumbEl.classList.remove('waiting-morph');
+        morphLayerEl.style.display = 'none';
+        sheetEl.style.transform = 'translate3d(0, 0, 0)';
+        backdropEl.style.opacity = '1';
+        detailScrollEl.style.transform = 'scale(0.972)';
+        detailDockEl.style.opacity = '0';
+        detailDockEl.style.pointerEvents = 'none';
         positionGuestIndicator(false);
         sheetEl.focus({ preventScroll: true });
-      });
+        return;
+      }
+
+      // Position morphLayer at hero base (zero visual jump on frame 0)
+      morphLayerEl.style.left = heroBase.left + 'px';
+      morphLayerEl.style.top = heroBase.top + 'px';
+      morphLayerEl.style.width = heroBase.width + 'px';
+      morphLayerEl.style.height = heroBase.height + 'px';
+      morphLayerEl.style.transform = startMorphKf.transform;
+      morphLayerEl.style.clipPath = startMorphKf.clipPath;
+      morphLayerEl.style.display = 'block';
+
+      // Instant visibility swap on exact same frame — 0ms blank gap
+      heroFrameEl.classList.add('morphed-away');
+      sheetThumbEl.classList.add('waiting-morph');
+      detailDockEl.style.pointerEvents = 'none';
+
+      // Single synchronized WAAPI clock for ALL layers (100% GPU compositor)
+      const opts = { duration: openMs, easing: 'cubic-bezier(0.32, 0.08, 0.24, 1)', fill: 'forwards' };
+      const aMorph = morphLayerEl.animate([startMorphKf, endKf], opts);
+      const aSheet = sheetEl.animate([
+        { transform: startSheetT },
+        { transform: 'translate3d(0px, 0px, 0)' }
+      ], opts);
+      const aBackdrop = backdropEl.animate([
+        { opacity: startBackdropOp },
+        { opacity: 1 }
+      ], opts);
+      const aDetail = detailScrollEl.animate([
+        { transform: startDetailT },
+        { transform: 'scale(0.972)' }
+      ], opts);
+      const aDock = detailDockEl.animate([
+        { opacity: startDockOp },
+        { opacity: 0 }
+      ], { duration: Math.round(openMs * 0.45), easing: 'ease-out', fill: 'forwards' });
+
+      activeAnims = [aMorph, aSheet, aBackdrop, aDetail, aDock];
+
+      let settled = false;
+      const finishOpen = () => {
+        if (settled || sid !== animSessionId) return;
+        settled = true;
+        // Commit resting CSS state first
+        sheetEl.style.transform = 'translate3d(0, 0, 0)';
+        backdropEl.style.opacity = '1';
+        detailScrollEl.style.transform = 'scale(0.972)';
+        detailDockEl.style.opacity = '0';
+        // Reveal underlying pixel-identical sheetThumb BEFORE hiding morphLayer
+        sheetThumbEl.classList.remove('waiting-morph');
+        positionGuestIndicator(false);
+        requestAnimationFrame(() => {
+          if (sid !== animSessionId) return;
+          cancelActiveAnims();
+          morphLayerEl.style.display = 'none';
+          sheetEl.focus({ preventScroll: true });
+        });
+      };
+
+      aMorph.onfinish = finishOpen;
+      setTimeout(finishOpen, openMs + 120);
     }
 
-    function closeSheet(fromDragY) {
+    function closeSheet(draggedSheetY) {
       if (!state.open) return;
+      const sid = ++animSessionId;
       const { closeMs } = getTiming();
 
-      const fromRect = morphLayerEl.style.display === 'block'
-        ? relRect(morphLayerEl)
-        : relRect(thumbSlotEl);
-      const toRect = computeRestHeroRect();
+      const heroBase = computeHeroBaseRect();
+      const endKf = { transform: 'translate3d(0px, 0px, 0) scale(1)', clipPath: 'inset(0px 0px 0px 0px)' };
 
-      state.open = false;
-      sheetThumbEl.classList.add('waiting-morph');
-      heroFrameEl.classList.add('morphed-away');
-
-      // Ensure smooth transition from dragged offset to 100% without snapping back
-      sheetEl.classList.remove('dragging');
-      backdropEl.classList.remove('dragging');
-      detailScrollEl.classList.remove('dragging');
-      sheetEl.classList.add('closing');
-      if (typeof fromDragY === 'number' && fromDragY > 0) {
-        void sheetEl.offsetHeight;
+      // Capture exact live start state (works seamlessly whether closed via ×, backdrop, Escape, drag, or mid-open interrupt!)
+      const wasFlying = morphLayerEl.style.display === 'block';
+      let startMorphKf;
+      if (wasFlying) {
+        startMorphKf = {
+          transform: readLiveTransform(morphLayerEl, 'translate3d(0px, 0px, 0) scale(1)'),
+          clipPath: readLiveClipPath(morphLayerEl),
+        };
+      } else {
+        const phoneRect = phoneEl.getBoundingClientRect();
+        const slotRect = thumbSlotEl.getBoundingClientRect();
+        const liveThumbRect = {
+          left: slotRect.left - phoneRect.left,
+          top: slotRect.top - phoneRect.top,
+          width: slotRect.width,
+          height: slotRect.height,
+        };
+        startMorphKf = makeMorphKeyframe(heroBase, liveThumbRect);
       }
-      sheetEl.style.transform = '';
-      backdropEl.style.opacity = '';
-      detailScrollEl.style.transform = '';
 
-      phoneEl.classList.remove('sheet-open');
-      backdropEl.classList.remove('open');
-      sheetEl.classList.remove('open');
+      const startSheetT = typeof draggedSheetY === 'number'
+        ? `translate3d(0px, ${draggedSheetY}px, 0)`
+        : readLiveTransform(sheetEl, 'translate3d(0px, 0px, 0)');
+      const startBackdropOp = parseFloat(getComputedStyle(backdropEl).opacity) || 1;
+      const startDetailT = readLiveTransform(detailScrollEl, 'scale(0.972)');
+      const startDockOp = parseFloat(getComputedStyle(detailDockEl).opacity) || 0;
+
+      cancelActiveAnims();
+      state.open = false;
       syncControlBar();
-      flashOpenUIBadge('morph');
+      backdropEl.classList.remove('interactive');
+      sheetEl.classList.remove('interactive');
 
-      runMorph(fromRect, toRect, closeMs, '0 10px 28px rgba(36, 31, 27, 0.16)', () => {
+      if (prefersReducedMotion()) {
         heroFrameEl.classList.remove('morphed-away');
         sheetThumbEl.classList.remove('waiting-morph');
-        sheetEl.classList.remove('closing');
+        morphLayerEl.style.display = 'none';
+        sheetEl.style.transform = 'translate3d(0, 100%, 0)';
+        backdropEl.style.opacity = '0';
+        detailScrollEl.style.transform = 'scale(1)';
+        detailDockEl.style.opacity = '1';
+        detailDockEl.style.pointerEvents = 'auto';
         if (lastOpenerEl && typeof lastOpenerEl.focus === 'function') {
           lastOpenerEl.focus({ preventScroll: true });
         }
-      });
+        return;
+      }
+
+      // Mount morphLayer at exact live thumbnail position before hiding sheetThumb
+      morphLayerEl.style.left = heroBase.left + 'px';
+      morphLayerEl.style.top = heroBase.top + 'px';
+      morphLayerEl.style.width = heroBase.width + 'px';
+      morphLayerEl.style.height = heroBase.height + 'px';
+      morphLayerEl.style.transform = startMorphKf.transform;
+      morphLayerEl.style.clipPath = startMorphKf.clipPath;
+      morphLayerEl.style.display = 'block';
+
+      sheetThumbEl.classList.add('waiting-morph');
+      heroFrameEl.classList.add('morphed-away');
+
+      const opts = { duration: closeMs, easing: 'cubic-bezier(0.32, 0.08, 0.24, 1)', fill: 'forwards' };
+      const aMorph = morphLayerEl.animate([startMorphKf, endKf], opts);
+      const aSheet = sheetEl.animate([
+        { transform: startSheetT },
+        { transform: 'translate3d(0px, 100%, 0)' }
+      ], opts);
+      const aBackdrop = backdropEl.animate([
+        { opacity: startBackdropOp },
+        { opacity: 0 }
+      ], opts);
+      const aDetail = detailScrollEl.animate([
+        { transform: startDetailT },
+        { transform: 'scale(1)' }
+      ], opts);
+      const aDock = detailDockEl.animate([
+        { opacity: startDockOp },
+        { opacity: 1 }
+      ], { duration: Math.round(closeMs * 0.55), delay: Math.round(closeMs * 0.35), easing: 'ease-out', fill: 'forwards' });
+
+      activeAnims = [aMorph, aSheet, aBackdrop, aDetail, aDock];
+
+      let settled = false;
+      const finishClose = () => {
+        if (settled || sid !== animSessionId) return;
+        settled = true;
+        // Commit resting CSS states FIRST while morphLayer is still covering hero seamlessly
+        sheetEl.style.transform = 'translate3d(0, 100%, 0)';
+        backdropEl.style.opacity = '0';
+        detailScrollEl.style.transform = 'scale(1)';
+        detailDockEl.style.opacity = '1';
+        detailDockEl.style.pointerEvents = 'auto';
+        heroFrameEl.classList.remove('morphed-away');
+        sheetThumbEl.classList.remove('waiting-morph');
+        // Hide morphLayer 1 frame AFTER hero is visibly restored -> mathematically 0ms blank flash!
+        requestAnimationFrame(() => {
+          if (sid !== animSessionId) return;
+          cancelActiveAnims();
+          morphLayerEl.style.display = 'none';
+          if (lastOpenerEl && typeof lastOpenerEl.focus === 'function') {
+            lastOpenerEl.focus({ preventScroll: true });
+          }
+        });
+      };
+
+      aMorph.onfinish = finishClose;
+      setTimeout(finishClose, closeMs + 120);
     }
 
     function toggleSheet() {
@@ -1292,7 +1363,7 @@
       getTiming();
       document.getElementById('btnSlowMo').classList.toggle('active', state.slowMo);
       document.getElementById('btnSlowMo').textContent = state.slowMo ? '慢放中 0.4×' : '慢放 0.4×';
-      showToast(state.slowMo ? '已开启 0.4× 慢放，可细看主图缩入与滚轮轨迹' : '已恢复正常丝滑速度（1×）');
+      showToast(state.slowMo ? '已开启 0.4× 慢放，细看无闪烁缩放轨迹' : '已恢复正常丝滑速度（1×）');
     }
 
     function syncControlBar() {
@@ -1310,33 +1381,30 @@
     dragZoneEl.addEventListener('pointerdown', (e) => {
       if (!state.open) return;
       if (e.target.closest('.sheet-close')) return;
-      if (dragPointerId !== null) return; // Multi-touch protection
+      if (dragPointerId !== null) return;
       dragPointerId = e.pointerId;
       dragStartY = e.clientY;
       dragStartTime = performance.now();
       dragCurrentY = 0;
       dragZoneEl.setPointerCapture(e.pointerId);
-      sheetEl.classList.add('dragging');
-      backdropEl.classList.add('dragging');
-      detailScrollEl.classList.add('dragging');
+      cancelActiveAnims();
     });
 
     dragZoneEl.addEventListener('pointermove', (e) => {
       if (dragPointerId !== e.pointerId) return;
       const rawDy = e.clientY - dragStartY;
       if (rawDy < 0) {
-        // Upward boundary friction damping instead of hard wall
         const damped = -Math.min(18, Math.pow(Math.abs(rawDy), 0.56));
         dragCurrentY = damped;
-        sheetEl.style.transform = `translateY(${damped}px)`;
+        sheetEl.style.transform = `translate3d(0px, ${damped.toFixed(1)}px, 0)`;
         backdropEl.style.opacity = '1';
-        detailScrollEl.style.transform = 'scale(0.968)';
+        detailScrollEl.style.transform = 'scale(0.972)';
       } else {
         dragCurrentY = rawDy;
-        sheetEl.style.transform = `translateY(${rawDy}px)`;
+        sheetEl.style.transform = `translate3d(0px, ${rawDy.toFixed(1)}px, 0)`;
         const ratio = Math.min(rawDy / 340, 1);
-        backdropEl.style.opacity = String(Math.max(0.15, 1 - ratio * 0.82));
-        const bgScale = 0.968 + 0.032 * ratio;
+        backdropEl.style.opacity = String(Math.max(0.12, 1 - ratio * 0.85));
+        const bgScale = 0.972 + 0.028 * ratio;
         detailScrollEl.style.transform = `scale(${bgScale.toFixed(4)})`;
       }
     });
@@ -1348,28 +1416,34 @@
       }
       const elapsed = Math.max(1, performance.now() - dragStartTime);
       const dy = dragCurrentY;
-      const velocity = dy > 0 ? dy / elapsed : 0; // px/ms
+      const velocity = dy > 0 ? dy / elapsed : 0;
 
       dragPointerId = null;
       dragCurrentY = 0;
 
-      if (!cancelled && (dy >= 96 || velocity > 0.42)) {
+      if (!cancelled && (dy >= 92 || velocity > 0.4)) {
         closeSheet(dy);
-      } else {
-        // Spring back smoothly to open resting state
-        sheetEl.classList.remove('dragging');
-        backdropEl.classList.remove('dragging');
-        detailScrollEl.classList.remove('dragging');
-        sheetEl.style.transform = '';
-        backdropEl.style.opacity = '';
-        detailScrollEl.style.transform = '';
+      } else if (Math.abs(dy) > 0.5) {
+        const sid = ++animSessionId;
+        const { uiMs } = getTiming();
+        const opts = { duration: uiMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' };
+        const a1 = sheetEl.animate([{ transform: `translate3d(0px, ${dy}px, 0)` }, { transform: 'translate3d(0px, 0px, 0)' }], opts);
+        const a2 = backdropEl.animate([{ opacity: parseFloat(backdropEl.style.opacity) || 1 }, { opacity: 1 }], opts);
+        const a3 = detailScrollEl.animate([{ transform: detailScrollEl.style.transform || 'scale(0.972)' }, { transform: 'scale(0.972)' }], opts);
+        activeAnims = [a1, a2, a3];
+        a1.onfinish = () => {
+          if (sid !== animSessionId) return;
+          sheetEl.style.transform = 'translate3d(0, 0, 0)';
+          backdropEl.style.opacity = '1';
+          detailScrollEl.style.transform = 'scale(0.972)';
+          cancelActiveAnims();
+        };
       }
     }
 
     dragZoneEl.addEventListener('pointerup', (e) => endDrag(e, false));
     dragZoneEl.addEventListener('pointercancel', (e) => endDrag(e, true));
 
-    // Keyboard accessibility (Escape to close, Enter/Space on hero)
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && state.open) {
         e.preventDefault();
@@ -1383,33 +1457,56 @@
       }
     });
 
-    /* ==================== STABLE DOM INIT (preserves transitions & Quartr pulse) ==================== */
+    /* ==================== STABLE DOM INIT & INCREMENTAL GUEST TABS ==================== */
     function initOptionButtons() {
       document.getElementById('oilGrid').innerHTML = OILS.map(o => `
-        <button class="opt-chip oil-chip" data-oil="${o.id}" onclick="setOil('${o.id}', this)">
+        <button class="opt-chip oil-chip" data-oil="${o.id}" onclick="setOil('${o.id}')">
           <span class="name">${o.name}</span>
           <span class="sub">${o.tag}</span>
         </button>
       `).join('');
 
       document.getElementById('perkRow').innerHTML = PERKS.map(p => `
-        <button class="opt-chip soft perk-chip" data-perk="${p}" onclick="togglePerk('${p}', this)">
+        <button class="opt-chip soft perk-chip" data-perk="${p}" onclick="togglePerk('${p}')">
           <span class="label-wrap"><span class="check-mark" aria-hidden="true">✓</span><span>${p}</span></span>
         </button>
       `).join('');
 
       document.getElementById('addonGrid').innerHTML = `
-        <button class="opt-chip soft oil-chip" id="btnSalt" onclick="toggleSalt(this)">
+        <button class="opt-chip soft oil-chip" id="btnSalt" onclick="toggleSalt()">
           <span class="name"><span class="check-mark" aria-hidden="true">✓</span><span>粉晶盐石热敷</span></span>
           <span class="sub">+¥19.9 · 不加时</span>
         </button>
         ${EXTENDS.map(e => `
-          <button class="opt-chip soft oil-chip" data-extend="${e.id}" onclick="toggleExtend('${e.id}', this)">
+          <button class="opt-chip soft oil-chip" data-extend="${e.id}" onclick="toggleExtend('${e.id}')">
             <span class="name"><span class="check-mark" aria-hidden="true">✓</span><span>${e.name}</span></span>
             <span class="sub">+¥${e.price} · 延时长</span>
           </button>
         `).join('')}
       `;
+    }
+
+    function syncGuestTabNodes() {
+      // Incremental add/remove so existing guest tabs NEVER recreate or blink!
+      let tabs = guestTabsEl.querySelectorAll('.guest-tab');
+      while (tabs.length < state.guests.length) {
+        const idx = tabs.length;
+        const btn = document.createElement('button');
+        btn.className = 'guest-tab entering';
+        btn.dataset.idx = String(idx);
+        btn.onclick = () => selectGuest(idx);
+        btn.innerHTML = `<span>第 ${idx + 1} 位客人</span><span class="guest-tab-sub"></span>`;
+        guestTabsEl.insertBefore(btn, guestTabIndicatorEl);
+        tabs = guestTabsEl.querySelectorAll('.guest-tab');
+      }
+      while (tabs.length > state.guests.length) {
+        tabs[tabs.length - 1].remove();
+        tabs = guestTabsEl.querySelectorAll('.guest-tab');
+      }
+      tabs.forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === state.activeGuest);
+        btn.querySelector('.guest-tab-sub').textContent = guestShortDesc(state.guests[idx]);
+      });
     }
 
     function positionGuestIndicator(animate = true) {
@@ -1420,7 +1517,7 @@
       }
       if (!animate) guestTabIndicatorEl.style.transition = 'none';
       guestTabIndicatorEl.style.width = activeBtn.offsetWidth + 'px';
-      guestTabIndicatorEl.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+      guestTabIndicatorEl.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
       if (!animate) {
         void guestTabIndicatorEl.offsetWidth;
         guestTabIndicatorEl.style.transition = '';
@@ -1428,44 +1525,22 @@
     }
 
     function render(opts = {}) {
+      const immediate = !!opts.immediate;
       const g = state.guests[state.activeGuest];
 
-      // Duration segmented slider
       document.getElementById('durSegment').dataset.dur = String(state.duration);
       document.getElementById('dur60').classList.toggle('selected', state.duration === 60);
       document.getElementById('dur90').classList.toggle('selected', state.duration === 90);
 
-      // Guest stepper rolling ticker
-      const guestDir = state.guestCount > lastGuestCount ? 1 : state.guestCount < lastGuestCount ? -1 : 0;
-      updateTicker(document.getElementById('guestCountVal'), String(state.guestCount), guestDir);
-      lastGuestCount = state.guestCount;
+      setDigitCol(guestDigitCol, String(state.guestCount), immediate);
       document.getElementById('btnMinus').disabled = state.guestCount <= 1;
       document.getElementById('btnPlus').disabled = state.guestCount >= 4;
 
-      // Smooth height-morph guest tabs (Family 1835634269)
       const showTabs = state.guestCount > 1;
       guestTabsCollapseEl.classList.toggle('visible', showTabs);
-
-      // Sync guest tab buttons without blowing away indicator
-      const existingTabs = guestTabsEl.querySelectorAll('.guest-tab');
-      if (existingTabs.length !== state.guests.length) {
-        existingTabs.forEach(n => n.remove());
-        state.guests.forEach((item, idx) => {
-          const btn = document.createElement('button');
-          btn.className = 'guest-tab';
-          btn.dataset.idx = String(idx);
-          btn.onclick = () => selectGuest(idx);
-          btn.innerHTML = `<span>第 ${idx + 1} 位客人</span><span class="guest-tab-sub"></span>`;
-          guestTabsEl.insertBefore(btn, guestTabIndicatorEl);
-        });
-      }
-      guestTabsEl.querySelectorAll('.guest-tab').forEach((btn, idx) => {
-        btn.classList.toggle('active', idx === state.activeGuest);
-        btn.querySelector('.guest-tab-sub').textContent = guestShortDesc(state.guests[idx]);
-      });
+      syncGuestTabNodes();
       requestAnimationFrame(() => positionGuestIndicator(opts.animateIndicator !== false));
 
-      // Oils (in-place class sync)
       const curOil = OILS.find(o => o.id === g.oil);
       document.getElementById('oilSecTitle').textContent = state.guestCount > 1 ? `第 ${state.activeGuest + 1} 位 · 植物精油` : '植物精油';
       document.getElementById('oilSelectedHint').textContent = `${curOil.name} · ${curOil.price ? '+¥' + curOil.price : '免费'}`;
@@ -1473,25 +1548,18 @@
         btn.classList.toggle('selected', btn.dataset.oil === g.oil);
       });
 
-      // Perks (in-place class sync)
       document.querySelectorAll('#perkRow .perk-chip').forEach(btn => {
         btn.classList.toggle('selected', g.perks.includes(btn.dataset.perk));
       });
 
-      // Add-ons (in-place class sync)
       document.getElementById('btnSalt').classList.toggle('selected', g.salt);
       document.querySelectorAll('#addonGrid [data-extend]').forEach(btn => {
         btn.classList.toggle('selected', g.extend === btn.dataset.extend);
       });
 
-      // Price rolling ticker + summaries
       const tot = totalPrice();
-      const priceDir = tot > lastTotalPrice ? 1 : tot < lastTotalPrice ? -1 : 0;
-      const totText = fmtPrice(tot);
-      updateTicker(document.getElementById('footerPriceNum'), totText, priceDir);
-      updateTicker(document.getElementById('detailCtaPrice'), totText, priceDir);
-      if (priceDir !== 0) flashOpenUIBadge('ticker');
-      lastTotalPrice = tot;
+      updatePriceOdometer(tot, immediate);
+      document.getElementById('detailCtaPrice').textContent = fmtPrice(tot);
 
       const maxMins = Math.max(...state.guests.map(x => state.duration + (x.extend === 'ext20' ? 20 : x.extend === 'ext30' ? 30 : 0)));
       const detailSummary = state.guestCount === 1
@@ -1507,7 +1575,6 @@
     function setDuration(d) {
       if (state.duration === d) return;
       state.duration = d;
-      flashOpenUIBadge('segment');
       render();
     }
 
@@ -1521,62 +1588,37 @@
       }
       state.guests = state.guests.slice(0, next);
       if (state.activeGuest >= next) state.activeGuest = next - 1;
-
-      if (!prefersReducedMotion()) {
-        guestStepperEl.classList.remove('bumped');
-        void guestStepperEl.offsetWidth;
-        guestStepperEl.classList.add('bumped');
-      }
-      flashOpenUIBadge('ticker');
-      if (wasSingle !== (next === 1)) flashOpenUIBadge('height');
       render({ animateIndicator: !wasSingle });
     }
 
     function selectGuest(idx) {
       if (idx === state.activeGuest) return;
       state.activeGuest = idx;
-      flashOpenUIBadge('segment');
-      if (!prefersReducedMotion()) {
-        guestConfigAreaEl.classList.add('switching');
-        clearTimeout(switchBlurTimer);
-        switchBlurTimer = setTimeout(() => {
-          render();
-          requestAnimationFrame(() => guestConfigAreaEl.classList.remove('switching'));
-        }, 70);
-      } else {
-        render();
-      }
+      render();
     }
 
-    function setOil(id, btnEl) {
+    function setOil(id) {
       if (state.guests[state.activeGuest].oil === id) return;
       state.guests[state.activeGuest].oil = id;
       render();
-      pulseChip(btnEl);
     }
 
-    function togglePerk(p, btnEl) {
+    function togglePerk(p) {
       const arr = state.guests[state.activeGuest].perks;
       const i = arr.indexOf(p);
-      const turningOn = i < 0;
       if (i >= 0) arr.splice(i, 1); else arr.push(p);
       render();
-      if (turningOn) pulseChip(btnEl);
     }
 
-    function toggleSalt(btnEl) {
-      const turningOn = !state.guests[state.activeGuest].salt;
-      state.guests[state.activeGuest].salt = turningOn;
+    function toggleSalt() {
+      state.guests[state.activeGuest].salt = !state.guests[state.activeGuest].salt;
       render();
-      if (turningOn) pulseChip(btnEl);
     }
 
-    function toggleExtend(id, btnEl) {
+    function toggleExtend(id) {
       const g = state.guests[state.activeGuest];
-      const turningOn = g.extend !== id;
-      g.extend = turningOn ? id : null;
+      g.extend = g.extend === id ? null : id;
       render();
-      if (turningOn) pulseChip(btnEl);
     }
 
     function confirmCustom() {
@@ -1595,7 +1637,7 @@
 
     initOptionButtons();
     getTiming();
-    render({ animateIndicator: false });
+    render({ immediate: true, animateIndicator: false });
     syncControlBar();
   </script>
 </body>
