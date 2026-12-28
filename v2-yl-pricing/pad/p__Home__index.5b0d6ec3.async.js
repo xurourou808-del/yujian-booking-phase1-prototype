@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkyujian_pad=self.webpackChunkyujian_pad||[]).push([[371],{66925:function(a,e,n){n.r(e),n.d(e,{default:function(){return l}});var t=n(84215),u=n(39645),i=n(62217);function l(){var a=(0,u.useModel)("@@initialState").initialState;return(0,i.jsx)(u.Navigate,{to:(0,t.CX)((null==a?void 0:a.menus)||[]),replace:!0})}}}]);
