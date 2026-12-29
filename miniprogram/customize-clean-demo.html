@@ -300,105 +300,7 @@
       text-align: center;
       line-height: 1.5;
       min-height: 18px;
-      margin-bottom: 12px;
-    }
-    .hero-stage.is-efficacy .scent-caption {
       margin-bottom: 4px;
-    }
-
-    /* Compact Scent Preview Strip (ONLY shown on Classic scenario!) */
-    .mood-strip-wrap {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      padding: 0 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 9px;
-    }
-    .mood-strip-wrap.hidden {
-      display: none;
-    }
-    .mood-strip {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-    }
-    .mood-card {
-      width: 52px;
-      height: 52px;
-      border-radius: 6px;
-      overflow: hidden;
-      position: relative;
-      border: 1.5px solid transparent;
-      cursor: pointer;
-      flex-shrink: 0;
-      background: #E7DFD3;
-      transition: transform 200ms var(--ease-out), border-color 200ms ease, opacity 200ms ease;
-      opacity: 0.76;
-    }
-    .mood-card:active { transform: scale(0.95); }
-    .mood-card.active {
-      border-color: var(--ink);
-      opacity: 1;
-      transform: translate3d(0, -1px, 0);
-    }
-    .mood-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .mood-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(24, 20, 16, 0.16) 0%, rgba(24, 20, 16, 0.60) 100%);
-    }
-    .mood-card-label {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2px;
-      text-align: center;
-      color: #FFFFFF;
-      font-size: 9.5px;
-      font-weight: 500;
-      line-height: 1.25;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-    }
-    .mood-card-label small {
-      font-size: 8px;
-      font-weight: 400;
-      opacity: 0.9;
-      margin-top: 1px;
-    }
-
-    .mood-indicator-bar {
-      width: 100%;
-      display: flex;
-      justify-content: flex-end;
-      padding-right: 4px;
-      gap: 4px;
-      align-items: center;
-    }
-    .mood-dot {
-      height: 2.5px;
-      width: 6px;
-      border-radius: 2px;
-      background: rgba(34, 30, 26, 0.18);
-      transition: width 240ms var(--ease-smooth), background-color 240ms ease;
-    }
-    .mood-dot.active {
-      width: 18px;
-      background: var(--ink);
     }
 
     /* ==================== CONTENT BODY ==================== */
@@ -913,11 +815,7 @@
       <div class="hero-stage" id="heroStage">
         <div class="efficacy-veil" aria-hidden="true"></div>
         <div class="visual-stage" id="visualStage"></div>
-        <div class="scent-caption" id="scentCaption">到店闻香任选 · 免费含 4 款经典植物精油</div>
-        <div class="mood-strip-wrap" id="moodStripWrap">
-          <div class="mood-strip" id="moodStrip"></div>
-          <div class="mood-indicator-bar" id="moodDots"></div>
-        </div>
+        <div class="scent-caption" id="scentCaption">到店闻香任选 · 含 4 款经典精油，不纠结直接约</div>
       </div>
 
       <!-- Clean Generously-Spaced Customization Content -->
@@ -1279,20 +1177,6 @@
       ].join('');
       document.getElementById('visualStage').innerHTML = stageHtml;
 
-      document.getElementById('moodStrip').innerHTML = CLASSIC_OILS.map(o => `
-        <button class="mood-card" data-mood="${o.id}" onclick="setOil('${o.id}')">
-          <img src="${o.mood}" alt="${o.name}" />
-          <span class="mood-card-label">
-            <span>${o.moodLabel}</span>
-            <small>${o.moodSub}</small>
-          </span>
-        </button>
-      `).join('');
-
-      document.getElementById('moodDots').innerHTML = CLASSIC_OILS.map(o => `
-        <span class="mood-dot" data-dot="${o.id}"></span>
-      `).join('');
-
       document.getElementById('oilGrid').innerHTML = CLASSIC_OILS.map(o => `
         <button class="opt-pill" data-oil="${o.id}" onclick="setOil('${o.id}')">
           ${o.name}${o.price ? `<span class="corner-price">+${o.price}</span>` : ''}
@@ -1368,7 +1252,6 @@
 
       // Hero stage
       heroStageEl.classList.toggle('is-efficacy', isEff);
-      document.getElementById('moodStripWrap').classList.toggle('hidden', isEff);
 
       let activeVisKey;
       if (isEff) {
@@ -1380,8 +1263,6 @@
         activeVisKey = `classic:${curOil.id}`;
         document.documentElement.style.setProperty('--stage-tint', curOil.tint);
         document.getElementById('scentCaption').textContent = curOil.caption;
-        document.querySelectorAll('[data-mood]').forEach(c => c.classList.toggle('active', c.dataset.mood === curOil.id));
-        document.querySelectorAll('[data-dot]').forEach(d => d.classList.toggle('active', d.dataset.dot === curOil.id));
       }
       document.querySelectorAll('[data-vis]').forEach(el => {
         el.classList.toggle('active', el.dataset.vis === activeVisKey);
