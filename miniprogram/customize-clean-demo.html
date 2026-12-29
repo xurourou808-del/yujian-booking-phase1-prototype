@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%232F2823'/></svg>" />
-  <title>隅间 SPA · 基础项目 vs 功效项目 双心智清爽详情页演示</title>
+  <title>隅间 SPA · 清爽沉浸式预约全链路（定制 → 选时间与芳疗师）</title>
   <style>
     :root {
       --canvas: #FCFBFA;
-      --stage-tint: #F3ECE2;
       --ink: #221E1A;
       --ink-2: #665F57;
       --ink-3: #968E85;
+      --line: rgba(34, 30, 26, 0.06);
       --chip-bg: #F3F1ED;
       --chip-text: #59524B;
       --chip-active-bg: #EAE4DB;
@@ -20,6 +20,7 @@
       --badge-text: #857D74;
       --btn: #2F2823;
       --accent: #B57950;
+      --sage: #4B785E;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-smooth: cubic-bezier(0.32, 0.08, 0.24, 1);
     }
@@ -39,7 +40,7 @@
       gap: 10px;
     }
 
-    /* External Scenario Switcher Bar */
+    /* Compact External Demo Switcher */
     .demo-bar {
       width: 100%;
       max-width: 396px;
@@ -47,45 +48,30 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-size: 12px;
-      color: var(--ink-2);
     }
-    .scenario-tabs {
+    .pill-group {
       display: inline-flex;
       background: #E2DCD2;
       padding: 3px;
       border-radius: 999px;
       gap: 2px;
     }
-    .scenario-tab {
+    .pill-tab {
       border: none;
       background: transparent;
       color: var(--ink-2);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 500;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
       transition: background-color 180ms ease, color 180ms ease;
     }
-    .scenario-tab.active {
+    .pill-tab.active {
       background: var(--btn);
       color: #FFFFFF;
     }
-    .demo-btn {
-      border: 1px solid #D8D1C6;
-      background: #F8F6F2;
-      color: var(--ink);
-      font-size: 11px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: transform 150ms var(--ease-out), background 160ms ease, color 160ms ease;
-    }
-    .demo-btn:active { transform: scale(0.96); }
-    .demo-btn.active { background: var(--btn); color: #FFF; border-color: var(--btn); }
 
     /* Phone Shell */
     .phone {
@@ -96,8 +82,6 @@
       box-shadow: 0 28px 70px rgba(36, 31, 27, 0.18), 0 0 0 10px #1E1B18;
       position: relative;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
     }
 
     .notch {
@@ -109,11 +93,43 @@
       height: 28px;
       background: #141210;
       border-radius: 18px;
-      z-index: 60;
+      z-index: 80;
       pointer-events: none;
     }
 
-    /* Fixed Floating Top Header */
+    /* ==================== PURE-GPU MULTI-SCREEN STACK ==================== */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--canvas);
+      will-change: transform, opacity;
+      transition: transform 320ms var(--ease-out), opacity 320ms var(--ease-out);
+    }
+    .screen-detail {
+      z-index: 10;
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+    .phone.on-schedule .screen-detail {
+      transform: translate3d(-22%, 0, 0);
+      opacity: 0.82;
+      pointer-events: none;
+    }
+
+    .screen-schedule {
+      z-index: 20;
+      transform: translate3d(100%, 0, 0);
+      box-shadow: -12px 0 36px rgba(34, 30, 26, 0.10);
+      pointer-events: none;
+    }
+    .phone.on-schedule .screen-schedule {
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+    }
+
+    /* Shared Top Status + Nav Chrome */
     .top-chrome {
       position: absolute;
       top: 0;
@@ -128,10 +144,19 @@
       background: rgba(252, 251, 250, 0.94);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(34, 30, 26, 0.05);
+      border-bottom: 1px solid var(--line);
       opacity: 0;
       will-change: opacity;
     }
+    .top-chrome.solid .top-chrome-bg {
+      opacity: 1;
+      border-bottom-color: transparent;
+      transition: border-color 180ms ease;
+    }
+    .top-chrome.solid.scrolled .top-chrome-bg {
+      border-bottom-color: var(--line);
+    }
+
     .status-bar {
       position: relative;
       height: 46px;
@@ -168,6 +193,25 @@
       font-size: 20px;
       font-weight: 300;
       cursor: pointer;
+      transition: transform 140ms var(--ease-out);
+    }
+    .nav-back:active { transform: scale(0.92); }
+    .nav-back.plain {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      justify-content: flex-start;
+    }
+    .nav-title-center {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      pointer-events: none;
     }
     .nav-right {
       display: flex;
@@ -201,7 +245,7 @@
     }
     .wx-divider { width: 1px; height: 12px; background: rgba(34, 30, 26, 0.14); }
 
-    /* Continuous Scroll Container */
+    /* Scroll Container */
     .page-scroll {
       flex: 1;
       overflow-y: auto;
@@ -212,7 +256,7 @@
     }
     .page-scroll::-webkit-scrollbar { display: none; }
 
-    /* ==================== FULL-BLEED EDGE-TO-EDGE ATMOSPHERE HERO ==================== */
+    /* ==================== STEP 1: FULL-BLEED ATMOSPHERE HERO ==================== */
     .hero-stage {
       position: relative;
       width: 100%;
@@ -222,7 +266,6 @@
       will-change: transform, opacity;
       transform-origin: center top;
     }
-    /* Soft top veil keeps status bar readable on both bright & moody atmosphere photos */
     .hero-stage::before {
       content: "";
       position: absolute;
@@ -232,7 +275,6 @@
       z-index: 3;
       pointer-events: none;
     }
-    /* Seamless bottom mist dissolve into crisp warm-white page canvas */
     .hero-stage::after {
       content: "";
       position: absolute;
@@ -242,13 +284,7 @@
       z-index: 3;
       pointer-events: none;
     }
-
-    .visual-stage {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
+    .visual-stage { position: absolute; inset: 0; width: 100%; height: 100%; }
     .hero-full-img {
       position: absolute;
       inset: 0;
@@ -261,12 +297,8 @@
       transition: opacity 380ms ease, transform 520ms var(--ease-out);
       pointer-events: none;
     }
-    .hero-full-img.active {
-      opacity: 1;
-      transform: scale(1);
-    }
+    .hero-full-img.active { opacity: 1; transform: scale(1); }
 
-    /* Plain-language scent / ritual caption nestled cleanly in bottom mist */
     .scent-caption {
       position: absolute;
       left: 0;
@@ -281,7 +313,7 @@
       min-height: 18px;
     }
 
-    /* ==================== CONTENT BODY ==================== */
+    /* Content Body */
     .content-body {
       padding: 8px 20px 132px;
       position: relative;
@@ -289,15 +321,8 @@
       background: var(--canvas);
     }
 
-    .prod-header {
-      margin-bottom: 24px;
-    }
-    .prod-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .prod-header { margin-bottom: 24px; }
+    .prod-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .prod-title {
       font-size: 22px;
       font-weight: 600;
@@ -315,20 +340,9 @@
       display: none;
     }
     .ritual-tag.visible { display: inline-block; }
+    .prod-en { font-size: 12px; color: var(--ink-2); margin-top: 5px; letter-spacing: 0.02em; }
 
-    .prod-en {
-      font-size: 12px;
-      color: var(--ink-2);
-      margin-top: 5px;
-      letter-spacing: 0.02em;
-    }
-
-    .desc-block {
-      margin-top: 13px;
-      font-size: 12.5px;
-      line-height: 1.72;
-      color: var(--ink-3);
-    }
+    .desc-block { margin-top: 13px; font-size: 12.5px; line-height: 1.72; color: var(--ink-3); }
     .desc-short { position: relative; }
     .desc-short-text {
       display: -webkit-box;
@@ -337,10 +351,7 @@
       overflow: hidden;
       padding-right: 46px;
     }
-    .desc-block.expanded .desc-short-text {
-      display: block;
-      padding-right: 0;
-    }
+    .desc-block.expanded .desc-short-text { display: block; padding-right: 0; }
     .desc-toggle-inline {
       position: absolute;
       right: 0;
@@ -354,42 +365,18 @@
       cursor: pointer;
     }
     .desc-block.expanded .desc-toggle-inline { display: none; }
-
     .desc-more-collapse {
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
       transition: grid-template-rows 280ms var(--ease-smooth), opacity 220ms ease;
     }
-    .desc-block.expanded .desc-more-collapse {
-      grid-template-rows: 1fr;
-      opacity: 1;
-    }
+    .desc-block.expanded .desc-more-collapse { grid-template-rows: 1fr; opacity: 1; }
     .desc-more-inner { overflow: hidden; min-height: 0; }
-    .desc-more-body {
-      padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      color: var(--ink-3);
-      font-size: 12px;
-      line-height: 1.7;
-    }
-    .desc-collapse-row {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 6px;
-    }
-    .desc-collapse-btn {
-      border: none;
-      background: transparent;
-      color: var(--ink);
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-    }
+    .desc-more-body { padding-top: 10px; display: flex; flex-direction: column; gap: 6px; color: var(--ink-3); font-size: 12px; line-height: 1.7; }
+    .desc-collapse-row { display: flex; justify-content: flex-end; margin-top: 6px; }
+    .desc-collapse-btn { border: none; background: transparent; color: var(--ink); font-size: 12.5px; font-weight: 500; cursor: pointer; }
 
-    /* Locked Formula Quiet Info Strip (ONLY for Efficacy scenario) */
     .locked-formula {
       display: none;
       margin-bottom: 26px;
@@ -401,21 +388,9 @@
       gap: 10px;
     }
     .locked-formula.visible { display: flex; }
-    .lf-left {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-    .lf-kicker {
-      font-size: 11px;
-      color: var(--ink-3);
-    }
-    .lf-val {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ink);
-    }
+    .lf-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .lf-kicker { font-size: 11px; color: var(--ink-3); }
+    .lf-val { font-size: 13px; font-weight: 500; color: var(--ink); }
     .lf-badge {
       font-size: 11px;
       color: var(--ink-2);
@@ -426,26 +401,29 @@
       flex-shrink: 0;
     }
 
-    /* ==================== QUANTITY / GUESTS ROW ==================== */
+    /* Shared Section Label & Circular Stepper */
     .qty-section { margin-bottom: 26px; }
-    .qty-row {
+    .qty-row { display: flex; align-items: center; justify-content: space-between; }
+    .sec-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 13px;
     }
     .sec-label {
       font-size: 14px;
       font-weight: 500;
       color: var(--ink);
       letter-spacing: 0.01em;
-    }
-    .sec-label .req { font-weight: 400; color: var(--ink-3); font-size: 12.5px; }
-
-    .circle-stepper {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 6px;
     }
+    .sec-label .req { font-weight: 400; color: var(--ink-3); font-size: 12px; }
+    .sec-sub-right { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+
+    .circle-stepper { display: inline-flex; align-items: center; gap: 12px; }
     .circle-btn {
       width: 24px;
       height: 24px;
@@ -459,30 +437,11 @@
       transition: transform 140ms var(--ease-out), opacity 160ms ease, background-color 160ms ease;
     }
     .circle-btn:active:not(:disabled) { transform: scale(0.9); }
-    .circle-btn.minus {
-      border: 1.2px solid #8E867E;
-      background: transparent;
-      color: var(--ink);
-    }
-    .circle-btn.minus:disabled {
-      border-color: #DCD6CE;
-      color: #CFC8BE;
-      cursor: not-allowed;
-    }
-    .circle-btn.plus {
-      border: none;
-      background: var(--btn);
-      color: #FFFFFF;
-    }
+    .circle-btn.minus { border: 1.2px solid #8E867E; background: transparent; color: var(--ink); }
+    .circle-btn.minus:disabled { border-color: #DCD6CE; color: #CFC8BE; cursor: not-allowed; }
+    .circle-btn.plus { border: none; background: var(--btn); color: #FFFFFF; }
     .circle-btn.plus:disabled { background: #CFC8BE; cursor: not-allowed; }
-    .circle-count {
-      min-width: 18px;
-      text-align: center;
-      font-size: 15px;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-    }
+    .circle-count { min-width: 18px; text-align: center; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
 
     .guest-bar-collapse {
       display: grid;
@@ -490,17 +449,9 @@
       opacity: 0;
       transition: grid-template-rows 300ms var(--ease-smooth), opacity 220ms ease;
     }
-    .guest-bar-collapse.visible {
-      grid-template-rows: 1fr;
-      opacity: 1;
-    }
+    .guest-bar-collapse.visible { grid-template-rows: 1fr; opacity: 1; }
     .guest-bar-inner { overflow: hidden; min-height: 0; }
-    .guest-pills {
-      display: flex;
-      gap: 8px;
-      padding-top: 14px;
-      overflow-x: auto;
-    }
+    .guest-pills { display: flex; gap: 8px; padding-top: 14px; overflow-x: auto; }
     .guest-pills::-webkit-scrollbar { display: none; }
     .guest-pill {
       border: 1px solid transparent;
@@ -525,22 +476,15 @@
     .guest-pill .g-sub { font-size: 11px; color: var(--ink-3); font-weight: 400; }
     .guest-pill.active .g-sub { color: var(--accent); }
 
-    /* ==================== OPTION GROUPS ==================== */
+    /* Shared Borderless Soft-Fill Chips + Corner Tag */
     .opt-section { margin-bottom: 26px; }
     .opt-section.hidden { display: none; }
     .opt-section:last-child { margin-bottom: 0; }
-    .opt-section .sec-label {
-      margin-bottom: 13px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .opt-section > .sec-label { margin-bottom: 13px; }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
 
     .opt-pill {
       position: relative;
@@ -588,12 +532,14 @@
       pointer-events: none;
       transition: background-color 180ms ease, color 180ms ease;
     }
-    .opt-pill.selected .corner-price {
+    .opt-pill.selected .corner-price,
+    .th-card.selected .corner-price,
+    .room-pill.selected .corner-price {
       background: rgba(47, 40, 35, 0.11);
       color: var(--ink);
     }
 
-    /* ==================== FLOATING "上滑查看更多" PILL ==================== */
+    /* Floating "上滑查看更多" Pill */
     .scroll-more-pill {
       position: absolute;
       left: 50%;
@@ -621,7 +567,327 @@
       transform: translate3d(-50%, 8px, 0);
     }
 
-    /* ==================== STICKY BOTTOM BAR ==================== */
+    /* ==================== STEP 2: AIRY SCHEDULE & THERAPIST STYLES ==================== */
+    .sched-scroll {
+      padding: 98px 20px 132px;
+    }
+
+    /* Borderless Editorial Store Context Header */
+    .store-quiet {
+      margin-bottom: 20px;
+    }
+    .store-quiet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .store-quiet-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+    .store-quiet-meta {
+      font-size: 11.5px;
+      color: var(--ink-2);
+      background: var(--chip-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .store-quiet-sub {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--ink-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Fold-style Clean Sliding Underline Mode Tabs (ZERO heavy box!) */
+    .mode-tabs {
+      position: relative;
+      display: flex;
+      gap: 24px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+    }
+    .mode-tab {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 8px 0 11px;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink-3);
+      cursor: pointer;
+      transition: color 180ms ease;
+    }
+    .mode-tab.active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .mode-tab-line {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      height: 2px;
+      background: var(--chip-active-border);
+      will-change: transform, width;
+      transition: transform 260ms var(--ease-smooth), width 260ms var(--ease-smooth);
+      pointer-events: none;
+    }
+
+    /* Dynamic Section Order Container */
+    .sched-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    /* Inline Day/Night Soft Pill Toggle (replaces bulky 2-box row!) */
+    .period-inline {
+      display: inline-flex;
+      background: var(--chip-bg);
+      padding: 2px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .period-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .period-btn.active {
+      background: #FFFFFF;
+      color: var(--ink);
+      font-weight: 500;
+      box-shadow: 0 1px 4px rgba(34, 30, 26, 0.07);
+    }
+
+    /* 7-Day Horizontal Date Rail (same borderless fill DNA) */
+    .date-rail {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 14px;
+      padding-bottom: 2px;
+    }
+    .date-rail::-webkit-scrollbar { display: none; }
+    .date-pill {
+      width: 52px;
+      height: 54px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 140ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+    .date-pill:active { transform: scale(0.96); }
+    .date-pill.selected {
+      background: var(--chip-active-bg);
+      border-color: var(--chip-active-border);
+      color: var(--ink);
+    }
+    .date-week { font-size: 10.5px; color: var(--ink-3); }
+    .date-pill.selected .date-week { color: var(--ink-2); }
+    .date-num { font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+    /* Time Slot Grid (4-col borderless soft pills) */
+    .slot-pill {
+      height: 40px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .slot-empty {
+      padding: 20px 14px;
+      border-radius: 8px;
+      background: var(--chip-bg);
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .slot-empty-link {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 1px;
+      cursor: pointer;
+    }
+
+    /* Quota Status Whisper Text */
+    .quota-note {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--accent);
+    }
+    .quota-note.ok { color: var(--sage); }
+
+    /* Minimal "门店安排（不指定）" Row (Visual twin of Step 1's 预约人数) */
+    .unassigned-row {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--chip-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+    .unassigned-row.active {
+      background: var(--chip-active-bg);
+      border-color: var(--chip-active-border);
+    }
+    .ua-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ua-title { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+    .ua-sub { font-size: 11.5px; color: var(--ink-3); }
+    .ua-single-state {
+      font-size: 12px;
+      color: var(--ink-3);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .unassigned-row.active .ua-single-state {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Horizontal Ultra-Clean Therapist Cards (NO redundant "+指定" CTA inside card!) */
+    .th-rail {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .th-rail::-webkit-scrollbar { display: none; }
+    .th-card {
+      position: relative;
+      width: 101px;
+      flex-shrink: 0;
+      padding: 14px 8px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--chip-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+    }
+    .th-card:active:not(.busy) { transform: scale(0.97); }
+    .th-card.selected {
+      background: var(--chip-active-bg);
+      border-color: var(--chip-active-border);
+    }
+    .th-card.busy {
+      opacity: 0.48;
+    }
+    .th-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      object-fit: cover;
+      object-position: center 20%;
+      margin-bottom: 8px;
+      background: #E5DDD2;
+    }
+    .th-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .th-status {
+      margin-top: 3px;
+      font-size: 10.5px;
+      color: var(--sage);
+      line-height: 1.3;
+    }
+    .th-card.busy .th-status { color: var(--ink-3); }
+    .th-tag {
+      margin-top: 5px;
+      font-size: 10px;
+      color: var(--ink-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .pool-hint {
+      margin-top: 9px;
+      font-size: 11px;
+      color: var(--ink-3);
+      line-height: 1.5;
+    }
+
+    /* Post-Positioned Dynamic Room Combos */
+    .room-pill {
+      position: relative;
+      padding: 13px 12px 11px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: var(--chip-bg);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform 140ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+    }
+    .room-pill:active:not(.disabled) { transform: scale(0.975); }
+    .room-pill.selected {
+      background: var(--chip-active-bg);
+      border-color: var(--chip-active-border);
+    }
+    .room-pill.disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+    }
+    .room-pill-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      padding-right: 36px;
+    }
+    .room-pill-sub {
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .single-room-whisper {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      line-height: 1.6;
+      padding-top: 2px;
+    }
+
+    /* ==================== SHARED AIRY STICKY BOTTOM DOCK ==================== */
     .bottom-dock {
       position: absolute;
       left: 0;
@@ -646,13 +912,7 @@
       pointer-events: none;
     }
 
-    .dock-left {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-      flex: 1;
-    }
+    .dock-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
     .dock-price {
       display: inline-flex;
       align-items: baseline;
@@ -671,12 +931,7 @@
       text-overflow: ellipsis;
     }
 
-    .odometer {
-      display: inline-flex;
-      align-items: center;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.15;
-    }
+    .odometer { display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; line-height: 1.15; }
     .odo-static { display: inline-block; font-size: 18px; margin-right: 1px; font-weight: 600; }
     .odo-col {
       position: relative;
@@ -699,31 +954,105 @@
       will-change: transform;
       transition: transform 240ms var(--ease-smooth);
     }
-    .odo-digit {
-      height: 1.15em;
-      flex: 0 0 1.15em;
-      line-height: 1.15em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .odo-digit { height: 1.15em; flex: 0 0 1.15em; line-height: 1.15em; display: flex; align-items: center; justify-content: center; }
 
     .dock-cta {
       height: 46px;
-      padding: 0 26px;
+      padding: 0 24px;
       border-radius: 999px;
       border: none;
       background: var(--btn);
       color: #FFFFFF;
       font-size: 14px;
       font-weight: 500;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: transform 140ms var(--ease-out), background-color 160ms ease;
+      transition: transform 140ms var(--ease-out), background-color 180ms ease;
     }
-    .dock-cta:active { transform: scale(0.97); background: #1B1714; }
+    .dock-cta:active:not(.disabled) { transform: scale(0.97); background: #1B1714; }
+    .dock-cta.disabled { background: #C8C1B8; cursor: not-allowed; }
+
+    /* ==================== LIGHTWEIGHT CONFIRMATION SHEET ==================== */
+    .confirm-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(34, 30, 26, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 260ms ease;
+    }
+    .confirm-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .confirm-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 65;
+      background: var(--canvas);
+      border-radius: 20px 20px 0 0;
+      padding: 12px 20px 28px;
+      transform: translate3d(0, 100%, 0);
+      transition: transform 300ms var(--ease-out);
+      box-shadow: 0 -10px 36px rgba(34, 30, 26, 0.10);
+    }
+    .confirm-sheet.open { transform: translate3d(0, 0, 0); }
+    .sheet-bar { width: 34px; height: 3.5px; border-radius: 999px; background: #DED8CE; margin: 0 auto 14px; }
+    .confirm-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .confirm-title { font-size: 17px; font-weight: 600; color: var(--ink); }
+    .confirm-close {
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      color: var(--ink-3);
+      cursor: pointer;
+      width: 30px;
+      height: 30px;
+    }
+    .confirm-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .c-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 13px;
+    }
+    .c-k { color: var(--ink-3); flex-shrink: 0; }
+    .c-v { color: var(--ink); font-weight: 500; text-align: right; }
+    .confirm-note {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+    .confirm-pay-btn {
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      border: none;
+      background: var(--btn);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out);
+    }
+    .confirm-pay-btn:active { transform: scale(0.98); }
 
     .toast {
       position: absolute;
@@ -732,13 +1061,13 @@
       transform: translate3d(-50%, -8px, 0);
       background: rgba(34, 30, 26, 0.9);
       color: #FFF;
-      font-size: 12.5px;
+      font-size: 12px;
       padding: 8px 16px;
       border-radius: 999px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
-      z-index: 55;
+      z-index: 75;
       white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
@@ -761,200 +1090,256 @@
 </head>
 <body>
   <div class="demo-bar">
-    <div class="scenario-tabs" role="tablist" aria-label="切换项目心智场景">
-      <button class="scenario-tab active" id="tabClassic" onclick="switchMode('classic')">基础项目 · 小隐</button>
-      <button class="scenario-tab" id="tabEfficacy" onclick="switchMode('efficacy')">功效项目 · 桂与山茶</button>
+    <div class="pill-group" role="tablist" aria-label="切换项目场景">
+      <button class="pill-tab active" id="tabClassic" onclick="switchMode('classic')">基础·小隐</button>
+      <button class="pill-tab" id="tabEfficacy" onclick="switchMode('efficacy')">功效·桂与山茶</button>
     </div>
-    <button class="demo-btn" id="btnScrollToggle" onclick="toggleScrollDemo()">上滑看全项</button>
+    <div class="pill-group" role="tablist" aria-label="切换步骤预览">
+      <button class="pill-tab active" id="stepTab1" onclick="goStep(1)">① 详情定制</button>
+      <button class="pill-tab" id="stepTab2" onclick="goStep(2)">② 选时间/人</button>
+    </div>
   </div>
 
   <div class="phone" id="phone">
     <div class="notch"></div>
 
-    <!-- Floating Top Navigation -->
-    <div class="top-chrome">
-      <div class="top-chrome-bg" id="topChromeBg"></div>
-      <div class="status-bar">
-        <span>8:56</span>
-        <span>5G · 92%</span>
-      </div>
-      <div class="nav-bar">
-        <div class="nav-back" onclick="showToast('返回预约列表')">‹</div>
-        <div class="nav-right">
-          <button class="nav-icon-btn" onclick="showToast('已复制项目链接')" aria-label="分享">↗</button>
-          <div class="wx-capsule"><span>•••</span><span class="wx-divider"></span><span>◎</span></div>
+    <!-- ==================== SCREEN 1: DETAIL & CUSTOMIZATION ==================== -->
+    <div class="screen screen-detail" id="screenDetail">
+      <div class="top-chrome">
+        <div class="top-chrome-bg" id="topChromeBg"></div>
+        <div class="status-bar">
+          <span>8:56</span>
+          <span>5G · 92%</span>
+        </div>
+        <div class="nav-bar">
+          <div class="nav-back" onclick="showToast('返回预约列表')">‹</div>
+          <div class="nav-right">
+            <button class="nav-icon-btn" onclick="showToast('已复制项目链接')" aria-label="分享">↗</button>
+            <div class="wx-capsule"><span>•••</span><span class="wx-divider"></span><span>◎</span></div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Single Continuous Scrollable Page -->
-    <div class="page-scroll" id="pageScroll">
-      <!-- Full-Bleed Atmosphere Hero Stage -->
-      <div class="hero-stage" id="heroStage">
-        <div class="visual-stage" id="visualStage"></div>
-        <div class="scent-caption" id="scentCaption">到店闻香任选 · 含 4 款经典精油，不纠结直接约</div>
-      </div>
+      <div class="page-scroll" id="pageScroll">
+        <div class="hero-stage" id="heroStage">
+          <div class="visual-stage" id="visualStage"></div>
+          <div class="scent-caption" id="scentCaption">到店闻香任选 · 含 4 款经典精油，不纠结直接约</div>
+        </div>
 
-      <!-- Clean Generously-Spaced Customization Content -->
-      <div class="content-body">
-        <div class="prod-header">
-          <div class="prod-title-row">
-            <h1 class="prod-title" id="prodTitle">小隐 · 经典全身芳疗 SPA</h1>
-            <span class="ritual-tag" id="ritualTag">功效定制</span>
-          </div>
-          <div class="prod-en" id="prodEn">Botanical Full-Body Aromatherapy</div>
-
-          <div class="desc-block" id="descBlock">
-            <div class="desc-short">
-              <div class="desc-short-text" id="descShortText"></div>
-              <button class="desc-toggle-inline" onclick="toggleDesc(true)">展开 ∨</button>
+        <div class="content-body">
+          <div class="prod-header">
+            <div class="prod-title-row">
+              <h1 class="prod-title" id="prodTitle">小隐 · 经典全身芳疗 SPA</h1>
+              <span class="ritual-tag" id="ritualTag">专属功效手法</span>
             </div>
-            <div class="desc-more-collapse">
-              <div class="desc-more-inner">
-                <div class="desc-more-body" id="descMoreBody"></div>
+            <div class="prod-en" id="prodEn">Botanical Full-Body Aromatherapy</div>
+
+            <div class="desc-block" id="descBlock">
+              <div class="desc-short">
+                <div class="desc-short-text" id="descShortText"></div>
+                <button class="desc-toggle-inline" onclick="toggleDesc(true)">展开 ∨</button>
+              </div>
+              <div class="desc-more-collapse">
+                <div class="desc-more-inner">
+                  <div class="desc-more-body" id="descMoreBody"></div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Locked Formula Strip (ONLY visible in Efficacy mode — replaces Oil Picker) -->
-        <div class="locked-formula" id="lockedFormula">
-          <div class="lf-left">
-            <span class="lf-kicker">专属用油与手法</span>
-            <span class="lf-val">桂与山茶精油 × 温润安神手法</span>
+          <div class="locked-formula" id="lockedFormula">
+            <div class="lf-left">
+              <span class="lf-kicker">专属用油与手法</span>
+              <span class="lf-val">桂与山茶精油 × 温润安神手法</span>
+            </div>
+            <span class="lf-badge">项目专属 · 不可换油</span>
           </div>
-          <span class="lf-badge">项目专属 · 不可换油</span>
-        </div>
 
-        <!-- 1. Guests Row -->
-        <div class="qty-section">
-          <div class="qty-row">
-            <span class="sec-label">预约人数</span>
-            <div class="circle-stepper" aria-label="预约人数">
-              <button class="circle-btn minus" id="btnMinus" onclick="changeGuests(-1)" aria-label="减少人数">−</button>
-              <span class="circle-count" id="guestCountText">1</span>
-              <button class="circle-btn plus" id="btnPlus" onclick="changeGuests(1)" aria-label="增加人数">+</button>
+          <div class="qty-section">
+            <div class="qty-row">
+              <span class="sec-label">预约人数</span>
+              <div class="circle-stepper" aria-label="预约人数">
+                <button class="circle-btn minus" id="btnMinus" onclick="changeGuests(-1)" aria-label="减少人数">−</button>
+                <span class="circle-count" id="guestCountText">1</span>
+                <button class="circle-btn plus" id="btnPlus" onclick="changeGuests(1)" aria-label="增加人数">+</button>
+              </div>
+            </div>
+            <div class="guest-bar-collapse" id="guestBarCollapse">
+              <div class="guest-bar-inner">
+                <div class="guest-pills" id="guestPills"></div>
+              </div>
             </div>
           </div>
-          <div class="guest-bar-collapse" id="guestBarCollapse">
-            <div class="guest-bar-inner">
-              <div class="guest-pills" id="guestPills"></div>
+
+          <div class="opt-section">
+            <div class="sec-label">项目时长 <span class="req">(*必选)</span></div>
+            <div class="grid-3">
+              <button class="opt-pill selected" id="dur60" onclick="setDuration(60)">60 分钟</button>
+              <button class="opt-pill" id="dur90" onclick="setDuration(90)">
+                90 分钟<span class="corner-price" id="dur90Diff">+80</span>
+              </button>
             </div>
           </div>
-        </div>
 
-        <!-- 2. Duration (Required) -->
-        <div class="opt-section">
-          <div class="sec-label">项目时长 <span class="req">(*必选)</span></div>
-          <div class="grid-3">
-            <button class="opt-pill selected" id="dur60" onclick="setDuration(60)">60 分钟</button>
-            <button class="opt-pill" id="dur90" onclick="setDuration(90)">
-              90 分钟<span class="corner-price" id="dur90Diff">+80</span>
-            </button>
+          <div class="opt-section" id="oilSection">
+            <div class="sec-label" id="oilSecLabel">植物精油 <span class="req">· 默认到店闻香</span></div>
+            <div class="grid-3" id="oilGrid"></div>
+          </div>
+
+          <div class="opt-section">
+            <div class="sec-label">免费体验 <span class="req">· 非必选</span></div>
+            <div class="grid-3" id="perkGrid"></div>
+          </div>
+
+          <div class="opt-section">
+            <div class="sec-label">加选舒压 <span class="req">· 非必选</span></div>
+            <div class="grid-3" id="addonGrid"></div>
           </div>
         </div>
+      </div>
 
-        <!-- 3. Pure Scent Oil Section (ONLY visible in Classic mode — default "到店闻香再选") -->
-        <div class="opt-section" id="oilSection">
-          <div class="sec-label" id="oilSecLabel">植物精油 <span class="req">· 默认到店闻香</span></div>
-          <div class="grid-3" id="oilGrid"></div>
-        </div>
+      <button class="scroll-more-pill" id="scrollMorePill" onclick="scrollToCustomize()">
+        <span>上滑查看更多</span>
+        <span style="font-size:10px;opacity:0.75">⌃</span>
+      </button>
 
-        <!-- 4. Free Perks (Optional) -->
-        <div class="opt-section">
-          <div class="sec-label">免费体验 <span class="req">· 非必选</span></div>
-          <div class="grid-3" id="perkGrid"></div>
+      <div class="bottom-dock">
+        <div class="dock-left">
+          <div class="dock-price"><span class="odometer" id="priceOdometer1"></span></div>
+          <div class="dock-summary" id="dockSummary">60分钟、到店闻香再选、蒸汽眼罩</div>
         </div>
-
-        <!-- 5. Paid Add-ons (Optional) -->
-        <div class="opt-section">
-          <div class="sec-label">加选舒压 <span class="req">· 非必选</span></div>
-          <div class="grid-3" id="addonGrid"></div>
-        </div>
+        <button class="dock-cta" onclick="goStep(2)">下一步 · 选时间</button>
       </div>
     </div>
 
-    <!-- Floating "上滑查看更多" Pill -->
-    <button class="scroll-more-pill" id="scrollMorePill" onclick="scrollToCustomize()">
-      <span>上滑查看更多</span>
-      <span style="font-size:10px;opacity:0.75">⌃</span>
-    </button>
-
-    <!-- Airy Sticky Bottom Checkout Dock -->
-    <div class="bottom-dock">
-      <div class="dock-left">
-        <div class="dock-price">
-          <span class="odometer" id="priceOdometer"></span>
+    <!-- ==================== SCREEN 2: CLEAN PICK TIME & THERAPIST ==================== -->
+    <div class="screen screen-schedule" id="screenSchedule">
+      <div class="top-chrome solid" id="schedChrome">
+        <div class="top-chrome-bg"></div>
+        <div class="status-bar">
+          <span>8:56</span>
+          <span>5G · 92%</span>
         </div>
-        <div class="dock-summary" id="dockSummary">60分钟、到店闻香再选、蒸汽眼罩</div>
+        <div class="nav-bar">
+          <div class="nav-back plain" onclick="goStep(1)" aria-label="返回定制页">‹</div>
+          <div class="nav-title-center">选择时间与芳疗师</div>
+          <div class="nav-right">
+            <div class="wx-capsule"><span>•••</span><span class="wx-divider"></span><span>◎</span></div>
+          </div>
+        </div>
       </div>
-      <button class="dock-cta" onclick="confirmNext()">下一步 · 选时间</button>
+
+      <div class="page-scroll sched-scroll" id="schedScroll">
+        <!-- Quiet Borderless Store Header -->
+        <div class="store-quiet">
+          <div class="store-quiet-top">
+            <div class="store-quiet-name">隅间城西银泰店</div>
+            <div class="store-quiet-meta" id="schedSpecBadge">1人 · 60分钟</div>
+          </div>
+          <div class="store-quiet-sub" id="schedStoreSub">小隐 · 经典全身芳疗 SPA · 距您 420m</div>
+        </div>
+
+        <!-- Minimal Sliding Underline Mode Switch (Fold style) -->
+        <div class="mode-tabs" id="modeTabs">
+          <button class="mode-tab active" data-pm="time" onclick="setPickMode('time')">按时间选</button>
+          <button class="mode-tab" data-pm="therapist" onclick="setPickMode('therapist')">按芳疗师选</button>
+          <div class="mode-tab-line" id="modeTabLine"></div>
+        </div>
+
+        <!-- Flow Modules (reordered cleanly by CSS order when switching mode!) -->
+        <div class="sched-flow">
+          <!-- Module A: Date + Day/Night + 4-Col Time Slots -->
+          <div id="modTime" style="order:1">
+            <div class="sec-head">
+              <span class="sec-label">选择到店时间</span>
+              <div class="period-inline" role="radiogroup" aria-label="白天或晚上">
+                <button class="period-btn active" id="btnDay" onclick="setPeriod('day')">白天</button>
+                <button class="period-btn" id="btnNight" onclick="setPeriod('night')">晚上</button>
+              </div>
+            </div>
+            <div class="date-rail" id="dateRail"></div>
+            <div id="slotContainer"></div>
+          </div>
+
+          <!-- Module B: Unassigned Row + Compact Horizontal Therapist Cards -->
+          <div id="modTherapist" style="order:2">
+            <div class="sec-head">
+              <span class="sec-label">
+                选择芳疗师
+                <span class="quota-note" id="quotaNote">已配 1/1 位</span>
+              </span>
+              <span class="sec-sub-right">同店同价 · 上次约过优先</span>
+            </div>
+
+            <!-- Minimal Unassigned Row (1-guest tap toggle / 2–4 guests circular stepper) -->
+            <div class="unassigned-row" id="unassignedRow" onclick="handleUnassignedRowClick()">
+              <div class="ua-left">
+                <span class="ua-title">门店安排（不指定）</span>
+                <span class="ua-sub" id="uaSubText">由门店安排当班空闲芳疗师 · 档期更充裕</span>
+              </div>
+              <div id="uaControl"></div>
+            </div>
+
+            <!-- Compact Horizontal Therapist Rail -->
+            <div class="th-rail" id="therapistRail"></div>
+            <div class="pool-hint" id="poolHint" style="display:none"></div>
+          </div>
+
+          <!-- Module C: Post-Positioned Room Combo (only shown when guests >= 2) -->
+          <div id="modRoom" style="order:3">
+            <div id="roomMultiWrap" style="display:none">
+              <div class="sec-head">
+                <span class="sec-label">房型安排 <span class="req" id="roomGuestReq">· 2 人同单</span></span>
+                <span class="sec-sub-right" id="roomSlotMeta">14:00 实时余房</span>
+              </div>
+              <div class="grid-2" id="roomGrid"></div>
+            </div>
+            <div class="single-room-whisper" id="roomSingleNote">
+              单人预约默认安排单人间，高峰满房时由门店静默调配
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-dock">
+        <div class="dock-left">
+          <div class="dock-price"><span class="odometer" id="priceOdometer2"></span></div>
+          <div class="dock-summary" id="schedDockSummary">今天 14:00 · 门店安排 1 位</div>
+        </div>
+        <button class="dock-cta" id="schedConfirmBtn" onclick="openConfirmSheet()">确认预约信息</button>
+      </div>
+    </div>
+
+    <!-- Lightweight Booking Review Sheet -->
+    <div class="confirm-backdrop" id="confirmBackdrop" onclick="closeConfirmSheet()"></div>
+    <div class="confirm-sheet" id="confirmSheet" role="dialog" aria-modal="true" aria-label="核对预约信息">
+      <div class="sheet-bar"></div>
+      <div class="confirm-head">
+        <span class="confirm-title">核对预约信息</span>
+        <button class="confirm-close" onclick="closeConfirmSheet()" aria-label="关闭">×</button>
+      </div>
+      <div class="confirm-rows" id="confirmRows"></div>
+      <div class="confirm-note">
+        提交后为您锁定档期 5 分钟；开钟前提前 2 小时可在小程序自助取消并原路退款，超时需联系门店取消。
+      </div>
+      <button class="confirm-pay-btn" id="confirmPayBtn" onclick="submitBooking()">立即锁位 · ¥178</button>
     </div>
 
     <div class="toast" id="toast"></div>
   </div>
 
-  <div class="demo-foot" id="demoFoot">
-    点上方切换「基础项目 ↔ 功效项目」对比：基础项目默认「到店闻香再选」，点经典纯精油可预览瓶身与香调；功效项目锁定专属用油与手法，界面更聚焦
+  <div class="demo-foot">
+    已打通两步全流程：第一步改人数（如点 + 到 2 人）后点「下一步 · 选时间」，第二步自动出现「部分指定 + 部分不指定」混选与后置动态余房（试切 15:30 看双人间满房自动切单人间）
   </div>
 
   <script>
-    // Scenario A (Classic Pure-Scent Oils: same technique, default is "到店闻香再选"!)
     const CLASSIC_OILS = [
-      {
-        id: 'instore',
-        name: '到店闻香再选',
-        short: '到店闻香',
-        caption: '到店闻香任选 · 含 4 款经典精油，不纠结直接约',
-        price: 0,
-        hero: 'assets/card-face-aroma.jpg',
-        pos: 'center 32%',
-      },
-      {
-        id: 'lullaby',
-        name: '大地摇篮曲',
-        short: '大地摇篮',
-        caption: '雪松 · 岩兰草 — 沉稳木质香，适合放空助眠',
-        price: 0,
-        hero: 'assets/official-lullaby-bg.jpg',
-        pos: 'center 48%',
-      },
-      {
-        id: 'rainbow',
-        name: '遇见彩虹',
-        short: '遇见彩虹',
-        caption: '甜橙 · 苦橙花 — 清甜柑橘香，适合提神解乏',
-        price: 0,
-        hero: 'assets/official-rainbow-bg.jpg',
-        pos: 'center 42%',
-      },
-      {
-        id: 'forest',
-        name: '旷野森林',
-        short: '旷野森林',
-        caption: '冷杉 · 松针 — 清冽森林香，适合久坐焕活',
-        price: 0,
-        hero: 'assets/official-forest-bg.jpg',
-        pos: 'center 45%',
-      },
-      {
-        id: 'rose',
-        name: '奥斯汀玫瑰',
-        short: '奥斯汀',
-        caption: '大马士革玫瑰 — 柔和花香调，适合舒缓情绪',
-        price: 0,
-        hero: 'assets/official-rose-bg.jpg',
-        pos: 'center 58%',
-      },
-      {
-        id: 'wanfeng',
-        name: '晚风纯香',
-        short: '晚风纯香',
-        caption: '栀子 · 薄荷（+¥9.9 升级纯香 · 保持经典手法）',
-        price: 9.9,
-        hero: 'assets/official-wanfeng-bg.jpg',
-        pos: 'center 42%',
-      },
+      { id: 'instore', name: '到店闻香再选', short: '到店闻香', caption: '到店闻香任选 · 含 4 款经典精油，不纠结直接约', price: 0, hero: 'assets/card-face-aroma.jpg', pos: 'center 32%' },
+      { id: 'lullaby', name: '大地摇篮曲', short: '大地摇篮', caption: '雪松 · 岩兰草 — 沉稳木质香，适合放空助眠', price: 0, hero: 'assets/official-lullaby-bg.jpg', pos: 'center 48%' },
+      { id: 'rainbow', name: '遇见彩虹', short: '遇见彩虹', caption: '甜橙 · 苦橙花 — 清甜柑橘香，适合提神解乏', price: 0, hero: 'assets/official-rainbow-bg.jpg', pos: 'center 42%' },
+      { id: 'forest', name: '旷野森林', short: '旷野森林', caption: '冷杉 · 松针 — 清冽森林香，适合久坐焕活', price: 0, hero: 'assets/official-forest-bg.jpg', pos: 'center 45%' },
+      { id: 'rose', name: '奥斯汀玫瑰', short: '奥斯汀', caption: '大马士革玫瑰 — 柔和花香调，适合舒缓情绪', price: 0, hero: 'assets/official-rose-bg.jpg', pos: 'center 58%' },
+      { id: 'wanfeng', name: '晚风纯香', short: '晚风纯香', caption: '栀子 · 薄荷（+¥9.9 升级纯香 · 保持经典手法）', price: 9.9, hero: 'assets/official-wanfeng-bg.jpg', pos: 'center 42%' },
     ];
 
     const PRODUCTS = {
@@ -1000,8 +1385,32 @@
       { id: 'ext30', name: '加钟 30分', price: 98 },
     ];
 
+    const NEXT_7_DAYS = [
+      { idx: 0, week: '今天', short: '12/29', cn: '12月29日 今天' },
+      { idx: 1, week: '明天', short: '12/30', cn: '12月30日 明天' },
+      { idx: 2, week: '周三', short: '12/31', cn: '12月31日 周三' },
+      { idx: 3, week: '周四', short: '01/01', cn: '1月1日 周四' },
+      { idx: 4, week: '周五', short: '01/02', cn: '1月2日 周五' },
+      { idx: 5, week: '周六', short: '01/03', cn: '1月3日 周六' },
+      { idx: 6, week: '周日', short: '01/04', cn: '1月4日 周日' },
+    ];
+
+    // Pure-Y therapists (no L1-L3, same store same price, real repo portraits!)
+    const THERAPISTS = [
+      { id: 'yingzi', name: '颖子', avatar: 'assets/therapist-yingzi.jpg', lastBooked: true, tag: '柔中带刚 · 肩颈', skills: ['classic', 'efficacy'], busy: ['16:30', '19:00'] },
+      { id: 'yingying', name: '莹莹', avatar: 'assets/therapist-yingying.jpg', lastBooked: false, tag: '深层渗透 · 腰背', skills: ['classic', 'efficacy'], busy: ['11:00', '16:30', '19:30'] },
+      { id: 'haohao', name: '浩浩', avatar: 'assets/therapist-haohao.jpg', lastBooked: false, tag: '经络舒通 · 稳准', skills: ['classic', 'efficacy'], busy: ['13:30', '14:00', '18:00', '20:30'] },
+      { id: 'xiaoxue', name: '小雪', avatar: 'assets/therapist-xiaoxue.jpg', lastBooked: false, tag: '轻柔助眠 · 头肩', skills: ['classic'], busy: ['14:00', '14:30', '18:30'] },
+    ];
+
+    // Simulated existing store public-pool unassigned orders (demonstrates double-layer capacity!)
+    const PUBLIC_POOL_RESERVED = {
+      '0_14:30': 1, // Today 14:30 has 1 existing unassigned order in store pool
+    };
+
     const state = {
-      mode: 'classic', // 'classic' | 'efficacy'
+      step: 1, // 1 = detail & customize, 2 = pick time & therapist
+      mode: 'classic',
       classic: {
         duration: 60,
         guestCount: 1,
@@ -1015,13 +1424,24 @@
         guests: [{ perks: ['mask'], salt: false, extend: null }],
       },
       descExpanded: false,
+      // Step 2 schedule state
+      pickMode: 'time', // 'time' | 'therapist'
+      dayIdx: 0,
+      period: 'day', // 'day' | 'night'
+      selectedSlot: '14:00',
+      selectedTherapistIds: [],
+      unassignedCount: 1,
+      selectedRoomKey: 'd1',
+      confirmOpen: false,
     };
 
+    const phoneEl = document.getElementById('phone');
     const pageScrollEl = document.getElementById('pageScroll');
     const heroStageEl = document.getElementById('heroStage');
     const topChromeBgEl = document.getElementById('topChromeBg');
     const scrollMorePillEl = document.getElementById('scrollMorePill');
-    const btnScrollToggleEl = document.getElementById('btnScrollToggle');
+    const schedScrollEl = document.getElementById('schedScroll');
+    const schedChromeEl = document.getElementById('schedChrome');
 
     function curModel() { return state[state.mode]; }
     function curProduct() { return PRODUCTS[state.mode]; }
@@ -1045,82 +1465,189 @@
     function totalPrice() { return curModel().guests.reduce((s, g) => s + guestPrice(g), 0); }
     function fmtPrice(v) { return Number.isInteger(v) ? `¥${v}` : `¥${v.toFixed(1)}`; }
 
-    /* ==================== PER-DIGIT ODOMETER ==================== */
-    function buildDigitCol() {
-      const col = document.createElement('span');
-      col.className = 'odo-col';
-      const track = document.createElement('span');
-      track.className = 'odo-track';
-      for (let d = 0; d <= 9; d++) {
-        const cell = document.createElement('span');
-        cell.className = 'odo-digit';
-        cell.textContent = String(d);
-        track.appendChild(cell);
-      }
-      col.appendChild(track);
-      return col;
+    /* ==================== REUSABLE PER-DIGIT ODOMETER ==================== */
+    function createOdometer(containerEl) {
+      const prefix = document.createElement('span');
+      prefix.className = 'odo-static';
+      prefix.textContent = '¥';
+      containerEl.appendChild(prefix);
+
+      const mkCol = () => {
+        const col = document.createElement('span');
+        col.className = 'odo-col';
+        const track = document.createElement('span');
+        track.className = 'odo-track';
+        for (let d = 0; d <= 9; d++) {
+          const cell = document.createElement('span');
+          cell.className = 'odo-digit';
+          cell.textContent = String(d);
+          track.appendChild(cell);
+        }
+        col.appendChild(track);
+        return col;
+      };
+      const cols = {
+        d3: mkCol(), d2: mkCol(), d1: mkCol(), d0: mkCol(),
+        dot: (() => { const s = document.createElement('span'); s.className = 'odo-col dot'; s.innerHTML = '<span class="odo-digit">.</span>'; return s; })(),
+        dec: mkCol(),
+      };
+      Object.values(cols).forEach(el => containerEl.appendChild(el));
+
+      const setCol = (col, ch, imm) => {
+        const tr = col.firstElementChild;
+        if (imm) tr.style.transition = 'none';
+        tr.style.transform = `translate3d(0, ${(-(parseInt(ch, 10) || 0) * 1.15).toFixed(2)}em, 0)`;
+        if (imm) { void tr.offsetHeight; tr.style.transition = ''; }
+      };
+
+      return (val, imm = false) => {
+        const hasDec = !Number.isInteger(val);
+        const rounded = Math.round(val * 10);
+        const intStr = String(Math.floor(rounded / 10));
+        const decDigit = rounded % 10;
+        if (intStr.length >= 4) { cols.d3.classList.remove('collapsed'); setCol(cols.d3, intStr[intStr.length - 4], imm); }
+        else cols.d3.classList.add('collapsed');
+        if (intStr.length >= 3) { cols.d2.classList.remove('collapsed'); setCol(cols.d2, intStr[intStr.length - 3], imm); }
+        else cols.d2.classList.add('collapsed');
+        setCol(cols.d1, intStr[intStr.length - 2] || '0', imm);
+        setCol(cols.d0, intStr[intStr.length - 1] || '0', imm);
+        cols.dot.classList.toggle('collapsed', !hasDec);
+        cols.dec.classList.toggle('collapsed', !hasDec);
+        if (hasDec) setCol(cols.dec, String(decDigit), imm);
+      };
     }
-    function setDigitCol(col, digitChar, immediate) {
-      const track = col.firstElementChild;
-      if (immediate) track.style.transition = 'none';
-      const idx = parseInt(digitChar, 10) || 0;
-      track.style.transform = `translate3d(0, ${(-idx * 1.15).toFixed(2)}em, 0)`;
-      if (immediate) {
-        void track.offsetHeight;
-        track.style.transition = '';
-      }
+
+    const updateOdo1 = createOdometer(document.getElementById('priceOdometer1'));
+    const updateOdo2 = createOdometer(document.getElementById('priceOdometer2'));
+
+    /* ==================== STEP 2 BUSINESS LOGIC (100% Phase 1 Pure-Y Rules) ==================== */
+    function qualifiedTherapists() {
+      return THERAPISTS.filter(t => t.skills.includes(state.mode));
     }
 
-    const priceOdoEl = document.getElementById('priceOdometer');
-    const pPrefix = document.createElement('span');
-    pPrefix.className = 'odo-static';
-    pPrefix.textContent = '¥';
-    priceOdoEl.appendChild(pPrefix);
-    const pCols = {
-      d3: buildDigitCol(),
-      d2: buildDigitCol(),
-      d1: buildDigitCol(),
-      d0: buildDigitCol(),
-      dot: (() => {
-        const s = document.createElement('span');
-        s.className = 'odo-col dot';
-        s.innerHTML = '<span class="odo-digit">.</span>';
-        return s;
-      })(),
-      dec: buildDigitCol(),
-    };
-    Object.values(pCols).forEach(el => priceOdoEl.appendChild(el));
+    function getPoolReserved(dayIdx, slot) {
+      return PUBLIC_POOL_RESERVED[`${dayIdx}_${slot}`] || 0;
+    }
 
-    function updatePriceOdometer(val, immediate = false) {
-      const hasDec = !Number.isInteger(val);
-      const rounded = Math.round(val * 10);
-      const intPart = Math.floor(rounded / 10);
-      const decDigit = rounded % 10;
-      const intStr = String(intPart);
+    function getFreeTherapistsAt(slot) {
+      return qualifiedTherapists().filter(t => !t.busy.includes(slot));
+    }
 
-      if (intStr.length >= 4) {
-        pCols.d3.classList.remove('collapsed');
-        setDigitCol(pCols.d3, intStr[intStr.length - 4], immediate);
-      } else {
-        pCols.d3.classList.add('collapsed');
+    function getSlotBookableCap(dayIdx, slot) {
+      return Math.max(0, getFreeTherapistsAt(slot).length - getPoolReserved(dayIdx, slot));
+    }
+
+    function getPeriodSlots(period) {
+      const base = period === 'day'
+        ? (state.dayIdx === 0 ? ['13:30', '14:00', '14:30', '15:30', '16:30'] : ['10:30', '11:00', '12:00', '13:30', '14:00', '14:30', '15:30', '16:30'])
+        : (state.dayIdx === 0 ? ['17:00', '18:00', '19:30', '20:30', '21:00'] : ['17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00']);
+
+      const guestCount = curModel().guestCount;
+      if (state.pickMode === 'therapist' && state.selectedTherapistIds.length > 0) {
+        const chosen = qualifiedTherapists().filter(t => state.selectedTherapistIds.includes(t.id));
+        return base.filter(s => chosen.every(t => !t.busy.includes(s)) && getSlotBookableCap(state.dayIdx, s) >= Math.min(guestCount, qualifiedTherapists().length));
       }
-      if (intStr.length >= 3) {
-        pCols.d2.classList.remove('collapsed');
-        setDigitCol(pCols.d2, intStr[intStr.length - 3], immediate);
-      } else {
-        pCols.d2.classList.add('collapsed');
-      }
-      setDigitCol(pCols.d1, intStr[intStr.length - 2] || '0', immediate);
-      setDigitCol(pCols.d0, intStr[intStr.length - 1] || '0', immediate);
+      const need = Math.min(guestCount, qualifiedTherapists().length);
+      return base.filter(s => getSlotBookableCap(state.dayIdx, s) >= Math.min(need, 2));
+    }
 
-      pCols.dot.classList.toggle('collapsed', !hasDec);
-      pCols.dec.classList.toggle('collapsed', !hasDec);
-      if (hasDec) setDigitCol(pCols.dec, String(decDigit), immediate);
+    function getSlotRoomInventory(slot, dayIdx) {
+      if (slot === '15:30') return { doubleRooms: 0, singleRooms: 3 };
+      if (slot === '14:30' || slot === '19:30') return { doubleRooms: 1, singleRooms: 2 };
+      if (slot === '14:00') return dayIdx === 0 ? { doubleRooms: 1, singleRooms: 2 } : { doubleRooms: 2, singleRooms: 3 };
+      return { doubleRooms: 2, singleRooms: 4 };
+    }
+
+    function buildRoomCombos() {
+      const guestCount = curModel().guestCount;
+      if (guestCount <= 1) return [];
+      const inv = getSlotRoomInventory(state.selectedSlot, state.dayIdx);
+      if (guestCount === 2) {
+        return [
+          { key: 'd1', label: '双人间 × 1', sub: '双人同房 · 私密同行', available: inv.doubleRooms >= 1, badge: inv.doubleRooms >= 1 ? `余${inv.doubleRooms}间` : '已满' },
+          { key: 's2', label: '单人间 × 2', sub: '独立单人房 · 互不打扰', available: inv.singleRooms >= 2, badge: inv.singleRooms >= 2 ? `余${inv.singleRooms}间` : '余房不足' },
+        ];
+      }
+      if (guestCount === 3) {
+        return [
+          { key: 'd1_s1', label: '双人间×1 + 单人间×1', sub: '2人同房 + 1人独立', available: inv.doubleRooms >= 1 && inv.singleRooms >= 1, badge: (inv.doubleRooms >= 1 && inv.singleRooms >= 1) ? '有房' : '余房不足' },
+          { key: 's3', label: '单人间 × 3', sub: '3 间独立单人房', available: inv.singleRooms >= 3, badge: inv.singleRooms >= 3 ? `余${inv.singleRooms}间` : '余房不足' },
+        ];
+      }
+      return [
+        { key: 'd2', label: '双人间 × 2', sub: '两两同房 · 共 2 间', available: inv.doubleRooms >= 2, badge: inv.doubleRooms >= 2 ? `余${inv.doubleRooms}间` : '余房不足' },
+        { key: 'd1_s2', label: '双人间×1 + 单人间×2', sub: '1 间双人 + 2 间单人', available: inv.doubleRooms >= 1 && inv.singleRooms >= 2, badge: (inv.doubleRooms >= 1 && inv.singleRooms >= 2) ? '有房' : '余房不足' },
+        { key: 's4', label: '单人间 × 4', sub: '4 间独立单人房', available: inv.singleRooms >= 4, badge: inv.singleRooms >= 4 ? `余${inv.singleRooms}间` : '余房不足' },
+      ];
+    }
+
+    function getNextFreeSlot(th) {
+      const all = ['10:30', '11:00', '12:00', '13:30', '14:00', '14:30', '15:30', '16:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'];
+      return all.find(s => s > state.selectedSlot && !th.busy.includes(s)) || '明天10:30';
+    }
+
+    function reconcileSchedule(notifyBusy = false) {
+      const guestCount = curModel().guestCount;
+      const qual = qualifiedTherapists();
+      const qMap = new Map(qual.map(t => [t.id, t]));
+
+      // Ensure valid time slot
+      let slots = getPeriodSlots(state.period);
+      if (slots.length === 0) {
+        const other = state.period === 'day' ? 'night' : 'day';
+        const otherSlots = getPeriodSlots(other);
+        if (otherSlots.length > 0) {
+          state.period = other;
+          slots = otherSlots;
+        }
+      }
+      if (slots.length > 0 && !slots.includes(state.selectedSlot)) {
+        state.selectedSlot = slots[0];
+      }
+
+      // Filter invalid / busy therapists in time-first mode
+      const removed = [];
+      state.selectedTherapistIds = state.selectedTherapistIds.filter(id => {
+        const th = qMap.get(id);
+        if (!th) return false;
+        if (state.pickMode === 'time' && th.busy.includes(state.selectedSlot)) {
+          removed.push(th.name);
+          return false;
+        }
+        return true;
+      }).slice(0, guestCount);
+
+      // Reconcile unassigned count cleanly
+      const maxCap = state.pickMode === 'time' ? Math.min(guestCount, Math.max(1, getSlotBookableCap(state.dayIdx, state.selectedSlot))) : guestCount;
+      if (state.selectedTherapistIds.length > maxCap) {
+        state.selectedTherapistIds = state.selectedTherapistIds.slice(0, maxCap);
+      }
+      const maxUnassigned = Math.max(0, guestCount - state.selectedTherapistIds.length);
+      if (state.unassignedCount > maxUnassigned) {
+        state.unassignedCount = maxUnassigned;
+      }
+      // If user bumped guestCount from 1 to 2 and had 0 picked + 1 unassigned, top up unassigned smoothly for frictionless start
+      if (state.selectedTherapistIds.length === 0 && state.unassignedCount === 0 && guestCount === 1) {
+        state.unassignedCount = 1;
+      }
+
+      // Reconcile room combo
+      const combos = buildRoomCombos();
+      if (combos.length > 0) {
+        const cur = combos.find(c => c.key === state.selectedRoomKey && c.available);
+        if (!cur) {
+          const firstAvail = combos.find(c => c.available);
+          if (firstAvail) state.selectedRoomKey = firstAvail.key;
+        }
+      }
+
+      if (notifyBusy && removed.length > 0) {
+        showToast(`${removed.join('、')}在 ${state.selectedSlot} 已约满，已自动清空`);
+      }
     }
 
     /* ==================== INIT STATIC DOM ==================== */
     function initStaticDOM() {
-      // Pre-mount all full-bleed atmosphere photos for instant crossfade
       const stageHtml = [
         ...CLASSIC_OILS.map(o =>
           `<img class="hero-full-img" data-vis="classic:${o.id}" src="${o.hero}" alt="${o.name}" style="object-position:${o.pos}" />`
@@ -1149,60 +1676,61 @@
           </button>
         `).join('')}
       `;
+
+      document.getElementById('dateRail').innerHTML = NEXT_7_DAYS.map(d => `
+        <button class="date-pill" data-day="${d.idx}" onclick="selectDay(${d.idx}, this)">
+          <span class="date-week">${d.week}</span>
+          <span class="date-num">${d.short}</span>
+        </button>
+      `).join('');
     }
 
-    /* ==================== SCROLL-DRIVEN HERO FADE ==================== */
-    function updateScrollEffects() {
+    /* ==================== SCROLL HANDLERS ==================== */
+    function updateDetailScroll() {
       const y = pageScrollEl.scrollTop;
       const maxScroll = Math.max(0, pageScrollEl.scrollHeight - pageScrollEl.clientHeight);
-      const heroProgress = Math.max(0, Math.min(1, y / 230));
-      heroStageEl.style.opacity = String((1 - heroProgress * 1.05).toFixed(3));
-      heroStageEl.style.transform = `translate3d(0, ${(y * 0.22).toFixed(1)}px, 0) scale(${(1 - heroProgress * 0.032).toFixed(4)})`;
-
-      const chromeProgress = Math.max(0, Math.min(1, (y - 170) / 95));
-      topChromeBgEl.style.opacity = String(chromeProgress.toFixed(3));
-
-      const scrolled = y > 55 || maxScroll < 40;
-      scrollMorePillEl.classList.toggle('hidden', scrolled);
-      btnScrollToggleEl.textContent = y > 55 ? '回顶部看主图' : '上滑看全项';
-      btnScrollToggleEl.classList.toggle('active', y > 55);
+      const hp = Math.max(0, Math.min(1, y / 230));
+      heroStageEl.style.opacity = String((1 - hp * 1.05).toFixed(3));
+      heroStageEl.style.transform = `translate3d(0, ${(y * 0.22).toFixed(1)}px, 0) scale(${(1 - hp * 0.032).toFixed(4)})`;
+      topChromeBgEl.style.opacity = String(Math.max(0, Math.min(1, (y - 170) / 95)).toFixed(3));
+      scrollMorePillEl.classList.toggle('hidden', y > 55 || maxScroll < 40);
     }
-
-    pageScrollEl.addEventListener('scroll', updateScrollEffects, { passive: true });
+    pageScrollEl.addEventListener('scroll', updateDetailScroll, { passive: true });
+    schedScrollEl.addEventListener('scroll', () => {
+      schedChromeEl.classList.toggle('scrolled', schedScrollEl.scrollTop > 8);
+    }, { passive: true });
 
     function scrollToCustomize() {
       pageScrollEl.scrollTo({ top: 315, behavior: 'smooth' });
     }
-    function toggleScrollDemo() {
-      if (pageScrollEl.scrollTop > 55) {
-        pageScrollEl.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        scrollToCustomize();
-      }
+
+    function positionModeTabLine(animate = true) {
+      const line = document.getElementById('modeTabLine');
+      const active = document.querySelector(`.mode-tab[data-pm="${state.pickMode}"]`);
+      if (!active) return;
+      if (!animate) line.style.transition = 'none';
+      line.style.width = active.offsetWidth + 'px';
+      line.style.transform = `translate3d(${active.offsetLeft}px, 0, 0)`;
+      if (!animate) { void line.offsetWidth; line.style.transition = ''; }
     }
 
-    /* ==================== RENDER & MODE SWITCH ==================== */
-    function switchMode(mode) {
-      if (state.mode === mode) return;
-      state.mode = mode;
-      state.descExpanded = false;
-      document.getElementById('descBlock').classList.remove('expanded');
-      pageScrollEl.scrollTo({ top: 0, behavior: 'auto' });
-      render(false);
-      updateScrollEffects();
-    }
-
+    /* ==================== MASTER RENDER ==================== */
     function render(immediate = false) {
+      renderDetail(immediate);
+      renderSchedule(immediate);
+    }
+
+    function renderDetail(immediate = false) {
       const isEff = state.mode === 'efficacy';
       const m = curModel();
       const p = curProduct();
       const g = m.guests[m.activeGuest];
 
-      // External scenario tab state
       document.getElementById('tabClassic').classList.toggle('active', !isEff);
       document.getElementById('tabEfficacy').classList.toggle('active', isEff);
+      document.getElementById('stepTab1').classList.toggle('active', state.step === 1);
+      document.getElementById('stepTab2').classList.toggle('active', state.step === 2);
 
-      // Hero stage (full-bleed edge-to-edge atmosphere photo crossfade)
       let activeVisKey;
       if (isEff) {
         activeVisKey = 'efficacy:camellia';
@@ -1212,11 +1740,8 @@
         activeVisKey = `classic:${curOil.id}`;
         document.getElementById('scentCaption').textContent = curOil.caption;
       }
-      document.querySelectorAll('[data-vis]').forEach(el => {
-        el.classList.toggle('active', el.dataset.vis === activeVisKey);
-      });
+      document.querySelectorAll('[data-vis]').forEach(el => el.classList.toggle('active', el.dataset.vis === activeVisKey));
 
-      // Product header & description
       document.getElementById('prodTitle').textContent = p.title;
       document.getElementById('prodEn').textContent = p.en;
       const tagEl = document.getElementById('ritualTag');
@@ -1224,27 +1749,21 @@
       tagEl.classList.toggle('visible', !!p.tag);
       document.getElementById('descShortText').textContent = p.shortDesc;
       document.getElementById('descMoreBody').innerHTML = p.steps.map(s => `<div>${s}</div>`).join('') + `
-        <div class="desc-collapse-row">
-          <button class="desc-collapse-btn" onclick="toggleDesc(false)">收起 ∧</button>
-        </div>
+        <div class="desc-collapse-row"><button class="desc-collapse-btn" onclick="toggleDesc(false)">收起 ∧</button></div>
       `;
 
-      // Efficacy locked formula vs Classic oil picker
       document.getElementById('lockedFormula').classList.toggle('visible', isEff);
       document.getElementById('oilSection').classList.toggle('hidden', isEff);
 
-      // Duration
       document.getElementById('dur60').classList.toggle('selected', m.duration === 60);
       document.getElementById('dur90').classList.toggle('selected', m.duration === 90);
       document.getElementById('dur90Diff').textContent = `+${p.price90 - p.price60}`;
 
-      // Guests stepper & multi-guest pills
       document.getElementById('guestCountText').textContent = String(m.guestCount);
       document.getElementById('btnMinus').disabled = m.guestCount <= 1;
       document.getElementById('btnPlus').disabled = m.guestCount >= 4;
 
-      const collapseEl = document.getElementById('guestBarCollapse');
-      collapseEl.classList.toggle('visible', m.guestCount > 1);
+      document.getElementById('guestBarCollapse').classList.toggle('visible', m.guestCount > 1);
       const pillsWrap = document.getElementById('guestPills');
       let pills = pillsWrap.querySelectorAll('.guest-pill');
       while (pills.length < m.guests.length) {
@@ -1262,67 +1781,236 @@
       }
       pills.forEach((btn, idx) => {
         const item = m.guests[idx];
-        let sub;
-        if (!isEff) {
-          sub = CLASSIC_OILS.find(o => o.id === item.oil)?.short || '到店闻香';
-        } else {
-          const ex = [item.salt ? '盐石' : '', item.extend ? (item.extend === 'ext20' ? '+20分' : '+30分') : ''].filter(Boolean);
-          sub = ex.length ? ex.join('·') : '标准';
-        }
+        const sub = !isEff
+          ? (CLASSIC_OILS.find(o => o.id === item.oil)?.short || '到店闻香')
+          : ([item.salt ? '盐石' : '', item.extend ? (item.extend === 'ext20' ? '+20分' : '+30分') : ''].filter(Boolean).join('·') || '标准');
         btn.classList.toggle('active', idx === m.activeGuest);
         btn.querySelector('.g-sub').textContent = sub;
       });
 
-      // Classic oil section options
       if (!isEff) {
         document.getElementById('oilSecLabel').innerHTML = m.guestCount > 1
           ? `第 ${m.activeGuest + 1} 位 · 植物精油 <span class="req">· 默认到店闻香</span>`
           : `植物精油 <span class="req">· 默认到店闻香</span>`;
-        document.querySelectorAll('#oilGrid .opt-pill').forEach(btn => {
-          btn.classList.toggle('selected', btn.dataset.oil === g.oil);
-        });
+        document.querySelectorAll('#oilGrid .opt-pill').forEach(btn => btn.classList.toggle('selected', btn.dataset.oil === g.oil));
       }
 
-      // Perks & Add-ons
-      document.querySelectorAll('#perkGrid .opt-pill').forEach(btn => {
-        btn.classList.toggle('selected', g.perks.includes(btn.dataset.perk));
-      });
+      document.querySelectorAll('#perkGrid .opt-pill').forEach(btn => btn.classList.toggle('selected', g.perks.includes(btn.dataset.perk)));
       document.getElementById('btnSalt').classList.toggle('selected', g.salt);
-      document.querySelectorAll('#addonGrid [data-extend]').forEach(btn => {
-        btn.classList.toggle('selected', g.extend === btn.dataset.extend);
-      });
+      document.querySelectorAll('#addonGrid [data-extend]').forEach(btn => btn.classList.toggle('selected', g.extend === btn.dataset.extend));
 
-      // Price & bottom summary
       const tot = totalPrice();
-      updatePriceOdometer(tot, immediate);
+      updateOdo1(tot, immediate);
 
       let summary;
       if (m.guestCount === 1) {
-        const items = [`${m.duration}分钟`];
-        if (isEff) {
-          items.push('桂与山茶专属油');
-        } else {
-          const oilName = CLASSIC_OILS.find(o => o.id === g.oil)?.name || '到店闻香再选';
-          items.push(oilName);
-        }
-        g.perks.forEach(pid => {
-          const pk = PERKS.find(x => x.id === pid);
-          if (pk) items.push(pk.name);
-        });
+        const items = [`${m.duration}分钟`, isEff ? '桂与山茶专属油' : (CLASSIC_OILS.find(o => o.id === g.oil)?.name || '到店闻香再选')];
+        g.perks.forEach(pid => { const pk = PERKS.find(x => x.id === pid); if (pk) items.push(pk.name); });
         if (g.salt) items.push('粉晶盐石');
         if (g.extend) items.push(g.extend === 'ext20' ? '加钟20分' : '加钟30分');
         summary = items.join('、');
       } else {
         const parts = m.guests.map((item, idx) => {
-          const tag = isEff
-            ? '桂与山茶'
-            : (CLASSIC_OILS.find(o => o.id === item.oil)?.short || '到店闻香');
+          const tag = isEff ? '桂与山茶' : (CLASSIC_OILS.find(o => o.id === item.oil)?.short || '到店闻香');
           const ex = [item.salt ? '盐石' : '', item.extend ? (item.extend === 'ext20' ? '+20分' : '+30分') : ''].filter(Boolean).join('+');
           return `客${idx + 1}:${tag}${ex ? '·' + ex : ''}`;
         });
         summary = `${m.guestCount}位 · ${m.duration}分钟 · ${parts.join(' / ')}`;
       }
       document.getElementById('dockSummary').textContent = summary;
+    }
+
+    function renderSchedule(immediate = false) {
+      const m = curModel();
+      const p = curProduct();
+      const guestCount = m.guestCount;
+      const tot = totalPrice();
+      updateOdo2(tot, immediate);
+
+      // Quiet store header
+      document.getElementById('schedSpecBadge').textContent = `${guestCount}人 · ${m.duration}分钟`;
+      document.getElementById('schedStoreSub').textContent = `${p.title} · 距您 420m`;
+
+      // Mode tabs + clean visual reordering
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.pm === state.pickMode));
+      document.getElementById('modTime').style.order = state.pickMode === 'time' ? '1' : '2';
+      document.getElementById('modTherapist').style.order = state.pickMode === 'time' ? '2' : '1';
+      requestAnimationFrame(() => positionModeTabLine(!immediate));
+
+      // Period & Dates
+      document.getElementById('btnDay').classList.toggle('active', state.period === 'day');
+      document.getElementById('btnNight').classList.toggle('active', state.period === 'night');
+      document.querySelectorAll('#dateRail .date-pill').forEach(b => b.classList.toggle('selected', Number(b.dataset.day) === state.dayIdx));
+
+      // Time slots
+      const slots = getPeriodSlots(state.period);
+      const slotContainer = document.getElementById('slotContainer');
+      if (slots.length > 0) {
+        slotContainer.innerHTML = `<div class="grid-4">${slots.map(s => `
+          <button class="opt-pill slot-pill ${s === state.selectedSlot ? 'selected' : ''}" onclick="selectSlot('${s}')">${s}</button>
+        `).join('')}</div>`;
+      } else {
+        const otherLabel = state.period === 'day' ? '晚上' : '白天';
+        const otherKey = state.period === 'day' ? 'night' : 'day';
+        slotContainer.innerHTML = `
+          <div class="slot-empty">
+            <span>${state.period === 'day' ? '白天' : '晚上'}暂无共同可约空档</span>
+            <button class="slot-empty-link" onclick="setPeriod('${otherKey}')">切换${otherLabel}查看</button>
+          </div>
+        `;
+      }
+
+      // Therapists + Quota + Double-Layer Pool Cap
+      const picked = state.selectedTherapistIds.length;
+      const auto = state.unassignedCount;
+      const totalAssigned = picked + auto;
+      const remaining = Math.max(0, guestCount - totalAssigned);
+
+      const qEl = document.getElementById('quotaNote');
+      if (guestCount === 1) {
+        qEl.textContent = auto === 1 ? '门店安排 1 位' : picked === 1 ? '已指定 1 位' : '待选 1 位';
+      } else if (picked > 0 && auto > 0) {
+        qEl.textContent = `指定 ${picked} + 门店安排 ${auto}`;
+      } else if (remaining === 0) {
+        qEl.textContent = `已配齐 ${guestCount}/${guestCount} 位`;
+      } else {
+        qEl.textContent = `还差 ${remaining} 位`;
+      }
+      qEl.classList.toggle('ok', remaining === 0);
+
+      // Unassigned row
+      const uaRow = document.getElementById('unassignedRow');
+      uaRow.classList.toggle('active', auto > 0);
+      document.getElementById('uaSubText').textContent = guestCount >= 2
+        ? `可与下方指定芳疗师混选，共配齐 ${guestCount} 位`
+        : '由门店安排当班空闲芳疗师 · 档期更充裕';
+      const uaCtrl = document.getElementById('uaControl');
+      if (guestCount === 1) {
+        uaCtrl.innerHTML = `<span class="ua-single-state">${auto === 1 ? '✓ 已选' : '选择'}</span>`;
+      } else {
+        uaCtrl.innerHTML = `
+          <div class="circle-stepper" onclick="event.stopPropagation()">
+            <button class="circle-btn minus" ${auto <= 0 ? 'disabled' : ''} onclick="changeUnassigned(-1)" aria-label="减少门店安排">−</button>
+            <span class="circle-count">${auto}</span>
+            <button class="circle-btn plus" ${auto >= guestCount ? 'disabled' : ''} onclick="changeUnassigned(1)" aria-label="增加门店安排">+</button>
+          </div>
+        `;
+      }
+
+      // Sorted therapists: free first (in time mode), then lastBooked first
+      const qual = qualifiedTherapists();
+      const sorted = [...qual].sort((a, b) => {
+        if (state.pickMode === 'time') {
+          const ab = a.busy.includes(state.selectedSlot) ? 1 : 0;
+          const bb = b.busy.includes(state.selectedSlot) ? 1 : 0;
+          if (ab !== bb) return ab - bb;
+        }
+        return (a.lastBooked ? 0 : 1) - (b.lastBooked ? 0 : 1);
+      });
+
+      const slotCap = getSlotBookableCap(state.dayIdx, state.selectedSlot);
+      const poolReserved = getPoolReserved(state.dayIdx, state.selectedSlot);
+
+      document.getElementById('therapistRail').innerHTML = sorted.map(th => {
+        const isSel = state.selectedTherapistIds.includes(th.id);
+        const orderNo = state.selectedTherapistIds.indexOf(th.id) + 1;
+        const isBusy = state.pickMode === 'time' && th.busy.includes(state.selectedSlot);
+        const capReachedForOthers = state.pickMode === 'time' && !isSel && !isBusy && picked >= slotCap && auto === 0;
+        const dimmed = isBusy || capReachedForOthers;
+
+        let badge = '';
+        if (isSel) {
+          badge = `<span class="corner-price">${guestCount > 1 ? `第${orderNo}位` : '✓'}</span>`;
+        } else if (th.lastBooked) {
+          badge = `<span class="corner-price">上次约过</span>`;
+        }
+
+        const statusText = isBusy
+          ? `最早 ${getNextFreeSlot(th)}`
+          : capReachedForOthers
+            ? '余位已满'
+            : '当前空闲';
+
+        return `
+          <button class="th-card ${isSel ? 'selected' : ''} ${dimmed ? 'busy' : ''}" onclick="toggleTherapist('${th.id}')">
+            ${badge}
+            <img class="th-avatar" src="${th.avatar}" alt="${th.name}" />
+            <span class="th-name">${th.name}</span>
+            <span class="th-status">${statusText}</span>
+            <span class="th-tag">${th.tag}</span>
+          </button>
+        `;
+      }).join('');
+
+      const poolHintEl = document.getElementById('poolHint');
+      if (state.pickMode === 'time' && poolReserved > 0) {
+        poolHintEl.style.display = 'block';
+        poolHintEl.textContent = `${state.selectedSlot} 门店已有 ${poolReserved} 笔不指定预约，本时段公共池最多还可约 ${slotCap} 位`;
+      } else {
+        poolHintEl.style.display = 'none';
+      }
+
+      // Post-positioned Room Combo (hidden for 1 guest, dynamic for 2–4 guests)
+      const combos = buildRoomCombos();
+      const multiWrap = document.getElementById('roomMultiWrap');
+      const singleNote = document.getElementById('roomSingleNote');
+      if (guestCount >= 2) {
+        multiWrap.style.display = 'block';
+        singleNote.style.display = 'none';
+        document.getElementById('roomGuestReq').textContent = `· ${guestCount} 人同单`;
+        document.getElementById('roomSlotMeta').textContent = `${state.selectedSlot} 实时余房`;
+        const gridEl = document.getElementById('roomGrid');
+        gridEl.className = combos.length === 3 ? 'grid-2' : 'grid-2';
+        gridEl.innerHTML = combos.map(c => `
+          <button class="room-pill ${c.key === state.selectedRoomKey && c.available ? 'selected' : ''} ${!c.available ? 'disabled' : ''}" onclick="selectRoom('${c.key}')">
+            <span class="corner-price">${c.badge}</span>
+            <span class="room-pill-title">${c.label}</span>
+            <span class="room-pill-sub">${c.sub}</span>
+          </button>
+        `).join('');
+      } else {
+        multiWrap.style.display = 'none';
+        singleNote.style.display = 'block';
+      }
+
+      // Bottom summary & button readiness
+      const dayObj = NEXT_7_DAYS[state.dayIdx];
+      const thNames = state.selectedTherapistIds.map(id => THERAPISTS.find(t => t.id === id)?.name).filter(Boolean);
+      const thTextParts = [...thNames];
+      if (auto > 0) thTextParts.push(guestCount === 1 ? '门店安排' : `门店安排${auto}位`);
+      const activeCombo = combos.find(c => c.key === state.selectedRoomKey && c.available);
+      const summaryParts = [`${dayObj.week} ${state.selectedSlot}`, thTextParts.join(' + ') || '待选芳疗师'];
+      if (activeCombo) summaryParts.push(activeCombo.label);
+      document.getElementById('schedDockSummary').textContent = summaryParts.join(' · ');
+
+      const canGo = slots.length > 0 && remaining === 0 && (guestCount === 1 || !!activeCombo);
+      const btn = document.getElementById('schedConfirmBtn');
+      btn.classList.toggle('disabled', !canGo);
+      btn.textContent = remaining > 0 ? `还需配齐 ${remaining} 位` : '确认预约信息';
+    }
+
+    /* ==================== INTERACTION ACTIONS ==================== */
+    function goStep(stepNum) {
+      if (stepNum === 2) {
+        reconcileSchedule(false);
+      }
+      state.step = stepNum;
+      phoneEl.classList.toggle('on-schedule', stepNum === 2);
+      render(false);
+      if (stepNum === 2) {
+        requestAnimationFrame(() => positionModeTabLine(false));
+      }
+    }
+
+    function switchMode(mode) {
+      if (state.mode === mode) return;
+      state.mode = mode;
+      state.descExpanded = false;
+      document.getElementById('descBlock').classList.remove('expanded');
+      pageScrollEl.scrollTo({ top: 0, behavior: 'auto' });
+      reconcileSchedule(false);
+      render(false);
+      updateDetailScroll();
     }
 
     function toggleDesc(expand) {
@@ -1339,8 +2027,9 @@
 
     function changeGuests(delta) {
       const m = curModel();
-      const next = Math.max(1, Math.min(4, m.guestCount + delta));
-      if (next === m.guestCount) return;
+      const prev = m.guestCount;
+      const next = Math.max(1, Math.min(4, prev + delta));
+      if (next === prev) return;
       m.guestCount = next;
       while (m.guests.length < next) {
         m.guests.push(state.mode === 'classic'
@@ -1350,6 +2039,12 @@
       }
       m.guests = m.guests.slice(0, next);
       if (m.activeGuest >= next) m.activeGuest = next - 1;
+
+      // Sync unassigned quota smoothly when guest count grows
+      if (next > prev && state.selectedTherapistIds.length === 0) {
+        state.unassignedCount = next;
+      }
+      reconcileSchedule(false);
       render();
     }
 
@@ -1387,9 +2082,167 @@
       render();
     }
 
-    function confirmNext() {
-      const label = state.mode === 'efficacy' ? '桂与山茶功效项目' : '小隐基础项目';
-      showToast(`已选好${label}（${fmtPrice(totalPrice())}）→ 选时间与芳疗师`);
+    // Step 2 actions
+    function setPickMode(pm) {
+      if (state.pickMode === pm) return;
+      state.pickMode = pm;
+      reconcileSchedule(false);
+      render();
+    }
+
+    function selectDay(idx, btnEl) {
+      if (state.dayIdx === idx) return;
+      state.dayIdx = idx;
+      reconcileSchedule(true);
+      render();
+      if (btnEl && btnEl.scrollIntoView) {
+        btnEl.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      }
+    }
+
+    function setPeriod(period) {
+      if (state.period === period) return;
+      state.period = period;
+      const slots = getPeriodSlots(period);
+      if (slots.length > 0 && !slots.includes(state.selectedSlot)) {
+        state.selectedSlot = slots[0];
+      }
+      reconcileSchedule(true);
+      render();
+    }
+
+    function selectSlot(slot) {
+      if (state.selectedSlot === slot) return;
+      state.selectedSlot = slot;
+      reconcileSchedule(true);
+      render();
+    }
+
+    function handleUnassignedRowClick() {
+      if (curModel().guestCount > 1) return;
+      if (state.unassignedCount === 1) {
+        state.unassignedCount = 0;
+      } else {
+        state.selectedTherapistIds = [];
+        state.unassignedCount = 1;
+      }
+      render();
+    }
+
+    function changeUnassigned(delta) {
+      const guestCount = curModel().guestCount;
+      const next = state.unassignedCount + delta;
+      if (next < 0 || next > guestCount) return;
+      if (delta > 0 && state.selectedTherapistIds.length + next > guestCount) {
+        state.selectedTherapistIds = state.selectedTherapistIds.slice(0, Math.max(0, guestCount - next));
+      }
+      state.unassignedCount = next;
+      if (state.pickMode === 'therapist') reconcileSchedule(false);
+      render();
+    }
+
+    function toggleTherapist(id) {
+      const th = THERAPISTS.find(t => t.id === id);
+      if (!th) return;
+      if (state.pickMode === 'time' && th.busy.includes(state.selectedSlot)) {
+        showToast(`${th.name} ${state.selectedSlot} 已约满，最早 ${getNextFreeSlot(th)} 可约`);
+        return;
+      }
+
+      const guestCount = curModel().guestCount;
+      const idx = state.selectedTherapistIds.indexOf(id);
+      if (idx >= 0) {
+        state.selectedTherapistIds.splice(idx, 1);
+        if (state.pickMode === 'therapist') reconcileSchedule(false);
+        render();
+        return;
+      }
+
+      const slotCap = getSlotBookableCap(state.dayIdx, state.selectedSlot);
+      if (state.pickMode === 'time' && state.selectedTherapistIds.length >= slotCap && state.unassignedCount === 0) {
+        showToast(`当前时段门店公共池最多还可约 ${slotCap} 位`);
+        return;
+      }
+
+      if (guestCount <= 1) {
+        state.selectedTherapistIds = [id];
+        state.unassignedCount = 0;
+      } else if (state.selectedTherapistIds.length + state.unassignedCount < guestCount) {
+        state.selectedTherapistIds.push(id);
+      } else if (state.unassignedCount > 0) {
+        state.unassignedCount -= 1;
+        state.selectedTherapistIds.push(id);
+      } else {
+        showToast(`当前 ${guestCount} 位已配齐，可先点已选芳疗师取消再换`);
+        return;
+      }
+
+      if (state.pickMode === 'therapist') reconcileSchedule(false);
+      render();
+    }
+
+    function selectRoom(key) {
+      const combo = buildRoomCombos().find(c => c.key === key);
+      if (!combo) return;
+      if (!combo.available) {
+        showToast(`${combo.label}在 ${state.selectedSlot} 余房不足，可切换其他组合或时段`);
+        return;
+      }
+      state.selectedRoomKey = key;
+      render();
+    }
+
+    function openConfirmSheet() {
+      const m = curModel();
+      const remaining = Math.max(0, m.guestCount - (state.selectedTherapistIds.length + state.unassignedCount));
+      if (remaining > 0) {
+        showToast(`还需配齐 ${remaining} 位芳疗师或门店安排`);
+        return;
+      }
+      const combos = buildRoomCombos();
+      const activeCombo = combos.find(c => c.key === state.selectedRoomKey && c.available);
+      if (m.guestCount >= 2 && !activeCombo) {
+        showToast('当前时段余房不足，请切换时段');
+        return;
+      }
+
+      const p = curProduct();
+      const dayObj = NEXT_7_DAYS[state.dayIdx];
+      const thNames = state.selectedTherapistIds.map(id => THERAPISTS.find(t => t.id === id)?.name).filter(Boolean);
+      if (state.unassignedCount > 0) thNames.push(m.guestCount === 1 ? '门店安排' : `门店安排 ${state.unassignedCount} 位`);
+      const oilText = state.mode === 'efficacy'
+        ? '桂与山茶专属功效油'
+        : (m.guestCount === 1
+          ? (CLASSIC_OILS.find(o => o.id === m.guests[0].oil)?.name || '到店闻香再选')
+          : m.guests.map((g, i) => `客${i + 1}:${CLASSIC_OILS.find(o => o.id === g.oil)?.short || '到店闻香'}`).join(' / '));
+
+      const rows = [
+        ['预约门店', '隅间城西银泰店'],
+        ['服务项目', `${p.title}（${m.duration}分钟 · ${m.guestCount}人）`],
+        ['植物精油', oilText],
+        ['到店时间', `${dayObj.cn} ${state.selectedSlot}`],
+        ['芳疗师', thNames.join(' + ')],
+        ['房型安排', activeCombo ? activeCombo.label : '单人静谧间'],
+      ];
+      document.getElementById('confirmRows').innerHTML = rows.map(([k, v]) => `
+        <div class="c-row"><span class="c-k">${k}</span><span class="c-v">${v}</span></div>
+      `).join('');
+      document.getElementById('confirmPayBtn').textContent = `立即锁位 · ${fmtPrice(totalPrice())}`;
+
+      state.confirmOpen = true;
+      document.getElementById('confirmBackdrop').classList.add('open');
+      document.getElementById('confirmSheet').classList.add('open');
+    }
+
+    function closeConfirmSheet() {
+      state.confirmOpen = false;
+      document.getElementById('confirmBackdrop').classList.remove('open');
+      document.getElementById('confirmSheet').classList.remove('open');
+    }
+
+    function submitBooking() {
+      closeConfirmSheet();
+      showToast(`已锁位成功（${fmtPrice(totalPrice())}）· 5 分钟内完成支付即可`);
     }
 
     let toastTimer;
@@ -1398,12 +2251,13 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
     initStaticDOM();
+    reconcileSchedule(false);
     render(true);
-    updateScrollEffects();
+    updateDetailScroll();
   </script>
 </body>
 </html>
