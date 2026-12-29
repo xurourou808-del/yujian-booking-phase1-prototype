@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%232F2823'/></svg>" />
-  <title>隅间 SPA · 清爽沉浸式详情与定制页演示</title>
+  <title>隅间 SPA · 基础项目 vs 功效项目 双心智清爽详情页演示</title>
   <style>
     :root {
       --canvas: #FCFBFA;
-      --stage-tint: #F4EBDD;
+      --stage-tint: #F3ECE2;
       --ink: #221E1A;
       --ink-2: #665F57;
       --ink-3: #968E85;
@@ -35,22 +35,44 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px 16px 24px;
-      gap: 11px;
+      padding: 14px 16px 24px;
+      gap: 10px;
     }
 
+    /* External Scenario Switcher Bar */
     .demo-bar {
       width: 100%;
       max-width: 396px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       font-size: 12px;
       color: var(--ink-2);
     }
-    .demo-bar strong { color: var(--ink); font-weight: 600; font-size: 12.5px; }
-    .demo-pill { display: inline-flex; gap: 5px; }
+    .scenario-tabs {
+      display: inline-flex;
+      background: #E2DCD2;
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .scenario-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .scenario-tab.active {
+      background: var(--btn);
+      color: #FFFFFF;
+    }
     .demo-btn {
       border: 1px solid #D8D1C6;
       background: #F8F6F2;
@@ -91,7 +113,7 @@
       pointer-events: none;
     }
 
-    /* Fixed Floating Top Header (smoothly gains soft white backdrop on scroll) */
+    /* Fixed Floating Top Header */
     .top-chrome {
       position: absolute;
       top: 0;
@@ -142,21 +164,6 @@
       font-weight: 300;
       cursor: pointer;
     }
-    .nav-scroll-title {
-      position: absolute;
-      left: 44px;
-      max-width: 196px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transform: translate3d(0, 4px, 0);
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--ink);
-      opacity: 0;
-      pointer-events: none;
-      white-space: nowrap;
-      will-change: opacity, transform;
-    }
     .nav-right {
       display: flex;
       align-items: center;
@@ -189,7 +196,7 @@
     }
     .wx-divider { width: 1px; height: 12px; background: rgba(34, 30, 26, 0.14); }
 
-    /* Single Continuous Scroll Container (Manner-style smooth scroll reveal) */
+    /* Continuous Scroll Container */
     .page-scroll {
       flex: 1;
       overflow-y: auto;
@@ -203,7 +210,7 @@
     /* ==================== TOP STUDIO HERO STAGE ==================== */
     .hero-stage {
       position: relative;
-      padding: 96px 0 22px;
+      padding: 96px 0 18px;
       background: linear-gradient(180deg, var(--stage-tint) 0%, var(--stage-tint) 70%, var(--canvas) 100%);
       transition: background 380ms ease;
       display: flex;
@@ -211,17 +218,61 @@
       align-items: center;
       will-change: transform, opacity;
       transform-origin: center top;
+      overflow: hidden;
     }
 
-    .bottle-wrap {
-      width: 210px;
+    /* Soft blurred atmosphere wash only for Efficacy scenario */
+    .efficacy-veil {
+      position: absolute;
+      inset: 0;
+      background: url('assets/official-camellia-bg.jpg') center 28% / cover no-repeat;
+      opacity: 0;
+      pointer-events: none;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.22) 62%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.22) 62%, rgba(0,0,0,0) 100%);
+      transition: opacity 320ms ease;
+    }
+    .hero-stage.is-efficacy .efficacy-veil {
+      opacity: 1;
+    }
+
+    .visual-stage {
+      width: 220px;
       height: 204px;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
+      z-index: 2;
     }
+
+    /* Editorial SPA photo for Classic default ("到店闻香再选") */
+    .visual-photo {
+      position: absolute;
+      width: 186px;
+      height: 196px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 14px 28px rgba(47, 40, 35, 0.11);
+      opacity: 0;
+      transform: translate3d(0, 6px, 0) scale(0.975);
+      transition: opacity 280ms var(--ease-out), transform 340ms var(--ease-out);
+      pointer-events: none;
+    }
+    .visual-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+      display: block;
+    }
+    .visual-photo.active {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Transparent cutout oil bottles */
     .bottle-img {
       position: absolute;
       inset: 0;
@@ -239,14 +290,35 @@
       transform: translate3d(0, 0, 0) scale(1);
     }
 
-    /* Compact Oil Mood Thumbnail Strip (directly mirrors Manner's bean square row) */
+    /* Plain-language scent / ritual translation line */
+    .scent-caption {
+      position: relative;
+      z-index: 2;
+      font-size: 11.5px;
+      color: var(--ink-2);
+      padding: 0 24px;
+      text-align: center;
+      line-height: 1.5;
+      min-height: 18px;
+      margin-bottom: 12px;
+    }
+    .hero-stage.is-efficacy .scent-caption {
+      margin-bottom: 4px;
+    }
+
+    /* Compact Scent Preview Strip (ONLY shown on Classic scenario!) */
     .mood-strip-wrap {
+      position: relative;
+      z-index: 2;
       width: 100%;
       padding: 0 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+    }
+    .mood-strip-wrap.hidden {
+      display: none;
     }
     .mood-strip {
       display: flex;
@@ -266,7 +338,7 @@
       flex-shrink: 0;
       background: #E7DFD3;
       transition: transform 200ms var(--ease-out), border-color 200ms ease, opacity 200ms ease;
-      opacity: 0.78;
+      opacity: 0.76;
     }
     .mood-card:active { transform: scale(0.95); }
     .mood-card.active {
@@ -284,7 +356,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(24, 20, 16, 0.14) 0%, rgba(24, 20, 16, 0.56) 100%);
+      background: linear-gradient(180deg, rgba(24, 20, 16, 0.16) 0%, rgba(24, 20, 16, 0.60) 100%);
     }
     .mood-card-label {
       position: absolute;
@@ -294,7 +366,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 3px;
+      padding: 2px;
       text-align: center;
       color: #FFFFFF;
       font-size: 9.5px;
@@ -305,7 +377,7 @@
     .mood-card-label small {
       font-size: 8px;
       font-weight: 400;
-      opacity: 0.88;
+      opacity: 0.9;
       margin-top: 1px;
     }
 
@@ -329,17 +401,22 @@
       background: var(--ink);
     }
 
-    /* ==================== CONTENT BODY (Generous Breathing Rhythm) ==================== */
+    /* ==================== CONTENT BODY ==================== */
     .content-body {
-      padding: 6px 20px 132px;
+      padding: 8px 20px 132px;
       position: relative;
       z-index: 2;
       background: var(--canvas);
     }
 
-    /* Product Header + Inline Expandable Story */
     .prod-header {
-      margin-bottom: 26px;
+      margin-bottom: 24px;
+    }
+    .prod-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .prod-title {
       font-size: 22px;
@@ -348,6 +425,17 @@
       letter-spacing: 0.01em;
       line-height: 1.3;
     }
+    .ritual-tag {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #8A5D3B;
+      background: #F4ECE1;
+      padding: 2px 8px;
+      border-radius: 4px;
+      display: none;
+    }
+    .ritual-tag.visible { display: inline-block; }
+
     .prod-en {
       font-size: 12px;
       color: var(--ink-2);
@@ -356,14 +444,12 @@
     }
 
     .desc-block {
-      margin-top: 14px;
+      margin-top: 13px;
       font-size: 12.5px;
       line-height: 1.72;
       color: var(--ink-3);
     }
-    .desc-short {
-      position: relative;
-    }
+    .desc-short { position: relative; }
     .desc-short-text {
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -386,13 +472,8 @@
       font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
     }
-    .desc-block.expanded .desc-toggle-inline {
-      display: none;
-    }
+    .desc-block.expanded .desc-toggle-inline { display: none; }
 
     .desc-more-collapse {
       display: grid;
@@ -404,10 +485,7 @@
       grid-template-rows: 1fr;
       opacity: 1;
     }
-    .desc-more-inner {
-      overflow: hidden;
-      min-height: 0;
-    }
+    .desc-more-inner { overflow: hidden; min-height: 0; }
     .desc-more-body {
       padding-top: 10px;
       display: flex;
@@ -431,10 +509,45 @@
       cursor: pointer;
     }
 
-    /* ==================== QUANTITY / GUESTS ROW (Exact Manner Stepper) ==================== */
-    .qty-section {
+    /* Locked Formula Quiet Info Strip (ONLY for Efficacy scenario) */
+    .locked-formula {
+      display: none;
       margin-bottom: 26px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #F4F1EB;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
+    .locked-formula.visible { display: flex; }
+    .lf-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .lf-kicker {
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+    .lf-val {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .lf-badge {
+      font-size: 11px;
+      color: var(--ink-2);
+      background: rgba(255, 255, 255, 0.72);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ==================== QUANTITY / GUESTS ROW ==================== */
+    .qty-section { margin-bottom: 26px; }
     .qty-row {
       display: flex;
       align-items: center;
@@ -446,10 +559,7 @@
       color: var(--ink);
       letter-spacing: 0.01em;
     }
-    .sec-label .req {
-      font-weight: 400;
-      color: var(--ink-2);
-    }
+    .sec-label .req { font-weight: 400; color: var(--ink-3); font-size: 12.5px; }
 
     .circle-stepper {
       display: inline-flex;
@@ -484,10 +594,7 @@
       background: var(--btn);
       color: #FFFFFF;
     }
-    .circle-btn.plus:disabled {
-      background: #CFC8BE;
-      cursor: not-allowed;
-    }
+    .circle-btn.plus:disabled { background: #CFC8BE; cursor: not-allowed; }
     .circle-count {
       min-width: 18px;
       text-align: center;
@@ -497,7 +604,6 @@
       color: var(--ink);
     }
 
-    /* Whisper-clean Multi-Guest Selector (only unfolds smoothly when guests >= 2) */
     .guest-bar-collapse {
       display: grid;
       grid-template-rows: 0fr;
@@ -536,20 +642,13 @@
       color: var(--ink);
       font-weight: 500;
     }
-    .guest-pill .g-sub {
-      font-size: 11px;
-      color: var(--ink-3);
-      font-weight: 400;
-    }
+    .guest-pill .g-sub { font-size: 11px; color: var(--ink-3); font-weight: 400; }
     .guest-pill.active .g-sub { color: var(--accent); }
 
-    /* ==================== OPTION GROUPS (Borderless Soft Fill + Corner Price Tag) ==================== */
-    .opt-section {
-      margin-bottom: 26px;
-    }
-    .opt-section:last-child {
-      margin-bottom: 0;
-    }
+    /* ==================== OPTION GROUPS ==================== */
+    .opt-section { margin-bottom: 26px; }
+    .opt-section.hidden { display: none; }
+    .opt-section:last-child { margin-bottom: 0; }
     .opt-section .sec-label {
       margin-bottom: 13px;
       display: flex;
@@ -566,12 +665,12 @@
     .opt-pill {
       position: relative;
       height: 44px;
-      padding: 0 8px;
+      padding: 0 6px;
       border-radius: 6px;
       border: 1px solid transparent;
       background: var(--chip-bg);
       color: var(--chip-text);
-      font-size: 13px;
+      font-size: 12.8px;
       font-weight: 400;
       cursor: pointer;
       display: flex;
@@ -593,7 +692,6 @@
       font-weight: 500;
     }
 
-    /* Ultra-clean Manner-style Top-Right Corner Add-On Price Tag */
     .corner-price {
       position: absolute;
       top: 0;
@@ -615,7 +713,7 @@
       color: var(--ink);
     }
 
-    /* ==================== FLOATING "上滑查看更多" HINT PILL ==================== */
+    /* ==================== FLOATING "上滑查看更多" PILL ==================== */
     .scroll-more-pill {
       position: absolute;
       left: 50%;
@@ -643,7 +741,7 @@
       transform: translate3d(-50%, 8px, 0);
     }
 
-    /* ==================== STICKY BOTTOM BAR (Airy Gradient Top Fade + Pill CTA) ==================== */
+    /* ==================== STICKY BOTTOM BAR ==================== */
     .bottom-dock {
       position: absolute;
       left: 0;
@@ -693,7 +791,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Smooth Per-Digit Odometer */
     .odometer {
       display: inline-flex;
       align-items: center;
@@ -784,10 +881,11 @@
 </head>
 <body>
   <div class="demo-bar">
-    <strong>清爽沉浸式详情页（参考视频排版与交互）</strong>
-    <div class="demo-pill">
-      <button class="demo-btn" id="btnScrollToggle" onclick="toggleScrollDemo()">上滑看完整选项</button>
+    <div class="scenario-tabs" role="tablist" aria-label="切换项目心智场景">
+      <button class="scenario-tab active" id="tabClassic" onclick="switchMode('classic')">基础项目 · 小隐</button>
+      <button class="scenario-tab" id="tabEfficacy" onclick="switchMode('efficacy')">功效项目 · 桂与山茶</button>
     </div>
+    <button class="demo-btn" id="btnScrollToggle" onclick="toggleScrollDemo()">上滑看全项</button>
   </div>
 
   <div class="phone" id="phone">
@@ -811,10 +909,12 @@
 
     <!-- Single Continuous Scrollable Page -->
     <div class="page-scroll" id="pageScroll">
-      <!-- Top Studio Visual Stage (smoothly fades away on upward scroll) -->
+      <!-- Top Studio Visual Stage -->
       <div class="hero-stage" id="heroStage">
-        <div class="bottle-wrap" id="bottleWrap"></div>
-        <div class="mood-strip-wrap">
+        <div class="efficacy-veil" aria-hidden="true"></div>
+        <div class="visual-stage" id="visualStage"></div>
+        <div class="scent-caption" id="scentCaption">到店闻香任选 · 免费含 4 款经典植物精油</div>
+        <div class="mood-strip-wrap" id="moodStripWrap">
           <div class="mood-strip" id="moodStrip"></div>
           <div class="mood-indicator-bar" id="moodDots"></div>
         </div>
@@ -823,33 +923,35 @@
       <!-- Clean Generously-Spaced Customization Content -->
       <div class="content-body">
         <div class="prod-header">
-          <h1 class="prod-title">小隐 · 经典全身芳疗 SPA</h1>
-          <div class="prod-en">Botanical Full-Body Aromatherapy</div>
+          <div class="prod-title-row">
+            <h1 class="prod-title" id="prodTitle">小隐 · 经典全身芳疗 SPA</h1>
+            <span class="ritual-tag" id="ritualTag">功效定制</span>
+          </div>
+          <div class="prod-en" id="prodEn">Botanical Full-Body Aromatherapy</div>
 
           <div class="desc-block" id="descBlock">
             <div class="desc-short">
-              <div class="desc-short-text">
-                以温润植物基底油配合渗透式舒压手法，逐寸松开久坐与疲惫累积的肩背紧绷，让身体在香气里缓慢归位。同店芳疗师同价，含 4 款经典植物精油任选。
-              </div>
+              <div class="desc-short-text" id="descShortText"></div>
               <button class="desc-toggle-inline" onclick="toggleDesc(true)">展开 ∨</button>
             </div>
             <div class="desc-more-collapse">
               <div class="desc-more-inner">
-                <div class="desc-more-body">
-                  <div>01 净手闻香：从 4 款经典植物精油或当季功效油中挑选今日香气。</div>
-                  <div>02 舒压开穴：温热铺巾与背部开穴，依偏好力度渐进放松肩颈与腰背。</div>
-                  <div>03 轻唤暖茶：护理结束后享用当季热茶，从容回归日常。</div>
-                  <div>* 护理须知：14 岁以下及孕期暂不接待；65 岁以上、术后外伤及饮酒后不宜体验；生理期可备注避开腰腹。</div>
-                  <div class="desc-collapse-row">
-                    <button class="desc-collapse-btn" onclick="toggleDesc(false)">收起 ∧</button>
-                  </div>
-                </div>
+                <div class="desc-more-body" id="descMoreBody"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 1. Guests Row (Manner-style clean inline row + circular stepper) -->
+        <!-- Locked Formula Strip (ONLY visible in Efficacy mode — replaces Oil Picker) -->
+        <div class="locked-formula" id="lockedFormula">
+          <div class="lf-left">
+            <span class="lf-kicker">专属用油与手法</span>
+            <span class="lf-val">桂与山茶精油 × 温润安神手法</span>
+          </div>
+          <span class="lf-badge">项目专属 · 不可换油</span>
+        </div>
+
+        <!-- 1. Guests Row -->
         <div class="qty-section">
           <div class="qty-row">
             <span class="sec-label">预约人数</span>
@@ -859,7 +961,6 @@
               <button class="circle-btn plus" id="btnPlus" onclick="changeGuests(1)" aria-label="增加人数">+</button>
             </div>
           </div>
-          <!-- Unfolds cleanly only when 2–4 guests -->
           <div class="guest-bar-collapse" id="guestBarCollapse">
             <div class="guest-bar-inner">
               <div class="guest-pills" id="guestPills"></div>
@@ -873,26 +974,26 @@
           <div class="grid-3">
             <button class="opt-pill selected" id="dur60" onclick="setDuration(60)">60 分钟</button>
             <button class="opt-pill" id="dur90" onclick="setDuration(90)">
-              90 分钟<span class="corner-price">+80</span>
+              90 分钟<span class="corner-price" id="dur90Diff">+80</span>
             </button>
           </div>
         </div>
 
-        <!-- 3. Essential Oil (Required) -->
-        <div class="opt-section">
-          <div class="sec-label" id="oilSecLabel">植物精油 <span class="req">(*必选)</span></div>
+        <!-- 3. Pure Scent Oil Section (ONLY visible in Classic mode — default "到店闻香再选") -->
+        <div class="opt-section" id="oilSection">
+          <div class="sec-label" id="oilSecLabel">植物精油 <span class="req">· 默认到店闻香</span></div>
           <div class="grid-3" id="oilGrid"></div>
         </div>
 
         <!-- 4. Free Perks (Optional) -->
         <div class="opt-section">
-          <div class="sec-label">免费体验 · 非必选</div>
+          <div class="sec-label">免费体验 <span class="req">· 非必选</span></div>
           <div class="grid-3" id="perkGrid"></div>
         </div>
 
         <!-- 5. Paid Add-ons (Optional) -->
         <div class="opt-section">
-          <div class="sec-label">加选舒压 · 非必选</div>
+          <div class="sec-label">加选舒压 <span class="req">· 非必选</span></div>
           <div class="grid-3" id="addonGrid"></div>
         </div>
       </div>
@@ -910,7 +1011,7 @@
         <div class="dock-price">
           <span class="odometer" id="priceOdometer"></span>
         </div>
-        <div class="dock-summary" id="dockSummary">60分钟、大地摇篮曲、蒸汽眼罩</div>
+        <div class="dock-summary" id="dockSummary">60分钟、到店闻香再选、蒸汽眼罩</div>
       </div>
       <button class="dock-cta" onclick="confirmNext()">下一步 · 选时间</button>
     </div>
@@ -918,19 +1019,127 @@
     <div class="toast" id="toast"></div>
   </div>
 
-  <div class="demo-foot">
-    可直接滑动手机屏或点「上滑查看更多」感受头图柔和隐退 · 点「展开 ∨」查看服务流程 · 点小香卡或精油按钮联动切换精油瓶身
+  <div class="demo-foot" id="demoFoot">
+    点上方切换「基础项目 ↔ 功效项目」对比：基础项目默认「到店闻香再选」，点经典纯精油可预览瓶身与香调；功效项目锁定专属用油与手法，界面更聚焦
   </div>
 
   <script>
-    const OILS = [
-      { id: 'lullaby', name: '大地摇篮曲', short: '大地摇篮', note: '雪松·岩兰', price: 0, bottle: 'assets/nobg-lullaby.png', mood: 'assets/official-lullaby-bg.jpg', tint: '#F3ECE2' },
-      { id: 'rainbow', name: '遇见彩虹', short: '遇见彩虹', note: '柑橘·橙花', price: 0, bottle: 'assets/nobg-rainbow.png', mood: 'assets/official-rainbow-bg.jpg', tint: '#F7EFE1' },
-      { id: 'forest', name: '旷野森林', short: '旷野森林', note: '冷杉·松针', price: 0, bottle: 'assets/nobg-forest.png', mood: 'assets/official-forest-bg.jpg', tint: '#EEF1EA' },
-      { id: 'rose', name: '奥斯汀玫瑰', short: '奥斯汀', note: '大马士革', price: 0, bottle: 'assets/nobg-rose.png', mood: 'assets/official-rose-bg.jpg', tint: '#F6ECE9' },
-      { id: 'camellia', name: '桂与山茶', short: '桂与山茶', note: '桂花·山茶', price: 20, bottle: 'assets/nobg-camellia.png', mood: 'assets/official-camellia-bg.jpg', tint: '#F8F0DC' },
-      { id: 'mugwort', name: '艾草与姜', short: '艾草与姜', note: '蕲艾·暖姜', price: 20, bottle: 'assets/nobg-mugwort.png', mood: 'assets/official-mugwort-bg.jpg', tint: '#F2EFE6' },
+    // Scenario A (Classic Pure-Scent Oils: same technique, default is "到店闻香再选"!)
+    const CLASSIC_OILS = [
+      {
+        id: 'instore',
+        name: '到店闻香再选',
+        short: '到店闻香',
+        moodLabel: '到店闻香',
+        moodSub: '4款任选',
+        caption: '到店闻香任选 · 含 4 款经典精油，不纠结直接约',
+        price: 0,
+        type: 'photo',
+        photo: 'assets/card-face-aroma.jpg',
+        mood: 'assets/card-face-aroma.jpg',
+        tint: '#F3ECE2',
+      },
+      {
+        id: 'lullaby',
+        name: '大地摇篮曲',
+        short: '大地摇篮',
+        moodLabel: '大地摇篮',
+        moodSub: '木质助眠',
+        caption: '雪松 · 岩兰草 — 沉稳木质香，适合放空助眠',
+        price: 0,
+        type: 'bottle',
+        bottle: 'assets/nobg-lullaby.png',
+        mood: 'assets/official-lullaby-bg.jpg',
+        tint: '#F3ECE2',
+      },
+      {
+        id: 'rainbow',
+        name: '遇见彩虹',
+        short: '遇见彩虹',
+        moodLabel: '遇见彩虹',
+        moodSub: '柑橘提神',
+        caption: '甜橙 · 苦橙花 — 清甜柑橘香，适合提神解乏',
+        price: 0,
+        type: 'bottle',
+        bottle: 'assets/nobg-rainbow.png',
+        mood: 'assets/official-rainbow-bg.jpg',
+        tint: '#F7EFE1',
+      },
+      {
+        id: 'forest',
+        name: '旷野森林',
+        short: '旷野森林',
+        moodLabel: '旷野森林',
+        moodSub: '松针焕活',
+        caption: '冷杉 · 松针 — 清冽森林香，适合久坐焕活',
+        price: 0,
+        type: 'bottle',
+        bottle: 'assets/nobg-forest.png',
+        mood: 'assets/official-forest-bg.jpg',
+        tint: '#EEF1EA',
+      },
+      {
+        id: 'rose',
+        name: '奥斯汀玫瑰',
+        short: '奥斯汀',
+        moodLabel: '奥斯汀',
+        moodSub: '柔和花香',
+        caption: '大马士革玫瑰 — 柔和花香调，适合舒缓情绪',
+        price: 0,
+        type: 'bottle',
+        bottle: 'assets/nobg-rose.png',
+        mood: 'assets/official-rose-bg.jpg',
+        tint: '#F6ECE9',
+      },
+      {
+        id: 'wanfeng',
+        name: '晚风纯香',
+        short: '晚风纯香',
+        moodLabel: '晚风升级',
+        moodSub: '+¥9.9',
+        caption: '栀子 · 薄荷（+¥9.9 升级纯香 · 保持经典手法）',
+        price: 9.9,
+        type: 'bottle',
+        bottle: 'assets/nobg-wanfeng.png',
+        mood: 'assets/official-wanfeng-bg.jpg',
+        tint: '#EDF2F1',
+      },
     ];
+
+    const PRODUCTS = {
+      classic: {
+        title: '小隐 · 经典全身芳疗 SPA',
+        en: 'Botanical Full-Body Aromatherapy',
+        tag: '',
+        price60: 178,
+        price90: 258,
+        shortDesc: '以温润植物基底油配合渗透式舒压手法，逐寸松开久坐与疲惫累积的肩背紧绷。含 4 款经典植物精油，默认支持到店闻香再选。',
+        steps: [
+          '01 净手闻香：到店试闻 4 款经典植物精油，选出此刻最契合的香气（也可在此提前预选）。',
+          '02 舒压开穴：温热铺巾与背部开穴，依偏好力度渐进放松肩颈、腰背与四肢。',
+          '03 轻唤暖茶：护理结束后享用当季热茶，从容回归日常。',
+          '* 护理须知：14 岁以下及孕期暂不接待；65 岁以上、术后外伤及饮酒后不宜体验；生理期可备注避开腰腹。',
+        ],
+      },
+      efficacy: {
+        title: '桂与山茶 · 温润安神 SPA',
+        en: 'Osmanthus & Camellia Signature Ritual',
+        tag: '专属功效手法',
+        price60: 218,
+        price90: 288,
+        tint: '#F7EEDB',
+        bottle: 'assets/nobg-camellia.png',
+        caption: '专属桂与山茶功效精油 × 温润安神手法 · 整套定制方案',
+        shortDesc: '当季金桂山茶功效油搭配专属温润舒缓手法，循经温敷肩背与腰腹，逐层散开换季紧绷与寒意，带来深层松弛与整夜好眠。',
+        steps: [
+          '01 桂香入静：专属金桂山茶功效精油热敷闻香，先松开呼吸与神经紧绷。',
+          '02 温润安神手法：按专属功效流程深层循经舒展肩颈与腰背，不与其他基础手法混用。',
+          '03 桂花暖茶：护理后轻唤起身，配一杯温热桂花茶收尾。',
+          '* 护理须知：本项为油与手法一体化功效项目，不支持更换其他精油；孕期、14 岁以下及饮酒后暂不接待。',
+        ],
+      },
+    };
+
     const PERKS = [
       { id: 'mask', name: '蒸汽眼罩' },
       { id: 'foot', name: '艾草暖足贴' },
@@ -941,10 +1150,19 @@
     ];
 
     const state = {
-      duration: 60,
-      guestCount: 1,
-      activeGuest: 0,
-      guests: [{ oil: 'lullaby', perks: ['mask'], salt: false, extend: null }],
+      mode: 'classic', // 'classic' | 'efficacy'
+      classic: {
+        duration: 60,
+        guestCount: 1,
+        activeGuest: 0,
+        guests: [{ oil: 'instore', perks: ['mask'], salt: false, extend: null }],
+      },
+      efficacy: {
+        duration: 60,
+        guestCount: 1,
+        activeGuest: 0,
+        guests: [{ perks: ['mask'], salt: false, extend: null }],
+      },
       descExpanded: false,
     };
 
@@ -954,13 +1172,26 @@
     const scrollMorePillEl = document.getElementById('scrollMorePill');
     const btnScrollToggleEl = document.getElementById('btnScrollToggle');
 
-    function basePrice() { return state.duration === 60 ? 178 : 258; }
-    function guestPrice(g) {
-      const oil = OILS.find(o => o.id === g.oil);
-      const ext = EXTENDS.find(e => e.id === g.extend);
-      return basePrice() + (oil ? oil.price : 0) + (g.salt ? 19.9 : 0) + (ext ? ext.price : 0);
+    function curModel() { return state[state.mode]; }
+    function curProduct() { return PRODUCTS[state.mode]; }
+
+    function basePrice() {
+      const m = curModel();
+      const p = curProduct();
+      return m.duration === 60 ? p.price60 : p.price90;
     }
-    function totalPrice() { return state.guests.reduce((s, g) => s + guestPrice(g), 0); }
+    function guestPrice(g) {
+      let sum = basePrice();
+      if (state.mode === 'classic') {
+        const oil = CLASSIC_OILS.find(o => o.id === g.oil);
+        if (oil) sum += oil.price;
+      }
+      if (g.salt) sum += 19.9;
+      const ext = EXTENDS.find(e => e.id === g.extend);
+      if (ext) sum += ext.price;
+      return sum;
+    }
+    function totalPrice() { return curModel().guests.reduce((s, g) => s + guestPrice(g), 0); }
     function fmtPrice(v) { return Number.isInteger(v) ? `¥${v}` : `¥${v.toFixed(1)}`; }
 
     /* ==================== PER-DIGIT ODOMETER ==================== */
@@ -1036,28 +1267,33 @@
       if (hasDec) setDigitCol(pCols.dec, String(decDigit), immediate);
     }
 
-    /* ==================== INIT STATIC DOM (ZERO FLICKER) ==================== */
+    /* ==================== INIT STATIC DOM ==================== */
     function initStaticDOM() {
-      // Pre-mount all 6 real transparent bottles for instant silky crossfade
-      document.getElementById('bottleWrap').innerHTML = OILS.map(o => `
-        <img class="bottle-img" data-bottle="${o.id}" src="${o.bottle}" alt="${o.name}" />
-      `).join('');
+      // Pre-mount all visual elements (classic default photo + 5 pure bottles + efficacy camellia bottle)
+      const stageHtml = [
+        `<div class="visual-photo" data-vis="classic:instore"><img src="assets/card-face-aroma.jpg" alt="小隐经典全身芳疗" /></div>`,
+        ...CLASSIC_OILS.filter(o => o.type === 'bottle').map(o =>
+          `<img class="bottle-img" data-vis="classic:${o.id}" src="${o.bottle}" alt="${o.name}" />`
+        ),
+        `<img class="bottle-img" data-vis="efficacy:camellia" src="${PRODUCTS.efficacy.bottle}" alt="桂与山茶功效精油" />`,
+      ].join('');
+      document.getElementById('visualStage').innerHTML = stageHtml;
 
-      document.getElementById('moodStrip').innerHTML = OILS.map(o => `
+      document.getElementById('moodStrip').innerHTML = CLASSIC_OILS.map(o => `
         <button class="mood-card" data-mood="${o.id}" onclick="setOil('${o.id}')">
           <img src="${o.mood}" alt="${o.name}" />
           <span class="mood-card-label">
-            <span>${o.short}</span>
-            <small>${o.note}</small>
+            <span>${o.moodLabel}</span>
+            <small>${o.moodSub}</small>
           </span>
         </button>
       `).join('');
 
-      document.getElementById('moodDots').innerHTML = OILS.map(o => `
+      document.getElementById('moodDots').innerHTML = CLASSIC_OILS.map(o => `
         <span class="mood-dot" data-dot="${o.id}"></span>
       `).join('');
 
-      document.getElementById('oilGrid').innerHTML = OILS.map(o => `
+      document.getElementById('oilGrid').innerHTML = CLASSIC_OILS.map(o => `
         <button class="opt-pill" data-oil="${o.id}" onclick="setOil('${o.id}')">
           ${o.name}${o.price ? `<span class="corner-price">+${o.price}</span>` : ''}
         </button>
@@ -1079,29 +1315,27 @@
       `;
     }
 
-    /* ==================== SCROLL-DRIVEN HERO FADE (Exact Manner Smoothness) ==================== */
+    /* ==================== SCROLL-DRIVEN HERO FADE ==================== */
     function updateScrollEffects() {
       const y = pageScrollEl.scrollTop;
-      // Smoothly fade hero stage over first 240px of upward scroll
-      const heroProgress = Math.max(0, Math.min(1, y / 235));
+      const maxScroll = Math.max(0, pageScrollEl.scrollHeight - pageScrollEl.clientHeight);
+      const heroProgress = Math.max(0, Math.min(1, y / 230));
       heroStageEl.style.opacity = String((1 - heroProgress * 1.05).toFixed(3));
-      heroStageEl.style.transform = `translate3d(0, ${(y * 0.24).toFixed(1)}px, 0) scale(${(1 - heroProgress * 0.035).toFixed(4)})`;
+      heroStageEl.style.transform = `translate3d(0, ${(y * 0.22).toFixed(1)}px, 0) scale(${(1 - heroProgress * 0.032).toFixed(4)})`;
 
-      // Smoothly reveal frosted top header bar once hero clears
-      const chromeProgress = Math.max(0, Math.min(1, (y - 175) / 100));
+      const chromeProgress = Math.max(0, Math.min(1, (y - 170) / 95));
       topChromeBgEl.style.opacity = String(chromeProgress.toFixed(3));
 
-      // Hide "上滑查看更多" pill once user starts scrolling down
-      const scrolled = y > 55;
+      const scrolled = y > 55 || maxScroll < 40;
       scrollMorePillEl.classList.toggle('hidden', scrolled);
-      btnScrollToggleEl.textContent = scrolled ? '回到顶部看瓶身' : '上滑看完整选项';
-      btnScrollToggleEl.classList.toggle('active', scrolled);
+      btnScrollToggleEl.textContent = y > 55 ? '回顶部看主图' : '上滑看全项';
+      btnScrollToggleEl.classList.toggle('active', y > 55);
     }
 
     pageScrollEl.addEventListener('scroll', updateScrollEffects, { passive: true });
 
     function scrollToCustomize() {
-      pageScrollEl.scrollTo({ top: 318, behavior: 'smooth' });
+      pageScrollEl.scrollTo({ top: 315, behavior: 'smooth' });
     }
     function toggleScrollDemo() {
       if (pageScrollEl.scrollTop > 55) {
@@ -1111,37 +1345,80 @@
       }
     }
 
-    /* ==================== RENDER & STATE ACTIONS ==================== */
-    function render(immediate = false) {
-      const g = state.guests[state.activeGuest];
-      const curOil = OILS.find(o => o.id === g.oil) || OILS[0];
+    /* ==================== RENDER & MODE SWITCH ==================== */
+    function switchMode(mode) {
+      if (state.mode === mode) return;
+      state.mode = mode;
+      state.descExpanded = false;
+      document.getElementById('descBlock').classList.remove('expanded');
+      pageScrollEl.scrollTo({ top: 0, behavior: 'auto' });
+      render(false);
+      updateScrollEffects();
+    }
 
-      // Sync hero stage tint + active bottle + mood strip
-      document.documentElement.style.setProperty('--stage-tint', curOil.tint);
-      document.querySelectorAll('[data-bottle]').forEach(img => {
-        img.classList.toggle('active', img.dataset.bottle === g.oil);
+    function render(immediate = false) {
+      const isEff = state.mode === 'efficacy';
+      const m = curModel();
+      const p = curProduct();
+      const g = m.guests[m.activeGuest];
+
+      // External scenario tab state
+      document.getElementById('tabClassic').classList.toggle('active', !isEff);
+      document.getElementById('tabEfficacy').classList.toggle('active', isEff);
+
+      // Hero stage
+      heroStageEl.classList.toggle('is-efficacy', isEff);
+      document.getElementById('moodStripWrap').classList.toggle('hidden', isEff);
+
+      let activeVisKey;
+      if (isEff) {
+        activeVisKey = 'efficacy:camellia';
+        document.documentElement.style.setProperty('--stage-tint', p.tint);
+        document.getElementById('scentCaption').textContent = p.caption;
+      } else {
+        const curOil = CLASSIC_OILS.find(o => o.id === g.oil) || CLASSIC_OILS[0];
+        activeVisKey = `classic:${curOil.id}`;
+        document.documentElement.style.setProperty('--stage-tint', curOil.tint);
+        document.getElementById('scentCaption').textContent = curOil.caption;
+        document.querySelectorAll('[data-mood]').forEach(c => c.classList.toggle('active', c.dataset.mood === curOil.id));
+        document.querySelectorAll('[data-dot]').forEach(d => d.classList.toggle('active', d.dataset.dot === curOil.id));
+      }
+      document.querySelectorAll('[data-vis]').forEach(el => {
+        el.classList.toggle('active', el.dataset.vis === activeVisKey);
       });
-      document.querySelectorAll('[data-mood]').forEach(card => {
-        card.classList.toggle('active', card.dataset.mood === g.oil);
-      });
-      document.querySelectorAll('[data-dot]').forEach(dot => {
-        dot.classList.toggle('active', dot.dataset.dot === g.oil);
-      });
+
+      // Product header & description
+      document.getElementById('prodTitle').textContent = p.title;
+      document.getElementById('prodEn').textContent = p.en;
+      const tagEl = document.getElementById('ritualTag');
+      tagEl.textContent = p.tag;
+      tagEl.classList.toggle('visible', !!p.tag);
+      document.getElementById('descShortText').textContent = p.shortDesc;
+      document.getElementById('descMoreBody').innerHTML = p.steps.map(s => `<div>${s}</div>`).join('') + `
+        <div class="desc-collapse-row">
+          <button class="desc-collapse-btn" onclick="toggleDesc(false)">收起 ∧</button>
+        </div>
+      `;
+
+      // Efficacy locked formula vs Classic oil picker
+      document.getElementById('lockedFormula').classList.toggle('visible', isEff);
+      document.getElementById('oilSection').classList.toggle('hidden', isEff);
 
       // Duration
-      document.getElementById('dur60').classList.toggle('selected', state.duration === 60);
-      document.getElementById('dur90').classList.toggle('selected', state.duration === 90);
+      document.getElementById('dur60').classList.toggle('selected', m.duration === 60);
+      document.getElementById('dur90').classList.toggle('selected', m.duration === 90);
+      document.getElementById('dur90Diff').textContent = `+${p.price90 - p.price60}`;
 
-      // Guests stepper + optional multi-guest pills
-      document.getElementById('guestCountText').textContent = String(state.guestCount);
-      document.getElementById('btnMinus').disabled = state.guestCount <= 1;
-      document.getElementById('btnPlus').disabled = state.guestCount >= 4;
+      // Guests stepper & multi-guest pills
+      document.getElementById('guestCountText').textContent = String(m.guestCount);
+      document.getElementById('btnMinus').disabled = m.guestCount <= 1;
+      document.getElementById('btnPlus').disabled = m.guestCount >= 4;
 
       const collapseEl = document.getElementById('guestBarCollapse');
-      collapseEl.classList.toggle('visible', state.guestCount > 1);
+      collapseEl.classList.toggle('visible', m.guestCount > 1);
       const pillsWrap = document.getElementById('guestPills');
       let pills = pillsWrap.querySelectorAll('.guest-pill');
-      while (pills.length < state.guests.length) {
+      while (pills.length < m.guests.length) {
         const idx = pills.length;
         const btn = document.createElement('button');
         btn.className = 'guest-pill';
@@ -1150,26 +1427,34 @@
         pillsWrap.appendChild(btn);
         pills = pillsWrap.querySelectorAll('.guest-pill');
       }
-      while (pills.length > state.guests.length) {
+      while (pills.length > m.guests.length) {
         pills[pills.length - 1].remove();
         pills = pillsWrap.querySelectorAll('.guest-pill');
       }
       pills.forEach((btn, idx) => {
-        const item = state.guests[idx];
-        const oilName = OILS.find(o => o.id === item.oil)?.short || '';
-        btn.classList.toggle('active', idx === state.activeGuest);
-        btn.querySelector('.g-sub').textContent = oilName;
+        const item = m.guests[idx];
+        let sub;
+        if (!isEff) {
+          sub = CLASSIC_OILS.find(o => o.id === item.oil)?.short || '到店闻香';
+        } else {
+          const ex = [item.salt ? '盐石' : '', item.extend ? (item.extend === 'ext20' ? '+20分' : '+30分') : ''].filter(Boolean);
+          sub = ex.length ? ex.join('·') : '标准';
+        }
+        btn.classList.toggle('active', idx === m.activeGuest);
+        btn.querySelector('.g-sub').textContent = sub;
       });
 
-      // Section label for multi-guest clarity
-      document.getElementById('oilSecLabel').innerHTML = state.guestCount > 1
-        ? `第 ${state.activeGuest + 1} 位 · 植物精油 <span class="req">(*必选)</span>`
-        : `植物精油 <span class="req">(*必选)</span>`;
+      // Classic oil section options
+      if (!isEff) {
+        document.getElementById('oilSecLabel').innerHTML = m.guestCount > 1
+          ? `第 ${m.activeGuest + 1} 位 · 植物精油 <span class="req">· 默认到店闻香</span>`
+          : `植物精油 <span class="req">· 默认到店闻香</span>`;
+        document.querySelectorAll('#oilGrid .opt-pill').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.oil === g.oil);
+        });
+      }
 
-      // Options in-place sync
-      document.querySelectorAll('#oilGrid .opt-pill').forEach(btn => {
-        btn.classList.toggle('selected', btn.dataset.oil === g.oil);
-      });
+      // Perks & Add-ons
       document.querySelectorAll('#perkGrid .opt-pill').forEach(btn => {
         btn.classList.toggle('selected', g.perks.includes(btn.dataset.perk));
       });
@@ -1178,27 +1463,35 @@
         btn.classList.toggle('selected', g.extend === btn.dataset.extend);
       });
 
-      // Price + bottom summary
+      // Price & bottom summary
       const tot = totalPrice();
       updatePriceOdometer(tot, immediate);
 
       let summary;
-      if (state.guestCount === 1) {
-        const items = [`${state.duration}分钟`, curOil.name];
+      if (m.guestCount === 1) {
+        const items = [`${m.duration}分钟`];
+        if (isEff) {
+          items.push('桂与山茶专属油');
+        } else {
+          const oilName = CLASSIC_OILS.find(o => o.id === g.oil)?.name || '到店闻香再选';
+          items.push(oilName);
+        }
         g.perks.forEach(pid => {
-          const p = PERKS.find(x => x.id === pid);
-          if (p) items.push(p.name);
+          const pk = PERKS.find(x => x.id === pid);
+          if (pk) items.push(pk.name);
         });
         if (g.salt) items.push('粉晶盐石');
         if (g.extend) items.push(g.extend === 'ext20' ? '加钟20分' : '加钟30分');
         summary = items.join('、');
       } else {
-        const parts = state.guests.map((item, idx) => {
-          const on = OILS.find(o => o.id === item.oil)?.short || '';
-          const extras = [item.salt ? '盐石' : '', item.extend ? (item.extend === 'ext20' ? '+20分' : '+30分') : ''].filter(Boolean).join('+');
-          return `客${idx + 1}:${on}${extras ? '·' + extras : ''}`;
+        const parts = m.guests.map((item, idx) => {
+          const tag = isEff
+            ? '桂与山茶'
+            : (CLASSIC_OILS.find(o => o.id === item.oil)?.short || '到店闻香');
+          const ex = [item.salt ? '盐石' : '', item.extend ? (item.extend === 'ext20' ? '+20分' : '+30分') : ''].filter(Boolean).join('+');
+          return `客${idx + 1}:${tag}${ex ? '·' + ex : ''}`;
         });
-        summary = `${state.guestCount}位 · ${state.duration}分钟 · ${parts.join(' / ')}`;
+        summary = `${m.guestCount}位 · ${m.duration}分钟 · ${parts.join(' / ')}`;
       }
       document.getElementById('dockSummary').textContent = summary;
     }
@@ -1209,55 +1502,65 @@
     }
 
     function setDuration(d) {
-      if (state.duration === d) return;
-      state.duration = d;
+      const m = curModel();
+      if (m.duration === d) return;
+      m.duration = d;
       render();
     }
 
     function changeGuests(delta) {
-      const next = Math.max(1, Math.min(4, state.guestCount + delta));
-      if (next === state.guestCount) return;
-      state.guestCount = next;
-      while (state.guests.length < next) {
-        state.guests.push({ oil: 'rainbow', perks: ['mask'], salt: false, extend: null });
+      const m = curModel();
+      const next = Math.max(1, Math.min(4, m.guestCount + delta));
+      if (next === m.guestCount) return;
+      m.guestCount = next;
+      while (m.guests.length < next) {
+        m.guests.push(state.mode === 'classic'
+          ? { oil: 'instore', perks: ['mask'], salt: false, extend: null }
+          : { perks: ['mask'], salt: false, extend: null }
+        );
       }
-      state.guests = state.guests.slice(0, next);
-      if (state.activeGuest >= next) state.activeGuest = next - 1;
+      m.guests = m.guests.slice(0, next);
+      if (m.activeGuest >= next) m.activeGuest = next - 1;
       render();
     }
 
     function selectGuest(idx) {
-      if (idx === state.activeGuest) return;
-      state.activeGuest = idx;
+      const m = curModel();
+      if (idx === m.activeGuest) return;
+      m.activeGuest = idx;
       render();
     }
 
     function setOil(id) {
-      if (state.guests[state.activeGuest].oil === id) return;
-      state.guests[state.activeGuest].oil = id;
+      if (state.mode !== 'classic') return;
+      const m = curModel();
+      if (m.guests[m.activeGuest].oil === id) return;
+      m.guests[m.activeGuest].oil = id;
       render();
     }
 
     function togglePerk(id) {
-      const arr = state.guests[state.activeGuest].perks;
+      const arr = curModel().guests[curModel().activeGuest].perks;
       const i = arr.indexOf(id);
       if (i >= 0) arr.splice(i, 1); else arr.push(id);
       render();
     }
 
     function toggleSalt() {
-      state.guests[state.activeGuest].salt = !state.guests[state.activeGuest].salt;
+      const g = curModel().guests[curModel().activeGuest];
+      g.salt = !g.salt;
       render();
     }
 
     function toggleExtend(id) {
-      const g = state.guests[state.activeGuest];
+      const g = curModel().guests[curModel().activeGuest];
       g.extend = g.extend === id ? null : id;
       render();
     }
 
     function confirmNext() {
-      showToast(`已选好（${fmtPrice(totalPrice())}）→ 进入选时间与芳疗师`);
+      const label = state.mode === 'efficacy' ? '桂与山茶功效项目' : '小隐基础项目';
+      showToast(`已选好${label}（${fmtPrice(totalPrice())}）→ 选时间与芳疗师`);
     }
 
     let toastTimer;
