@@ -154,13 +154,18 @@
       pointer-events: auto;
     }
     .nav-back {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: center;
+      padding-right: 1px;
       color: var(--ink);
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 300;
       cursor: pointer;
     }
@@ -207,100 +212,73 @@
     }
     .page-scroll::-webkit-scrollbar { display: none; }
 
-    /* ==================== TOP STUDIO HERO STAGE ==================== */
+    /* ==================== FULL-BLEED EDGE-TO-EDGE ATMOSPHERE HERO ==================== */
     .hero-stage {
       position: relative;
-      padding: 96px 0 18px;
-      background: linear-gradient(180deg, var(--stage-tint) 0%, var(--stage-tint) 70%, var(--canvas) 100%);
-      transition: background 380ms ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      width: 100%;
+      height: 356px;
+      background: #ECE6DC;
+      overflow: hidden;
       will-change: transform, opacity;
       transform-origin: center top;
-      overflow: hidden;
     }
-
-    /* Soft blurred atmosphere wash only for Efficacy scenario */
-    .efficacy-veil {
+    /* Soft top veil keeps status bar readable on both bright & moody atmosphere photos */
+    .hero-stage::before {
+      content: "";
       position: absolute;
-      inset: 0;
-      background: url('assets/official-camellia-bg.jpg') center 28% / cover no-repeat;
-      opacity: 0;
+      inset: 0 0 auto 0;
+      height: 112px;
+      background: linear-gradient(180deg, rgba(252, 251, 250, 0.56) 0%, rgba(252, 251, 250, 0.18) 58%, rgba(252, 251, 250, 0) 100%);
+      z-index: 3;
       pointer-events: none;
-      mask-image: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.22) 62%, rgba(0,0,0,0) 100%);
-      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.22) 62%, rgba(0,0,0,0) 100%);
-      transition: opacity 320ms ease;
     }
-    .hero-stage.is-efficacy .efficacy-veil {
-      opacity: 1;
+    /* Seamless bottom mist dissolve into crisp warm-white page canvas */
+    .hero-stage::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 126px;
+      background: linear-gradient(180deg, rgba(252, 251, 250, 0) 0%, rgba(252, 251, 250, 0.76) 64%, var(--canvas) 100%);
+      z-index: 3;
+      pointer-events: none;
     }
 
     .visual-stage {
-      width: 220px;
-      height: 204px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
-      z-index: 2;
-    }
-
-    /* Editorial SPA photo for Classic default ("到店闻香再选") */
-    .visual-photo {
       position: absolute;
-      width: 186px;
-      height: 196px;
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: 0 14px 28px rgba(47, 40, 35, 0.11);
-      opacity: 0;
-      transform: translate3d(0, 6px, 0) scale(0.975);
-      transition: opacity 280ms var(--ease-out), transform 340ms var(--ease-out);
-      pointer-events: none;
+      inset: 0;
+      width: 100%;
+      height: 100%;
     }
-    .visual-photo img {
+    .hero-full-img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center 35%;
-      display: block;
-    }
-    .visual-photo.active {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-
-    /* Transparent cutout oil bottles */
-    .bottle-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0 14px 20px rgba(47, 40, 35, 0.10));
       opacity: 0;
-      transform: translate3d(0, 6px, 0) scale(0.975);
-      transition: opacity 280ms var(--ease-out), transform 340ms var(--ease-out);
+      transform: scale(1.025);
+      transition: opacity 380ms ease, transform 520ms var(--ease-out);
       pointer-events: none;
     }
-    .bottle-img.active {
+    .hero-full-img.active {
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: scale(1);
     }
 
-    /* Plain-language scent / ritual translation line */
+    /* Plain-language scent / ritual caption nestled cleanly in bottom mist */
     .scent-caption {
-      position: relative;
-      z-index: 2;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 10px;
+      z-index: 4;
       font-size: 11.5px;
       color: var(--ink-2);
-      padding: 0 24px;
-      text-align: center;
+      padding: 0 20px;
+      text-align: left;
       line-height: 1.5;
       min-height: 18px;
-      margin-bottom: 4px;
     }
 
     /* ==================== CONTENT BODY ==================== */
@@ -811,9 +789,8 @@
 
     <!-- Single Continuous Scrollable Page -->
     <div class="page-scroll" id="pageScroll">
-      <!-- Top Studio Visual Stage -->
+      <!-- Full-Bleed Atmosphere Hero Stage -->
       <div class="hero-stage" id="heroStage">
-        <div class="efficacy-veil" aria-hidden="true"></div>
         <div class="visual-stage" id="visualStage"></div>
         <div class="scent-caption" id="scentCaption">到店闻香任选 · 含 4 款经典精油，不纠结直接约</div>
       </div>
@@ -928,79 +905,55 @@
         id: 'instore',
         name: '到店闻香再选',
         short: '到店闻香',
-        moodLabel: '到店闻香',
-        moodSub: '4款任选',
         caption: '到店闻香任选 · 含 4 款经典精油，不纠结直接约',
         price: 0,
-        type: 'photo',
-        photo: 'assets/card-face-aroma.jpg',
-        mood: 'assets/card-face-aroma.jpg',
-        tint: '#F3ECE2',
+        hero: 'assets/card-face-aroma.jpg',
+        pos: 'center 32%',
       },
       {
         id: 'lullaby',
         name: '大地摇篮曲',
         short: '大地摇篮',
-        moodLabel: '大地摇篮',
-        moodSub: '木质助眠',
         caption: '雪松 · 岩兰草 — 沉稳木质香，适合放空助眠',
         price: 0,
-        type: 'bottle',
-        bottle: 'assets/nobg-lullaby.png',
-        mood: 'assets/official-lullaby-bg.jpg',
-        tint: '#F3ECE2',
+        hero: 'assets/official-lullaby-bg.jpg',
+        pos: 'center 48%',
       },
       {
         id: 'rainbow',
         name: '遇见彩虹',
         short: '遇见彩虹',
-        moodLabel: '遇见彩虹',
-        moodSub: '柑橘提神',
         caption: '甜橙 · 苦橙花 — 清甜柑橘香，适合提神解乏',
         price: 0,
-        type: 'bottle',
-        bottle: 'assets/nobg-rainbow.png',
-        mood: 'assets/official-rainbow-bg.jpg',
-        tint: '#F7EFE1',
+        hero: 'assets/official-rainbow-bg.jpg',
+        pos: 'center 42%',
       },
       {
         id: 'forest',
         name: '旷野森林',
         short: '旷野森林',
-        moodLabel: '旷野森林',
-        moodSub: '松针焕活',
         caption: '冷杉 · 松针 — 清冽森林香，适合久坐焕活',
         price: 0,
-        type: 'bottle',
-        bottle: 'assets/nobg-forest.png',
-        mood: 'assets/official-forest-bg.jpg',
-        tint: '#EEF1EA',
+        hero: 'assets/official-forest-bg.jpg',
+        pos: 'center 45%',
       },
       {
         id: 'rose',
         name: '奥斯汀玫瑰',
         short: '奥斯汀',
-        moodLabel: '奥斯汀',
-        moodSub: '柔和花香',
         caption: '大马士革玫瑰 — 柔和花香调，适合舒缓情绪',
         price: 0,
-        type: 'bottle',
-        bottle: 'assets/nobg-rose.png',
-        mood: 'assets/official-rose-bg.jpg',
-        tint: '#F6ECE9',
+        hero: 'assets/official-rose-bg.jpg',
+        pos: 'center 58%',
       },
       {
         id: 'wanfeng',
         name: '晚风纯香',
         short: '晚风纯香',
-        moodLabel: '晚风升级',
-        moodSub: '+¥9.9',
         caption: '栀子 · 薄荷（+¥9.9 升级纯香 · 保持经典手法）',
         price: 9.9,
-        type: 'bottle',
-        bottle: 'assets/nobg-wanfeng.png',
-        mood: 'assets/official-wanfeng-bg.jpg',
-        tint: '#EDF2F1',
+        hero: 'assets/official-wanfeng-bg.jpg',
+        pos: 'center 42%',
       },
     ];
 
@@ -1025,8 +978,8 @@
         tag: '专属功效手法',
         price60: 218,
         price90: 288,
-        tint: '#F7EEDB',
-        bottle: 'assets/nobg-camellia.png',
+        hero: 'assets/official-camellia-bg.jpg',
+        pos: 'center 26%',
         caption: '专属桂与山茶功效精油 × 温润安神手法 · 整套定制方案',
         shortDesc: '当季金桂山茶功效油搭配专属温润舒缓手法，循经温敷肩背与腰腹，逐层散开换季紧绷与寒意，带来深层松弛与整夜好眠。',
         steps: [
@@ -1167,13 +1120,12 @@
 
     /* ==================== INIT STATIC DOM ==================== */
     function initStaticDOM() {
-      // Pre-mount all visual elements (classic default photo + 5 pure bottles + efficacy camellia bottle)
+      // Pre-mount all full-bleed atmosphere photos for instant crossfade
       const stageHtml = [
-        `<div class="visual-photo" data-vis="classic:instore"><img src="assets/card-face-aroma.jpg" alt="小隐经典全身芳疗" /></div>`,
-        ...CLASSIC_OILS.filter(o => o.type === 'bottle').map(o =>
-          `<img class="bottle-img" data-vis="classic:${o.id}" src="${o.bottle}" alt="${o.name}" />`
+        ...CLASSIC_OILS.map(o =>
+          `<img class="hero-full-img" data-vis="classic:${o.id}" src="${o.hero}" alt="${o.name}" style="object-position:${o.pos}" />`
         ),
-        `<img class="bottle-img" data-vis="efficacy:camellia" src="${PRODUCTS.efficacy.bottle}" alt="桂与山茶功效精油" />`,
+        `<img class="hero-full-img" data-vis="efficacy:camellia" src="${PRODUCTS.efficacy.hero}" alt="桂与山茶功效项目氛围图" style="object-position:${PRODUCTS.efficacy.pos}" />`,
       ].join('');
       document.getElementById('visualStage').innerHTML = stageHtml;
 
@@ -1250,18 +1202,14 @@
       document.getElementById('tabClassic').classList.toggle('active', !isEff);
       document.getElementById('tabEfficacy').classList.toggle('active', isEff);
 
-      // Hero stage
-      heroStageEl.classList.toggle('is-efficacy', isEff);
-
+      // Hero stage (full-bleed edge-to-edge atmosphere photo crossfade)
       let activeVisKey;
       if (isEff) {
         activeVisKey = 'efficacy:camellia';
-        document.documentElement.style.setProperty('--stage-tint', p.tint);
         document.getElementById('scentCaption').textContent = p.caption;
       } else {
         const curOil = CLASSIC_OILS.find(o => o.id === g.oil) || CLASSIC_OILS[0];
         activeVisKey = `classic:${curOil.id}`;
-        document.documentElement.style.setProperty('--stage-tint', curOil.tint);
         document.getElementById('scentCaption').textContent = curOil.caption;
       }
       document.querySelectorAll('[data-vis]').forEach(el => {
