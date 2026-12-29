@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%232F2823'/></svg>" />
+  <title>隅间 SPA · 清爽沉浸式详情与定制页演示</title>
+  <style>
+    :root {
+      --canvas: #FCFBFA;
+      --stage-tint: #F4EBDD;
+      --ink: #221E1A;
+      --ink-2: #665F57;
+      --ink-3: #968E85;
+      --chip-bg: #F3F1ED;
+      --chip-text: #59524B;
+      --chip-active-bg: #EAE4DB;
+      --chip-active-border: #2B2520;
+      --badge-bg: rgba(34, 30, 26, 0.065);
+      --badge-text: #857D74;
+      --btn: #2F2823;
+      --accent: #B57950;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.32, 0.08, 0.24, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+      background: #ECE8E1;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 16px 24px;
+      gap: 11px;
+    }
+
+    .demo-bar {
+      width: 100%;
+      max-width: 396px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .demo-bar strong { color: var(--ink); font-weight: 600; font-size: 12.5px; }
+    .demo-pill { display: inline-flex; gap: 5px; }
+    .demo-btn {
+      border: 1px solid #D8D1C6;
+      background: #F8F6F2;
+      color: var(--ink);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 150ms var(--ease-out), background 160ms ease, color 160ms ease;
+    }
+    .demo-btn:active { transform: scale(0.96); }
+    .demo-btn.active { background: var(--btn); color: #FFF; border-color: var(--btn); }
+
+    /* Phone Shell */
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--canvas);
+      border-radius: 44px;
+      box-shadow: 0 28px 70px rgba(36, 31, 27, 0.18), 0 0 0 10px #1E1B18;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .notch {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 114px;
+      height: 28px;
+      background: #141210;
+      border-radius: 18px;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    /* Fixed Floating Top Header (smoothly gains soft white backdrop on scroll) */
+    .top-chrome {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      pointer-events: none;
+    }
+    .top-chrome-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(252, 251, 250, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(34, 30, 26, 0.05);
+      opacity: 0;
+      will-change: opacity;
+    }
+    .status-bar {
+      position: relative;
+      height: 46px;
+      padding: 14px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+    .nav-bar {
+      position: relative;
+      height: 44px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: auto;
+    }
+    .nav-back {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      color: var(--ink);
+      font-size: 22px;
+      font-weight: 300;
+      cursor: pointer;
+    }
+    .nav-scroll-title {
+      position: absolute;
+      left: 44px;
+      max-width: 196px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transform: translate3d(0, 4px, 0);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      will-change: opacity, transform;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .wx-capsule {
+      height: 28px;
+      padding: 0 11px;
+      border: 1px solid rgba(34, 30, 26, 0.12);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.72);
+    }
+    .wx-divider { width: 1px; height: 12px; background: rgba(34, 30, 26, 0.14); }
+
+    /* Single Continuous Scroll Container (Manner-style smooth scroll reveal) */
+    .page-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      background: var(--canvas);
+      position: relative;
+    }
+    .page-scroll::-webkit-scrollbar { display: none; }
+
+    /* ==================== TOP STUDIO HERO STAGE ==================== */
+    .hero-stage {
+      position: relative;
+      padding: 96px 0 22px;
+      background: linear-gradient(180deg, var(--stage-tint) 0%, var(--stage-tint) 70%, var(--canvas) 100%);
+      transition: background 380ms ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform, opacity;
+      transform-origin: center top;
+    }
+
+    .bottle-wrap {
+      width: 210px;
+      height: 204px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .bottle-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 20px rgba(47, 40, 35, 0.10));
+      opacity: 0;
+      transform: translate3d(0, 6px, 0) scale(0.975);
+      transition: opacity 280ms var(--ease-out), transform 340ms var(--ease-out);
+      pointer-events: none;
+    }
+    .bottle-img.active {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Compact Oil Mood Thumbnail Strip (directly mirrors Manner's bean square row) */
+    .mood-strip-wrap {
+      width: 100%;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .mood-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .mood-card {
+      width: 52px;
+      height: 52px;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: #E7DFD3;
+      transition: transform 200ms var(--ease-out), border-color 200ms ease, opacity 200ms ease;
+      opacity: 0.78;
+    }
+    .mood-card:active { transform: scale(0.95); }
+    .mood-card.active {
+      border-color: var(--ink);
+      opacity: 1;
+      transform: translate3d(0, -1px, 0);
+    }
+    .mood-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mood-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(24, 20, 16, 0.14) 0%, rgba(24, 20, 16, 0.56) 100%);
+    }
+    .mood-card-label {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      text-align: center;
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 500;
+      line-height: 1.25;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .mood-card-label small {
+      font-size: 8px;
+      font-weight: 400;
+      opacity: 0.88;
+      margin-top: 1px;
+    }
+
+    .mood-indicator-bar {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      padding-right: 4px;
+      gap: 4px;
+      align-items: center;
+    }
+    .mood-dot {
+      height: 2.5px;
+      width: 6px;
+      border-radius: 2px;
+      background: rgba(34, 30, 26, 0.18);
+      transition: width 240ms var(--ease-smooth), background-color 240ms ease;
+    }
+    .mood-dot.active {
+      width: 18px;
+      background: var(--ink);
+    }
+
+    /* ==================== CONTENT BODY (Generous Breathing Rhythm) ==================== */
+    .content-body {
+      padding: 6px 20px 132px;
+      position: relative;
+      z-index: 2;
+      background: var(--canvas);
+    }
+
+    /* Product Header + Inline Expandable Story */
+    .prod-header {
+      margin-bottom: 26px;
+    }
+    .prod-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+      line-height: 1.3;
+    }
+    .prod-en {
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-top: 5px;
+      letter-spacing: 0.02em;
+    }
+
+    .desc-block {
+      margin-top: 14px;
+      font-size: 12.5px;
+      line-height: 1.72;
+      color: var(--ink-3);
+    }
+    .desc-short {
+      position: relative;
+    }
+    .desc-short-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      padding-right: 46px;
+    }
+    .desc-block.expanded .desc-short-text {
+      display: block;
+      padding-right: 0;
+    }
+    .desc-toggle-inline {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, rgba(252,251,250,0) 0%, var(--canvas) 28%);
+      padding-left: 14px;
+      border: none;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .desc-block.expanded .desc-toggle-inline {
+      display: none;
+    }
+
+    .desc-more-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 280ms var(--ease-smooth), opacity 220ms ease;
+    }
+    .desc-block.expanded .desc-more-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .desc-more-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+    .desc-more-body {
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--ink-3);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .desc-collapse-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+    .desc-collapse-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* ==================== QUANTITY / GUESTS ROW (Exact Manner Stepper) ==================== */
+    .qty-section {
+      margin-bottom: 26px;
+    }
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sec-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+    .sec-label .req {
+      font-weight: 400;
+      color: var(--ink-2);
+    }
+
+    .circle-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .circle-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), opacity 160ms ease, background-color 160ms ease;
+    }
+    .circle-btn:active:not(:disabled) { transform: scale(0.9); }
+    .circle-btn.minus {
+      border: 1.2px solid #8E867E;
+      background: transparent;
+      color: var(--ink);
+    }
+    .circle-btn.minus:disabled {
+      border-color: #DCD6CE;
+      color: #CFC8BE;
+      cursor: not-allowed;
+    }
+    .circle-btn.plus {
+      border: none;
+      background: var(--btn);
+      color: #FFFFFF;
+    }
+    .circle-btn.plus:disabled {
+      background: #CFC8BE;
+      cursor: not-allowed;
+    }
+    .circle-count {
+      min-width: 18px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    /* Whisper-clean Multi-Guest Selector (only unfolds smoothly when guests >= 2) */
+    .guest-bar-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 300ms var(--ease-smooth), opacity 220ms ease;
+    }
+    .guest-bar-collapse.visible {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .guest-bar-inner { overflow: hidden; min-height: 0; }
+    .guest-pills {
+      display: flex;
+      gap: 8px;
+      padding-top: 14px;
+      overflow-x: auto;
+    }
+    .guest-pills::-webkit-scrollbar { display: none; }
+    .guest-pill {
+      border: 1px solid transparent;
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+    .guest-pill.active {
+      background: var(--chip-active-bg);
+      border-color: var(--chip-active-border);
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .guest-pill .g-sub {
+      font-size: 11px;
+      color: var(--ink-3);
+      font-weight: 400;
+    }
+    .guest-pill.active .g-sub { color: var(--accent); }
+
+    /* ==================== OPTION GROUPS (Borderless Soft Fill + Corner Price Tag) ==================== */
+    .opt-section {
+      margin-bottom: 26px;
+    }
+    .opt-section:last-child {
+      margin-bottom: 0;
+    }
+    .opt-section .sec-label {
+      margin-bottom: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .opt-pill {
+      position: relative;
+      height: 44px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.25;
+      transition:
+        transform 140ms var(--ease-out),
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease;
+    }
+    .opt-pill:active { transform: scale(0.975); }
+    .opt-pill.selected {
+      background: var(--chip-active-bg);
+      border-color: var(--chip-active-border);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Ultra-clean Manner-style Top-Right Corner Add-On Price Tag */
+    .corner-price {
+      position: absolute;
+      top: 0;
+      right: 0;
+      padding: 1px 5px;
+      border-radius: 0 5px 0 5px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 9.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .opt-pill.selected .corner-price {
+      background: rgba(47, 40, 35, 0.11);
+      color: var(--ink);
+    }
+
+    /* ==================== FLOATING "上滑查看更多" HINT PILL ==================== */
+    .scroll-more-pill {
+      position: absolute;
+      left: 50%;
+      bottom: 96px;
+      transform: translate3d(-50%, 0, 0);
+      z-index: 32;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(34, 30, 26, 0.06);
+      box-shadow: 0 3px 14px rgba(34, 30, 26, 0.08);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--ink-2);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+    }
+    .scroll-more-pill.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(-50%, 8px, 0);
+    }
+
+    /* ==================== STICKY BOTTOM BAR (Airy Gradient Top Fade + Pill CTA) ==================== */
+    .bottom-dock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background: var(--canvas);
+      padding: 12px 20px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .bottom-dock::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -26px;
+      height: 26px;
+      background: linear-gradient(180deg, rgba(252, 251, 250, 0) 0%, var(--canvas) 100%);
+      pointer-events: none;
+    }
+
+    .dock-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+    .dock-price {
+      display: inline-flex;
+      align-items: baseline;
+      font-size: 23px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .dock-summary {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Smooth Per-Digit Odometer */
+    .odometer {
+      display: inline-flex;
+      align-items: center;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .odo-static { display: inline-block; font-size: 18px; margin-right: 1px; font-weight: 600; }
+    .odo-col {
+      position: relative;
+      display: inline-flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow: hidden;
+      height: 1.15em;
+      width: 0.62em;
+      transition: width 220ms var(--ease-smooth), opacity 180ms ease;
+    }
+    .odo-col.dot { width: 0.3em; }
+    .odo-col.collapsed { width: 0 !important; opacity: 0; }
+    .odo-track {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 11.5em;
+      flex-shrink: 0;
+      will-change: transform;
+      transition: transform 240ms var(--ease-smooth);
+    }
+    .odo-digit {
+      height: 1.15em;
+      flex: 0 0 1.15em;
+      line-height: 1.15em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dock-cta {
+      height: 46px;
+      padding: 0 26px;
+      border-radius: 999px;
+      border: none;
+      background: var(--btn);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 140ms var(--ease-out), background-color 160ms ease;
+    }
+    .dock-cta:active { transform: scale(0.97); background: #1B1714; }
+
+    .toast {
+      position: absolute;
+      top: 98px;
+      left: 50%;
+      transform: translate3d(-50%, -8px, 0);
+      background: rgba(34, 30, 26, 0.9);
+      color: #FFF;
+      font-size: 12.5px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+      z-index: 55;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
+
+    .demo-foot {
+      font-size: 11px;
+      color: var(--ink-3);
+      text-align: center;
+      max-width: 396px;
+      line-height: 1.55;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-bar">
+    <strong>清爽沉浸式详情页（参考视频排版与交互）</strong>
+    <div class="demo-pill">
+      <button class="demo-btn" id="btnScrollToggle" onclick="toggleScrollDemo()">上滑看完整选项</button>
+    </div>
+  </div>
+
+  <div class="phone" id="phone">
+    <div class="notch"></div>
+
+    <!-- Floating Top Navigation -->
+    <div class="top-chrome">
+      <div class="top-chrome-bg" id="topChromeBg"></div>
+      <div class="status-bar">
+        <span>8:56</span>
+        <span>5G · 92%</span>
+      </div>
+      <div class="nav-bar">
+        <div class="nav-back" onclick="showToast('返回预约列表')">‹</div>
+        <div class="nav-right">
+          <button class="nav-icon-btn" onclick="showToast('已复制项目链接')" aria-label="分享">↗</button>
+          <div class="wx-capsule"><span>•••</span><span class="wx-divider"></span><span>◎</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Single Continuous Scrollable Page -->
+    <div class="page-scroll" id="pageScroll">
+      <!-- Top Studio Visual Stage (smoothly fades away on upward scroll) -->
+      <div class="hero-stage" id="heroStage">
+        <div class="bottle-wrap" id="bottleWrap"></div>
+        <div class="mood-strip-wrap">
+          <div class="mood-strip" id="moodStrip"></div>
+          <div class="mood-indicator-bar" id="moodDots"></div>
+        </div>
+      </div>
+
+      <!-- Clean Generously-Spaced Customization Content -->
+      <div class="content-body">
+        <div class="prod-header">
+          <h1 class="prod-title">小隐 · 经典全身芳疗 SPA</h1>
+          <div class="prod-en">Botanical Full-Body Aromatherapy</div>
+
+          <div class="desc-block" id="descBlock">
+            <div class="desc-short">
+              <div class="desc-short-text">
+                以温润植物基底油配合渗透式舒压手法，逐寸松开久坐与疲惫累积的肩背紧绷，让身体在香气里缓慢归位。同店芳疗师同价，含 4 款经典植物精油任选。
+              </div>
+              <button class="desc-toggle-inline" onclick="toggleDesc(true)">展开 ∨</button>
+            </div>
+            <div class="desc-more-collapse">
+              <div class="desc-more-inner">
+                <div class="desc-more-body">
+                  <div>01 净手闻香：从 4 款经典植物精油或当季功效油中挑选今日香气。</div>
+                  <div>02 舒压开穴：温热铺巾与背部开穴，依偏好力度渐进放松肩颈与腰背。</div>
+                  <div>03 轻唤暖茶：护理结束后享用当季热茶，从容回归日常。</div>
+                  <div>* 护理须知：14 岁以下及孕期暂不接待；65 岁以上、术后外伤及饮酒后不宜体验；生理期可备注避开腰腹。</div>
+                  <div class="desc-collapse-row">
+                    <button class="desc-collapse-btn" onclick="toggleDesc(false)">收起 ∧</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Guests Row (Manner-style clean inline row + circular stepper) -->
+        <div class="qty-section">
+          <div class="qty-row">
+            <span class="sec-label">预约人数</span>
+            <div class="circle-stepper" aria-label="预约人数">
+              <button class="circle-btn minus" id="btnMinus" onclick="changeGuests(-1)" aria-label="减少人数">−</button>
+              <span class="circle-count" id="guestCountText">1</span>
+              <button class="circle-btn plus" id="btnPlus" onclick="changeGuests(1)" aria-label="增加人数">+</button>
+            </div>
+          </div>
+          <!-- Unfolds cleanly only when 2–4 guests -->
+          <div class="guest-bar-collapse" id="guestBarCollapse">
+            <div class="guest-bar-inner">
+              <div class="guest-pills" id="guestPills"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Duration (Required) -->
+        <div class="opt-section">
+          <div class="sec-label">项目时长 <span class="req">(*必选)</span></div>
+          <div class="grid-3">
+            <button class="opt-pill selected" id="dur60" onclick="setDuration(60)">60 分钟</button>
+            <button class="opt-pill" id="dur90" onclick="setDuration(90)">
+              90 分钟<span class="corner-price">+80</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Essential Oil (Required) -->
+        <div class="opt-section">
+          <div class="sec-label" id="oilSecLabel">植物精油 <span class="req">(*必选)</span></div>
+          <div class="grid-3" id="oilGrid"></div>
+        </div>
+
+        <!-- 4. Free Perks (Optional) -->
+        <div class="opt-section">
+          <div class="sec-label">免费体验 · 非必选</div>
+          <div class="grid-3" id="perkGrid"></div>
+        </div>
+
+        <!-- 5. Paid Add-ons (Optional) -->
+        <div class="opt-section">
+          <div class="sec-label">加选舒压 · 非必选</div>
+          <div class="grid-3" id="addonGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating "上滑查看更多" Pill -->
+    <button class="scroll-more-pill" id="scrollMorePill" onclick="scrollToCustomize()">
+      <span>上滑查看更多</span>
+      <span style="font-size:10px;opacity:0.75">⌃</span>
+    </button>
+
+    <!-- Airy Sticky Bottom Checkout Dock -->
+    <div class="bottom-dock">
+      <div class="dock-left">
+        <div class="dock-price">
+          <span class="odometer" id="priceOdometer"></span>
+        </div>
+        <div class="dock-summary" id="dockSummary">60分钟、大地摇篮曲、蒸汽眼罩</div>
+      </div>
+      <button class="dock-cta" onclick="confirmNext()">下一步 · 选时间</button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="demo-foot">
+    可直接滑动手机屏或点「上滑查看更多」感受头图柔和隐退 · 点「展开 ∨」查看服务流程 · 点小香卡或精油按钮联动切换精油瓶身
+  </div>
+
+  <script>
+    const OILS = [
+      { id: 'lullaby', name: '大地摇篮曲', short: '大地摇篮', note: '雪松·岩兰', price: 0, bottle: 'assets/nobg-lullaby.png', mood: 'assets/official-lullaby-bg.jpg', tint: '#F3ECE2' },
+      { id: 'rainbow', name: '遇见彩虹', short: '遇见彩虹', note: '柑橘·橙花', price: 0, bottle: 'assets/nobg-rainbow.png', mood: 'assets/official-rainbow-bg.jpg', tint: '#F7EFE1' },
+      { id: 'forest', name: '旷野森林', short: '旷野森林', note: '冷杉·松针', price: 0, bottle: 'assets/nobg-forest.png', mood: 'assets/official-forest-bg.jpg', tint: '#EEF1EA' },
+      { id: 'rose', name: '奥斯汀玫瑰', short: '奥斯汀', note: '大马士革', price: 0, bottle: 'assets/nobg-rose.png', mood: 'assets/official-rose-bg.jpg', tint: '#F6ECE9' },
+      { id: 'camellia', name: '桂与山茶', short: '桂与山茶', note: '桂花·山茶', price: 20, bottle: 'assets/nobg-camellia.png', mood: 'assets/official-camellia-bg.jpg', tint: '#F8F0DC' },
+      { id: 'mugwort', name: '艾草与姜', short: '艾草与姜', note: '蕲艾·暖姜', price: 20, bottle: 'assets/nobg-mugwort.png', mood: 'assets/official-mugwort-bg.jpg', tint: '#F2EFE6' },
+    ];
+    const PERKS = [
+      { id: 'mask', name: '蒸汽眼罩' },
+      { id: 'foot', name: '艾草暖足贴' },
+    ];
+    const EXTENDS = [
+      { id: 'ext20', name: '加钟 20分', price: 68 },
+      { id: 'ext30', name: '加钟 30分', price: 98 },
+    ];
+
+    const state = {
+      duration: 60,
+      guestCount: 1,
+      activeGuest: 0,
+      guests: [{ oil: 'lullaby', perks: ['mask'], salt: false, extend: null }],
+      descExpanded: false,
+    };
+
+    const pageScrollEl = document.getElementById('pageScroll');
+    const heroStageEl = document.getElementById('heroStage');
+    const topChromeBgEl = document.getElementById('topChromeBg');
+    const scrollMorePillEl = document.getElementById('scrollMorePill');
+    const btnScrollToggleEl = document.getElementById('btnScrollToggle');
+
+    function basePrice() { return state.duration === 60 ? 178 : 258; }
+    function guestPrice(g) {
+      const oil = OILS.find(o => o.id === g.oil);
+      const ext = EXTENDS.find(e => e.id === g.extend);
+      return basePrice() + (oil ? oil.price : 0) + (g.salt ? 19.9 : 0) + (ext ? ext.price : 0);
+    }
+    function totalPrice() { return state.guests.reduce((s, g) => s + guestPrice(g), 0); }
+    function fmtPrice(v) { return Number.isInteger(v) ? `¥${v}` : `¥${v.toFixed(1)}`; }
+
+    /* ==================== PER-DIGIT ODOMETER ==================== */
+    function buildDigitCol() {
+      const col = document.createElement('span');
+      col.className = 'odo-col';
+      const track = document.createElement('span');
+      track.className = 'odo-track';
+      for (let d = 0; d <= 9; d++) {
+        const cell = document.createElement('span');
+        cell.className = 'odo-digit';
+        cell.textContent = String(d);
+        track.appendChild(cell);
+      }
+      col.appendChild(track);
+      return col;
+    }
+    function setDigitCol(col, digitChar, immediate) {
+      const track = col.firstElementChild;
+      if (immediate) track.style.transition = 'none';
+      const idx = parseInt(digitChar, 10) || 0;
+      track.style.transform = `translate3d(0, ${(-idx * 1.15).toFixed(2)}em, 0)`;
+      if (immediate) {
+        void track.offsetHeight;
+        track.style.transition = '';
+      }
+    }
+
+    const priceOdoEl = document.getElementById('priceOdometer');
+    const pPrefix = document.createElement('span');
+    pPrefix.className = 'odo-static';
+    pPrefix.textContent = '¥';
+    priceOdoEl.appendChild(pPrefix);
+    const pCols = {
+      d3: buildDigitCol(),
+      d2: buildDigitCol(),
+      d1: buildDigitCol(),
+      d0: buildDigitCol(),
+      dot: (() => {
+        const s = document.createElement('span');
+        s.className = 'odo-col dot';
+        s.innerHTML = '<span class="odo-digit">.</span>';
+        return s;
+      })(),
+      dec: buildDigitCol(),
+    };
+    Object.values(pCols).forEach(el => priceOdoEl.appendChild(el));
+
+    function updatePriceOdometer(val, immediate = false) {
+      const hasDec = !Number.isInteger(val);
+      const rounded = Math.round(val * 10);
+      const intPart = Math.floor(rounded / 10);
+      const decDigit = rounded % 10;
+      const intStr = String(intPart);
+
+      if (intStr.length >= 4) {
+        pCols.d3.classList.remove('collapsed');
+        setDigitCol(pCols.d3, intStr[intStr.length - 4], immediate);
+      } else {
+        pCols.d3.classList.add('collapsed');
+      }
+      if (intStr.length >= 3) {
+        pCols.d2.classList.remove('collapsed');
+        setDigitCol(pCols.d2, intStr[intStr.length - 3], immediate);
+      } else {
+        pCols.d2.classList.add('collapsed');
+      }
+      setDigitCol(pCols.d1, intStr[intStr.length - 2] || '0', immediate);
+      setDigitCol(pCols.d0, intStr[intStr.length - 1] || '0', immediate);
+
+      pCols.dot.classList.toggle('collapsed', !hasDec);
+      pCols.dec.classList.toggle('collapsed', !hasDec);
+      if (hasDec) setDigitCol(pCols.dec, String(decDigit), immediate);
+    }
+
+    /* ==================== INIT STATIC DOM (ZERO FLICKER) ==================== */
+    function initStaticDOM() {
+      // Pre-mount all 6 real transparent bottles for instant silky crossfade
+      document.getElementById('bottleWrap').innerHTML = OILS.map(o => `
+        <img class="bottle-img" data-bottle="${o.id}" src="${o.bottle}" alt="${o.name}" />
+      `).join('');
+
+      document.getElementById('moodStrip').innerHTML = OILS.map(o => `
+        <button class="mood-card" data-mood="${o.id}" onclick="setOil('${o.id}')">
+          <img src="${o.mood}" alt="${o.name}" />
+          <span class="mood-card-label">
+            <span>${o.short}</span>
+            <small>${o.note}</small>
+          </span>
+        </button>
+      `).join('');
+
+      document.getElementById('moodDots').innerHTML = OILS.map(o => `
+        <span class="mood-dot" data-dot="${o.id}"></span>
+      `).join('');
+
+      document.getElementById('oilGrid').innerHTML = OILS.map(o => `
+        <button class="opt-pill" data-oil="${o.id}" onclick="setOil('${o.id}')">
+          ${o.name}${o.price ? `<span class="corner-price">+${o.price}</span>` : ''}
+        </button>
+      `).join('');
+
+      document.getElementById('perkGrid').innerHTML = PERKS.map(p => `
+        <button class="opt-pill" data-perk="${p.id}" onclick="togglePerk('${p.id}')">${p.name}</button>
+      `).join('');
+
+      document.getElementById('addonGrid').innerHTML = `
+        <button class="opt-pill" id="btnSalt" onclick="toggleSalt()">
+          粉晶盐石<span class="corner-price">+19.9</span>
+        </button>
+        ${EXTENDS.map(e => `
+          <button class="opt-pill" data-extend="${e.id}" onclick="toggleExtend('${e.id}')">
+            ${e.name}<span class="corner-price">+${e.price}</span>
+          </button>
+        `).join('')}
+      `;
+    }
+
+    /* ==================== SCROLL-DRIVEN HERO FADE (Exact Manner Smoothness) ==================== */
+    function updateScrollEffects() {
+      const y = pageScrollEl.scrollTop;
+      // Smoothly fade hero stage over first 240px of upward scroll
+      const heroProgress = Math.max(0, Math.min(1, y / 235));
+      heroStageEl.style.opacity = String((1 - heroProgress * 1.05).toFixed(3));
+      heroStageEl.style.transform = `translate3d(0, ${(y * 0.24).toFixed(1)}px, 0) scale(${(1 - heroProgress * 0.035).toFixed(4)})`;
+
+      // Smoothly reveal frosted top header bar once hero clears
+      const chromeProgress = Math.max(0, Math.min(1, (y - 175) / 100));
+      topChromeBgEl.style.opacity = String(chromeProgress.toFixed(3));
+
+      // Hide "上滑查看更多" pill once user starts scrolling down
+      const scrolled = y > 55;
+      scrollMorePillEl.classList.toggle('hidden', scrolled);
+      btnScrollToggleEl.textContent = scrolled ? '回到顶部看瓶身' : '上滑看完整选项';
+      btnScrollToggleEl.classList.toggle('active', scrolled);
+    }
+
+    pageScrollEl.addEventListener('scroll', updateScrollEffects, { passive: true });
+
+    function scrollToCustomize() {
+      pageScrollEl.scrollTo({ top: 318, behavior: 'smooth' });
+    }
+    function toggleScrollDemo() {
+      if (pageScrollEl.scrollTop > 55) {
+        pageScrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        scrollToCustomize();
+      }
+    }
+
+    /* ==================== RENDER & STATE ACTIONS ==================== */
+    function render(immediate = false) {
+      const g = state.guests[state.activeGuest];
+      const curOil = OILS.find(o => o.id === g.oil) || OILS[0];
+
+      // Sync hero stage tint + active bottle + mood strip
+      document.documentElement.style.setProperty('--stage-tint', curOil.tint);
+      document.querySelectorAll('[data-bottle]').forEach(img => {
+        img.classList.toggle('active', img.dataset.bottle === g.oil);
+      });
+      document.querySelectorAll('[data-mood]').forEach(card => {
+        card.classList.toggle('active', card.dataset.mood === g.oil);
+      });
+      document.querySelectorAll('[data-dot]').forEach(dot => {
+        dot.classList.toggle('active', dot.dataset.dot === g.oil);
+      });
+
+      // Duration
+      document.getElementById('dur60').classList.toggle('selected', state.duration === 60);
+      document.getElementById('dur90').classList.toggle('selected', state.duration === 90);
+
+      // Guests stepper + optional multi-guest pills
+      document.getElementById('guestCountText').textContent = String(state.guestCount);
+      document.getElementById('btnMinus').disabled = state.guestCount <= 1;
+      document.getElementById('btnPlus').disabled = state.guestCount >= 4;
+
+      const collapseEl = document.getElementById('guestBarCollapse');
+      collapseEl.classList.toggle('visible', state.guestCount > 1);
+      const pillsWrap = document.getElementById('guestPills');
+      let pills = pillsWrap.querySelectorAll('.guest-pill');
+      while (pills.length < state.guests.length) {
+        const idx = pills.length;
+        const btn = document.createElement('button');
+        btn.className = 'guest-pill';
+        btn.onclick = () => selectGuest(idx);
+        btn.innerHTML = `<span>第 ${idx + 1} 位</span><span class="g-sub"></span>`;
+        pillsWrap.appendChild(btn);
+        pills = pillsWrap.querySelectorAll('.guest-pill');
+      }
+      while (pills.length > state.guests.length) {
+        pills[pills.length - 1].remove();
+        pills = pillsWrap.querySelectorAll('.guest-pill');
+      }
+      pills.forEach((btn, idx) => {
+        const item = state.guests[idx];
+        const oilName = OILS.find(o => o.id === item.oil)?.short || '';
+        btn.classList.toggle('active', idx === state.activeGuest);
+        btn.querySelector('.g-sub').textContent = oilName;
+      });
+
+      // Section label for multi-guest clarity
+      document.getElementById('oilSecLabel').innerHTML = state.guestCount > 1
+        ? `第 ${state.activeGuest + 1} 位 · 植物精油 <span class="req">(*必选)</span>`
+        : `植物精油 <span class="req">(*必选)</span>`;
+
+      // Options in-place sync
+      document.querySelectorAll('#oilGrid .opt-pill').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.oil === g.oil);
+      });
+      document.querySelectorAll('#perkGrid .opt-pill').forEach(btn => {
+        btn.classList.toggle('selected', g.perks.includes(btn.dataset.perk));
+      });
+      document.getElementById('btnSalt').classList.toggle('selected', g.salt);
+      document.querySelectorAll('#addonGrid [data-extend]').forEach(btn => {
+        btn.classList.toggle('selected', g.extend === btn.dataset.extend);
+      });
+
+      // Price + bottom summary
+      const tot = totalPrice();
+      updatePriceOdometer(tot, immediate);
+
+      let summary;
+      if (state.guestCount === 1) {
+        const items = [`${state.duration}分钟`, curOil.name];
+        g.perks.forEach(pid => {
+          const p = PERKS.find(x => x.id === pid);
+          if (p) items.push(p.name);
+        });
+        if (g.salt) items.push('粉晶盐石');
+        if (g.extend) items.push(g.extend === 'ext20' ? '加钟20分' : '加钟30分');
+        summary = items.join('、');
+      } else {
+        const parts = state.guests.map((item, idx) => {
+          const on = OILS.find(o => o.id === item.oil)?.short || '';
+          const extras = [item.salt ? '盐石' : '', item.extend ? (item.extend === 'ext20' ? '+20分' : '+30分') : ''].filter(Boolean).join('+');
+          return `客${idx + 1}:${on}${extras ? '·' + extras : ''}`;
+        });
+        summary = `${state.guestCount}位 · ${state.duration}分钟 · ${parts.join(' / ')}`;
+      }
+      document.getElementById('dockSummary').textContent = summary;
+    }
+
+    function toggleDesc(expand) {
+      state.descExpanded = expand;
+      document.getElementById('descBlock').classList.toggle('expanded', expand);
+    }
+
+    function setDuration(d) {
+      if (state.duration === d) return;
+      state.duration = d;
+      render();
+    }
+
+    function changeGuests(delta) {
+      const next = Math.max(1, Math.min(4, state.guestCount + delta));
+      if (next === state.guestCount) return;
+      state.guestCount = next;
+      while (state.guests.length < next) {
+        state.guests.push({ oil: 'rainbow', perks: ['mask'], salt: false, extend: null });
+      }
+      state.guests = state.guests.slice(0, next);
+      if (state.activeGuest >= next) state.activeGuest = next - 1;
+      render();
+    }
+
+    function selectGuest(idx) {
+      if (idx === state.activeGuest) return;
+      state.activeGuest = idx;
+      render();
+    }
+
+    function setOil(id) {
+      if (state.guests[state.activeGuest].oil === id) return;
+      state.guests[state.activeGuest].oil = id;
+      render();
+    }
+
+    function togglePerk(id) {
+      const arr = state.guests[state.activeGuest].perks;
+      const i = arr.indexOf(id);
+      if (i >= 0) arr.splice(i, 1); else arr.push(id);
+      render();
+    }
+
+    function toggleSalt() {
+      state.guests[state.activeGuest].salt = !state.guests[state.activeGuest].salt;
+      render();
+    }
+
+    function toggleExtend(id) {
+      const g = state.guests[state.activeGuest];
+      g.extend = g.extend === id ? null : id;
+      render();
+    }
+
+    function confirmNext() {
+      showToast(`已选好（${fmtPrice(totalPrice())}）→ 进入选时间与芳疗师`);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    initStaticDOM();
+    render(true);
+    updateScrollEffects();
+  </script>
+</body>
+</html>
