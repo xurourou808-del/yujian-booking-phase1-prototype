@@ -1,0 +1,2966 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%232F2823'/></svg>" />
+  <title>隅间 SPA · 预约小程序</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-soft: #F7F7F7;
+      --tile: #F4F4F4;
+      --ink: #1E1916;
+      --ink-2: #666666;
+      --ink-3: #999999;
+      --line: #E6E6E6;
+      --line-dark: #463E38;
+      --btn: #2F2823;
+      --accent: #B57950;
+      --accent-soft: #F7F4F0;
+      --ok: #3F6E54;
+      --danger: #A64438;
+      --serif: "Songti SC", "STSong", "Hiragino Mincho ProN", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.32, 0.08, 0.24, 1);
+      --dur-ui: 260ms;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: #F2F2F2;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    input { font-family: inherit; color: inherit; }
+
+    /* ==================== APP SHELL ==================== */
+    .phone {
+      width: 390px;
+      height: 844px;
+      max-height: calc(100dvh - 32px);
+      background: var(--bg);
+      border-radius: 42px;
+      box-shadow: 0 26px 68px rgba(30, 25, 22, 0.16), 0 0 0 9px #1E1B18;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 499px) {
+      body { padding: 0; background: var(--bg); }
+      .phone {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .notch { display: none; }
+    }
+
+    .notch {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 26px;
+      background: #141210;
+      border-radius: 18px;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    /* Screens container */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+      z-index: 1;
+    }
+    .screen.active {
+      display: flex;
+      z-index: 2;
+      animation: screenIn 200ms var(--ease-out);
+    }
+    @keyframes screenIn {
+      from { opacity: 0.4; transform: translate3d(8px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Top Status + Nav */
+    .wx-top {
+      padding: 14px 18px 8px;
+      background: var(--bg);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 10;
+    }
+    .wx-top.overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      background: transparent;
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      height: 22px;
+      letter-spacing: 0.02em;
+    }
+    .wx-nav-row {
+      margin-top: 10px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+    .nav-back {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      color: var(--ink);
+    }
+    .nav-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .wx-capsule {
+      height: 28px;
+      padding: 0 11px;
+      border: 1px solid rgba(30, 25, 22, 0.14);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+    .wx-div { width: 1px; height: 12px; background: rgba(30, 25, 22, 0.18); }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    /* Bottom Tabbar */
+    .tabbar {
+      height: 76px;
+      padding: 8px 10px 18px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 12;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      color: #8F877E;
+    }
+    .tab-item.active { color: var(--accent); font-weight: 500; }
+    .home-indicator {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 124px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(30, 25, 22, 0.18);
+      pointer-events: none;
+    }
+
+    /* Shared Buttons & Dock */
+    .dock {
+      border-top: 1px solid var(--line);
+      padding: 12px 18px 24px;
+      background: var(--bg);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 12;
+    }
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .primary-cta {
+      width: 100%;
+      height: 48px;
+      background: var(--btn);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 140ms var(--ease-out), background 160ms ease;
+    }
+    .primary-cta:active { transform: scale(0.98); background: #1A1512; }
+    .primary-cta:disabled { background: #CFCBC6; color: #FFFFFF; cursor: not-allowed; }
+    .outline-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--line-dark);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .outline-btn:active { background: var(--surface-soft); }
+
+    .bottle-tile {
+      background: var(--tile);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .bottle-tile img {
+      height: 82%;
+      width: auto;
+      max-width: 84%;
+      object-fit: contain;
+    }
+
+    /* ==================== SCREEN 1: 首页 ==================== */
+    .s1-stage {
+      flex: 1;
+      position: relative;
+      background-size: cover;
+      background-position: center 22%;
+      padding: 96px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-image 300ms ease;
+    }
+    .s1-veil {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.44) 0%,
+        rgba(255, 255, 255, 0.04) 28%,
+        rgba(255, 255, 255, 0.14) 55%,
+        rgba(255, 255, 255, 0.90) 78%,
+        rgba(255, 255, 255, 0.99) 100%
+      );
+      z-index: 1;
+      pointer-events: none;
+    }
+    .s1-layer { position: relative; z-index: 5; }
+    .s1-head-row { display: flex; justify-content: space-between; align-items: flex-start; }
+    .s1-headline {
+      font-family: var(--serif);
+      font-size: 31px;
+      font-weight: 500;
+      line-height: 1.24;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+    .s1-audio-box {
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(30, 25, 22, 0.24);
+      background: rgba(255, 255, 255, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5px;
+    }
+    .s1-audio-box .wave { width: 1.6px; background: var(--ink); transition: height 180ms ease; }
+    .s1-audio-box.playing .wave:nth-child(1) { animation: wv 0.9s infinite ease-in-out alternate; }
+    .s1-audio-box.playing .wave:nth-child(2) { animation: wv 0.7s 0.15s infinite ease-in-out alternate; }
+    .s1-audio-box.playing .wave:nth-child(3) { animation: wv 0.85s 0.3s infinite ease-in-out alternate; }
+    @keyframes wv { from { height: 5px; } to { height: 14px; } }
+
+    .s1-review-bar {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(30, 25, 22, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .s1-rev-btn {
+      padding: 5px 10px;
+      background: var(--btn);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .s1-oil-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .s1-oil-en { font-size: 10px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; }
+    .s1-oil-cn { font-size: 21px; font-weight: 500; color: var(--ink); margin-top: 2px; }
+    .s1-oil-sub { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+    .s1-oil-cta {
+      font-size: 11.5px;
+      color: var(--ink);
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 2px;
+      white-space: nowrap;
+    }
+
+    .s1-bottle-rail {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding-top: 14px;
+    }
+    .s1-bottle-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .s1-bottle-fig {
+      width: 100%;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 200ms var(--ease-out);
+    }
+    .s1-bottle-item.active .s1-bottle-fig { transform: translateY(-4px) scale(1.05); }
+    .s1-bottle-fig img { height: 68px; width: auto; object-fit: contain; }
+    .s1-bottle-name {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid transparent;
+    }
+    .s1-bottle-item.active .s1-bottle-name {
+      color: var(--ink);
+      font-weight: 500;
+      border-bottom-color: var(--ink);
+    }
+
+    /* ==================== SCREEN 1B: 精油详情页（入页自动飘出香气分子） ==================== */
+    .oil-hero-stage {
+      flex: 1;
+      position: relative;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 96px 20px 18px;
+      cursor: pointer;
+    }
+    .oil-hero-veil {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0.06) 35%, rgba(255,255,255,0.88) 80%, #FFFFFF 100%);
+      pointer-events: none;
+    }
+    .molecule-layer {
+      position: absolute;
+      inset: 160px 16px 250px;
+      z-index: 6;
+      pointer-events: none;
+      transition: opacity 260ms ease, transform 260ms var(--ease-out);
+    }
+    .molecule-layer.hidden { opacity: 0; transform: scale(0.92); }
+    .mol-bubble {
+      position: absolute;
+      pointer-events: auto;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(30, 25, 22, 0.16);
+      font-size: 11.5px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      animation: floatMol 4.2s ease-in-out infinite alternate;
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+    .mol-bubble.active { background: #FFFFFF; border-color: var(--btn); }
+    .mol-bubble span.en { font-size: 9.5px; color: var(--ink-3); letter-spacing: 0.06em; }
+    @keyframes floatMol {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(0, -8px, 0); }
+    }
+    .mol-card {
+      position: relative;
+      z-index: 7;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--ink-2);
+    }
+    .mol-card strong { display: block; color: var(--ink); margin-bottom: 3px; font-size: 13px; }
+    .oil-notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .oil-note-k { font-size: 10px; color: var(--ink-3); margin-bottom: 4px; }
+    .oil-note-v { font-size: 13px; font-weight: 500; color: var(--ink); }
+
+    /* ==================== SCREEN 2: 预约 Tab ==================== */
+    .s2-store-head {
+      padding: 2px 18px 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .s2-store-sub { font-size: 11px; color: var(--ink-3); }
+    .s2-group-btn {
+      border: 1px solid rgba(30, 25, 22, 0.25);
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .s2-ops-rail {
+      padding: 12px 18px 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .s2-ops-rail::-webkit-scrollbar { display: none; }
+    .s2-ops-poster {
+      flex: 0 0 226px;
+      height: 104px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px 12px;
+      color: #FFFFFF;
+      text-align: left;
+    }
+    .s2-ops-poster::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 35%, rgba(20, 16, 13, 0.62) 100%);
+    }
+    .s2-ops-poster-txt { position: relative; z-index: 2; font-size: 12px; font-weight: 500; line-height: 1.35; }
+    .s2-ops-poster-txt small { display: block; font-size: 10px; opacity: 0.82; font-weight: 400; margin-top: 2px; }
+
+    .s2-rebook {
+      margin: 0 18px 8px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .s2-rebook-btn {
+      padding: 5px 10px;
+      background: var(--btn);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .s2-cat-bar {
+      display: flex;
+      gap: 20px;
+      padding: 8px 18px 0;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+      overflow-x: auto;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .s2-cat-bar::-webkit-scrollbar { display: none; }
+    .s2-cat-tab {
+      font-size: 13px;
+      color: var(--ink-3);
+      padding-bottom: 9px;
+      border-bottom: 2px solid transparent;
+    }
+    .s2-cat-tab.active { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
+
+    .s2-list { padding: 14px 18px 20px; }
+    .s2-sec-label { font-size: 11.5px; letter-spacing: 0.08em; color: var(--ink-3); margin-bottom: 12px; }
+    .s2-goods-row {
+      display: flex;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .s2-goods-row:last-child { border-bottom: 0; margin-bottom: 0; }
+    .s2-goods-thumb {
+      width: 86px;
+      height: 92px;
+      flex-shrink: 0;
+      background-size: cover;
+      background-position: center;
+    }
+    .s2-goods-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .s2-g-en { font-size: 9.5px; letter-spacing: 0.06em; color: var(--ink-3); text-transform: uppercase; }
+    .s2-g-title { font-size: 14.5px; font-weight: 500; color: var(--ink); margin-top: 2px; line-height: 1.3; }
+    .s2-g-memo { font-size: 11.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.4; }
+    .s2-g-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+    .s2-g-price { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .s2-g-price small { font-size: 11px; font-weight: 400; color: var(--ink-3); margin-left: 2px; }
+
+    /* ==================== SCREEN 3: 极简详情页 + GPU 共享主图弹窗 ==================== */
+    .detail-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 20px 104px;
+      -webkit-overflow-scrolling: touch;
+      transform-origin: center 24%;
+      will-change: transform;
+    }
+    .detail-scroll::-webkit-scrollbar { display: none; }
+
+    .hero-frame {
+      width: 100%;
+      aspect-ratio: 4 / 4.25;
+      background: var(--tile);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+      display: block;
+    }
+    .hero-frame.bottle-mode img {
+      width: auto;
+      height: 82%;
+      object-fit: contain;
+    }
+    .hero-frame.morphed-away { background: transparent; }
+    .hero-frame.morphed-away img { visibility: hidden; }
+
+    .meta-head { padding: 18px 0 16px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-size: 11px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; margin-bottom: 6px; }
+    .prod-title { font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.3; margin-bottom: 8px; }
+    .prod-desc { font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+
+    .spec-strip {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .spec-strip .muted { color: var(--ink-3); }
+
+    .quick-custom-row {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .qc-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+    .qc-label { font-size: 11px; letter-spacing: 0.06em; color: var(--ink-3); }
+    .qc-val { font-size: 13px; color: var(--ink); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qc-arrow { font-size: 12.5px; color: var(--accent); font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+
+    .story-section { padding: 18px 0 8px; }
+    .story-title { font-size: 11.5px; letter-spacing: 0.1em; color: var(--ink-3); margin-bottom: 14px; }
+    .step-list { display: flex; flex-direction: column; gap: 11px; }
+    .step-item { display: grid; grid-template-columns: 36px 1fr; gap: 10px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+    .step-num { font-size: 11px; color: var(--accent); letter-spacing: 0.06em; padding-top: 2px; }
+    .notice-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.7; color: var(--ink-3); }
+
+    .detail-dock {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      padding: 12px 20px 24px;
+      z-index: 6;
+    }
+
+    /* Pure GPU Shared-Element Layer */
+    .morph-layer {
+      position: absolute;
+      z-index: 38;
+      pointer-events: none;
+      overflow: hidden;
+      display: none;
+      transform-origin: 0 0;
+      will-change: transform, clip-path;
+      background: var(--tile);
+    }
+    .morph-layer img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; display: block; }
+    .morph-layer.bottle-mode img { object-fit: contain; padding: 8%; }
+
+    /* Bottom Sheet Modal */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(30, 25, 22, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+      will-change: opacity;
+    }
+    .sheet-backdrop.interactive { pointer-events: auto; }
+
+    .sheet {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      max-height: 86%;
+      background: var(--bg);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      transform: translate3d(0, 100%, 0);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -10px 34px rgba(30, 25, 22, 0.08);
+      outline: none;
+      will-change: transform;
+      pointer-events: none;
+    }
+    .sheet.interactive { pointer-events: auto; }
+    .sheet-drag-zone { touch-action: none; cursor: grab; user-select: none; }
+    .sheet-handle-row { padding: 10px 0 4px; display: flex; justify-content: center; flex-shrink: 0; }
+    .sheet-handle { width: 34px; height: 3px; background: #DCDCDC; }
+
+    .sheet-header {
+      padding: 6px 20px 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .sheet-thumb-slot {
+      width: 54px;
+      height: 54px;
+      background: var(--tile);
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sheet-thumb { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; display: block; }
+    .sheet-thumb.bottle-mode { width: auto; height: 84%; object-fit: contain; }
+    .sheet-thumb.waiting-morph { visibility: hidden; }
+    .sheet-head-info { flex: 1; min-width: 0; }
+    .sheet-head-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+    .sheet-head-sub { font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sheet-close { width: 32px; height: 32px; font-size: 20px; color: var(--ink-2); display: flex; align-items: center; justify-content: center; }
+
+    .guest-tabs-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      flex-shrink: 0;
+      background: var(--surface-soft);
+      border-bottom: 0 solid var(--line);
+      transition: grid-template-rows 300ms var(--ease-smooth), opacity 220ms ease, border-bottom-width 180ms ease;
+    }
+    .guest-tabs-collapse.visible { grid-template-rows: 1fr; opacity: 1; border-bottom-width: 1px; }
+    .guest-tabs-inner { overflow: hidden; min-height: 0; }
+    .guest-tabs-wrap { display: flex; position: relative; padding: 4px 20px 0; gap: 14px; overflow-x: auto; }
+    .guest-tabs-wrap::-webkit-scrollbar { display: none; }
+    .guest-tab {
+      padding: 6px 2px 9px;
+      font-size: 12px;
+      color: var(--ink-2);
+      white-space: nowrap;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+    }
+    .guest-tab.active { color: var(--ink); font-weight: 600; }
+    .guest-tab-sub { font-size: 10.5px; color: var(--ink-3); max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+    .guest-tab.active .guest-tab-sub { color: var(--accent); }
+    .guest-tab-indicator {
+      position: absolute; bottom: 0; left: 0; height: 2px; background: var(--btn);
+      pointer-events: none; transition: transform var(--dur-ui) var(--ease-smooth), width var(--dur-ui) var(--ease-smooth);
+    }
+
+    .sheet-body { flex: 1; overflow-y: auto; padding: 13px 20px 14px; display: flex; flex-direction: column; gap: 14px; }
+    .sheet-body::-webkit-scrollbar { display: none; }
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+    .sec-title { font-size: 12.5px; font-weight: 600; color: var(--ink); letter-spacing: 0.04em; }
+    .sec-hint { font-size: 11px; color: var(--ink-3); }
+    .top-inline { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .dur-segment {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      flex: 1;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 2px;
+      height: 46px;
+    }
+    .dur-segment.single { grid-template-columns: 1fr; }
+    .dur-slider {
+      position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px);
+      background: var(--btn); transition: transform var(--dur-ui) var(--ease-smooth); z-index: 0; pointer-events: none;
+    }
+    .dur-segment.single .dur-slider { width: calc(100% - 4px); transform: none !important; }
+    .dur-segment[data-dur="90"] .dur-slider { transform: translate3d(100%, 0, 0); }
+    .dur-btn {
+      position: relative; z-index: 1; font-size: 12.5px; color: var(--ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    }
+    .dur-btn .sub { font-size: 10.5px; color: var(--ink-3); }
+    .dur-btn.selected { color: #FFFFFF; font-weight: 500; }
+    .dur-btn.selected .sub { color: rgba(255, 255, 255, 0.74); }
+
+    .stepper {
+      display: inline-flex; align-items: center; border: 1px solid var(--line);
+      background: var(--surface); height: 46px; flex-shrink: 0;
+    }
+    .step-btn { width: 32px; height: 100%; font-size: 16px; color: var(--ink); }
+    .step-btn:disabled { color: #CFC8BE; cursor: not-allowed; }
+
+    .odometer { display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .odo-static { display: inline-block; }
+    .odo-col {
+      position: relative; display: inline-flex; align-items: flex-start; justify-content: center;
+      overflow: hidden; height: 1.2em; width: 0.64em;
+      transition: width 220ms var(--ease-smooth), opacity 180ms ease;
+    }
+    .odo-col.dot { width: 0.32em; }
+    .odo-col.collapsed { width: 0 !important; opacity: 0; }
+    .odo-track {
+      display: flex; flex-direction: column; align-items: center; height: 12em; flex-shrink: 0;
+      transition: transform var(--dur-ui) var(--ease-smooth);
+    }
+    .odo-digit { height: 1.2em; flex: 0 0 1.2em; line-height: 1.2em; display: flex; align-items: center; justify-content: center; }
+    .step-count { min-width: 28px; justify-content: center; font-size: 13.5px; font-weight: 600; }
+
+    .opt-chip {
+      position: relative; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      padding: 8px 8px; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+    }
+    .opt-chip .sub { font-size: 10.5px; color: var(--ink-3); }
+    .opt-chip.selected { background: var(--btn); border-color: var(--btn); color: #FFFFFF; }
+    .opt-chip.selected .sub { color: rgba(255, 255, 255, 0.72); }
+    .opt-chip.soft.selected { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+    .opt-chip.soft.selected .sub { color: var(--accent); font-weight: 500; }
+
+    .check-mark {
+      display: inline-block; width: 0; opacity: 0; overflow: hidden; color: var(--accent); font-weight: 700;
+      transition: width 180ms var(--ease-out), opacity 160ms ease, margin-right 180ms var(--ease-out);
+    }
+    .opt-chip.selected .check-mark { width: 11px; opacity: 1; margin-right: 3px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .oil-chip { min-height: 46px; }
+    .oil-chip .name { font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; }
+    .oil-locked-box {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+    .perk-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .perk-chip { padding: 7px 14px; flex-direction: row; gap: 0; }
+
+    .sheet-footer {
+      padding: 10px 20px 22px; border-top: 1px solid var(--line); background: var(--bg);
+      display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+    }
+    .sheet-summary { display: flex; align-items: baseline; justify-content: space-between; font-size: 12px; color: var(--ink-2); }
+    .sheet-price { display: inline-flex; align-items: baseline; font-size: 19px; font-weight: 600; color: var(--ink); }
+    .sheet-price small { font-size: 12px; font-weight: 400; color: var(--ink-3); margin-left: 5px; }
+
+    /* ==================== SCREEN 4: 选时间与芳疗师 ==================== */
+    .s4-body { padding: 0 18px 24px; }
+    .s4-seg { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+    .s4-seg-tab {
+      text-align: center; padding: 11px 0; font-size: 13px; color: var(--ink-3);
+      border-bottom: 2px solid transparent;
+    }
+    .s4-seg-tab.active { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
+
+    .s4-dates { display: flex; gap: 6px; margin-top: 14px; overflow-x: auto; padding-bottom: 2px; }
+    .s4-dates::-webkit-scrollbar { display: none; }
+    .s4-date {
+      flex: 0 0 64px; padding: 8px 4px; border: 1px solid var(--line);
+      text-align: center; color: var(--ink-2);
+    }
+    .s4-date.active { background: var(--btn); border-color: var(--btn); color: #FFFFFF; }
+
+    .s4-periods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .s4-period {
+      padding: 8px 10px; border: 1px solid var(--line); font-size: 11.5px; color: var(--ink-2);
+      display: flex; justify-content: space-between;
+    }
+    .s4-period.active { border-color: var(--ink); color: var(--ink); font-weight: 500; background: var(--surface-soft); }
+
+    .s4-slots {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-top: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--line);
+    }
+    .s4-slot { padding: 8px 0; text-align: center; font-size: 12px; border: 1px solid var(--line); color: var(--ink); }
+    .s4-slot.active { background: var(--btn); border-color: var(--btn); color: #FFFFFF; font-weight: 500; }
+    .s4-slot:disabled { color: #C2BCB5; border-color: #EFEFEF; cursor: not-allowed; }
+
+    .s4-auto-row {
+      padding: 11px 12px; border: 1px solid var(--line); display: flex;
+      align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px;
+    }
+    .s4-auto-row.active { border-color: var(--ink); background: var(--surface-soft); }
+    .mini-stepper { display: inline-flex; align-items: center; border: 1px solid var(--line-dark); background: var(--bg); }
+    .mini-step-btn { width: 26px; height: 26px; font-size: 14px; color: var(--ink); }
+    .mini-step-btn:disabled { color: #CFC8BE; }
+    .mini-step-val { width: 26px; text-align: center; font-size: 12.5px; font-weight: 600; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+
+    .s4-th-row {
+      display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .s4-th-row.active { background: var(--surface-soft); margin: 0 -18px; padding: 12px 18px; }
+    .s4-th-row.disabled { opacity: 0.48; cursor: not-allowed; }
+    .s4-th-avatar { width: 48px; height: 54px; object-fit: cover; flex-shrink: 0; background: var(--tile); }
+    .s4-check {
+      width: 24px; height: 24px; border: 1px solid var(--line-dark);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
+    }
+    .s4-check.on { background: var(--btn); border-color: var(--btn); color: #FFFFFF; }
+
+    .room-box { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .room-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .room-opt {
+      padding: 10px 10px; border: 1px solid var(--line); text-align: left;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .room-opt.active { border-color: var(--ink); background: var(--surface-soft); }
+
+    /* ==================== SCREEN 5: 确认预约订单 ==================== */
+    .s5-body { padding: 4px 18px 24px; }
+    .s5-section { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .s5-store-banner {
+      padding: 12px; border: 1px solid var(--ink); background: var(--surface-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .kv-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; padding: 5px 0; }
+    .kv-k { color: var(--ink-3); flex-shrink: 0; }
+    .kv-v { color: var(--ink); font-weight: 500; text-align: right; }
+    .card-toggle-row {
+      padding: 12px; border: 1px solid var(--line); display: flex;
+      align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; cursor: pointer;
+    }
+    .card-toggle-row.checked { border-color: var(--ink); background: var(--surface-soft); }
+    .phone-input {
+      width: 100%; height: 40px; border: 1px solid var(--line); padding: 0 12px;
+      font-size: 13.5px; background: var(--bg); margin-top: 8px; outline: none;
+    }
+    .phone-input:focus { border-color: var(--ink); }
+
+    /* ==================== SCREEN 6: 预约成功热敏凭证 ==================== */
+    .receipt-wrap { padding: 14px 18px 26px; }
+    .receipt-paper {
+      border: 1px solid var(--ink);
+      background: var(--bg);
+      padding: 20px 18px;
+      position: relative;
+    }
+    .receipt-paper.printing { animation: receiptDrop 460ms var(--ease-out); }
+    @keyframes receiptDrop {
+      from { opacity: 0; transform: translate3d(0, -18px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .receipt-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding-bottom: 14px; border-bottom: 1px dashed var(--line-dark);
+    }
+    .receipt-code-box {
+      margin: 14px 0; padding: 12px; background: var(--surface-soft);
+      border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between;
+    }
+    .receipt-code { font-size: 22px; font-weight: 600; letter-spacing: 0.16em; font-variant-numeric: tabular-nums; }
+    .receipt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .pref-summary-bar {
+      margin-top: 12px; padding: 11px 12px; border: 1px solid var(--line);
+      background: var(--surface-soft); display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer;
+    }
+
+    /* ==================== SCREEN 7: 选门店 / 轻松卡 / 我的 ==================== */
+    .store-card {
+      padding: 14px 0; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+    }
+    .wallet-card {
+      padding: 18px; background: var(--btn); color: #FFFFFF;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .order-item {
+      padding: 14px 0; border-bottom: 1px solid var(--line); cursor: pointer;
+    }
+
+    /* ==================== MODAL OVERLAYS (护理偏好 / 团购 / 取消预约) ==================== */
+    .modal-mask {
+      position: absolute; inset: 0; background: rgba(30, 25, 22, 0.34);
+      z-index: 40; display: none; align-items: flex-end;
+    }
+    .modal-mask.show { display: flex; }
+    .modal-sheet {
+      width: 100%; background: var(--bg); border-top: 1px solid var(--line);
+      padding: 10px 20px 26px; max-height: 82%; overflow-y: auto;
+      animation: sheetUp 240ms var(--ease-out);
+    }
+    @keyframes sheetUp {
+      from { transform: translate3d(0, 100%, 0); }
+      to { transform: translate3d(0, 0, 0); }
+    }
+    .pref-group { margin-top: 14px; }
+    .pref-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pref-tag {
+      padding: 7px 12px; border: 1px solid var(--line); font-size: 12px; color: var(--ink-2);
+    }
+    .pref-tag.active { background: var(--btn); border-color: var(--btn); color: #FFFFFF; }
+
+    /* Toast */
+    .toast {
+      position: absolute; top: 96px; left: 50%; transform: translate3d(-50%, -8px, 0);
+      background: rgba(30, 25, 22, 0.92); color: #FFFFFF; font-size: 12px;
+      padding: 9px 16px; opacity: 0; pointer-events: none; z-index: 55; white-space: nowrap;
+      transition: opacity 200ms ease, transform 200ms var(--ease-out);
+    }
+    .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
+  </style>
+</head>
+<body>
+  <div class="phone" id="phone">
+    <div class="notch"></div>
+
+    <!-- ==================== 1. 首页（精油氛围） ==================== -->
+    <section class="screen active" id="screen-home">
+      <div class="wx-top overlay">
+        <div class="status-bar"><span>16:29</span><span>5G · 92%</span></div>
+        <div class="wx-nav-row">
+          <span></span>
+          <div class="wx-capsule"><span>•••</span><span class="wx-div"></span><span>◎</span></div>
+        </div>
+      </div>
+      <div class="s1-stage" id="homeStage" style="background-image:url('assets/official-camellia-bg.jpg')">
+        <div class="s1-veil"></div>
+        <div class="s1-layer">
+          <div class="s1-head-row">
+            <div class="s1-headline">撷取<br/>片刻松弛</div>
+            <button class="s1-audio-box playing" id="homeAudioBtn" onclick="toggleHomeAudio()" aria-label="背景白噪音">
+              <span class="wave" style="height:6px"></span>
+              <span class="wave" style="height:12px"></span>
+              <span class="wave" style="height:8px"></span>
+            </button>
+          </div>
+          <div class="s1-review-bar" id="homeReviewBar">
+            <div>
+              <div style="font-size:12px;font-weight:500">上次「桂与山茶」体验已完成</div>
+              <div style="font-size:10.5px;color:var(--ink-2);margin-top:2px">完成评价可领复购礼券</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button style="font-size:11px;color:var(--ink-3)" onclick="dismissReviewBar()">稍后</button>
+              <button class="s1-rev-btn" onclick="openReviewModal()">去评价</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="s1-layer">
+          <div class="s1-oil-head" onclick="openOilDetail(app.homeOilId)">
+            <div>
+              <div class="s1-oil-en" id="homeOilEn">OSMANTHUS × CAMELLIA</div>
+              <div class="s1-oil-cn" id="homeOilCn">桂与山茶</div>
+              <div class="s1-oil-sub" id="homeOilSub">温润花香，像雨后的桂花巷。</div>
+            </div>
+            <span class="s1-oil-cta">探索香气 ›</span>
+          </div>
+          <div class="s1-bottle-rail" id="homeBottleRail"></div>
+        </div>
+      </div>
+      <nav class="tabbar" data-tabbar="home"></nav>
+    </section>
+
+    <!-- ==================== 1B. 精油详情页 ==================== -->
+    <section class="screen" id="screen-oil">
+      <div class="wx-top overlay">
+        <div class="status-bar"><span>16:29</span><span>5G · 92%</span></div>
+        <div class="wx-nav-row">
+          <button class="nav-back" onclick="goScreen('home')" aria-label="返回">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span style="font-size:11px;color:var(--ink-2)">轻触空白隐显香气分子</span>
+          <div class="wx-capsule"><span>•••</span><span class="wx-div"></span><span>◎</span></div>
+        </div>
+      </div>
+      <div class="oil-hero-stage" id="oilDetailStage" onclick="toggleMolecules(event)">
+        <div class="oil-hero-veil"></div>
+        <div class="s1-layer">
+          <div class="s1-oil-en" id="oilDetailEn"></div>
+          <div style="font-family:var(--serif);font-size:28px;font-weight:500;margin-top:4px" id="oilDetailCn"></div>
+          <div style="font-size:12.5px;color:var(--ink-2);margin-top:4px" id="oilDetailSub"></div>
+        </div>
+        <div class="molecule-layer" id="moleculeLayer"></div>
+        <div class="s1-layer" onclick="event.stopPropagation()">
+          <div class="mol-card" id="molCard"></div>
+          <div class="oil-notes-grid" id="oilNotesGrid"></div>
+          <div style="margin-top:12px">
+            <button class="primary-cta" id="oilBookBtn" onclick="bookFromOilDetail()">用这款香气去预约</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 预约商品货架 ==================== -->
+    <section class="screen" id="screen-goods">
+      <div class="wx-top">
+        <div class="status-bar"><span>16:29</span><span>5G · 92%</span></div>
+        <div class="wx-nav-row">
+          <button style="font-size:15.5px;font-weight:500;display:inline-flex;align-items:center;gap:4px" onclick="openStoreScreen('goods')">
+            <span id="goodsStoreName">隅间杭州中心店</span>
+            <span style="color:var(--ink-3);font-weight:300">›</span>
+          </button>
+          <div class="wx-capsule"><span>•••</span><span class="wx-div"></span><span>◎</span></div>
+        </div>
+      </div>
+      <div class="s2-store-head">
+        <div class="s2-store-sub" id="goodsStoreSub">距您 420m · botanical aroma spa, by yujian</div>
+        <button class="s2-group-btn" onclick="openCouponModal()"><span>▤</span><span>团购兑换</span></button>
+      </div>
+      <div class="scroll-area">
+        <div class="s2-ops-rail">
+          <button class="s2-ops-poster" style="background-image:url('assets/osmanthus-crystal-rock-card.jpg')" onclick="openProductDetail('camellia-salt')">
+            <span class="s2-ops-poster-txt">「桂与山茶」粉晶盐石<small>秋冬限定热敷 · 90 分钟</small></span>
+          </button>
+          <button class="s2-ops-poster" style="background-image:url('assets/card-face-aroma.jpg')" onclick="openProductDetail('xiaoyin')">
+            <span class="s2-ops-poster-txt">小隐 · 经典全身芳疗<small>含 4 款植物精油 · 到店闻香</small></span>
+          </button>
+        </div>
+
+        <div class="s2-rebook" id="rebookBar">
+          <div style="min-width:0;flex:1">
+            <div style="font-size:12px;font-weight:500">一键约上次 · 小隐 90min · 莹莹</div>
+            <div style="font-size:10.5px;color:var(--ink-3);margin-top:2px" id="rebookSub">杭州中心店 · 上次同款桂与山茶</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+            <button class="s2-rebook-btn" onclick="quickRebook()">约同款</button>
+            <button style="font-size:14px;color:var(--ink-3)" onclick="dismissRebook()" aria-label="关闭">×</button>
+          </div>
+        </div>
+
+        <div class="s2-cat-bar" id="goodsCatBar"></div>
+        <div class="s2-list" id="goodsList"></div>
+      </div>
+      <nav class="tabbar" data-tabbar="goods"></nav>
+    </section>
+
+    <!-- ==================== 3. 极简详情页 + 共享主图定制弹窗 ==================== -->
+    <section class="screen" id="screen-detail">
+      <div class="wx-top">
+        <div class="status-bar"><span>16:29</span><span>5G · 92%</span></div>
+        <div class="wx-nav-row">
+          <button class="nav-back" onclick="goScreen('goods')" aria-label="返回预约列表">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="nav-title">项目详情</span>
+          <div class="wx-capsule"><span>•••</span><span class="wx-div"></span><span>◎</span></div>
+        </div>
+      </div>
+
+      <div class="detail-scroll" id="detailScroll">
+        <div class="hero-frame" id="heroFrame" onclick="openSheet()" role="button" tabindex="0">
+          <img id="heroImg" src="assets/card-face-aroma.jpg" alt="" />
+        </div>
+        <div class="meta-head">
+          <div class="eyebrow" id="detailEyebrow">DEEP RELIEF · 60 / 90 MIN</div>
+          <div class="prod-title" id="detailTitle">小隐 · 经典全身芳疗 SPA</div>
+          <p class="prod-desc" id="detailDesc">以温润植物基底油配合渗透式舒压手法，逐寸松开久坐与疲惫累积的肩背紧绷，让身体在香气里缓慢归位。</p>
+        </div>
+        <div class="spec-strip">
+          <span id="detailSpecLeft">可选 60 / 90 分钟 · 同店芳疗师同价</span>
+          <span class="muted" id="detailSpecRight">含 4 款经典植物精油</span>
+        </div>
+        <div class="quick-custom-row" onclick="openSheet()" role="button" tabindex="0">
+          <div class="qc-left">
+            <span class="qc-label">当前定制偏好</span>
+            <span class="qc-val" id="detailSummaryText">60 分钟 · 到店闻香 · 1 人</span>
+          </div>
+          <span class="qc-arrow">修改定制 ›</span>
+        </div>
+        <div class="story-section">
+          <div class="story-title">SERVICE RITUAL · 服务流程</div>
+          <div class="step-list">
+            <div class="step-item"><span class="step-num">01</span><span>净手闻香，挑选或确认本次专属植物精油。</span></div>
+            <div class="step-item"><span class="step-num">02</span><span>温热铺巾与背部开穴，依偏好力度渐进放松肩颈、腰背与四肢。</span></div>
+            <div class="step-item"><span class="step-num">03</span><span>轻唤起身，享用当季暖茶，完成片刻抽离。</span></div>
+          </div>
+          <div class="notice-box">
+            护理须知：14 岁以下及孕期暂不接待；65 岁以上、术后外伤、严重心脑血管及饮酒后不宜体验；生理期可备注避开腰腹。
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-dock" id="detailDock">
+        <button class="primary-cta" id="detailCta" onclick="openSheet()">
+          <span id="detailCtaPrice">¥178</span>
+          <span>·</span>
+          <span>定制预约</span>
+        </button>
+      </div>
+
+      <!-- GPU Shared Element Morph Layer -->
+      <div class="morph-layer" id="morphLayer"><img id="morphImg" src="assets/card-face-aroma.jpg" alt="" /></div>
+      <div class="sheet-backdrop" id="backdrop" onclick="closeSheet()"></div>
+
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="定制预约" tabindex="-1">
+        <div class="sheet-drag-zone" id="sheetDragZone">
+          <div class="sheet-handle-row"><div class="sheet-handle"></div></div>
+          <div class="sheet-header">
+            <div class="sheet-thumb-slot" id="thumbSlot">
+              <img class="sheet-thumb" id="sheetThumb" src="assets/card-face-aroma.jpg" alt="" />
+            </div>
+            <div class="sheet-head-info">
+              <div class="sheet-head-title" id="sheetProdTitle">小隐 · 经典全身芳疗 SPA</div>
+              <div class="sheet-head-sub" id="sheetLiveDesc">已选：60 分钟 · 到店闻香 · 1 人</div>
+            </div>
+            <button class="sheet-close" onclick="closeSheet()" aria-label="关闭">×</button>
+          </div>
+        </div>
+
+        <div class="guest-tabs-collapse" id="guestTabsCollapse">
+          <div class="guest-tabs-inner">
+            <div class="guest-tabs-wrap" id="guestTabs">
+              <div class="guest-tab-indicator" id="guestTabIndicator"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-body">
+          <div>
+            <div class="sec-head">
+              <span class="sec-title">时长与人数</span>
+              <span class="sec-hint">1–4 人同行 · 每位可单独选香加项</span>
+            </div>
+            <div class="top-inline">
+              <div class="dur-segment" id="durSegment" data-dur="60">
+                <div class="dur-slider"></div>
+                <button class="dur-btn selected" id="durOptA" onclick="setDuration(60)">
+                  <span id="durOptALabel">60 分钟</span>
+                  <span class="sub" id="durOptAPrice">¥178</span>
+                </button>
+                <button class="dur-btn" id="durOptB" onclick="setDuration(90)">
+                  <span id="durOptBLabel">90 分钟</span>
+                  <span class="sub" id="durOptBPrice">¥258</span>
+                </button>
+              </div>
+              <div class="stepper" aria-label="预约人数">
+                <button class="step-btn" id="btnMinus" onclick="changeGuests(-1)">−</button>
+                <span class="odometer step-count" id="guestOdometer"></span>
+                <button class="step-btn" id="btnPlus" onclick="changeGuests(1)">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="oilSection">
+            <div class="sec-head">
+              <span class="sec-title" id="oilSecTitle">植物精油</span>
+              <span class="sec-hint" id="oilSelectedHint">到店闻香 · 免费</span>
+            </div>
+            <div id="oilContainer"></div>
+          </div>
+
+          <div>
+            <div class="sec-head">
+              <span class="sec-title">免费体验小项</span>
+              <span class="sec-hint">可多选 · 到店免费配赠</span>
+            </div>
+            <div class="perk-row" id="perkRow"></div>
+          </div>
+
+          <div>
+            <div class="sec-head">
+              <span class="sec-title">加选舒压（选填）</span>
+              <span class="sec-hint">轻触即加，再点取消</span>
+            </div>
+            <div class="grid-3" id="addonGrid"></div>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <div class="sheet-summary">
+            <span id="footerBreakdown">共 1 位 · 预计占时 60 分钟</span>
+            <span class="sheet-price">
+              <span class="odometer" id="priceOdometer"></span>
+              <small id="footerPriceUnit">单人</small>
+            </span>
+          </div>
+          <button class="primary-cta" id="sheetConfirmBtn" onclick="goToPickTime()">
+            下一步 · 选时间与芳疗师 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 选时间与芳疗师 ==================== -->
+    <section class="screen" id="screen-picktime">
+      <div class="wx-top">
+        <div class="status-bar"><span>16:30</span><span>5G · 92%</span></div>
+        <div class="wx-nav-row">
+          <button class="nav-back" onclick="goScreen('detail')" aria-label="返回项目详情">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="nav-title">选时间与芳疗师</span>
+          <div class="wx-capsule"><span>•••</span><span class="wx-div"></span><span>◎</span></div>
+        </div>
+      </div>
+
+      <div style="padding:2px 18px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:12px;flex-shrink:0">
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <strong style="font-weight:500" id="pickStoreLabel">隅间杭州中心店</strong>
+          <span style="color:var(--ink-3);margin-left:6px" id="pickProdLabel">小隐 · 60分钟 · 1人</span>
+        </div>
+        <button style="color:var(--accent);font-size:12px;flex-shrink:0;margin-left:8px" onclick="goScreen('detail');setTimeout(openSheet,120)">修改</button>
+      </div>
+
+      <div class="scroll-area">
+        <div class="s4-body">
+          <div class="s4-seg">
+            <button class="s4-seg-tab active" id="modeTimeTab" onclick="setPickMode('time')">按时间预约</button>
+            <button class="s4-seg-tab" id="modeTherapistTab" onclick="setPickMode('therapist')">按芳疗师预约</button>
+          </div>
+
+          <div id="pickModeContent"></div>
+          <div id="roomSection"></div>
+        </div>
+      </div>
+
+      <div class="dock">
+        <div class="dock-row">
+          <div style="min-width:0;flex:1">
+            <div style="font-size:13px;font-weight:600" id="pickDockTime">今天 19:30</div>
+            <div style="font-size:11px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="pickDockSub">门店安排 1 位</div>
+          </div>
+          <button class="primary-cta" id="pickNextBtn" style="width:auto;padding:0 22px;height:44px;flex-shrink:0" onclick="goToConfirm()">
+            下一步 · 确认订单
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 确认预约订单 ==================== -->
+    <section class="screen" id="screen-confirm">
+      <div class="wx-top">
+        <div class="status-bar"><span>16:31</span><span>5G · 92%</span></div>
+        <div class="wx-nav-row">
+          <button class="nav-back" onclick="goScreen('picktime')" aria-label="返回选时间">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="nav-title">确认预约订单</span>
+          <div class="wx-capsule"><span>•••</span><span class="wx-div"></span><span>◎</span></div>
+        </div>
+      </div>
+      <div class="scroll-area">
+        <div class="s5-body" id="confirmBody"></div>
+      </div>
+      <div class="dock">
+        <div class="dock-row">
+          <div>
+            <div style="font-size:10.5px;color:var(--ink-3)" id="confirmPayLabel">实付金额</div>
+            <div style="font-size:21px;font-weight:600;color:var(--ink)" id="confirmPayPrice">¥0</div>
+          </div>
+          <button class="primary-cta" id="confirmSubmitBtn" style="width:auto;padding:0 24px;height:46px" onclick="submitBooking()">
+            确认预约
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 预约成功热敏凭证 ==================== -->
+    <section class="screen" id="screen-receipt">
+      <div class="wx-top">
+        <div class="status-bar"><span>16:32</span><span>5G · 92%</span></div>
+        <div class="wx-nav-row">
+          <button class="nav-back" onclick="goScreen('my')" aria-label="查看我的预约">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="nav-title">预约凭证</span>
+          <div class="wx-capsule"><span>•••</span><span class="wx-div"></span><span>◎</span></div>
+        </div>
+      </div>
+      <div class="scroll-area">
+        <div class="receipt-wrap" id="receiptContent"></div>
+      </div>
+      <div class="dock">
+        <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">
+          <button class="outline-btn" style="height:46px;font-size:13px" onclick="goScreen('goods')">继续逛逛</button>
+          <button class="primary-cta" style="height:46px" onclick="handleReceiptDone()">完成收好</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. 选择门店 ==================== -->
+    <section class="screen" id="screen-stores">
+      <div class="wx-top">
+        <div class="status-bar"><span>16:29</span><span>5G · 92%</span></div>
+        <div class="wx-nav-row">
+          <button class="nav-back" onclick="goScreen(app.storeReturnScreen || 'goods')" aria-label="返回">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="nav-title">选择门店</span>
+          <div class="wx-capsule"><span>•••</span><span class="wx-div"></span><span>◎</span></div>
+        </div>
+      </div>
+      <div class="scroll-area" style="padding:6px 18px 24px" id="storeList"></div>
+    </section>
+
+    <!-- ==================== 8. 轻松卡 Tab ==================== -->
+    <section class="screen" id="screen-cards">
+      <div class="wx-top">
+        <div class="status-bar"><span>16:29</span><span>5G · 92%</span></div>
+        <div class="wx-nav-row">
+          <span style="font-size:16px;font-weight:500">轻松卡</span>
+          <div class="wx-capsule"><span>•••</span><span class="wx-div"></span><span>◎</span></div>
+        </div>
+      </div>
+      <div class="scroll-area" style="padding:12px 18px 24px" id="cardsContent"></div>
+      <nav class="tabbar" data-tabbar="cards"></nav>
+    </section>
+
+    <!-- ==================== 9. 我的 Tab ==================== -->
+    <section class="screen" id="screen-my">
+      <div class="wx-top">
+        <div class="status-bar"><span>16:29</span><span>5G · 92%</span></div>
+        <div class="wx-nav-row">
+          <span style="font-size:16px;font-weight:500">我的</span>
+          <div class="wx-capsule"><span>•••</span><span class="wx-div"></span><span>◎</span></div>
+        </div>
+      </div>
+      <div class="scroll-area" style="padding:10px 18px 24px" id="myContent"></div>
+      <nav class="tabbar" data-tabbar="my"></nav>
+    </section>
+
+    <!-- ==================== 底部轻浮层：本次护理偏好 ==================== -->
+    <div class="modal-mask" id="prefModal" onclick="closePrefModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:center;padding-bottom:8px"><div class="sheet-handle"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line)">
+          <div>
+            <div style="font-size:15px;font-weight:600">本次护理偏好</div>
+            <div style="font-size:11px;color:var(--ink-3);margin-top:2px">选填 · 5 秒轻点，到店同步给芳疗师</div>
+          </div>
+          <button style="font-size:20px;color:var(--ink-2);width:32px;height:32px" onclick="closePrefModal()">×</button>
+        </div>
+        <div id="prefModalBody"></div>
+        <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:18px">
+          <button class="outline-btn" style="height:44px" onclick="closePrefModal()">暂不填写</button>
+          <button class="primary-cta" style="height:44px" onclick="savePreferences()">保存偏好</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 底部轻浮层：团购兑换 / 取消预约 / 评价 ==================== -->
+    <div class="modal-mask" id="utilityModal" onclick="closeUtilityModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()" id="utilityModalBody"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    /* ==================== DATA ==================== */
+    const STORES = [
+      { id: 'hz-center', name: '隅间杭州中心店', distance: '距您 420m', addr: '拱墅区展览东路 150 号杭州中心 L4', hours: '10:00 - 23:00', band: 'Y4' },
+      { id: 'hz-yintai', name: '隅间城西银泰店', distance: '距您 1.8km', addr: '拱墅区丰潭路 380 号城西银泰城 3F', hours: '10:00 - 23:00', band: 'Y4' },
+      { id: 'hz-mixc', name: '隅间万象城店', distance: '距您 4.6km', addr: '上城区富春路 701 号万象城 B1', hours: '10:00 - 22:30', band: 'Y5' },
+    ];
+
+    const HOME_OILS = [
+      {
+        id: 'camellia', name: '桂与山茶', en: 'OSMANTHUS × CAMELLIA', sub: '温润花香，像雨后的桂花巷。',
+        bg: 'assets/official-camellia-bg.jpg', bottle: 'assets/nobg-camellia.png', jumpProd: 'camellia-spa',
+        notes: ['桂花', '山茶籽', '暖雪松'],
+        molecules: [
+          { name: '芳樟醇', en: 'Linalool', desc: '温和安抚紧绷神经，缓解久坐带来的情绪疲惫。', top: '12%', left: '8%' },
+          { name: '紫罗兰酮', en: 'Ionone', desc: '桂花核心微甜花韵，带来放松与温和愉悦感。', top: '34%', left: '52%' },
+          { name: '山茶油酸', en: 'Oleic Acid', desc: '亲肤滋润，搭配热敷与长推手法更易渗透吸收。', top: '62%', left: '16%' },
+        ]
+      },
+      {
+        id: 'mugwort', name: '艾草与姜', en: 'MUGWORT × GINGER', sub: '草木辛香暖而不燥，驱散深层寒意。',
+        bg: 'assets/ambient-mugwort-ed.jpg', bottle: 'assets/nobg-mugwort.png', jumpProd: 'mugwort-spa',
+        notes: ['新鲜生姜', '陈年艾叶', '广藿香'],
+        molecules: [
+          { name: '姜烯', en: 'Zingiberene', desc: '促进表层微循环，带来持续温热舒展感。', top: '14%', left: '14%' },
+          { name: '桉叶油素', en: '1,8-Cineole', desc: '清透草木气息，疏通沉闷呼吸与肩颈僵硬。', top: '42%', left: '48%' },
+        ]
+      },
+      {
+        id: 'lullaby', name: '大地摇篮曲', en: 'EARTH LULLABY', sub: '木质沉静，适合深夜卸下思绪。',
+        bg: 'assets/ambient-lullaby-ed.jpg', bottle: 'assets/nobg-lullaby.png', jumpProd: 'xiaoyin',
+        notes: ['真正薰衣草', '甜马郁兰', '岩兰草'],
+        molecules: [
+          { name: '乙酸芳樟酯', en: 'Linalyl Acetate', desc: '经典助眠舒缓分子，帮助放慢睡前节奏。', top: '18%', left: '10%' },
+          { name: '岩兰草醇', en: 'Vetiverol', desc: '沉稳大地木香，平复思绪过载与紧绷。', top: '46%', left: '46%' },
+        ]
+      },
+      {
+        id: 'rainbow', name: '遇见彩虹', en: 'MEET RAINBOW', sub: '清亮柑橘调，轻盈扫空午后倦意。',
+        bg: 'assets/ambient-rainbow.jpg', bottle: 'assets/nobg-rainbow.png', jumpProd: 'xiaoyin',
+        notes: ['甜橙皮', '佛手柑', '白茶'],
+        molecules: [
+          { name: '柠檬烯', en: 'Limonene', desc: '清甜阳光柑橘分子，快速唤醒沉闷状态。', top: '16%', left: '12%' },
+          { name: '佛手柑内酯', en: 'Bergamotene', desc: '柔和提神不刺激，适合午间与下班前舒压。', top: '44%', left: '50%' },
+        ]
+      },
+    ];
+
+    const OILS = [
+      { id: 'instore', name: '到店闻香', price: 0, tag: '4款任选' },
+      { id: 'lullaby', name: '大地摇篮曲', price: 0, tag: '免费经典' },
+      { id: 'rainbow', name: '遇见彩虹', price: 0, tag: '免费经典' },
+      { id: 'forest', name: '旷野森林', price: 0, tag: '免费经典' },
+      { id: 'rose', name: '奥斯汀的玫瑰', price: 0, tag: '免费经典' },
+      { id: 'camellia', name: '桂与山茶', price: 20, tag: '+¥20 功效' },
+      { id: 'mugwort', name: '艾草与姜', price: 20, tag: '+¥20 功效' },
+    ];
+
+    const PERKS = ['温感蒸汽眼罩', '艾草暖足贴'];
+    const EXTENDS = [
+      { id: 'ext20', name: '加钟 +20min', price: 68, mins: 20 },
+      { id: 'ext30', name: '加钟 +30min', price: 98, mins: 30 },
+    ];
+
+    const PRODUCTS = [
+      {
+        id: 'camellia-salt', cat: 'seasonal', eyebrow: '90 MIN · OSMANTHUS × QUARTZ',
+        title: '「桂与山茶」粉晶盐石舒压SPA', memo: '桂与山茶植物精油 + 粉晶盐石热敷',
+        desc: '以桂与山茶温润花香配合恒温喜马拉雅粉晶盐石，深入舒缓肩颈与背部寒湿紧绷。',
+        img: 'assets/osmanthus-crystal-rock-card.jpg', isBottle: false,
+        durations: [{ mins: 90, price: 287.9 }], lockedOil: 'camellia', includesSalt: true,
+        specLeft: '固定 90 分钟 · 含粉晶盐石热敷', specRight: '专属桂与山茶功效油', cardEligible: true
+      },
+      {
+        id: 'camellia-spa', cat: 'seasonal', eyebrow: '90 MIN · SLOW SANCTUARY',
+        title: '「桂与山茶」植物香气舒压SPA', memo: '温润花香 · 90 分钟全身沉浸舒压',
+        desc: '桂花与山茶籽温润交织，90 分钟全身渗透式长推手法，把急促呼吸慢慢拉长。',
+        img: 'assets/nobg-camellia.png', isBottle: true,
+        durations: [{ mins: 90, price: 278 }], lockedOil: 'camellia', includesSalt: false,
+        specLeft: '固定 90 分钟 · 同店芳疗师同价', specRight: '专属桂与山茶功效油', cardEligible: true
+      },
+      {
+        id: 'mugwort-spa', cat: 'seasonal', eyebrow: '60 / 90 MIN · WARM RELIEF',
+        title: '「艾草与姜」植物香气舒压SPA', memo: '草木辛香暖而不燥 · 温通驱寒舒压',
+        desc: '新鲜生姜与陈年艾叶温通经络，专为久坐畏寒、肩背发僵的身体节奏定制。',
+        img: 'assets/nobg-mugwort.png', isBottle: true,
+        durations: [{ mins: 60, price: 198 }, { mins: 90, price: 278 }], lockedOil: 'mugwort', includesSalt: false,
+        specLeft: '可选 60 / 90 分钟 · 同店芳疗师同价', specRight: '专属艾草与姜功效油', cardEligible: true
+      },
+      {
+        id: 'xiaoyin', cat: 'classic', eyebrow: 'DEEP RELIEF · 60 / 90 MIN',
+        title: '小隐 · 经典全身芳疗 SPA', memo: '任选 4 款经典植物精油 · 到店闻香',
+        desc: '以温润植物基底油配合渗透式舒压手法，逐寸松开久坐与疲惫累积的肩背紧绷，让身体在香气里缓慢归位。',
+        img: 'assets/card-face-aroma.jpg', isBottle: false,
+        durations: [{ mins: 60, price: 178 }, { mins: 90, price: 258 }], lockedOil: null, includesSalt: false,
+        specLeft: '可选 60 / 90 分钟 · 同店芳疗师同价', specRight: '含 4 款经典植物精油', cardEligible: true
+      },
+      {
+        id: 'xiaohuang', cat: 'classic', eyebrow: '30 MIN · QUICK RESET',
+        title: '小恍 · 30 分钟肩颈焕活', memo: '门店闲时专享 · 午间快速松解肩颈',
+        desc: '专为工作间隙设计的 30 分钟重点肩颈背舒压，无需长占日程即可轻盈归位。',
+        img: 'assets/card-face-breeze.jpg', isBottle: false,
+        durations: [{ mins: 30, price: 118 }], lockedOil: null, includesSalt: false,
+        specLeft: '30 分钟 · 仅限门店闲时可约', specRight: '含 4 款经典植物精油', cardEligible: false
+      },
+      {
+        id: 'salt-addon', cat: 'upgrade', eyebrow: 'ADD-ON · QUARTZ WARMTH',
+        title: '喜马拉雅粉晶盐石热敷', memo: '须随主项目搭配预约 · 不占额外时长',
+        desc: '温热粉晶盐石沿脊柱与肩胛缓慢游走，加速精油渗透，搭配任意全身 SPA 使用。',
+        img: 'assets/osmanthus-crystal-rock-card.jpg', isBottle: false,
+        durations: [{ mins: 60, price: 197.9 }, { mins: 90, price: 277.9 }], lockedOil: null, includesSalt: true,
+        specLeft: '已搭配小隐主项目 + 盐石热敷', specRight: '加项不占额外时长', cardEligible: true, isUpgradeBundle: true
+      }
+    ];
+
+    const DATES = [
+      { id: 'd0', label: '今天', date: '12.31' },
+      { id: 'd1', label: '明天', date: '01.01' },
+      { id: 'd2', label: '周五', date: '01.02' },
+      { id: 'd3', label: '周六', date: '01.03' },
+      { id: 'd4', label: '周日', date: '01.04' },
+      { id: 'd5', label: '周一', date: '01.05' },
+    ];
+
+    const SLOTS_BY_PERIOD = {
+      day: [
+        { t: '10:30', full: false }, { t: '11:00', full: false }, { t: '12:00', full: true }, { t: '13:30', full: false },
+        { t: '14:00', full: false }, { t: '15:00', full: false }, { t: '16:00', full: false }, { t: '16:30', full: false },
+      ],
+      night: [
+        { t: '17:30', full: false }, { t: '18:00', full: false }, { t: '19:30', full: false }, { t: '20:30', full: false },
+        { t: '21:00', full: false }, { t: '21:30', full: false }, { t: '22:00', full: true }, { t: '22:30', full: true },
+      ],
+    };
+
+    const THERAPISTS = [
+      { id: 'yingying', name: '莹莹', tag: '上次约过', bio: '肩颈深度松解 · 手法稳准 · 安静不打扰', avatar: 'assets/therapist-yingying.jpg', busyAt: ['18:00'] },
+      { id: 'xiaoxue', name: '小雪', tag: '当前空闲', bio: '助眠律动 · 温柔舒缓 · 热敷细致', avatar: 'assets/therapist-xiaoxue.jpg', busyAt: ['11:00'] },
+      { id: 'haohao', name: '浩浩', tag: '当前空闲', bio: '深层肌群放松 · 运动后解乏', avatar: 'assets/therapist-haohao.jpg', busyAt: ['19:30'] },
+      { id: 'yingzi', name: '颖子', tag: '当前空闲', bio: '柔中带刚 · 腰背舒压 · 节奏舒缓', avatar: 'assets/therapist-yingzi.jpg', busyAt: ['21:30'] },
+    ];
+
+    /* ==================== STATE ==================== */
+    const app = {
+      screen: 'home',
+      storeId: 'hz-center',
+      storeReturnScreen: 'goods',
+      homeOilId: 'camellia',
+      homeAudioPlaying: true,
+      moleculesVisible: true,
+      activeMoleculeIdx: 0,
+      goodsCat: 'seasonal',
+      productId: 'xiaoyin',
+      duration: 60,
+      guestCount: 1,
+      activeGuest: 0,
+      guests: [{ oil: 'instore', perks: ['温感蒸汽眼罩'], salt: false, extend: null }],
+      sheetOpen: false,
+
+      // Scheduling state
+      pickMode: 'time',
+      dateId: 'd0',
+      period: 'night',
+      timeSlot: '19:30',
+      selectedTherapists: [],
+      storeAssignCount: 1,
+      roomChoice: 'double',
+
+      // Confirm & wallet
+      cardRemaining: 6,
+      useCard: true,
+      contactPhone: '138 0013 8000',
+
+      // Orders & preference
+      orders: [],
+      activeOrderId: null,
+      preferences: { pressure: '适中', vibe: '安静少聊', focus: ['肩颈'], avoid: [] },
+      prefPromptedForOrder: {},
+    };
+
+    const $ = id => document.getElementById(id);
+    const getStore = () => STORES.find(s => s.id === app.storeId) || STORES[0];
+    const getProduct = () => PRODUCTS.find(p => p.id === app.productId) || PRODUCTS[3];
+    const getOil = id => OILS.find(o => o.id === id) || OILS[0];
+    const fmtPrice = v => Number.isInteger(v) ? `¥${v}` : `¥${v.toFixed(1)}`;
+
+    function basePrice() {
+      const p = getProduct();
+      const d = p.durations.find(x => x.mins === app.duration) || p.durations[0];
+      return d.price;
+    }
+
+    function guestPrice(g) {
+      const p = getProduct();
+      const oilExtra = p.lockedOil ? 0 : (getOil(g.oil).price || 0);
+      const saltExtra = (!p.includesSalt && g.salt) ? 19.9 : 0;
+      const ext = EXTENDS.find(e => e.id === g.extend);
+      return basePrice() + oilExtra + saltExtra + (ext ? ext.price : 0);
+    }
+
+    function totalPrice() {
+      return app.guests.reduce((s, g) => s + guestPrice(g), 0);
+    }
+
+    function guestShortDesc(g) {
+      const p = getProduct();
+      const oilName = p.lockedOil ? getOil(p.lockedOil).name : getOil(g.oil).name;
+      const parts = [oilName];
+      if (p.includesSalt || g.salt) parts.push('盐石');
+      if (g.extend) parts.push(g.extend === 'ext20' ? '+20分' : '+30分');
+      return parts.join('·');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    /* ==================== TABBAR & NAVIGATION ==================== */
+    function renderTabbars() {
+      const items = [
+        { id: 'home', label: '首页', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10.5L12 4l8 6.5V20H4v-9.5z"/></svg>' },
+        { id: 'goods', label: '预约', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>' },
+        { id: 'cards', label: '轻松卡', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12"/><path d="M3 10h18"/></svg>' },
+        { id: 'my', label: '我的', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/></svg>' },
+      ];
+      document.querySelectorAll('.tabbar').forEach(bar => {
+        const cur = bar.dataset.tabbar;
+        bar.innerHTML = items.map(it => `
+          <button class="tab-item ${cur === it.id ? 'active' : ''}" onclick="goScreen('${it.id}')">
+            ${it.svg}<span>${it.label}</span>
+          </button>
+        `).join('') + '<div class="home-indicator"></div>';
+      });
+    }
+
+    function goScreen(id) {
+      if (app.sheetOpen) closeSheetImmediate();
+      app.screen = id;
+      document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + id));
+      if (id === 'home') renderHome();
+      if (id === 'goods') renderGoods();
+      if (id === 'detail') renderDetailScreen();
+      if (id === 'picktime') renderPickTime();
+      if (id === 'confirm') renderConfirm();
+      if (id === 'receipt') renderReceipt();
+      if (id === 'stores') renderStores();
+      if (id === 'cards') renderCards();
+      if (id === 'my') renderMy();
+    }
+
+    /* ==================== 1. HOME & OIL DETAIL ==================== */
+    function renderHome() {
+      const oil = HOME_OILS.find(o => o.id === app.homeOilId) || HOME_OILS[0];
+      $('homeStage').style.backgroundImage = `url('${oil.bg}')`;
+      $('homeOilEn').textContent = oil.en;
+      $('homeOilCn').textContent = oil.name;
+      $('homeOilSub').textContent = oil.sub;
+      $('homeBottleRail').innerHTML = HOME_OILS.map(o => `
+        <button class="s1-bottle-item ${o.id === oil.id ? 'active' : ''}" onclick="selectHomeOil('${o.id}')">
+          <span class="s1-bottle-fig"><img src="${o.bottle}" alt="${o.name}" /></span>
+          <span class="s1-bottle-name">${o.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectHomeOil(id) {
+      if (app.homeOilId === id) { openOilDetail(id); return; }
+      app.homeOilId = id;
+      renderHome();
+    }
+
+    function toggleHomeAudio() {
+      app.homeAudioPlaying = !app.homeAudioPlaying;
+      $('homeAudioBtn').classList.toggle('playing', app.homeAudioPlaying);
+      showToast(app.homeAudioPlaying ? '已开启自然氛围白噪音' : '已静音');
+    }
+
+    function dismissReviewBar() {
+      const bar = $('homeReviewBar');
+      if (bar) bar.style.display = 'none';
+    }
+
+    function openOilDetail(oilId) {
+      app.homeOilId = oilId;
+      app.moleculesVisible = true;
+      app.activeMoleculeIdx = 0;
+      const oil = HOME_OILS.find(o => o.id === oilId) || HOME_OILS[0];
+      $('oilDetailStage').style.backgroundImage = `url('${oil.bg}')`;
+      $('oilDetailEn').textContent = oil.en;
+      $('oilDetailCn').textContent = oil.name;
+      $('oilDetailSub').textContent = oil.sub;
+      $('oilNotesGrid').innerHTML = ['前调', '中调', '后调'].map((k, i) => `
+        <div><div class="oil-note-k">${k}</div><div class="oil-note-v">${oil.notes[i]}</div></div>
+      `).join('');
+      renderMolecules();
+      goScreen('oil');
+    }
+
+    function renderMolecules() {
+      const oil = HOME_OILS.find(o => o.id === app.homeOilId) || HOME_OILS[0];
+      const layer = $('moleculeLayer');
+      layer.classList.toggle('hidden', !app.moleculesVisible);
+      layer.innerHTML = oil.molecules.map((m, i) => `
+        <button class="mol-bubble ${i === app.activeMoleculeIdx ? 'active' : ''}"
+          style="top:${m.top};left:${m.left};animation-delay:${i * 0.4}s"
+          onclick="selectMolecule(event, ${i})">
+          <strong>${m.name}</strong><span class="en">${m.en}</span>
+        </button>
+      `).join('');
+      const active = oil.molecules[app.activeMoleculeIdx] || oil.molecules[0];
+      $('molCard').innerHTML = `<strong>${active.name} · ${active.en}</strong>${active.desc}`;
+    }
+
+    function selectMolecule(e, idx) {
+      e.stopPropagation();
+      app.activeMoleculeIdx = idx;
+      renderMolecules();
+    }
+
+    function toggleMolecules(e) {
+      if (e.target.closest('.mol-bubble') || e.target.closest('button')) return;
+      app.moleculesVisible = !app.moleculesVisible;
+      $('moleculeLayer').classList.toggle('hidden', !app.moleculesVisible);
+    }
+
+    function bookFromOilDetail() {
+      const oil = HOME_OILS.find(o => o.id === app.homeOilId) || HOME_OILS[0];
+      openProductDetail(oil.jumpProd, oil.id);
+    }
+
+    /* ==================== 2. GOODS LIST ==================== */
+    const CATS = [
+      { id: 'seasonal', name: '当季新品', en: 'SEASONAL' },
+      { id: 'classic', name: '经典香气', en: 'CLASSIC' },
+      { id: 'cards', name: '超值次卡', en: 'PASS' },
+      { id: 'upgrade', name: '升级体验', en: 'UPGRADE' },
+    ];
+
+    function renderGoods() {
+      const st = getStore();
+      $('goodsStoreName').textContent = st.name;
+      $('goodsStoreSub').textContent = `${st.distance} · botanical aroma spa, by yujian`;
+      if ($('rebookSub')) $('rebookSub').textContent = `${st.name.replace('隅间', '')} · 上次同款桂与山茶`;
+
+      $('goodsCatBar').innerHTML = CATS.map(c => `
+        <button class="s2-cat-tab ${app.goodsCat === c.id ? 'active' : ''}" onclick="setGoodsCat('${c.id}')">${c.name}</button>
+      `).join('');
+
+      const listEl = $('goodsList');
+      if (app.goodsCat === 'cards') {
+        listEl.innerHTML = `
+          <div class="s2-sec-label">超值次卡 · MULTI-VISIT PASS</div>
+          <div class="s2-goods-row" onclick="goScreen('cards')">
+            <div class="s2-goods-thumb bottle-tile"><img src="assets/nobg-camellia.png" alt="10次通用卡" /></div>
+            <div class="s2-goods-info">
+              <div>
+                <div class="s2-g-en">10 VISITS · Y4 STORE BAND</div>
+                <div class="s2-g-title">隅间通用 10 次芳疗卡</div>
+                <div class="s2-g-memo">适用同价带门店 · 未预约次数随时可退</div>
+              </div>
+              <div class="s2-g-foot">
+                <span class="s2-g-price">¥1,580 <small>折合 ¥158/次</small></span>
+                <span class="outline-btn">查看权益</span>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const catObj = CATS.find(c => c.id === app.goodsCat) || CATS[0];
+      const rows = PRODUCTS.filter(p => p.cat === app.goodsCat);
+      listEl.innerHTML = `
+        <div class="s2-sec-label">${catObj.name} · ${catObj.en}</div>
+        ${rows.map(p => {
+          const minPrice = Math.min(...p.durations.map(d => d.price));
+          const thumbHtml = p.isBottle
+            ? `<div class="s2-goods-thumb bottle-tile"><img src="${p.img}" alt="${p.title}" /></div>`
+            : `<div class="s2-goods-thumb" style="background-image:url('${p.img}')"></div>`;
+          return `
+            <div class="s2-goods-row" onclick="openProductDetail('${p.id}')">
+              ${thumbHtml}
+              <div class="s2-goods-info">
+                <div>
+                  <div class="s2-g-en">${p.eyebrow}</div>
+                  <div class="s2-g-title">${p.title}</div>
+                  <div class="s2-g-memo">${p.memo}</div>
+                </div>
+                <div class="s2-g-foot">
+                  <span class="s2-g-price">${fmtPrice(minPrice)}${p.durations.length > 1 ? '<small>起</small>' : ''}</span>
+                  <span class="outline-btn">${p.isUpgradeBundle ? '搭配预约' : '去预约'}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function setGoodsCat(catId) {
+      app.goodsCat = catId;
+      renderGoods();
+    }
+
+    function dismissRebook() {
+      const el = $('rebookBar');
+      if (el) el.style.display = 'none';
+    }
+
+    function quickRebook() {
+      app.productId = 'camellia-spa';
+      app.duration = 90;
+      app.guestCount = 1;
+      app.activeGuest = 0;
+      app.guests = [{ oil: 'camellia', perks: ['温感蒸汽眼罩'], salt: false, extend: null }];
+      app.selectedTherapists = ['yingying'];
+      app.storeAssignCount = 0;
+      app.pickMode = 'time';
+      goScreen('picktime');
+      showToast('已复用上次：桂与山茶 90min · 莹莹');
+    }
+
+    /* ==================== 3. DETAIL & GPU SHARED-ELEMENT MODAL ==================== */
+    function openProductDetail(prodId, presetOilId) {
+      const p = PRODUCTS.find(x => x.id === prodId) || PRODUCTS[3];
+      app.productId = p.id;
+      app.duration = p.durations[0].mins;
+      app.guestCount = 1;
+      app.activeGuest = 0;
+      const defaultOil = p.lockedOil || presetOilId || 'instore';
+      app.guests = [{ oil: defaultOil, perks: ['温感蒸汽眼罩'], salt: !!p.includesSalt, extend: null }];
+      syncAllocationToGuests();
+      goScreen('detail');
+    }
+
+    /* Odometer setup */
+    function buildDigitCol() {
+      const col = document.createElement('span');
+      col.className = 'odo-col';
+      const track = document.createElement('span');
+      track.className = 'odo-track';
+      for (let d = 0; d <= 9; d++) {
+        const cell = document.createElement('span');
+        cell.className = 'odo-digit';
+        cell.textContent = String(d);
+        track.appendChild(cell);
+      }
+      col.appendChild(track);
+      return col;
+    }
+
+    function setDigitCol(col, digitChar, immediate) {
+      const track = col.firstElementChild;
+      if (immediate) track.style.transition = 'none';
+      const idx = parseInt(digitChar, 10) || 0;
+      track.style.transform = `translate3d(0, ${(-idx * 1.2).toFixed(2)}em, 0)`;
+      if (immediate) { void track.offsetHeight; track.style.transition = ''; }
+    }
+
+    const guestDigitCol = buildDigitCol();
+    $('guestOdometer').appendChild(guestDigitCol);
+
+    const pricePrefix = document.createElement('span');
+    pricePrefix.className = 'odo-static';
+    pricePrefix.textContent = '¥';
+    $('priceOdometer').appendChild(pricePrefix);
+    const pCols = {
+      d3: buildDigitCol(), d2: buildDigitCol(), d1: buildDigitCol(), d0: buildDigitCol(),
+      dot: (() => { const s = document.createElement('span'); s.className = 'odo-col dot'; s.innerHTML = '<span class="odo-digit">.</span>'; return s; })(),
+      dec: buildDigitCol(),
+    };
+    Object.values(pCols).forEach(el => $('priceOdometer').appendChild(el));
+
+    function updatePriceOdometer(val, immediate) {
+      const hasDec = !Number.isInteger(val);
+      const rounded = Math.round(val * 10);
+      const intStr = String(Math.floor(rounded / 10));
+      const decDigit = rounded % 10;
+      pCols.d3.classList.toggle('collapsed', intStr.length < 4);
+      if (intStr.length >= 4) setDigitCol(pCols.d3, intStr[intStr.length - 4], immediate);
+      pCols.d2.classList.toggle('collapsed', intStr.length < 3);
+      if (intStr.length >= 3) setDigitCol(pCols.d2, intStr[intStr.length - 3], immediate);
+      setDigitCol(pCols.d1, intStr[intStr.length - 2] || '0', immediate);
+      setDigitCol(pCols.d0, intStr[intStr.length - 1] || '0', immediate);
+      pCols.dot.classList.toggle('collapsed', !hasDec);
+      pCols.dec.classList.toggle('collapsed', !hasDec);
+      if (hasDec) setDigitCol(pCols.dec, String(decDigit), immediate);
+    }
+
+    function renderDetailScreen(opts = {}) {
+      const p = getProduct();
+      $('heroFrame').classList.toggle('bottle-mode', !!p.isBottle);
+      $('morphLayer').classList.toggle('bottle-mode', !!p.isBottle);
+      $('sheetThumb').classList.toggle('bottle-mode', !!p.isBottle);
+      $('heroImg').src = p.img;
+      $('morphImg').src = p.img;
+      $('sheetThumb').src = p.img;
+
+      $('detailEyebrow').textContent = p.eyebrow;
+      $('detailTitle').textContent = p.title;
+      $('detailDesc').textContent = p.desc;
+      $('detailSpecLeft').textContent = p.specLeft;
+      $('detailSpecRight').textContent = p.specRight;
+      $('sheetProdTitle').textContent = p.title;
+
+      // Durations UI
+      const seg = $('durSegment');
+      if (p.durations.length === 1) {
+        seg.classList.add('single');
+        $('durOptA').onclick = () => setDuration(p.durations[0].mins);
+        $('durOptALabel').textContent = `${p.durations[0].mins} 分钟`;
+        $('durOptAPrice').textContent = fmtPrice(p.durations[0].price);
+        $('durOptA').classList.add('selected');
+        $('durOptB').style.display = 'none';
+      } else {
+        seg.classList.remove('single');
+        $('durOptB').style.display = 'flex';
+        const [dA, dB] = p.durations;
+        $('durOptA').onclick = () => setDuration(dA.mins);
+        $('durOptB').onclick = () => setDuration(dB.mins);
+        $('durOptALabel').textContent = `${dA.mins} 分钟`;
+        $('durOptAPrice').textContent = fmtPrice(dA.price);
+        $('durOptBLabel').textContent = `${dB.mins} 分钟`;
+        $('durOptBPrice').textContent = fmtPrice(dB.price);
+        seg.dataset.dur = app.duration === dB.mins ? '90' : '60';
+        $('durOptA').classList.toggle('selected', app.duration === dA.mins);
+        $('durOptB').classList.toggle('selected', app.duration === dB.mins);
+      }
+
+      renderSheetOptions(opts);
+    }
+
+    function renderSheetOptions(opts = {}) {
+      const immediate = !!opts.immediate;
+      const p = getProduct();
+      const g = app.guests[app.activeGuest];
+
+      setDigitCol(guestDigitCol, String(app.guestCount), immediate);
+      $('btnMinus').disabled = app.guestCount <= 1;
+      $('btnPlus').disabled = app.guestCount >= 4;
+
+      $('guestTabsCollapse').classList.toggle('visible', app.guestCount > 1);
+      syncGuestTabNodes();
+      requestAnimationFrame(() => positionGuestIndicator(opts.animateIndicator !== false));
+
+      // Oils
+      if (p.lockedOil) {
+        const locked = getOil(p.lockedOil);
+        $('oilSecTitle').textContent = '专属功效精油';
+        $('oilSelectedHint').textContent = '已含在项目内';
+        $('oilContainer').innerHTML = `
+          <div class="oil-locked-box">
+            <span><strong>${locked.name}</strong> · 专属手法配套</span>
+            <span style="font-size:11px;color:var(--ink-3)">不可更换</span>
+          </div>
+        `;
+      } else {
+        const curOil = getOil(g.oil);
+        $('oilSecTitle').textContent = app.guestCount > 1 ? `第 ${app.activeGuest + 1} 位 · 植物精油` : '植物精油';
+        $('oilSelectedHint').textContent = `${curOil.name} · ${curOil.price ? '+¥' + curOil.price : '免费'}`;
+        $('oilContainer').innerHTML = `
+          <button class="opt-chip ${g.oil === 'instore' ? 'selected' : ''}" style="width:100%;flex-direction:row;justify-content:space-between;padding:8px 12px;margin-bottom:8px" onclick="setOil('instore')">
+            <span style="font-size:12px;font-weight:500">到店闻香再选</span>
+            <span class="sub">4 款经典植物精油免费任选</span>
+          </button>
+          <div class="grid-3">${OILS.slice(1).map(o => `
+            <button class="opt-chip oil-chip ${g.oil === o.id ? 'selected' : ''}" onclick="setOil('${o.id}')">
+              <span class="name">${o.name}</span>
+              <span class="sub">${o.tag}</span>
+            </button>
+          `).join('')}</div>
+        `;
+      }
+
+      // Perks
+      $('perkRow').innerHTML = PERKS.map(pk => `
+        <button class="opt-chip soft perk-chip ${g.perks.includes(pk) ? 'selected' : ''}" onclick="togglePerk('${pk}')">
+          <span><span class="check-mark">✓</span>${pk}</span>
+        </button>
+      `).join('');
+
+      // Addons
+      $('addonGrid').innerHTML = `
+        <button class="opt-chip soft oil-chip ${(p.includesSalt || g.salt) ? 'selected' : ''}" onclick="toggleSalt()" ${p.includesSalt ? 'disabled' : ''}>
+          <span class="name"><span class="check-mark">✓</span>粉晶盐石热敷</span>
+          <span class="sub">${p.includesSalt ? '项目已含' : '+¥19.9 · 不加时'}</span>
+        </button>
+        ${EXTENDS.map(e => `
+          <button class="opt-chip soft oil-chip ${g.extend === e.id ? 'selected' : ''}" onclick="toggleExtend('${e.id}')">
+            <span class="name"><span class="check-mark">✓</span>${e.name}</span>
+            <span class="sub">+¥${e.price} · 延时长</span>
+          </button>
+        `).join('')}
+      `;
+
+      const tot = totalPrice();
+      updatePriceOdometer(tot, immediate);
+      $('detailCtaPrice').textContent = fmtPrice(tot);
+
+      const maxMins = Math.max(...app.guests.map(x => app.duration + (x.extend === 'ext20' ? 20 : x.extend === 'ext30' ? 30 : 0)));
+      const summary = app.guestCount === 1
+        ? `${app.duration} 分钟 · ${guestShortDesc(app.guests[0])} · 1 人`
+        : `${app.duration} 分钟 · ${app.guestCount} 人同行（${app.guests.map((x, i) => `客${i + 1}:${guestShortDesc(x)}`).join(' / ')}）`;
+
+      $('detailSummaryText').textContent = summary;
+      $('sheetLiveDesc').textContent = `已选：${summary}`;
+      $('footerPriceUnit').textContent = app.guestCount > 1 ? `共 ${app.guestCount} 位` : '单人';
+      $('footerBreakdown').textContent = `共 ${app.guestCount} 位 · 预计占时 ${maxMins} 分钟`;
+    }
+
+    function syncGuestTabNodes() {
+      const wrap = $('guestTabs');
+      const ind = $('guestTabIndicator');
+      let tabs = wrap.querySelectorAll('.guest-tab');
+      while (tabs.length < app.guests.length) {
+        const idx = tabs.length;
+        const btn = document.createElement('button');
+        btn.className = 'guest-tab';
+        btn.dataset.idx = String(idx);
+        btn.onclick = () => { app.activeGuest = idx; renderSheetOptions(); };
+        btn.innerHTML = `<span>第 ${idx + 1} 位客人</span><span class="guest-tab-sub"></span>`;
+        wrap.insertBefore(btn, ind);
+        tabs = wrap.querySelectorAll('.guest-tab');
+      }
+      while (tabs.length > app.guests.length) {
+        tabs[tabs.length - 1].remove();
+        tabs = wrap.querySelectorAll('.guest-tab');
+      }
+      tabs.forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === app.activeGuest);
+        btn.querySelector('.guest-tab-sub').textContent = guestShortDesc(app.guests[idx]);
+      });
+    }
+
+    function positionGuestIndicator(animate = true) {
+      const activeBtn = $('guestTabs').querySelector(`.guest-tab[data-idx="${app.activeGuest}"]`);
+      const ind = $('guestTabIndicator');
+      if (!activeBtn || app.guestCount <= 1) { ind.style.width = '0px'; return; }
+      if (!animate) ind.style.transition = 'none';
+      ind.style.width = activeBtn.offsetWidth + 'px';
+      ind.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+      if (!animate) { void ind.offsetWidth; ind.style.transition = ''; }
+    }
+
+    function setDuration(d) {
+      if (app.duration === d) return;
+      app.duration = d;
+      renderDetailScreen();
+    }
+
+    function changeGuests(delta) {
+      const next = Math.max(1, Math.min(4, app.guestCount + delta));
+      if (next === app.guestCount) return;
+      const wasSingle = app.guestCount === 1;
+      const p = getProduct();
+      app.guestCount = next;
+      while (app.guests.length < next) {
+        app.guests.push({ oil: p.lockedOil || 'instore', perks: ['温感蒸汽眼罩'], salt: !!p.includesSalt, extend: null });
+      }
+      app.guests = app.guests.slice(0, next);
+      if (app.activeGuest >= next) app.activeGuest = next - 1;
+      syncAllocationToGuests();
+      renderSheetOptions({ animateIndicator: !wasSingle });
+    }
+
+    function setOil(id) { app.guests[app.activeGuest].oil = id; renderSheetOptions(); }
+    function togglePerk(pk) {
+      const arr = app.guests[app.activeGuest].perks;
+      const i = arr.indexOf(pk);
+      if (i >= 0) arr.splice(i, 1); else arr.push(pk);
+      renderSheetOptions();
+    }
+    function toggleSalt() {
+      if (getProduct().includesSalt) return;
+      app.guests[app.activeGuest].salt = !app.guests[app.activeGuest].salt;
+      renderSheetOptions();
+    }
+    function toggleExtend(id) {
+      const g = app.guests[app.activeGuest];
+      g.extend = g.extend === id ? null : id;
+      renderSheetOptions();
+    }
+
+    /* ==================== GPU SHARED-ELEMENT ANIMATION ==================== */
+    let activeAnims = [];
+    let animSessionId = 0;
+
+    function cancelActiveAnims() {
+      activeAnims.forEach(a => { try { a.cancel(); } catch (_) {} });
+      activeAnims = [];
+    }
+
+    function computeHeroBaseRect() {
+      const phoneRect = $('phone').getBoundingClientRect();
+      const hRect = $('heroFrame').getBoundingClientRect();
+      return { left: hRect.left - phoneRect.left, top: hRect.top - phoneRect.top, width: hRect.width, height: hRect.height };
+    }
+
+    function computeThumbOpenRect() {
+      const phoneH = $('phone').clientHeight;
+      const sheetH = $('sheet').offsetHeight;
+      const sheetRect = $('sheet').getBoundingClientRect();
+      const slotRect = $('thumbSlot').getBoundingClientRect();
+      return {
+        left: slotRect.left - sheetRect.left,
+        top: (phoneH - sheetH) + (slotRect.top - sheetRect.top),
+        width: slotRect.width,
+        height: slotRect.height,
+      };
+    }
+
+    function makeMorphKeyframe(heroBase, targetRect) {
+      const W = heroBase.width, H = heroBase.height;
+      const targetAspect = targetRect.width / targetRect.height;
+      const baseAspect = W / H;
+      let s, cropTop = 0, cropBottom = 0, cropLeft = 0, cropRight = 0;
+      if (targetAspect > baseAspect) {
+        s = targetRect.width / W;
+        const excessH = Math.max(0, H - targetRect.height / s);
+        cropTop = excessH * 0.35; cropBottom = excessH * 0.65;
+      } else {
+        s = targetRect.height / H;
+        const excessW = Math.max(0, W - targetRect.width / s);
+        cropLeft = excessW * 0.5; cropRight = excessW * 0.5;
+      }
+      const dx = targetRect.left - heroBase.left - cropLeft * s;
+      const dy = targetRect.top - heroBase.top - cropTop * s;
+      return {
+        transform: `translate3d(${dx.toFixed(3)}px, ${dy.toFixed(3)}px, 0) scale(${s.toFixed(5)})`,
+        clipPath: `inset(${cropTop.toFixed(2)}px ${cropRight.toFixed(2)}px ${cropBottom.toFixed(2)}px ${cropLeft.toFixed(2)}px)`,
+      };
+    }
+
+    function openSheet() {
+      if (app.sheetOpen || app.screen !== 'detail') return;
+      const sid = ++animSessionId;
+      const heroBase = computeHeroBaseRect();
+      const thumbOpen = computeThumbOpenRect();
+      const endKf = makeMorphKeyframe(heroBase, thumbOpen);
+
+      cancelActiveAnims();
+      app.sheetOpen = true;
+      $('backdrop').classList.add('interactive');
+      $('sheet').classList.add('interactive');
+
+      const ml = $('morphLayer');
+      ml.style.left = heroBase.left + 'px';
+      ml.style.top = heroBase.top + 'px';
+      ml.style.width = heroBase.width + 'px';
+      ml.style.height = heroBase.height + 'px';
+      ml.style.transform = 'translate3d(0,0,0) scale(1)';
+      ml.style.clipPath = 'inset(0px 0px 0px 0px)';
+      ml.style.display = 'block';
+
+      $('heroFrame').classList.add('morphed-away');
+      $('sheetThumb').classList.add('waiting-morph');
+      $('detailDock').style.pointerEvents = 'none';
+
+      const opts = { duration: 380, easing: 'cubic-bezier(0.32, 0.08, 0.24, 1)', fill: 'forwards' };
+      const aMorph = ml.animate([{ transform: 'translate3d(0,0,0) scale(1)', clipPath: 'inset(0px 0px 0px 0px)' }, endKf], opts);
+      const aSheet = $('sheet').animate([{ transform: 'translate3d(0,100%,0)' }, { transform: 'translate3d(0,0,0)' }], opts);
+      const aBack = $('backdrop').animate([{ opacity: 0 }, { opacity: 1 }], opts);
+      const aDet = $('detailScroll').animate([{ transform: 'scale(1)' }, { transform: 'scale(0.972)' }], opts);
+      const aDock = $('detailDock').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' });
+      activeAnims = [aMorph, aSheet, aBack, aDet, aDock];
+
+      let settled = false;
+      const done = () => {
+        if (settled || sid !== animSessionId) return;
+        settled = true;
+        $('sheet').style.transform = 'translate3d(0,0,0)';
+        $('backdrop').style.opacity = '1';
+        $('detailScroll').style.transform = 'scale(0.972)';
+        $('detailDock').style.opacity = '0';
+        $('sheetThumb').classList.remove('waiting-morph');
+        positionGuestIndicator(false);
+        requestAnimationFrame(() => {
+          if (sid !== animSessionId) return;
+          cancelActiveAnims();
+          ml.style.display = 'none';
+        });
+      };
+      aMorph.onfinish = done;
+      setTimeout(done, 460);
+    }
+
+    function closeSheet(dragY) {
+      if (!app.sheetOpen) return;
+      const sid = ++animSessionId;
+      const heroBase = computeHeroBaseRect();
+      const phoneRect = $('phone').getBoundingClientRect();
+      const slotRect = $('thumbSlot').getBoundingClientRect();
+      const startKf = makeMorphKeyframe(heroBase, {
+        left: slotRect.left - phoneRect.left, top: slotRect.top - phoneRect.top, width: slotRect.width, height: slotRect.height
+      });
+
+      cancelActiveAnims();
+      app.sheetOpen = false;
+      $('backdrop').classList.remove('interactive');
+      $('sheet').classList.remove('interactive');
+
+      const ml = $('morphLayer');
+      ml.style.left = heroBase.left + 'px';
+      ml.style.top = heroBase.top + 'px';
+      ml.style.width = heroBase.width + 'px';
+      ml.style.height = heroBase.height + 'px';
+      ml.style.transform = startKf.transform;
+      ml.style.clipPath = startKf.clipPath;
+      ml.style.display = 'block';
+
+      $('sheetThumb').classList.add('waiting-morph');
+      $('heroFrame').classList.add('morphed-away');
+
+      const opts = { duration: 330, easing: 'cubic-bezier(0.32, 0.08, 0.24, 1)', fill: 'forwards' };
+      const startSheetT = typeof dragY === 'number' ? `translate3d(0,${dragY}px,0)` : 'translate3d(0,0,0)';
+      const aMorph = ml.animate([startKf, { transform: 'translate3d(0,0,0) scale(1)', clipPath: 'inset(0px 0px 0px 0px)' }], opts);
+      const aSheet = $('sheet').animate([{ transform: startSheetT }, { transform: 'translate3d(0,100%,0)' }], opts);
+      const aBack = $('backdrop').animate([{ opacity: parseFloat(getComputedStyle($('backdrop')).opacity) || 1 }, { opacity: 0 }], opts);
+      const aDet = $('detailScroll').animate([{ transform: 'scale(0.972)' }, { transform: 'scale(1)' }], opts);
+      const aDock = $('detailDock').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 110, easing: 'ease-out', fill: 'forwards' });
+      activeAnims = [aMorph, aSheet, aBack, aDet, aDock];
+
+      let settled = false;
+      const done = () => {
+        if (settled || sid !== animSessionId) return;
+        settled = true;
+        closeSheetImmediate();
+      };
+      aMorph.onfinish = done;
+      setTimeout(done, 420);
+    }
+
+    function closeSheetImmediate() {
+      cancelActiveAnims();
+      app.sheetOpen = false;
+      $('backdrop').classList.remove('interactive');
+      $('sheet').classList.remove('interactive');
+      $('sheet').style.transform = 'translate3d(0,100%,0)';
+      $('backdrop').style.opacity = '0';
+      $('detailScroll').style.transform = 'scale(1)';
+      $('detailDock').style.opacity = '1';
+      $('detailDock').style.pointerEvents = 'auto';
+      $('heroFrame').classList.remove('morphed-away');
+      $('sheetThumb').classList.remove('waiting-morph');
+      $('morphLayer').style.display = 'none';
+    }
+
+    /* Drag-to-dismiss handle */
+    let dragPid = null, dragStartY = 0, dragCurY = 0;
+    $('sheetDragZone').addEventListener('pointerdown', e => {
+      if (!app.sheetOpen || e.target.closest('.sheet-close')) return;
+      dragPid = e.pointerId; dragStartY = e.clientY; dragCurY = 0;
+      $('sheetDragZone').setPointerCapture(e.pointerId);
+    });
+    $('sheetDragZone').addEventListener('pointermove', e => {
+      if (dragPid !== e.pointerId) return;
+      const dy = Math.max(-14, e.clientY - dragStartY);
+      dragCurY = dy;
+      $('sheet').style.transform = `translate3d(0,${dy}px,0)`;
+      if (dy > 0) $('backdrop').style.opacity = String(Math.max(0.15, 1 - dy / 340));
+    });
+    $('sheetDragZone').addEventListener('pointerup', e => {
+      if (dragPid !== e.pointerId) return;
+      dragPid = null;
+      if (dragCurY > 85) closeSheet(dragCurY);
+      else { $('sheet').style.transform = 'translate3d(0,0,0)'; $('backdrop').style.opacity = '1'; }
+    });
+
+    function goToPickTime() {
+      syncAllocationToGuests();
+      goScreen('picktime');
+    }
+
+    /* ==================== 4. PICK TIME & THERAPIST ==================== */
+    function syncAllocationToGuests() {
+      // Keep designated therapists <= guestCount, fill remainder with storeAssignCount
+      app.selectedTherapists = app.selectedTherapists.slice(0, app.guestCount);
+      app.storeAssignCount = Math.max(0, app.guestCount - app.selectedTherapists.length);
+    }
+
+    function setPickMode(mode) {
+      app.pickMode = mode;
+      renderPickTime();
+    }
+
+    function renderPickTime() {
+      const st = getStore();
+      const p = getProduct();
+      $('pickStoreLabel').textContent = st.name;
+      $('pickProdLabel').textContent = `${p.title.split('·')[0].trim()} · ${app.duration}分钟 · ${app.guestCount}人`;
+      $('modeTimeTab').classList.toggle('active', app.pickMode === 'time');
+      $('modeTherapistTab').classList.toggle('active', app.pickMode === 'therapist');
+
+      const dObj = DATES.find(d => d.id === app.dateId) || DATES[0];
+      const slots = SLOTS_BY_PERIOD[app.period];
+      const availCount = THERAPISTS.filter(t => !t.busyAt.includes(app.timeSlot)).length;
+
+      const dateHtml = `
+        <div class="s4-dates">
+          ${DATES.map(d => `
+            <button class="s4-date ${d.id === app.dateId ? 'active' : ''}" onclick="selectDate('${d.id}')">
+              <div style="font-size:10px;opacity:0.76">${d.label}</div>
+              <div style="font-size:12.5px;margin-top:2px">${d.date}</div>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      const timeHtml = `
+        <div class="s4-periods">
+          <button class="s4-period ${app.period === 'day' ? 'active' : ''}" onclick="selectPeriod('day')">
+            <span>白天</span><span style="color:var(--ink-3)">10:00-17:00</span>
+          </button>
+          <button class="s4-period ${app.period === 'night' ? 'active' : ''}" onclick="selectPeriod('night')">
+            <span>晚上</span><span style="color:var(--ink-3)">17:00-23:00</span>
+          </button>
+        </div>
+        <div class="s4-slots">
+          ${slots.map(s => `
+            <button class="s4-slot ${s.t === app.timeSlot ? 'active' : ''}" ${s.full ? 'disabled' : ''} onclick="selectSlot('${s.t}')">${s.t}</button>
+          `).join('')}
+        </div>
+      `;
+
+      const totalAssigned = app.selectedTherapists.length + app.storeAssignCount;
+      const thHtml = `
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:14px">
+          <span class="sec-title">选择芳疗师（需配齐 ${app.guestCount} 位）</span>
+          <span class="sec-hint">${dObj.date} ${app.timeSlot} · 余 ${availCount} 位</span>
+        </div>
+
+        <div class="s4-auto-row ${app.storeAssignCount > 0 ? 'active' : ''}">
+          <div>
+            <div style="font-size:12.5px;font-weight:500">不指定芳疗师 · 由门店安排</div>
+            <div style="font-size:10.5px;color:var(--ink-3);margin-top:2px">可与指定芳疗师自由混选，到店安排当班空档</div>
+          </div>
+          <div class="mini-stepper">
+            <button class="mini-step-btn" onclick="changeStoreAssign(-1)" ${app.storeAssignCount <= 0 ? 'disabled' : ''}>−</button>
+            <span class="mini-step-val">${app.storeAssignCount}</span>
+            <button class="mini-step-btn" onclick="changeStoreAssign(1)" ${totalAssigned >= app.guestCount ? 'disabled' : ''}>+</button>
+          </div>
+        </div>
+
+        <div style="margin-top:6px">
+          ${THERAPISTS.map(t => {
+            const busy = t.busyAt.includes(app.timeSlot);
+            const selected = app.selectedTherapists.includes(t.id);
+            return `
+              <div class="s4-th-row ${selected ? 'active' : ''} ${busy ? 'disabled' : ''}" onclick="${busy ? '' : `toggleTherapist('${t.id}')`}">
+                <img class="s4-th-avatar" src="${t.avatar}" alt="${t.name}" />
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;align-items:baseline;gap:6px">
+                    <span style="font-size:14px;font-weight:500">${t.name}</span>
+                    <span style="font-size:10.5px;color:${busy ? 'var(--ink-3)' : 'var(--accent)'}">${busy ? '该时段已约满' : t.tag}</span>
+                  </div>
+                  <div style="font-size:11.5px;color:var(--ink-2);margin-top:3px">${t.bio}</div>
+                </div>
+                <span class="s4-check ${selected ? 'on' : ''}">${selected ? '✓' : '+'}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      // 按芳疗师预约：先选人再选可用时间；按时间预约：先选时间再选人
+      $('pickModeContent').innerHTML = app.pickMode === 'time'
+        ? (dateHtml + timeHtml + thHtml)
+        : (dateHtml + thHtml + `<div style="margin-top:14px"><div class="sec-title">选择该芳疗师可约时间</div></div>` + timeHtml);
+
+      // 后置房型：单人隐藏，2–4人展示
+      const roomEl = $('roomSection');
+      if (app.guestCount > 1) {
+        const doubleLabel = app.guestCount === 2 ? '双人间 ×1' : (app.guestCount === 3 ? '双人间 ×1 + 单人间 ×1' : '双人间 ×2');
+        roomEl.innerHTML = `
+          <div class="room-box">
+            <div class="sec-head">
+              <span class="sec-title">房型安排</span>
+              <span class="sec-hint">已按当前档期实时匹配可用房间</span>
+            </div>
+            <div class="room-grid">
+              <button class="room-opt ${app.roomChoice === 'double' ? 'active' : ''}" onclick="setRoomChoice('double')">
+                <strong style="font-size:12.5px">${doubleLabel}</strong>
+                <span style="font-size:11px;color:var(--ink-3)">同行好友同室体验</span>
+              </button>
+              <button class="room-opt ${app.roomChoice === 'single' ? 'active' : ''}" onclick="setRoomChoice('single')">
+                <strong style="font-size:12.5px">独立单人间 ×${app.guestCount}</strong>
+                <span style="font-size:11px;color:var(--ink-3)">各自安静独享空间</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        roomEl.innerHTML = '';
+      }
+
+      // Dock summary
+      $('pickDockTime').textContent = `${dObj.label} ${dObj.date} · ${app.timeSlot}`;
+      const names = app.selectedTherapists.map(id => THERAPISTS.find(t => t.id === id)?.name).filter(Boolean);
+      const parts = [];
+      if (names.length) parts.push(`指定：${names.join('、')}`);
+      if (app.storeAssignCount > 0) parts.push(`门店安排 ${app.storeAssignCount} 位`);
+      if (app.guestCount > 1) parts.push(app.roomChoice === 'double' ? '双人间优先' : '独立单人间');
+      const missing = app.guestCount - totalAssigned;
+      $('pickDockSub').textContent = missing > 0 ? `还需配齐 ${missing} 位芳疗师` : parts.join(' · ');
+      const nextBtn = $('pickNextBtn');
+      nextBtn.disabled = missing > 0;
+      nextBtn.textContent = missing > 0 ? `还需选 ${missing} 位` : '下一步 · 确认订单';
+    }
+
+    function selectDate(id) { app.dateId = id; renderPickTime(); }
+    function selectPeriod(per) {
+      app.period = per;
+      const firstAvail = SLOTS_BY_PERIOD[per].find(s => !s.full);
+      if (firstAvail) app.timeSlot = firstAvail.t;
+      // Drop any therapist busy at new slot and refill with storeAssign
+      app.selectedTherapists = app.selectedTherapists.filter(id => !THERAPISTS.find(t => t.id === id)?.busyAt.includes(app.timeSlot));
+      syncAllocationToGuests();
+      renderPickTime();
+    }
+    function selectSlot(t) {
+      app.timeSlot = t;
+      app.selectedTherapists = app.selectedTherapists.filter(id => !THERAPISTS.find(x => x.id === id)?.busyAt.includes(t));
+      syncAllocationToGuests();
+      renderPickTime();
+    }
+    function changeStoreAssign(delta) {
+      const maxStore = app.guestCount - app.selectedTherapists.length;
+      app.storeAssignCount = Math.max(0, Math.min(maxStore, app.storeAssignCount + delta));
+      renderPickTime();
+    }
+    function toggleTherapist(id) {
+      const idx = app.selectedTherapists.indexOf(id);
+      if (idx >= 0) {
+        app.selectedTherapists.splice(idx, 1);
+        app.storeAssignCount = Math.min(app.guestCount - app.selectedTherapists.length, app.storeAssignCount + 1);
+      } else {
+        if (app.selectedTherapists.length >= app.guestCount) {
+          if (app.guestCount === 1) {
+            app.selectedTherapists = [id];
+            app.storeAssignCount = 0;
+          } else {
+            showToast(`当前共 ${app.guestCount} 位客人，请先取消 1 位再换选`);
+            return;
+          }
+        } else {
+          app.selectedTherapists.push(id);
+          if (app.selectedTherapists.length + app.storeAssignCount > app.guestCount) {
+            app.storeAssignCount = Math.max(0, app.guestCount - app.selectedTherapists.length);
+          }
+        }
+      }
+      renderPickTime();
+    }
+    function setRoomChoice(c) { app.roomChoice = c; renderPickTime(); }
+
+    function goToConfirm() {
+      const p = getProduct();
+      app.useCard = !!(p.cardEligible && app.cardRemaining >= app.guestCount);
+      goScreen('confirm');
+    }
+
+    /* ==================== 5. CONFIRM ORDER ==================== */
+    function calcConfirmPricing() {
+      const p = getProduct();
+      const gross = totalPrice();
+      const canUseCard = p.cardEligible && app.cardRemaining >= app.guestCount;
+      const cardDeduction = (canUseCard && app.useCard) ? basePrice() * app.guestCount : 0;
+      const pay = Math.max(0, +(gross - cardDeduction).toFixed(1));
+      return { gross, canUseCard, cardDeduction, pay };
+    }
+
+    function renderConfirm() {
+      const st = getStore();
+      const p = getProduct();
+      const dObj = DATES.find(d => d.id === app.dateId) || DATES[0];
+      const names = app.selectedTherapists.map(id => THERAPISTS.find(t => t.id === id)?.name).filter(Boolean);
+      const thSummary = [
+        names.length ? `指定 ${names.join('、')}` : '',
+        app.storeAssignCount > 0 ? `门店安排 ${app.storeAssignCount} 位` : ''
+      ].filter(Boolean).join(' + ');
+      const roomSummary = app.guestCount === 1
+        ? '到店安排安静独立空间'
+        : (app.roomChoice === 'double' ? (app.guestCount === 2 ? '双人间 ×1' : '双人间优先') : `独立单人间 ×${app.guestCount}`);
+
+      const { gross, canUseCard, cardDeduction, pay } = calcConfirmPricing();
+
+      $('confirmBody').innerHTML = `
+        <div class="s5-section">
+          <div class="s5-store-banner">
+            <div>
+              <div style="font-size:10.5px;color:var(--ink-3);letter-spacing:0.06em">到店门店确认</div>
+              <div style="font-size:14.5px;font-weight:600;margin-top:3px">${st.name}</div>
+              <div style="font-size:11px;color:var(--ink-2);margin-top:2px">${st.addr}</div>
+            </div>
+            <button class="outline-btn" onclick="openStoreScreen('confirm')">换门店</button>
+          </div>
+        </div>
+
+        <div class="s5-section">
+          <div class="sec-title" style="margin-bottom:8px">预约详情</div>
+          <div class="kv-row"><span class="kv-k">服务项目</span><span class="kv-v">${p.title}</span></div>
+          <div class="kv-row"><span class="kv-k">到店时间</span><span class="kv-v">${dObj.label} ${dObj.date} ${app.timeSlot}</span></div>
+          <div class="kv-row"><span class="kv-k">时长人数</span><span class="kv-v">${app.duration} 分钟 · ${app.guestCount} 人</span></div>
+          <div class="kv-row"><span class="kv-k">芳疗师</span><span class="kv-v">${thSummary}</span></div>
+          <div class="kv-row"><span class="kv-k">房型安排</span><span class="kv-v">${roomSummary}</span></div>
+          ${app.guests.map((g, i) => `
+            <div class="kv-row">
+              <span class="kv-k">${app.guestCount > 1 ? `第 ${i + 1} 位定制` : '香气与加项'}</span>
+              <span class="kv-v">${guestShortDesc(g)}${g.perks.length ? ' · ' + g.perks.join('、') : ''}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="s5-section">
+          <div class="sec-head">
+            <span class="sec-title">权益与费用</span>
+            <span class="sec-hint">商品原价 ${fmtPrice(gross)}</span>
+          </div>
+          ${canUseCard ? `
+            <div class="card-toggle-row ${app.useCard ? 'checked' : ''}" onclick="toggleUseCard()">
+              <div>
+                <div style="font-size:13px;font-weight:500">隅间通用 10 次卡（余 ${app.cardRemaining} 次）</div>
+                <div style="font-size:11px;color:var(--ink-2);margin-top:2px">本次扣减 ${app.guestCount} 次，抵扣基础项 ${fmtPrice(cardDeduction)}</div>
+              </div>
+              <span class="s4-check ${app.useCard ? 'on' : ''}">${app.useCard ? '✓' : ''}</span>
+            </div>
+          ` : `<div style="font-size:12px;color:var(--ink-3)">当前项目不支持通用次卡抵扣，支持微信直接支付。</div>`}
+          <div class="kv-row" style="margin-top:10px"><span class="kv-k">小计总额</span><span class="kv-v">${fmtPrice(gross)}</span></div>
+          ${cardDeduction > 0 ? `<div class="kv-row"><span class="kv-k">次卡抵扣</span><span class="kv-v" style="color:var(--ok)">-${fmtPrice(cardDeduction)}</span></div>` : ''}
+        </div>
+
+        <div class="s5-section">
+          <div class="sec-title">预约手机号</div>
+          <input class="phone-input" value="${app.contactPhone}" oninput="app.contactPhone=this.value" placeholder="用于接收预约确认与到店提醒" />
+        </div>
+
+        <div style="padding:14px 0 4px;font-size:11.5px;line-height:1.7;color:var(--ink-3)">
+          取消规则：开钟前提前 2 小时可在小程序自助取消并原路退回次数/实付金额；距开钟不足 2 小时请联系门店前台协助处理。提交后系统为您锁定档期 5 分钟。
+        </div>
+      `;
+
+      $('confirmPayLabel').textContent = pay === 0 ? '次卡抵扣 · 本次实付' : '微信实付';
+      $('confirmPayPrice').textContent = fmtPrice(pay);
+      $('confirmSubmitBtn').textContent = pay === 0 ? '0 元确认预约' : `确认支付 ${fmtPrice(pay)}`;
+    }
+
+    function toggleUseCard() {
+      app.useCard = !app.useCard;
+      renderConfirm();
+    }
+
+    function submitBooking() {
+      const st = getStore();
+      const p = getProduct();
+      const dObj = DATES.find(d => d.id === app.dateId) || DATES[0];
+      const { pay, canUseCard, cardDeduction } = calcConfirmPricing();
+      if (canUseCard && app.useCard) {
+        app.cardRemaining = Math.max(0, app.cardRemaining - app.guestCount);
+      }
+      const names = app.selectedTherapists.map(id => THERAPISTS.find(t => t.id === id)?.name).filter(Boolean);
+      const thSummary = [
+        names.length ? `指定 ${names.join('、')}` : '',
+        app.storeAssignCount > 0 ? `门店安排 ${app.storeAssignCount} 位` : ''
+      ].filter(Boolean).join(' + ');
+
+      const order = {
+        id: 'YJ' + String(Date.now()).slice(-8),
+        verifyCode: String(Math.floor(1000 + Math.random() * 9000)),
+        status: 'confirmed',
+        storeName: st.name,
+        storeAddr: st.addr,
+        productTitle: p.title,
+        duration: app.duration,
+        guestCount: app.guestCount,
+        guests: JSON.parse(JSON.stringify(app.guests)),
+        dateText: `${dObj.label} ${dObj.date} ${app.timeSlot}`,
+        therapistSummary: thSummary,
+        roomSummary: app.guestCount === 1 ? '到店安排独立空间' : (app.roomChoice === 'double' ? '双人间优先' : `独立单人间 ×${app.guestCount}`),
+        paidText: pay === 0 ? `¥0（已扣通用次卡 ${app.guestCount} 次）` : `${fmtPrice(pay)}${cardDeduction > 0 ? `（含次卡抵扣 ${app.guestCount} 次）` : ''}`,
+        usedCardCount: (canUseCard && app.useCard) ? app.guestCount : 0,
+        createdAt: '刚刚',
+      };
+      app.orders.unshift(order);
+      app.activeOrderId = order.id;
+      goScreen('receipt');
+      showToast('预约成功，已为您锁定档期');
+    }
+
+    /* ==================== 6. RECEIPT & PREFERENCE SHEET ==================== */
+    function renderReceipt() {
+      const order = app.orders.find(o => o.id === app.activeOrderId) || app.orders[0];
+      if (!order) { goScreen('my'); return; }
+      const isCancelled = order.status === 'cancelled';
+      const prefText = `${app.preferences.pressure} · ${app.preferences.vibe}${app.preferences.focus.length ? ' · 加强' + app.preferences.focus.join('/') : ''}`;
+
+      $('receiptContent').innerHTML = `
+        <div class="receipt-paper printing">
+          <div class="receipt-head">
+            <div>
+              <div style="font-size:10px;letter-spacing:0.16em;color:var(--ink-3)">YUJIAN SPA · RECEIPT</div>
+              <div style="font-size:19px;font-weight:600;margin-top:4px">${isCancelled ? '预约已取消' : '预约已确认'}</div>
+            </div>
+            <span style="font-size:11px;padding:3px 8px;border:1px solid ${isCancelled ? 'var(--line)' : 'var(--ink)'};color:${isCancelled ? 'var(--ink-3)' : 'var(--ink)'}">
+              ${isCancelled ? 'CANCELLED' : 'DONE'}
+            </span>
+          </div>
+
+          <div class="receipt-code-box">
+            <div>
+              <div style="font-size:10.5px;color:var(--ink-3)">到店核销码</div>
+              <div class="receipt-code" style="${isCancelled ? 'text-decoration:line-through;color:var(--ink-3)' : ''}">${order.verifyCode}</div>
+            </div>
+            <div style="text-align:right;font-size:11px;color:var(--ink-2)">
+              <div>单号 ${order.id}</div>
+              <div style="margin-top:3px">${order.dateText}</div>
+            </div>
+          </div>
+
+          <div class="kv-row"><span class="kv-k">门店</span><span class="kv-v">${order.storeName}</span></div>
+          <div class="kv-row"><span class="kv-k">地址</span><span class="kv-v" style="font-weight:400;color:var(--ink-2)">${order.storeAddr}</span></div>
+          <div class="kv-row"><span class="kv-k">项目</span><span class="kv-v">${order.productTitle}</span></div>
+          <div class="kv-row"><span class="kv-k">芳疗师</span><span class="kv-v">${order.therapistSummary}</span></div>
+          <div class="kv-row"><span class="kv-k">房型</span><span class="kv-v">${order.roomSummary}</span></div>
+          <div class="kv-row"><span class="kv-k">费用</span><span class="kv-v">${order.paidText}</span></div>
+
+          ${!isCancelled ? `
+            <div class="pref-summary-bar" onclick="openPrefModal()">
+              <div style="min-width:0">
+                <div style="font-size:10.5px;color:var(--ink-3)">本次护理偏好（到店直达芳疗师）</div>
+                <div style="font-size:12.5px;font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${prefText}</div>
+              </div>
+              <span style="font-size:12px;color:var(--accent);flex-shrink:0">调整 ›</span>
+            </div>
+
+            <div class="receipt-actions">
+              <button class="outline-btn" style="height:38px" onclick="showToast('已调起导航：${order.storeAddr}')">门店导航 ↗</button>
+              <button class="outline-btn" style="height:38px;border-color:var(--line);color:var(--ink-2)" onclick="openCancelModal('${order.id}')">自助取消预约</button>
+            </div>
+          ` : `
+            <div style="margin-top:14px;padding:10px 12px;background:var(--surface-soft);font-size:12px;color:var(--ink-2)">
+              已自动释放门店档期并原路退回本次实付费用 / 通用次卡次数。
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function handleReceiptDone() {
+      const oid = app.activeOrderId;
+      const order = app.orders.find(o => o.id === oid);
+      if (order && order.status === 'confirmed' && !app.prefPromptedForOrder[oid]) {
+        app.prefPromptedForOrder[oid] = true;
+        openPrefModal();
+        return;
+      }
+      goScreen('my');
+    }
+
+    /* Preference Bottom Sheet */
+    function openPrefModal() {
+      renderPrefModal();
+      $('prefModal').classList.add('show');
+    }
+    function closePrefModal(e) {
+      if (e && e.target !== $('prefModal')) return;
+      $('prefModal').classList.remove('show');
+    }
+    function renderPrefModal() {
+      const pr = app.preferences;
+      const pressures = ['轻柔舒缓', '适中', '偏重解乏'];
+      const vibes = ['安静少聊', '自然交流', '无需避讳'];
+      const focusOpts = ['肩颈', '腰背', '手臂', '小腿', '头皮'];
+      const avoidOpts = ['避开腰腹', '避开足底', '怕痒', '室温偏暖'];
+      $('prefModalBody').innerHTML = `
+        <div class="pref-group">
+          <div class="sec-title">手法力度</div>
+          <div class="pref-tags">${pressures.map(v => `<button class="pref-tag ${pr.pressure === v ? 'active' : ''}" onclick="setPrefSingle('pressure','${v}')">${v}</button>`).join('')}</div>
+        </div>
+        <div class="pref-group">
+          <div class="sec-title">服务氛围</div>
+          <div class="pref-tags">${vibes.map(v => `<button class="pref-tag ${pr.vibe === v ? 'active' : ''}" onclick="setPrefSingle('vibe','${v}')">${v}</button>`).join('')}</div>
+        </div>
+        <div class="pref-group">
+          <div class="sec-title">重点加强部位（可多选）</div>
+          <div class="pref-tags">${focusOpts.map(v => `<button class="pref-tag ${pr.focus.includes(v) ? 'active' : ''}" onclick="togglePrefMulti('focus','${v}')">${v}</button>`).join('')}</div>
+        </div>
+        <div class="pref-group">
+          <div class="sec-title">特别叮嘱（可多选）</div>
+          <div class="pref-tags">${avoidOpts.map(v => `<button class="pref-tag ${pr.avoid.includes(v) ? 'active' : ''}" onclick="togglePrefMulti('avoid','${v}')">${v}</button>`).join('')}</div>
+        </div>
+      `;
+    }
+    function setPrefSingle(k, v) { app.preferences[k] = v; renderPrefModal(); }
+    function togglePrefMulti(k, v) {
+      const arr = app.preferences[k];
+      const i = arr.indexOf(v);
+      if (i >= 0) arr.splice(i, 1); else arr.push(v);
+      renderPrefModal();
+    }
+    function savePreferences() {
+      $('prefModal').classList.remove('show');
+      if (app.screen === 'receipt') renderReceipt();
+      if (app.screen === 'my') renderMy();
+      showToast('护理偏好已保存，将同步给当班芳疗师');
+    }
+
+    /* ==================== 7. STORES / CARDS / MY / UTILITY MODALS ==================== */
+    function openStoreScreen(returnTo) {
+      app.storeReturnScreen = returnTo || 'goods';
+      goScreen('stores');
+    }
+    function renderStores() {
+      $('storeList').innerHTML = STORES.map(s => `
+        <div class="store-card" onclick="pickStore('${s.id}')">
+          <div>
+            <div style="font-size:15px;font-weight:500">${s.name}</div>
+            <div style="font-size:11.5px;color:var(--ink-2);margin-top:3px">${s.addr}</div>
+            <div style="font-size:11px;color:var(--ink-3);margin-top:3px">${s.distance} · 营业时间 ${s.hours}</div>
+          </div>
+          <span class="s4-check ${s.id === app.storeId ? 'on' : ''}">${s.id === app.storeId ? '✓' : ''}</span>
+        </div>
+      `).join('');
+    }
+    function pickStore(id) {
+      app.storeId = id;
+      goScreen(app.storeReturnScreen || 'goods');
+      showToast(`已切换至 ${getStore().name}`);
+    }
+
+    function renderCards() {
+      $('cardsContent').innerHTML = `
+        <div class="wallet-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:10.5px;letter-spacing:0.14em;opacity:0.7">YUJIAN PASS · Y4</span>
+            <span style="font-size:11px;opacity:0.76">有效至 2027.06.30</span>
+          </div>
+          <div>
+            <div style="font-size:18px;font-weight:500">隅间通用 10 次芳疗卡</div>
+            <div style="font-size:12px;opacity:0.76;margin-top:4px">当前剩余 <strong style="font-size:20px;margin:0 3px">${app.cardRemaining}</strong> 次 · 预约自动抵扣</div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button style="flex:1;height:38px;background:#FFFFFF;color:var(--ink);font-size:12.5px;font-weight:500" onclick="goScreen('goods')">去约一次</button>
+          </div>
+        </div>
+
+        <div style="margin-top:20px">
+          <div class="s2-sec-label">更多次卡 · PACKAGES</div>
+          <div class="s2-goods-row" onclick="buyExtraCard()">
+            <div class="s2-goods-thumb bottle-tile"><img src="assets/nobg-lullaby.png" alt="5次卡" /></div>
+            <div class="s2-goods-info">
+              <div>
+                <div class="s2-g-en">5 VISITS · FLEXIBLE</div>
+                <div class="s2-g-title">隅间 5 次轻享卡</div>
+                <div class="s2-g-memo">同价带门店通用 · 未用可退</div>
+              </div>
+              <div class="s2-g-foot">
+                <span class="s2-g-price">¥820 <small>折合 ¥164/次</small></span>
+                <span class="outline-btn">立即购买</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function buyExtraCard() {
+      app.cardRemaining += 5;
+      renderCards();
+      showToast('已购入 5 次轻享卡，余次已实时到账');
+    }
+
+    function renderMy() {
+      const prefText = `${app.preferences.pressure} · ${app.preferences.vibe}`;
+      $('myContent').innerHTML = `
+        <div style="padding:8px 0 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:18px;font-weight:600">肉肉</div>
+            <div style="font-size:12px;color:var(--ink-3);margin-top:3px">通用次卡余 ${app.cardRemaining} 次 · ${getStore().name}</div>
+          </div>
+          <button class="outline-btn" onclick="openPrefModal()">护理偏好</button>
+        </div>
+
+        <div style="padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="openPrefModal()">
+          <div>
+            <div style="font-size:13px;font-weight:500">我的服务偏好</div>
+            <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px">${prefText}</div>
+          </div>
+          <span style="color:var(--ink-3)">›</span>
+        </div>
+
+        <div style="padding-top:16px">
+          <div class="s2-sec-label">我的预约 · BOOKINGS (${app.orders.length})</div>
+          ${app.orders.length === 0 ? `
+            <div style="padding:36px 0;text-align:center;color:var(--ink-3);font-size:12.5px">
+              暂无待到店预约
+              <div style="margin-top:14px"><button class="outline-btn" onclick="goScreen('goods')">去挑一款香气预约</button></div>
+            </div>
+          ` : app.orders.map(o => `
+            <div class="order-item" onclick="openOrderReceipt('${o.id}')">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong style="font-size:14px;font-weight:500">${o.productTitle}</strong>
+                <span style="font-size:11.5px;color:${o.status === 'cancelled' ? 'var(--ink-3)' : 'var(--accent)'}">${o.status === 'cancelled' ? '已取消' : '待到店'}</span>
+              </div>
+              <div style="font-size:12px;color:var(--ink-2);margin-top:5px">${o.storeName} · ${o.dateText}</div>
+              <div style="font-size:11.5px;color:var(--ink-3);margin-top:3px">${o.therapistSummary} · ${o.paidText}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function openOrderReceipt(oid) { app.activeOrderId = oid; goScreen('receipt'); }
+
+    /* Utility Modals */
+    function closeUtilityModal(e) {
+      if (e && e.target !== $('utilityModal')) return;
+      $('utilityModal').classList.remove('show');
+    }
+
+    function openCouponModal() {
+      $('utilityModalBody').innerHTML = `
+        <div style="display:flex;justify-content:center;padding-bottom:8px"><div class="sheet-handle"></div></div>
+        <div style="font-size:15px;font-weight:600">团购券兑换</div>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:4px">支持美团 / 大众点评 / 抖音团购券码直接核验预约</div>
+        <input class="phone-input" id="couponCodeInput" placeholder="请输入 12 位团购券码" value="8829 4103 7721" style="margin-top:14px" />
+        <button class="primary-cta" style="margin-top:14px;height:44px" onclick="redeemCoupon()">核验并去预约</button>
+      `;
+      $('utilityModal').classList.add('show');
+    }
+    function redeemCoupon() {
+      $('utilityModal').classList.remove('show');
+      openProductDetail('xiaoyin');
+      showToast('团购券核验成功，请选择偏好与到店时间');
+    }
+
+    function openReviewModal() {
+      $('utilityModalBody').innerHTML = `
+        <div style="display:flex;justify-content:center;padding-bottom:8px"><div class="sheet-handle"></div></div>
+        <div style="font-size:15px;font-weight:600">评价上次「桂与山茶」体验</div>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:4px">芳疗师：莹莹 · 杭州中心店</div>
+        <div class="pref-tags" style="margin-top:14px">
+          <span class="pref-tag active">手法专业</span><span class="pref-tag active">香气疗愈</span><span class="pref-tag active">安静放松</span><span class="pref-tag">环境整洁</span>
+        </div>
+        <button class="primary-cta" style="margin-top:16px;height:44px" onclick="submitReview()">提交评价并领 ¥20 复购券</button>
+      `;
+      $('utilityModal').classList.add('show');
+    }
+    function submitReview() {
+      $('utilityModal').classList.remove('show');
+      dismissReviewBar();
+      showToast('评价已提交，¥20 复购礼券已发放至账户');
+    }
+
+    function openCancelModal(oid) {
+      $('utilityModalBody').innerHTML = `
+        <div style="display:flex;justify-content:center;padding-bottom:8px"><div class="sheet-handle"></div></div>
+        <div style="font-size:15px;font-weight:600">确认取消本次预约？</div>
+        <div style="font-size:12.5px;color:var(--ink-2);line-height:1.65;margin-top:8px">
+          当前距开钟大于 2 小时，取消后将立即释放档期并原路退回实付金额及已扣次卡次数。一期不支持在线改期，如需改约请取消后重新下单。
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">
+          <button class="outline-btn" style="height:44px" onclick="closeUtilityModal()">暂不取消</button>
+          <button class="primary-cta" style="height:44px;background:var(--danger)" onclick="confirmCancelOrder('${oid}')">确认取消</button>
+        </div>
+      `;
+      $('utilityModal').classList.add('show');
+    }
+    function confirmCancelOrder(oid) {
+      const o = app.orders.find(x => x.id === oid);
+      if (o && o.status !== 'cancelled') {
+        o.status = 'cancelled';
+        if (o.usedCardCount) app.cardRemaining += o.usedCardCount;
+      }
+      $('utilityModal').classList.remove('show');
+      renderReceipt();
+      showToast('预约已取消，次数与实付款已原路退回');
+    }
+
+    /* ==================== INIT & URL HANDOFF ==================== */
+    function initFromUrl() {
+      const params = new URLSearchParams(location.search);
+      const encoded = params.get('state');
+      if (encoded) {
+        try {
+          const incoming = JSON.parse(decodeURIComponent(encoded));
+          if (incoming.productId) app.productId = incoming.productId;
+          if (incoming.duration) app.duration = incoming.duration;
+          if (Array.isArray(incoming.guests) && incoming.guests.length) {
+            app.guests = incoming.guests;
+            app.guestCount = incoming.guests.length;
+            app.activeGuest = 0;
+            syncAllocationToGuests();
+          }
+        } catch (_) {}
+      }
+      const hashScreen = (location.hash || '').replace(/^#\/?/, '');
+      const valid = ['home', 'goods', 'detail', 'picktime', 'confirm', 'receipt', 'stores', 'cards', 'my'];
+      goScreen(valid.includes(hashScreen) ? hashScreen : 'home');
+    }
+
+    renderTabbars();
+    initFromUrl();
+  </script>
+</body>
+</html>

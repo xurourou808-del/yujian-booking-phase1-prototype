@@ -756,7 +756,7 @@
       <span>5G · 92%</span>
     </div>
     <div class="nav-bar">
-      <div class="nav-back" onclick="showToast('返回预约商品列表')">‹</div>
+      <div class="nav-back" onclick="goBackToGoods()" role="button" aria-label="返回预约列表">‹</div>
       <div class="wx-capsule"><span>•••</span><span class="wx-divider"></span><span>◎</span></div>
     </div>
 
@@ -1621,9 +1621,17 @@
       render();
     }
 
+    function goBackToGoods() {
+      location.href = 'bluebottle-booking-demo.html#goods';
+    }
+
     function confirmCustom() {
-      closeSheet();
-      showToast(`已锁定定制（${fmtPrice(totalPrice())}）→ 进入选时间与芳疗师`);
+      const payload = encodeURIComponent(JSON.stringify({
+        productId: 'xiaoyin',
+        duration: state.duration,
+        guests: state.guests,
+      }));
+      location.href = `bluebottle-booking-demo.html?state=${payload}#picktime`;
     }
 
     let toastTimer;
