@@ -7,15 +7,15 @@
   <title>隅间 SPA · 极简详情页 × 丝滑共享元素定制弹窗</title>
   <style>
     :root {
-      --bg: #F8F6F2;
+      --bg: #FFFFFF;
       --surface: #FFFFFF;
       --ink: #241F1B;
-      --ink-2: #6B6259;
-      --ink-3: #9A9086;
-      --line: #E6E0D6;
+      --ink-2: #666666;
+      --ink-3: #999999;
+      --line: #E6E6E6;
       --btn: #2F2823;
       --accent: #B57950;
-      --accent-soft: #F3ECE4;
+      --accent-soft: #F7F4F0;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-smooth: cubic-bezier(0.32, 0.08, 0.24, 1);
       --dur-ui: 280ms;
@@ -25,7 +25,7 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
-      background: #ECE8E1;
+      background: #F2F2F2;
       color: var(--ink);
       min-height: 100vh;
       display: flex;
@@ -49,8 +49,8 @@
     .demo-bar strong { color: var(--ink); font-weight: 600; font-size: 12.5px; }
     .demo-pill { display: inline-flex; gap: 5px; }
     .demo-btn {
-      border: 1px solid #D8D1C6;
-      background: #F8F6F2;
+      border: 1px solid #DCDCDC;
+      background: #FFFFFF;
       color: var(--ink);
       font-size: 11px;
       padding: 5px 9px;
@@ -304,7 +304,7 @@
       display: none;
       transform-origin: 0 0;
       will-change: transform, clip-path;
-      background: #ECE6DC;
+      background: #F5F5F5;
     }
     .morph-layer img {
       width: 100%;
@@ -361,7 +361,7 @@
     .sheet-handle {
       width: 34px;
       height: 3px;
-      background: #D5CEC3;
+      background: #DCDCDC;
       transition: width 180ms var(--ease-out), background 180ms ease;
     }
     .sheet-drag-zone:active .sheet-handle {
@@ -428,7 +428,7 @@
       grid-template-rows: 0fr;
       opacity: 0;
       flex-shrink: 0;
-      background: #F3EFE8;
+      background: #F7F7F7;
       border-bottom: 0 solid var(--line);
       transition:
         grid-template-rows 340ms var(--ease-smooth),
@@ -729,7 +729,7 @@
     .demo-foot a {
       color: var(--ink-2);
       text-decoration: none;
-      border-bottom: 1px solid #D3CBBF;
+      border-bottom: 1px solid #D4D4D4;
     }
 
     @media (prefers-reduced-motion: reduce) {
